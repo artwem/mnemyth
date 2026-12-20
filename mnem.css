@@ -249,3 +249,17 @@ footer{margin:0 auto;padding:0}
 #overviewcontent summary small{display:block;margin:4px 0 0}
 #homeSearch::placeholder,#q::placeholder{color:var(--mut);opacity:1}
 body[data-view=home] header{max-width:670px}
+
+.reader-content .book-picture{
+  display:block;width:100%;margin:1em auto;padding:0;border:0;
+  background:none;color:inherit;cursor:zoom-in;
+}
+.book-picture img{display:block;max-width:100%;height:auto;max-height:72dvh;margin:auto;object-fit:contain}
+dialog.picture-view{
+  width:min(96vw,1100px);max-width:96vw;max-height:96dvh;
+  padding:0 12px 12px;background:var(--card);color:var(--ink);
+}
+.picture-view::backdrop{background:#000b}
+.picture-box{overflow:auto;max-height:calc(94dvh - 60px);overscroll-behavior:contain}
+.picture-box img{display:block;max-width:100%;max-height:calc(94dvh - 60px);margin:auto}
+.picture-box.zoomed img{max-width:none;max-height:none;min-width:200%;height:auto}
