@@ -1,0 +1,125 @@
+'use strict';
+const symbols=[
+'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',
+'M2 21v-2a6 6 0 0 1 12 0v2M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 4q6 3 0 7m1 3q5 1 5 7',
+'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
+'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M8 12l3 3 5-6',
+'M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',
+'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
+'M9 6l6 6-6 6','M15 5l-7 7 7 7',
+'M4 4l8 3 8-3-1 11q-7 12-14 0ZM6 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0m6 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0m-1 4 1 2 1-2',
+'M14 2 4 14h7l-1 8 10-13h-7Z',
+'M3 21 17 7M7 17Q1 3 21 3q0 18-14 14Z',
+'M5 3h14M5 21h14M7 3c0 12 10 6 10 18M17 3c0 12-10 6-10 18',
+'M4 19h16M3 6l5 5 4-8 4 8 5-5-2 10H5Z',
+'M6 4l14 14-2 2L4 6 3 3ZM12 19l7-7',
+'M3 6h18M5 6q0 13 7 14 7-1 7-14M12 20V4m-3 7 3-7 3 7']
+;
+const glyph=i=>`<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[i]}"/></svg>`;
+document.querySelectorAll('.navicon').forEach((span,i)=>span.innerHTML=glyph(i));
+function seal(o){
+  const symbol=({athena:8,zeus:9,metis:10,cronus:11,rhea:12,perseus:13,odysseus:14})[o.id];
+  return `<span aria-hidden="true" class="seal">${symbol?glyph(symbol):esc(o.name[0])}</span>`;
+}
+function personRow(o){
+  return `<button class="person-row" data-person="${esc(o.id)}">${seal(o)}<span><b>${esc(o.name)}</b><small>${esc(o.role)}</small></span>${glyph(6)}</button>`;
+}
+function detail(o){
+  const close=o.parents.length?o.parents:o.kids.slice(0,2);
+  return `<p class="note">${linkedNote(o)}</p>
+    ${o.roman?`<p>Римское имя · <b>${esc(o.roman)}</b></p>`:''}
+    ${o.alias?`<p class="muted">Также · ${esc(o.alias)}</p>`:''}
+    ${close.length?`<h3>${o.parents.length?'Родители':'Дети'}</h3>${close.map(i=>personRow(D[i])).join('')}`:''}
+    ${o.alt.length||o.altKids.length?`<button class="control" data-person="${o.id}" data-act="family">Другие версии родства →</button>`:''}
+    <p class="muted">${esc(K[o.k])} · ${esc(G[o.group])}</p>${proof(o)}`;
+}
+let profileTab='card', depth=0;
+const session=Date.now();
+history.scrollRestoration='manual';
+function saveScreen(push=false){
+  const state={session,depth,tab,selected,mode,profileTab,y:window.scrollY,bookScope,
+    reader:tab==='library'&&!!$('reader')&&!$('reader').hidden};
+  const url=location.pathname+location.search+(tab==='personal'?'#'+encodeURIComponent(selected):'');
+  history[push?'pushState':'replaceState'](state,'',url);
+}
+function switchSection(t){
+  if(t==='personal')return go(selected,'tree');
+  if(tab==='library')window.savePlace?.();
+  const push=t==='favorites'&&tab!=='favorites';
+  if(push){saveScreen();depth++}else depth=0;
+  if(t==='library'&&$('reader'))$('reader').hidden=true;
+  show(t);
+  window.scrollTo(0,0);
+  saveScreen(push);
+}
+function previousScreen(){
+  if(depth>0)history.back();
+  else switchSection('cards');
+}
+window.addEventListener('popstate',event=>{
+  const prev=event.state;
+  if(prev?.session!==session||prev.bookScope!==bookScope)return switchSection('home');
+  depth=prev.depth;mode=prev.mode;profileTab=prev.profileTab;selected=prev.selected;
+  if(prev.tab==='personal')record(selected);
+  show(prev.tab);
+  if(prev.tab==='library')$('reader').hidden=!prev.reader;
+  window.scrollTo(0,prev.y);
+});
+function go(id,act='card'){
+  if(!D[id])return;
+  const push=tab!=='personal'||id!==selected;
+  if(push){saveScreen();depth++}
+  profileTab=act;
+  mode='family';
+  record(id);
+  show('personal');
+  window.scrollTo(0,0);
+  saveScreen(push);
+}
+function renderPersonal(){
+  const o=D[selected];
+  $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
+    <div class="identity">${seal(o)}<div><h2>${esc(o.name)}</h2>${esc(o.role)}</div></div>
+    <div class="profile-tabs">${[['card','Кратко'],['family','Семья'],['tree','Древо']].map(([key,title])=>
+    `<button aria-pressed="${profileTab===key}" data-person="${o.id}" data-act="${key}">${title}</button>`).join('')}</div>
+    ${profileTab==='card'?detail(o):profileTab==='family'?familyList(o):''}`;
+  $('goBack').onclick=previousScreen;
+  $('personaltree').hidden=profileTab!=='tree';
+  if(profileTab==='tree')renderDiagram();
+}
+$('homeSearch').oninput=e=>{
+  const q=e.target.value;
+  if(!q)return;
+  e.target.value='';
+  resetFilters();$('q').value=q;
+  switchSection('cards');$('q').focus();
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&tab==='personal')previousScreen();
+});
+
+$('settings').onclick=()=>$('options').showModal();
+$('closeOptions').onclick=()=>$('options').close();
+function familyList(o){
+  const siblings=unique(o.parents.flatMap(id=>D[id].kids)).filter(id=>id!==o.id&&D[id].k!=='g');
+  const co=unique(o.kids.flatMap(id=>D[id].parents)).filter(id=>id!==o.id);
+  const rows=[];
+  function group(label,ids,body,expanded=false){
+    if(!ids.length)return;
+    const content=body||chips(ids);
+    rows.push(expanded||ids.length<=3?box(label,content):
+      `<details class="relbox"><summary>${label} · ${ids.length}</summary>${content}</details>`);
+  }
+  group(o.alt.length?'Родители · основная версия':'Родители',o.parents,o.parents.map(id=>personRow(D[id])).join(''),true);
+  group('Другие версии происхождения',o.alt,o.alt.map(a=>
+    `<div class="familyrow">${chips(a.parents)} <span class="muted">${esc(a.note)}</span></div>`).join(''),true);
+  group('Супруги и возлюбленные',o.partners);
+  group('Дети',o.kids,kidGroups(o).map(g=>
+    `<div class="familyrow"><div class="muted">${g.other.length?'Другой родитель '+chips(g.other):'Другой родитель не указан или особое происхождение'}</div>${chips(g.ids)}</div>`).join(''));
+  group('Дети в других версиях',o.altKids,alternateChildren(o),true);
+  group('Братья и сёстры, включая неполнородных',siblings);
+  group('Другие родители общих детей',co);
+  group('Другие связи',o.related,o.related.map(([id,label])=>
+    `<div>${chip(id)} <span class="muted">${esc(label)}</span></div>`).join(''));
+  return rows.length?rows.join(''):'<p class="muted">В выбранных книгах родственные связи не указаны.</p>';
+}

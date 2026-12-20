@@ -1,8 +1,8 @@
-const CACHE = 'mnem-v8-20261220';
+const CACHE = 'mnem-v9-20261220';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 const assets = [
-  'index.html', 'mnem.js', 'quiz.js', 'quiz-stories.js', 'scope.js', 'mnem.css',
+  'index.html', 'mnem.js', 'ui.js', 'icons/temple.svg', 'quiz.js', 'quiz-stories.js', 'scope.js', 'mnem.css',
   'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
 ].map(path => new URL(path, scope).href);
 

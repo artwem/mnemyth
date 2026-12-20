@@ -51,15 +51,13 @@ function applyScope(book){
     for(const [id,title] of groups)select.add(new Option(title,id));
   }
   if(!D[selected])selected=D.zeus?'zeus':L[0].id;
-  historyIds=[selected];historyIndex=0;
-  branch=groups[0][0];mode='family';open.clear();
+  branch=groups[0][0];mode='family';
   $('idxbook').value=bookScope;
   $('idxbook').disabled=!!bookScope;
   $('idxq').value='';
   for(const id of ['overviewcontent','branchcontent','branchmenu','personaltree','idxout','out','v-study','v-favorites','suggest'])$(id).replaceChildren();
   $('meta').textContent=L.length+' персонажей и групп · '+(B[bookScope]||'Мифы / Герои / Троя');
   resetFilters();
-  if(initial&&D[initial]&&selected===initial)open.add(initial);
   if(!D[initial]&&location.hash)history.replaceState(null,'',location.pathname+location.search);
   show(tab);
 }
