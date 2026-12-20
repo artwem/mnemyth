@@ -67,7 +67,7 @@ body:has(.person-sheet[open]){overflow:hidden}
 .sheet-content .note{margin-top:0}
 .zoom-controls{justify-content:flex-end;margin:12px 0 6px}
 .zoom-controls button{min-width:44px;font-variant-numeric:tabular-nums}
-.zoom-window{overflow:auto;max-height:72dvh;touch-action:pan-x pan-y}
+.zoom-window{overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y}
 .zoom-window .familydiagram{overflow:visible;min-width:100%;width:fit-content}
 .zoom-window>*{min-width:100%}
 .focus-bar{display:none}
