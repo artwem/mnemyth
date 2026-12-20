@@ -84,7 +84,6 @@ body:has(.person-sheet[open]){overflow:hidden}
   .titleline h1{font-size:clamp(21px,6.6vw,29px);margin:0;letter-spacing:.09em}
   header .lead,header .meta,.auditbar .muted{display:none}
   .auditbar{margin:0;gap:0}
-  #auditToggle{font-size:13px;padding:4px 8px;min-height:34px}
   .tools{padding:6px 0}
   #cardfilters>.count{text-align:left;margin:3px 0 0;font-size:13px}
   #cardfilters .filter-panel{margin-top:5px}
@@ -99,6 +98,13 @@ body:has(.person-sheet[open]){overflow:hidden}
   .bottom-tab{min-width:0}
 }
 .auditbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#auditToggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 3px;border:0;background:transparent;color:var(--mut);font:inherit;font-size:13px;cursor:pointer}
+#auditToggle span{display:flex;align-items:center;width:30px;height:18px;border-radius:10px;padding:3px;background:var(--mut)}
+#auditToggle span::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--card)}
+#auditToggle[aria-checked=true],#auditToggle:hover{color:var(--acc)}
+#auditToggle[aria-checked=true] span{background:var(--acc)}
+#auditToggle[aria-checked=true] span::before{transform:translateX(12px)}
+@media(prefers-reduced-motion:no-preference){#auditToggle span::before{transition:transform .15s ease-out}}
 #book{font-weight:600;min-height:40px;color:var(--acc)}
 #book:has(option:not([value=""]):checked){background:var(--acc);color:var(--bg);border-color:var(--acc)}
 #book option{color:var(--ink);background:var(--card)}
@@ -106,7 +112,7 @@ body[data-view=study] .auditbar>:not(#book){display:none}
 #v-study>select{margin-top:8px;min-height:40px;width:100%}
 body:has(#book option:not([value=""]):checked) .source-stats{display:none}
 @media(max-width:600px){
-  #auditToggle{min-height:40px;flex:1}
+  #auditToggle{margin-left:auto}
   #book{min-width:0;max-width:44%;font-size:14px;padding:5px}
   .quiz-tabs{margin-top:8px}
   .quiz-body h2{font-size:20px;margin:6px 0 12px}
