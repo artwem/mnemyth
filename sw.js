@@ -1,4 +1,4 @@
-const CACHE='mnem-v1-20261219';
+const CACHE='mnem-v2-20261220';
 const scope=self.registration.scope;
 const assets=['./','index.html','mnem.js','mnem.css','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png'].map(x=>new URL(x,scope).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
