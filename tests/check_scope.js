@@ -1,0 +1,66 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+const html = read('index.html');
+const DATA = JSON.parse(html.match(/<script id="data"[^>]*>(.*?)<\/script>/s)[1]);
+const context = vm.createContext({ DATA, B:{ m:'Мифы', h:'Герои', t:'Троя' } });
+vm.runInContext(`
+const norm=s=>s.toLowerCase().replace(/ё/g,'е');
+const names=ids=>ids.map(id=>D[id].name).join(' и ');
+${html.slice(html.indexOf('const namePattern='), html.indexOf('function linkedNote'))}
+${read('scope.js')}
+${read('quiz-stories.js')}
+${read('quiz.js')}
+`, context);
+const entries=context.quizEntries();
+assert.equal(new Set(entries.map(q=>q.question)).size,entries.length);
+assert.equal(entries.length,185);
+const original=JSON.stringify(DATA);
+for(const book of ['', 'm', 'h', 't']){
+  context.bookScope=book;
+  const people=context.L=context.peopleForBook(book);
+  const D=context.D=Object.fromEntries(people.map(person=>[person.id,person]));
+  for(const person of people){
+    if(book){
+      assert.ok(person.refs.length>0,person.id);
+      for(const row of [...person.refs,...person.nameForms])assert.equal(row.b,book,person.id);
+    }
+    for(const id of person.parents)assert.ok(D[id].kids.includes(person.id));
+    for(const id of person.kids)assert.ok(D[id].parents.includes(person.id));
+    for(const id of person.partners)assert.ok(D[id].partners.includes(person.id));
+    for(const [id] of person.related)assert.ok(D[id]);
+    for(const a of person.alt)for(const id of a.parents)assert.ok(D[id].altKids.includes(person.id));
+    for(const id of person.altKids)assert.ok(D[id].alt.some(a=>a.parents.includes(person.id)));
+  }
+  if(book==='m'){
+    assert.ok(!D.hector);
+    assert.ok(!D.ajax);
+    assert.ok(D.medusa.parents.includes('phorcys'));
+    assert.ok(D.hesioneO && !D.hesione);
+  }
+  if(book==='h'){
+    assert.ok(D.ajax.parents.includes('periboeaT'));
+    assert.ok(!D.ajax.parents.includes('glauce'));
+    assert.ok(D.medusa.parents.includes('poseidon'));
+  }
+  if(book==='t'){
+    assert.ok(D.ajax.parents.includes('glauce'));
+    assert.ok(!D.ajax.parents.includes('periboeaT'));
+    assert.ok(D.moirai.parents.includes('erebus'));
+  }
+  const pool=context.quizPool(entries);
+  const stories=pool.filter(x=>x.category==='story');
+  assert.equal(stories.length,entries.filter(x=>!book||x.book===book).length);
+  for(const item of pool){
+    assert.ok(D[item.id] && item.answer && item.question && item.fact,item.id);
+    if(item.category==='story')assert.ok(D[item.id].fryBooks.includes(item.book),item.id);
+    const alternatives=new Set(pool.filter(x=>x.id!==item.id && x.category===item.category &&
+      x.book===item.book && x.answer!==item.answer && !item.exclude?.includes(x.answer)).map(x=>x.answer));
+    assert.ok(alternatives.size>=3,item.question);
+  }
+  console.log(book||'all',people.length,'records,',stories.length,'stories,',pool.length,'questions');
+}
+assert.equal(JSON.stringify(DATA),original);

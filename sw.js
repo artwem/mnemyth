@@ -1,6 +1,49 @@
-const CACHE='mnem-v2-20261220';
-const scope=self.registration.scope;
-const assets=['./','index.html','mnem.js','mnem.css','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','icons/icon-512.png'].map(x=>new URL(x,scope).href);
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mnem-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(scope))return;if(e.request.mode==='navigate'){e.respondWith(caches.open(CACHE).then(c=>c.match(new URL('index.html',scope).href)).then(r=>r||fetch(e.request)));return}if(assets.includes(e.request.url))e.respondWith(caches.open(CACHE).then(c=>c.match(e.request)).then(r=>r||fetch(e.request)))});
+const CACHE = 'mnem-v6-20261220';
+const scope = self.registration.scope;
+const index = new URL('index.html', scope).href;
+const assets = [
+  'index.html', 'mnem.js', 'quiz.js', 'quiz-stories.js', 'scope.js', 'mnem.css',
+  'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
+].map(path => new URL(path, scope).href);
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // Fetch a single release, bypassing cached responses from the previous deployment.
+    await Promise.all(assets.map(async url => {
+      const fresh = new URL(url);
+      fresh.searchParams.set('release', CACHE);
+      const response = await fetch(fresh, {cache: 'reload'});
+      if (!response.ok) throw new Error('Не удалось обновить ' + url);
+      await cache.put(url, response);
+    }));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const old = (await caches.keys()).filter(key => key.startsWith('mnem-') && key !== CACHE);
+    // Old releases have no controllerchange handler. Refresh only existing app windows.
+    const windows = old.length ? await self.clients.matchAll({type:'window', includeUncontrolled:true}) : [];
+    await self.clients.claim();
+    await Promise.all(old.map(key => caches.delete(key)));
+    for (const client of windows) {
+      const url = new URL(client.url);
+      url.hash = '';
+      url.search = '';
+      if (url.href === scope || url.href === index) {
+        // Navigation fetches must wait for activation, so do not await them here.
+        client.navigate(client.url).catch(() => {});
+      }
+    }
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
+  const url = request.mode === 'navigate' ? index : request.url;
+  if (!assets.includes(url)) return;
+  event.respondWith(caches.open(CACHE).then(cache => cache.match(url)).then(hit => hit || fetch(request)));
+});
