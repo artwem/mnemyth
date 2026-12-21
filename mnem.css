@@ -12,13 +12,13 @@ header h1{letter-spacing:.13em;font-weight:600}.tabs{gap:6px}.tab{min-height:40p
 .mentions .name-choice{font:inherit;line-height:1.45}
 
 /* Explicit themes override the system palette, including native form controls. */
-:root[data-theme=light]{
+:root,:root[data-theme=light]{
   color-scheme:light;--bg:#eef0ec;--ink:#1c2428;--mut:#5d6b70;--card:#fafbf8;--line:#cbd2cd;--acc:#1f5f7a;
-  --p:#5b6770;--t:#956815;--o:#3a4a9e;--n:#147964;--m:#8b2c4a;--h:#667526;--r:#876421;--g:#55696e
+  --p:#526477;--t:#c55a00;--o:#145ddb;--n:#008578;--m:#c12532;--h:#568011;--r:#7729be;--g:#bb2383
 }
 :root[data-theme=dark]{
   color-scheme:dark;--bg:#0e181c;--ink:#e6ebe8;--mut:#acbbc0;--card:#16242a;--line:#35494f;--acc:#8bcce5;
-  --p:#aab6bd;--t:#e0b04f;--o:#a2afff;--n:#69d7be;--m:#ea86a1;--h:#bccb5f;--r:#e3ba72;--g:#a9bfc2
+  --p:#b2c1cd;--t:#ffad36;--o:#69aaff;--n:#37dbbc;--m:#ff7166;--h:#a6d94d;--r:#bd8aff;--g:#ff84ce
 }
 [hidden]{display:none!important}
 .icon-action,.sheet-bar button{width:44px;height:44px;padding:0;font-size:22px;flex:none}
@@ -281,7 +281,7 @@ dialog.picture-view{
   border-block:1px solid var(--line);font-size:13px;line-height:1.35
 }
 .tree-legend span{display:flex;align-items:center;gap:8px}
-.tree-legend span::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--c);flex:none}
+.tree-legend span::before{content:"";width:8px;height:18px;border-radius:3px;background:var(--c);flex:none}
 .tree-legend .legend-focus{grid-column:1/-1}
 .tree-legend .legend-focus::before{background:var(--acc);width:18px;height:14px}
 #personaltree .generation .personnode:not(.focus){border-color:var(--c);border-left-width:5px}
