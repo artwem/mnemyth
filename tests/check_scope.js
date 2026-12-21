@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const html = read('index.html');
 const DATA = JSON.parse(html.match(/<script id="data"[^>]*>(.*?)<\/script>/s)[1]);
-const context = vm.createContext({ DATA, B:{ m:'Мифы', h:'Герои', t:'Троя' } });
+const context = vm.createContext({ DATA, B:{ m:'Мифы', h:'Герои', t:'Троя', k:'Кун' } });
 vm.runInContext(`
 const norm=s=>s.toLowerCase().replace(/ё/g,'е');
 const names=ids=>ids.map(id=>D[id].name).join(' и ');
@@ -17,9 +17,9 @@ ${read('quiz.js')}
 `, context);
 const entries=context.quizEntries();
 assert.equal(new Set(entries.map(q=>q.question)).size,entries.length);
-assert.equal(entries.length,185);
+assert.equal(entries.length,205);
 const original=JSON.stringify(DATA);
-for(const book of ['', 'm', 'h', 't']){
+for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;
   const people=context.L=context.peopleForBook(book);
   const D=context.D=Object.fromEntries(people.map(person=>[person.id,person]));
@@ -50,6 +50,18 @@ for(const book of ['', 'm', 'h', 't']){
     assert.ok(D.ajax.parents.includes('glauce'));
     assert.ok(!D.ajax.parents.includes('periboeaT'));
     assert.ok(D.moirai.parents.includes('erebus'));
+  }
+  if(book==='k'){
+    assert.deepEqual(Array.from(D.orpheus.parents),['oeagrus','calliope']);
+    assert.ok(D.oeagrus.kids.includes('orpheus')&&!D.apollo.kids.includes('orpheus'));
+    assert.ok(D.chaos.kids.includes('eros1'));
+    assert.ok(D.celeus.kids.includes('demophonEleusis'));
+    assert.ok(D.hecuba.nameForms.some(row=>row.name==='Гекаба'));
+    assert.ok(D.atalanta.refs.every(r=>r.anchor==='id47'));
+    assert.ok(D.atlas.refs.every(r=>r.anchor==='id30'));
+    assert.ok(D.poseidon.kids.includes('polyphemus'));
+    assert.ok(D.polyphemus.refs.some(r=>r.anchor==='id122'));
+    assert.ok(D.polyphemusLap.refs.every(r=>r.anchor==='id62'));
   }
   const pool=context.quizPool(entries);
   const stories=pool.filter(x=>x.category==='story');

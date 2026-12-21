@@ -86,15 +86,28 @@ def verify_book(book, file):
                 assert [' '.join(x.split()) for x in paths[name + '#' + a]] == [' '.join(x.split()) for x in r['path']], rid
                 assert r['path'][-1] == r['c'], rid
                 paragraphs[rid] = ''.join(rows[p - 1].itertext()).casefold()
+        if book == 'k':
+            for person in people.values():
+                for ref in person['refs']:
+                    if ref['b'] != book:
+                        continue
+                    words = re.findall(r'\b[а-яё]+\b', paragraphs[ref['rid']])
+                    assert any(person['id'] in data['readerForms'].get(w.replace('ё', 'е'), [])
+                               for w in words), (person['id'], ref['rid'])
         for r in data['index']:
             if r['b'] == book:
                 assert r['name'].casefold() in paragraphs[r['rid']], r['rid']
         print(book, len(paragraphs), 'verified locations')
 
+kun = {i for i, o in people.items() if 'k' in o['fryBooks']}
+assert kun == {r['match'] for r in data['index'] if r['b'] == 'k'}
+assert {'nausicaa', 'eumaeus', 'polyphemus', 'polyphemusLap', 'alcmaeon'} <= kun
+assert {'polyphemus', 'polyphemusLap'} <= set(data['readerForms']['полифем'])
+assert 'nausicaa' in people['arete']['kids']
 if '--books' in sys.argv:
     script = (ROOT / 'mnem.js').read_text(encoding='utf-8')
-    expected = dict(re.findall(r"([mht]):'([0-9a-f]{64})'", script))
-    assert set(expected) == {'m', 'h', 't'}
+    expected = dict(re.findall(r"([mhtk]):'([0-9a-f]{64})'", script))
+    assert set(expected) == {'m', 'h', 't', 'k'}
     local = {sha256(f.read_bytes()).hexdigest(): f for f in (ROOT / 'books').glob('*.epub')}
     for book, digest in expected.items():
         assert digest in local, f'Missing exact local edition: {book}'
