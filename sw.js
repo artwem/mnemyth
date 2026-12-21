@@ -1,9 +1,9 @@
-const CACHE = 'mnem-v12-20261221';
+const CACHE = 'mnem-v13-20261221';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 const assets = [
   'index.html', 'mnem.js', 'ui.js', 'icons/temple.svg', 'quiz.js', 'quiz-stories.js', 'scope.js', 'mnem.css',
-  'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
+  'manifest.webmanifest', 'icons/m-48.png', 'icons/m-180.png', 'icons/m-192.png', 'icons/m-512.png', 'icons/m-maskable.png'
 ].map(path => new URL(path, scope).href);
 
 self.addEventListener('install', event => {

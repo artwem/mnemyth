@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
+  <title>MNEMYTH</title>
+  <rect width="512" height="512" fill="#073e42"/>
+  <g id="mark" fill="#fff2cf">
+    <path fill="#f3b92e" d="M151 164l16-25q72 46 89 122 17-76 89-122l16 25q-65 40-105 126-40-86-105-126Z"/>
+    <path d="M150 177q57 41 106 124 49-83 106-124v40q-47 41-106 124-59-83-106-124Z"/>
+    <g id="column">
+      <rect x="52" y="95" width="120" height="22" rx="4"/>
+      <path d="M64 125h96v8q0 15-15 15H79q-15 0-15-15Z"/>
+      <path d="M72 157h80l4 227H68Z"/>
+      <path d="M89 184v173m23-173v173m23-173v173" stroke="#073e42" stroke-width="11" stroke-linecap="round"/>
+      <path d="M58 396q0-5 5-5h98q5 0 5 5v4H58Z"/>
+      <rect x="50" y="400" width="124" height="18" rx="3"/>
+    </g>
+    <use xlink:href="#column" transform="translate(288 0)"/>
+  </g>
+</svg>
