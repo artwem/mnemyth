@@ -385,6 +385,28 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&document.body.classList.contains('reading-focus'))setFocusMode(false);
 });
 
+let legendOpen=false;
+function addTreeLegend(controls,frame){
+  const panel=el('div',null,'tree-legend');
+  panel.id='legend-'+frame.closest('[id]').id;
+  for(const [key,label] of Object.entries(K)){
+    panel.append(el('span',label,'k-'+key));
+  }
+  if(frame.closest('#personaltree'))panel.append(el('span','Выбранный персонаж','legend-focus'));
+  const toggle=button('Легенда',()=>{
+    legendOpen=!legendOpen;
+    for(const panel of document.querySelectorAll('.tree-legend')){
+      panel.hidden=!legendOpen;
+      panel.previousElementSibling.querySelector('.legend-toggle').setAttribute('aria-expanded',String(legendOpen));
+    }
+  },'legend-toggle');
+  toggle.setAttribute('aria-expanded',String(legendOpen));
+  toggle.setAttribute('aria-controls',panel.id);
+  panel.hidden=!legendOpen;
+  controls.prepend(toggle);
+  frame.before(panel);
+}
+
 // Zoom the diagram independently of the page, preserving its scrollable bounds.
 function attachZoom(content){
   if(content.closest('.zoom-window'))return;
@@ -401,6 +423,7 @@ function attachZoom(content){
   }
   controls.append(button('−',()=>zoom(scale-.15)),reset,button('+',()=>zoom(scale+.15)));
   ['Уменьшить древо','Исходный масштаб','Увеличить древо'].forEach((name,i)=>controls.children[i].setAttribute('aria-label',name));
+  addTreeLegend(controls,frame);
   new ResizeObserver(()=>{if(frame.clientWidth)zoom(scale)}).observe(frame);
   const span=([a,b])=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
   frame.addEventListener('touchstart',e=>{

@@ -263,3 +263,30 @@ dialog.picture-view{
 .picture-box{overflow:auto;max-height:calc(94dvh - 60px);overscroll-behavior:contain}
 .picture-box img{display:block;max-width:100%;max-height:calc(94dvh - 60px);margin:auto}
 .picture-box.zoomed img{max-width:none;max-height:none;min-width:200%;height:auto}
+
+/* Tree key uses the same category colors as the directory filters. */
+.zoom-controls .legend-toggle{
+  display:flex;align-items:center;gap:8px;margin-right:auto;padding:0 3px;
+  background:none;color:var(--acc);border:0;font:550 14px system-ui;cursor:pointer
+}
+.legend-toggle::before{
+  content:"";width:8px;height:8px;border-radius:50%;margin-right:12px;
+  background:var(--o);box-shadow:6px 0 var(--t),12px 0 var(--n)
+}
+.legend-toggle::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px)}
+.legend-toggle[aria-expanded=true]::after{transform:rotate(225deg) translateY(-2px)}
+.tree-legend{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));
+  gap:10px 8px;padding:12px 0;margin-bottom:12px;
+  border-block:1px solid var(--line);font-size:13px;line-height:1.35
+}
+.tree-legend span{display:flex;align-items:center;gap:8px}
+.tree-legend span::before{content:"";width:5px;height:18px;border-radius:3px;background:var(--c);flex:none}
+.tree-legend .legend-focus{grid-column:1/-1}
+.tree-legend .legend-focus::before{background:var(--acc);width:18px;height:14px}
+#personaltree .generation .personnode:not(.focus){border-color:var(--c);border-left-width:5px}
+#personaltree .lineage .personnode.focus{color:var(--bg);background:var(--acc)}
+#personaltree .personnode.focus :is(.nr,small,.checkmark){color:inherit}
+.node-kind{display:none}
+.tree-legend:not([hidden]) + .zoom-window .node-kind{display:block;font:12px/1.3 system-ui;margin-top:4px}
+@media(max-width:365px){.zoom-controls{gap:4px}.zoom-controls .control{padding-inline:6px}}
