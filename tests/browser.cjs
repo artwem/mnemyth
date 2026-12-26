@@ -79,6 +79,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await click('[data-fact="m19d"] button:has-text("Книга")');
  await p.getByText('Перерождение пяти',{exact:true}).filter({visible:true}).first().waitFor();
  await click('#studyReturn');
+ await p.locator('#v-facts input').fill('Гроза с точным прицелом');
+ await click('[data-fact="old:m:cyclopes"] button:has-text("Книга")');
+ await p.getByText('Битва титанов',{exact:true}).filter({visible:true}).first().waitFor();
+ await click('#studyReturn');
  await click('.primary-nav [data-tab=study]');
  await p.selectOption('#book','');
  await click('#v-study button:has-text("Подборка")');
