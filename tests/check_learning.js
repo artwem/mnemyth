@@ -6,9 +6,9 @@ vm.runInContext(['learning','pilot','origins'].map(f=>fs.readFileSync(f+'.js','u
 const {facts,questions}=ctx.result;
 assert.equal(ctx.sample.facts.length,50);
 assert.equal(ctx.sample.questions.length,80);
-assert.equal(facts.length,406);
-assert.equal(questions.length,584);
-for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan']){
+assert.equal(facts.length,460);
+assert.equal(questions.length,655);
+for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan','phaethon','helios','europa','cadmus']){
   const key='old:m:'+id;
   assert.ok(facts.some(f=>f.key===key)&&questions.some(q=>q.key===key&&q.source===key));
 }
@@ -59,6 +59,16 @@ for(const [key,ids] of Object.entries({
   mx140:[73,86], mx144:[71,89], mx146:[43,90], mx148:[83,90]
 })){
   const file=id=>id===43?9:id===71?13:id===73?14:id<=86?15:16;
+  assert.deepEqual([...questions.find(q=>q.key===key).chapters],ids.map(id=>'m:ch1-'+file(id)+'.xhtml:id'+id),key);
+}
+for(const [key,ids] of Object.entries({
+  'old:m:phaethon':[93], 'old:m:helios':[96], 'old:m:europa':[98], 'old:m:cadmus':[103],
+  mx149:[89,92], mx150:[92,93], mx151:[93,94,96], mx152:[93,94,96],
+  mx153:[94,95,96], mx154:[92,95], mx155:[73,95], mx157:[70,98], mx158:[96,98],
+  mx159:[98,99,100], mx160:[99,100,101], mx161:[100,101], mx162:[101,102],
+  mx163:[102,103], mx164:[98,102,103]
+})){
+  const file=id=>id===70?13:id===73?14:id===89?16:id<=96?17:18;
   assert.deepEqual([...questions.find(q=>q.key===key).chapters],ids.map(id=>'m:ch1-'+file(id)+'.xhtml:id'+id),key);
 }
 const namesakes=questions.find(q=>q.key==='mx30');
