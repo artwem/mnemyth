@@ -6,9 +6,9 @@ vm.runInContext(['learning','pilot','origins'].map(f=>fs.readFileSync(f+'.js','u
 const {facts,questions}=ctx.result;
 assert.equal(ctx.sample.facts.length,50);
 assert.equal(ctx.sample.questions.length,80);
-assert.equal(facts.length,582);
-assert.equal(questions.length,817);
-for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan','phaethon','helios','europa','cadmus','harmonia','semele','zeus','pentheus','actaeon','asclepius','ixion','tantalus','thanatos','sisyphus']){
+assert.equal(facts.length,641);
+assert.equal(questions.length,893);
+for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan','phaethon','helios','europa','cadmus','harmonia','semele','zeus','pentheus','actaeon','asclepius','ixion','tantalus','thanatos','sisyphus','niobe','marsyas','arachne']){
   const key='old:m:'+id;
   assert.ok(facts.some(f=>f.key===key)&&questions.some(q=>q.key===key&&q.source===key));
 }
@@ -91,6 +91,15 @@ for(const [key,ids] of Object.entries({
   mx200:[124,125,126], mx201:[125,126], mx202:[70,127], mx204:[126,127,128], mx205:[120,128]
 })){
   const file=id=>id<=70?13:id<=116?19:id<=120?20:21;
+  assert.deepEqual([...questions.find(q=>q.key===key).chapters],ids.map(id=>'m:ch1-'+file(id)+'.xhtml:id'+id),key);
+}
+for(const [key,ids] of Object.entries({
+  'old:m:niobe':[130], 'old:m:marsyas':[131], 'old:m:arachne':[136],
+  mx207:[130,131], mx208:[131,132], mx209:[132,133], mx210:[132,133],
+  mx211:[129,133,137], mx212:[135,136], mx215:[98,136], mx217:[131,136,137],
+  mx219:[139,140], mx221:[120,141], mx222:[140,142]
+})){
+  const file=id=>id===98?18:id===120?20:id<=133?22:id<=137?23:24;
   assert.deepEqual([...questions.find(q=>q.key===key).chapters],ids.map(id=>'m:ch1-'+file(id)+'.xhtml:id'+id),key);
 }
 const namesakes=questions.find(q=>q.key==='mx30');
