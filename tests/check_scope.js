@@ -18,7 +18,7 @@ ${read('learning.js')}
 `, context);
 const entries=context.quizEntries();
 assert.equal(new Set(entries.map(q=>q.question)).size,entries.length);
-assert.equal(entries.length,196);
+assert.equal(entries.length,194);
 const original=JSON.stringify(DATA);
 for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;
