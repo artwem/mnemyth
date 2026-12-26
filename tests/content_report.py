@@ -11,7 +11,7 @@ bank = json.loads(subprocess.check_output(['node','tests/check_learning.js','--j
 questions = Counter(k for q in bank['questions'] for k in q['chapters'])
 facts = Counter(f['chapters'][0] for f in bank['facts'])
 verified = set()
-reviewed = {'m': 21}  # Number of consecutive TOC entries reviewed from the start
+reviewed = {'m': 25}  # Number of consecutive TOC entries reviewed from the start
 print(f"Проверено фактов — {len(bank['facts'])}, заданий — {len(bank['questions'])}. Многоглавные задания учтены в каждой главе.\n")
 print('| Книга | Раздел | Факты | Задания | Проверка ссылок |')
 print('|---|---|---:|---:|---|')

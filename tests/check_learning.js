@@ -6,12 +6,15 @@ vm.runInContext(['learning','pilot','origins'].map(f=>fs.readFileSync(f+'.js','u
 const {facts,questions}=ctx.result;
 assert.equal(ctx.sample.facts.length,50);
 assert.equal(ctx.sample.questions.length,80);
-assert.equal(facts.length,96);
-assert.equal(questions.length,153);
+assert.equal(facts.length,116);
+assert.equal(questions.length,182);
 for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires']){
   const key='old:m:'+id;
   assert.ok(facts.some(f=>f.key===key)&&questions.some(q=>q.key===key&&q.source===key));
 }
+const namesakes=questions.find(q=>q.key==='mx30');
+assert.deepEqual([...namesakes.chapters],['m:ch1-8.xhtml:id23','m:ch1-8.xhtml:id24']);
+assert.ok(['thaliaM','thaliaC'].every(id=>namesakes.people.includes(id)));
 for(const q of questions){
   assert.ok(facts.some(f=>f.key===q.source));
   for(const ref of q.refs||[q.ref])assert.ok(facts.some(f=>f.ref===ref));
