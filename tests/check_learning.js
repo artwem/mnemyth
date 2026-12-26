@@ -6,9 +6,9 @@ vm.runInContext(['learning','pilot','origins'].map(f=>fs.readFileSync(f+'.js','u
 const {facts,questions}=ctx.result;
 assert.equal(ctx.sample.facts.length,50);
 assert.equal(ctx.sample.questions.length,80);
-assert.equal(facts.length,460);
-assert.equal(questions.length,655);
-for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan','phaethon','helios','europa','cadmus']){
+assert.equal(facts.length,520);
+assert.equal(questions.length,735);
+for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan','phaethon','helios','europa','cadmus','harmonia','semele','zeus','pentheus','actaeon','asclepius']){
   const key='old:m:'+id;
   assert.ok(facts.some(f=>f.key===key)&&questions.some(q=>q.key===key&&q.source===key));
 }
@@ -71,6 +71,19 @@ for(const [key,ids] of Object.entries({
   const file=id=>id===70?13:id===73?14:id===89?16:id<=96?17:18;
   assert.deepEqual([...questions.find(q=>q.key===key).chapters],ids.map(id=>'m:ch1-'+file(id)+'.xhtml:id'+id),key);
 }
+for(const [key,ids] of Object.entries({
+  'old:m:harmonia':[104], 'old:m:semele':[109], 'old:m:zeus':[109],
+  'old:m:pentheus':[110], 'old:m:actaeon':[113], 'old:m:asclepius':[116],
+  mx166:[99,104,105], mx168:[102,105], mx169:[103,104,105], mx170:[107,108],
+  mx171:[93,109], mx172:[108,110], mx173:[109,110], mx174:[89,110],
+  mx175:[110,111], mx176:[56,111], mx177:[107,108,113], mx181:[109,110,116],
+  mx182:[113,116], mx185:[21,116]
+})){
+  const file=id=>id===21?8:id===56?10:id===89?16:id===93?17:id<=105?18:19;
+  assert.deepEqual([...questions.find(q=>q.key===key).chapters],ids.map(id=>'m:ch1-'+file(id)+'.xhtml:id'+id),key);
+}
+assert.equal(facts.find(f=>f.key==='old:m:pentheus').ref.p,91);
+assert.ok(data.people.find(p=>p.id==='erysichthon').refs.some(r=>r.rid==='m-id114-108'));
 const namesakes=questions.find(q=>q.key==='mx30');
 assert.deepEqual([...namesakes.chapters],['m:ch1-8.xhtml:id23','m:ch1-8.xhtml:id24']);
 assert.ok(['thaliaM','thaliaC'].every(id=>namesakes.people.includes(id)));
