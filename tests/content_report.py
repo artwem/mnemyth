@@ -11,6 +11,8 @@ bank = json.loads(subprocess.check_output(['node','tests/check_learning.js','--j
 questions = Counter(k for q in bank['questions'] for k in q['chapters'])
 facts = Counter(f['chapters'][0] for f in bank['facts'])
 verified = set()
+reviewed = {'m': 11}  # Number of consecutive TOC entries reviewed from the start
+print(f"Проверено {len(bank['facts'])} фактов и {len(bank['questions'])} заданий. Многоглавные задания учтены в каждой главе.\n")
 print('| Книга | Раздел | Факты | Задания | Проверка ссылок |')
 print('|---|---|---:|---:|---|')
 for book,prefix in [('m','Mif'),('h','Gieroi'),('t','Troia'),('k','Kun')]:
@@ -18,10 +20,11 @@ for book,prefix in [('m','Mif'),('h','Gieroi'),('t','Troia'),('k','Kun')]:
         toc = ET.fromstring(z.read('OPS/toc.ncx'))
         points = [(n.find('{*}content').get('src'), n.find('{*}navLabel/{*}text').text)
                   for n in toc.findall('.//{*}navPoint')]
-        for address,title in points:
+        for ordinal,(address,title) in enumerate(points,1):
             file,_,anchor = address.partition('#')
             key = ':'.join([book,file,anchor])
-            if facts[key]:
+            checked = ordinal <= reviewed.get(book,0)
+            if facts[key] or checked:
                 doc = ET.fromstring(z.read('OPS/'+file))
                 anchors = {a.partition('#')[2] for a,_ in points if a.startswith(file+'#')}
                 section = ''
@@ -31,11 +34,13 @@ for book,prefix in [('m','Mif'),('h','Gieroi'),('t','Troia'),('k','Kun')]:
                         section = node.get('id')
                     if node.tag.endswith('}p') and 'p1' in node.get('class','').split():
                         paragraphs[len(paragraphs)+1] = (section,''.join(node.itertext()).strip())
+                if checked and not facts[key]:
+                    assert not any(sec==anchor and text for sec,text in paragraphs.values()),key
                 for item in bank['facts']:
                     if key not in item['chapters']:
                         continue
                     section,text = paragraphs[item['ref']['p']]
                     assert section==anchor and text,item['key']
                     verified.add(item['key'])
-            print('|',book,'|',' '.join(title.split()),'|',facts[key],'|',questions[key],'|','✓' if facts[key] else '—','|')
+            print('|',book,'|',' '.join(title.split()),'|',facts[key],'|',questions[key],'|','✓' if facts[key] else 'Заголовок' if checked else '—','|')
 assert len(verified)==len(bank['facts'])

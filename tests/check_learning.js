@@ -2,10 +2,21 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const data=JSON.parse(html.match(/<script id="data"[^>]*>(.*?)<\/script>/s)[1]);
 const ctx=vm.createContext({B:{m:'Мифы',h:'Герои',k:'Кун',t:'Троя'}});
-vm.runInContext(['learning','pilot'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=pilot;',ctx);
+vm.runInContext(['learning','pilot','origins'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=catalog;this.sample=pilot;',ctx);
 const {facts,questions}=ctx.result;
-assert.equal(facts.length,50);
-assert.equal(questions.length,80);
+assert.equal(ctx.sample.facts.length,50);
+assert.equal(ctx.sample.questions.length,80);
+assert.equal(facts.length,69);
+assert.equal(questions.length,110);
+for(const id of ['chaos','uranus','gaia','aphrodite']){
+  const key='old:m:'+id;
+  assert.ok(facts.some(f=>f.key===key)&&questions.some(q=>q.key===key&&q.source===key));
+}
+for(const q of questions){
+  assert.ok(facts.some(f=>f.key===q.source));
+  for(const ref of q.refs||[q.ref])assert.ok(facts.some(f=>f.ref===ref));
+  for(const k of q.chapters)assert.ok(!ctx.availableStory(q,'',q.chapters.filter(c=>c!==k),true));
+}
 for(const [list,field] of [[facts,'fact'],[questions,'question']]){
   assert.equal(new Set(list.map(q=>q.key)).size,list.length);
   assert.equal(new Set(list.map(q=>q[field])).size,list.length);
@@ -36,4 +47,4 @@ assert.equal(ctx.learningStatus(ctx.recordReview(r,false,false)),'Повтори
 assert.equal(ctx.recordReview(null,true,true).stage,0);
 assert.throws(()=>ctx.backupChanges({version:2}));
 if(process.argv.includes('--json'))console.log(JSON.stringify(ctx.result));
-else console.log('50 facts, 80 questions, filters and intervals OK');
+else console.log(facts.length,'facts,',questions.length,'questions, filters and intervals OK');

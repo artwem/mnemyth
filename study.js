@@ -23,8 +23,8 @@ function createStudy({el,button,load,save,openRef}){
     scope=bookScope;round=null;filters={};topic=level='';focus=null;stats=false;mode='Все';readerOrigin=null;
     $('studyReturn')?.remove();
     const old=legacyBank();
-    bank=[...pilot.questions,...old].filter(q=>!scope||!q.book||scope===q.book);
-    facts=[...pilot.facts,...old.filter(q=>q.category==='story').map(q=>({...q,title:q.title||D[q.id].name}))].filter(x=>!scope||x.book===scope);
+    bank=[...catalog.questions,...old].filter(q=>!scope||!q.book||scope===q.book);
+    facts=[...catalog.facts,...old.filter(q=>q.category==='story').map(q=>({...q,title:q.title||D[q.id].name}))].filter(x=>!scope||x.book===scope);
     facts.sort((a,b)=>Number(state.seen.includes(a.key))-Number(state.seen.includes(b.key)));
   }
   function safety(){
@@ -102,11 +102,13 @@ function createStudy({el,button,load,save,openRef}){
     feed.replaceChildren(row(heading('Факты'),safety()),row(search,select),row(
       button('Все',()=>openFacts()),button('Новые',()=>openFacts({fresh:true})),button('Избранные',()=>openFacts({star:true})),
       button('Случайный',()=>openFacts({random:true})),button('Коллекции',()=>openFacts({collections:true}))),out);
-    const collections={'Хитрости':'Как перехитрить судьбу','Вмешательство богов':'Когда вмешиваются боги','Чудесные вещи':'Вещи с секретом','Цена решения':'Цена одного решения','Знаки и обычаи':'От жребия до знамения','Семейные тайны':'О чём молчат близкие'};
+    const collections={'Устройство мира':'Как устроен Космос','Хитрости':'Как перехитрить судьбу','Вмешательство богов':'Когда вмешиваются боги','Чудесные вещи':'Вещи с секретом','Цена решения':'Цена одного решения','Знаки и обычаи':'От жребия до знамения','Семейные тайны':'О чём молчат близкие'};
     function draw(){
       observer?.disconnect();out.replaceChildren();
-      let list=facts.filter(visible).filter(x=>subset(x,filters.focus)&&(!filters.topic||x.topic===filters.topic)&&(!filters.star||state.stars.includes(x.key))&&(!filters.fresh||!state.seen.includes(x.key))&&(!filters.single||x.key===filters.single)&&norm([x.title,x.fact,...x.people.map(i=>D[i]?.name)].join(' ')).includes(norm(search.value)));
+      let list=facts.filter(visible).filter(x=>(!filters.pilotOnly||pilot.facts.includes(x))&&subset(x,filters.focus)&&(!filters.topic||x.topic===filters.topic)&&(!filters.star||state.stars.includes(x.key))&&(!filters.fresh||!state.seen.includes(x.key))&&(!filters.single||x.key===filters.single)&&norm([x.title,x.fact,...x.people.map(i=>D[i]?.name)].join(' ')).includes(norm(search.value)));
       if(filters.collections){
+        const nPilot=list.filter(x=>pilot.facts.includes(x)).length;
+        if(nPilot)out.append(button('Одиссей и Тесей · '+nPilot,()=>openFacts({pilotOnly:true})));
         for(const [value,title] of Object.entries(collections)){
           const n=list.filter(x=>x.topic===value).length;
           if(n)out.append(button(title+' · '+n,()=>openFacts({topic:value})));
@@ -236,7 +238,7 @@ function createStudy({el,button,load,save,openRef}){
       }
       return;
     }
-    const modes={'Все':()=>true,'Одиссей и Тесей':q=>!!q.source,'Только новые':q=>!state.reviews[q.key],'Ошибки':q=>state.reviews[q.key]?.failed,'Пора повторить':due,'Марафон':()=>true};
+    const modes={'Все':()=>true,'Одиссей и Тесей':q=>pilot.questions.includes(q),'Только новые':q=>!state.reviews[q.key],'Ошибки':q=>state.reviews[q.key]?.failed,'Пора повторить':due,'Марафон':()=>true};
     const list=all.filter(q=>modes[mode](q)&&subset(q,focus)&&(!level||q.level===+level)&&(!topic||topic===q.topic));
     if(waiting.length)study.append(button('Пора повторить · '+waiting.length,()=>start(waiting)));
     if(focus)study.append(button(focus.label+' ×',()=>{focus=null;render()}));
@@ -276,7 +278,7 @@ function createStudy({el,button,load,save,openRef}){
     if(!book.exact||index<0)return;
     const keys=book.toc.map(c=>chapterKey(book.key,c.file,c.anchor));
     const key=keys[index],chapter=book.toc[index];
-    const qs=pilot.questions.filter(q=>has(q,key)&&q.book===book.key);
+    const qs=catalog.questions.filter(q=>has(q,key)&&q.book===book.key);
     const tools=el('details');tools.id='learnTools';sel.parentElement.after(tools);
     const end=el('div',null,'learn-row');
     const next=book.toc[index+1];
@@ -287,7 +289,7 @@ function createStudy({el,button,load,save,openRef}){
     }
     function update(){
       for(const [i,k] of keys.entries()){
-        const questions=pilot.questions.filter(q=>has(q,k)&&q.book===book.key);
+        const questions=catalog.questions.filter(q=>has(q,k)&&q.book===book.key);
         sel.options[i].textContent=(state.done.includes(k)?'✓ ':'')+'— '.repeat(book.toc[i].depth)+book.toc[i].name+(questions.length?' · '+count(questions):'');
       }
       const done=state.done.includes(key);

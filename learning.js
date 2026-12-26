@@ -53,7 +53,7 @@ function makePilot(chapters,rows,extra){
     const ref={b:book,f,anchor,p:+p,path:[c],c};
     const item={key:id,book,ref,chapters:[chapterKey(book,f,anchor)],people,title,fact,episode:chapter+group,topic:topics[group]};
     facts.push(item);
-    questions.push({...item,key:'q-'+id,source:id,question,choices,why:fact,level:+level});
+    questions.push({...item,key:id.startsWith('old:')?id:'q-'+id,source:id,question,choices,why:fact,level:+level});
   }
   for(const row of extra.trim().split('\n')){
     const [meta,question,...parts]=row.split('|');

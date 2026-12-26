@@ -17,8 +17,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await click('.learn-answer');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),375);
  await click('.primary-nav [data-tab=library]');
- await p.locator('#importEPUB').setInputFiles(['K','G'].map(k=>'books/'+fs.readdirSync('books').find(x=>x.startsWith(k))));
- await p.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===3,null,{timeout:15000});
+ await p.locator('#importEPUB').setInputFiles(['K','G','M'].map(k=>'books/'+fs.readdirSync('books').find(x=>x.startsWith(k))));
+ await p.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===4,null,{timeout:15000});
  await click('.primary-nav [data-tab=facts]');
  await click('.learn-card button:has-text("Книга")');
  await p.locator('#learnTools').waitFor({state:'attached'});
@@ -60,6 +60,21 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await click('.primary-nav [data-tab=facts]');
  }
  await click('.primary-nav [data-tab=study]');
+ await click('.primary-nav [data-tab=facts]');
+ await click('#v-facts button:has-text("Коллекции")');
+ await click('#v-facts button:has-text("Одиссей и Тесей · 50")');
+ assert.match(await p.locator('#v-facts').innerText(),/Историй · 50/);
+ await p.selectOption('#book','m');
+ await p.locator('#v-facts input').fill('Пена у Китиры');
+ await click('[data-fact="old:m:aphrodite"] button:has-text("Книга")');
+ await click('#learnTools summary');
+ await click('#learnTools button');
+ await click('#studyReturn');
+ await click('#v-facts button:has-text("Без спойлеров")');
+ await click('.primary-nav [data-tab=study]');
+ assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 2\b/);
+ await click('#v-study button:has-text("Без спойлеров")');
+ await p.selectOption('#book','');
  await click('#v-study button:has-text("Подборка")');
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 80/);
  await p.selectOption('#v-study select[aria-label="Тематика"]','Связи между мифами');

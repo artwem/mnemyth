@@ -18,7 +18,7 @@ ${read('learning.js')}
 `, context);
 const entries=context.quizEntries();
 assert.equal(new Set(entries.map(q=>q.question)).size,entries.length);
-assert.equal(entries.length,205);
+assert.equal(entries.length,201);
 const original=JSON.stringify(DATA);
 for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;
@@ -66,6 +66,7 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   }
   const pool=context.quizPool(entries);
   const legacy=context.legacyBank();
+  for(const id of ['chaos','uranus','gaia','aphrodite'])assert.ok(!legacy.some(q=>q.key==='old:m:'+id));
   assert.equal(new Set(legacy.map(q=>q.key)).size,pool.length);
   for(const q of legacy)assert.equal(new Set(q.choices).size,4,q.key);
   for(const item of entries.filter(x=>x.book===book)){
