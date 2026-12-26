@@ -6,8 +6,8 @@ vm.runInContext(['learning','pilot','origins'].map(f=>fs.readFileSync(f+'.js','u
 const {facts,questions}=ctx.result;
 assert.equal(ctx.sample.facts.length,50);
 assert.equal(ctx.sample.questions.length,80);
-assert.equal(facts.length,153);
-assert.equal(questions.length,236);
+assert.equal(facts.length,162);
+assert.equal(questions.length,249);
 for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon']){
   const key='old:m:'+id;
   assert.ok(facts.some(f=>f.key===key)&&questions.some(q=>q.key===key&&q.source===key));
@@ -18,6 +18,9 @@ assert.deepEqual([...questions.find(q=>q.key==='mx47').chapters],['m:ch1-8.xhtml
 assert.deepEqual([...questions.find(q=>q.key==='mx48').chapters],['m:ch1-9.xhtml:id30','m:ch1-9.xhtml:id31']);
 assert.deepEqual([...questions.find(q=>q.key==='mx49').chapters],['m:ch1-9.xhtml:id31','m:ch1-9.xhtml:id32']);
 assert.deepEqual([...questions.find(q=>q.key==='mx51').chapters],['m:ch1-9.xhtml:id33','m:ch1-5.xhtml:id13','m:ch1-6.xhtml:id19']);
+assert.deepEqual([...questions.find(q=>q.key==='mx55').chapters],['m:ch1-9.xhtml:id34','m:ch1-9.xhtml:id35','m:ch1-9.xhtml:id36']);
+assert.deepEqual([...questions.find(q=>q.key==='mx56').chapters],['m:ch1-9.xhtml:id33','m:ch1-9.xhtml:id35']);
+assert.deepEqual([...questions.find(q=>q.key==='mx57').chapters],['m:ch1-9.xhtml:id34','m:ch1-9.xhtml:id36']);
 const namesakes=questions.find(q=>q.key==='mx30');
 assert.deepEqual([...namesakes.chapters],['m:ch1-8.xhtml:id23','m:ch1-8.xhtml:id24']);
 assert.ok(['thaliaM','thaliaC'].every(id=>namesakes.people.includes(id)));
