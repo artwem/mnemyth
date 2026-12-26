@@ -74,6 +74,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await click('.primary-nav [data-tab=study]');
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 2\b/);
  await click('#v-study button:has-text("Без спойлеров")');
+ await click('.primary-nav [data-tab=facts]');
+ await p.locator('#v-facts input').fill('Серп, который нельзя');
+ await click('[data-fact="m19d"] button:has-text("Книга")');
+ await p.getByText('Перерождение пяти',{exact:true}).filter({visible:true}).first().waitFor();
+ await click('#studyReturn');
+ await click('.primary-nav [data-tab=study]');
  await p.selectOption('#book','');
  await click('#v-study button:has-text("Подборка")');
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 80/);

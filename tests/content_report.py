@@ -11,8 +11,8 @@ bank = json.loads(subprocess.check_output(['node','tests/check_learning.js','--j
 questions = Counter(k for q in bank['questions'] for k in q['chapters'])
 facts = Counter(f['chapters'][0] for f in bank['facts'])
 verified = set()
-reviewed = {'m': 11}  # Number of consecutive TOC entries reviewed from the start
-print(f"Проверено {len(bank['facts'])} фактов и {len(bank['questions'])} заданий. Многоглавные задания учтены в каждой главе.\n")
+reviewed = {'m': 19}  # Number of consecutive TOC entries reviewed from the start
+print(f"Проверено фактов — {len(bank['facts'])}, заданий — {len(bank['questions'])}. Многоглавные задания учтены в каждой главе.\n")
 print('| Книга | Раздел | Факты | Задания | Проверка ссылок |')
 print('|---|---|---:|---:|---|')
 for book,prefix in [('m','Mif'),('h','Gieroi'),('t','Troia'),('k','Kun')]:
@@ -41,6 +41,8 @@ for book,prefix in [('m','Mif'),('h','Gieroi'),('t','Troia'),('k','Kun')]:
                         continue
                     section,text = paragraphs[item['ref']['p']]
                     assert section==anchor and text,item['key']
+                    if checked:
+                        assert item['ref']['c'] == ' '.join(title.split()),item['key']
                     verified.add(item['key'])
             print('|',book,'|',' '.join(title.split()),'|',facts[key],'|',questions[key],'|','✓' if facts[key] else 'Заголовок' if checked else '—','|')
 assert len(verified)==len(bank['facts'])
