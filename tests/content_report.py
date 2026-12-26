@@ -1,0 +1,41 @@
+"""Check chapter boundaries and print the coverage register for local EPUBs."""
+from collections import Counter
+import json
+from pathlib import Path
+import subprocess
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+root = Path(__file__).resolve().parents[1]
+bank = json.loads(subprocess.check_output(['node','tests/check_learning.js','--json'],cwd=root))
+questions = Counter(k for q in bank['questions'] for k in q['chapters'])
+facts = Counter(f['chapters'][0] for f in bank['facts'])
+verified = set()
+print('| Книга | Раздел | Факты | Задания | Проверка ссылок |')
+print('|---|---|---:|---:|---|')
+for book,prefix in [('m','Mif'),('h','Gieroi'),('t','Troia'),('k','Kun')]:
+    with ZipFile(next((root/'books').glob(prefix+'*.epub'))) as z:
+        toc = ET.fromstring(z.read('OPS/toc.ncx'))
+        points = [(n.find('{*}content').get('src'), n.find('{*}navLabel/{*}text').text)
+                  for n in toc.findall('.//{*}navPoint')]
+        for address,title in points:
+            file,_,anchor = address.partition('#')
+            key = ':'.join([book,file,anchor])
+            if facts[key]:
+                doc = ET.fromstring(z.read('OPS/'+file))
+                anchors = {a.partition('#')[2] for a,_ in points if a.startswith(file+'#')}
+                section = ''
+                paragraphs = {}
+                for node in doc.iter():
+                    if node.get('id') in anchors:
+                        section = node.get('id')
+                    if node.tag.endswith('}p') and 'p1' in node.get('class','').split():
+                        paragraphs[len(paragraphs)+1] = (section,''.join(node.itertext()).strip())
+                for item in bank['facts']:
+                    if key not in item['chapters']:
+                        continue
+                    section,text = paragraphs[item['ref']['p']]
+                    assert section==anchor and text,item['key']
+                    verified.add(item['key'])
+            print('|',book,'|',' '.join(title.split()),'|',facts[key],'|',questions[key],'|','✓' if facts[key] else '—','|')
+assert len(verified)==len(bank['facts'])

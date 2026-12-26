@@ -176,3 +176,68 @@ pylades|Кто вместе с Орестом оказался в плену у 
 eriphyle|Кому Полиник подарил ожерелье Гармонии за помощь в сборе войска против Фив?|Эрифила согласилась склонить мужа к походу. Амфиарай заранее знал, что не вернётся.
 alcmaeon|Кого оракул увидел победителем, входящим во врата Фив во время похода эпигонов?|Алкмеон был сыном прорицателя Амфиарая. Он отправился к Фивам вместе с сыновьями других участников первого похода. Им удалось взять город, у которого погибли их отцы.`
 };
+
+// Comparable figures from each book. The first matching set supplies distractors.
+const storyPeers={
+ m:`athena artemis aphrodite hera demeter persephone
+prometheus epimetheus atlas cronus
+pandora pyrrha psyche europa semele io
+sisyphus tantalus ixion midas pentheus
+echo arachne niobe hero
+narcissus hyacinthus actaeon leander
+hermes apollo ares hephaestus zeus
+phaethon deucalion cadmus pygmalion
+chaos uranus gaia cronus
+rhea gaia metis leto maia
+cyclopes hecatoncheires cronus atlas
+hades poseidon zeus apollo
+eros2 thanatos helios hermes
+harmonia semele psyche europa
+argusPan marsyas tiresias asclepius
+selene artemis leto aphrodite`,
+ h:`ariadne phaedra medea atalanta
+daedalus chiron orpheus iolaus
+icarus hylas iphicles phrixus
+heracles perseus bellerophon theseus jason
+pegasus ceryn cerberus orthrus
+oedipus hippomenes meleager perseus
+danae alcmene jocasta deianira
+acrisius polydectes eurystheus pelias aegeus
+dictys phineusEgypt phineus oeneus
+graeae harpies stymphalian hydra
+andromeda helle atalanta ariadne
+cassiopeia hippolyta omphale althaea
+nemean hydra chimera cerberus
+augeas aeetes oeneus laius
+geryon antaeus nessus minotaur talos
+stheneboea pasiphae phaedra jocasta
+procrustes sciron sinis antaeus`,
+ t:`hephaestus apollo peleus scamander
+paris hector helenus aeneas
+cassandra andromache helen creusaT
+achilles ajax diomedes patroclus
+odysseus palamedes menelaus agamemnon
+penelope clytemnestra deidamia helen
+dardanus ilus laomedon priam
+ganymede paris astyanax ascanius
+hesione thetis oenone hecuba
+telamon peleus tyndareus lycomedes
+eris aphrodite thetis oenone
+agelaus phoenixA chryses laocoon
+telemachus astyanax ascanius neoptolemus
+calchas helenus laocoon chryses
+iphigenia briseis chryseis deidamia
+philoctetes telephus protesilaus teucer
+pandarus glaucusT sarpedonT euphorbus
+dolon rhesus memnon hector
+penthesilea cassandra andromache hesione
+antiochus neoptolemus patroclus ajax
+epeius sinon anticlus odysseus`,
+ k:`syrinx procris philomela eriphyle
+cyparissus pylades alcmaeon antinous
+oeagrus aeetes aeolusWind demodocus
+penthesilea nausicaa calypso eurycleia
+polyphemus aeolusWind aeetes eurylochus
+eumaeus eurylochus antinous demodocus
+argosDog eumaeus eurycleia antinous`
+};

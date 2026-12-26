@@ -1,0 +1,318 @@
+'use strict';
+function createStudy({el,button,load,save,openRef}){
+  const state=load('learning',{done:[],stars:[],seen:[],reviews:{},safe:false});
+  const persist=()=>save('learning',state);
+  const study=$('v-study'),feed=$('v-facts');
+  let scope=null,bank=[],facts=[],filters={},round=null,stats=false,mode='Все',limit=5,level='',topic='',focus=null,readerOrigin=null;
+  const visible=x=>availableStory(x,bookScope,state.done,state.safe);
+  const has=(q,k)=>q.chapters?.includes(k);
+  const mastered=q=>state.reviews[q.key]?.stage>=5;
+  const count=qs=>qs.filter(mastered).length+' из '+qs.length;
+  const levels=['Все уровни','Лёгкий','Средний','Сложный','Эксперт'];
+  const heading=t=>el('h2',t);
+  const note=t=>el('p',t,'muted');
+  const row=(...children)=>{const box=el('div',null,'learn-row');box.append(...children);return box};
+  const action=(t,f)=>button(t,f,'control primary');
+  function choose(label,items,value,fn){
+    const select=el('select');select.setAttribute('aria-label',label);
+    for(const [key,name] of items)select.add(new Option(name,key,false,String(key)===String(value)));
+    select.onchange=()=>fn(select.value);return select;
+  }
+  function refresh(){
+    if(scope===bookScope)return;
+    scope=bookScope;round=null;filters={};topic=level='';focus=null;stats=false;mode='Все';readerOrigin=null;
+    $('studyReturn')?.remove();
+    const old=legacyBank();
+    bank=[...pilot.questions,...old].filter(q=>!scope||!q.book||scope===q.book);
+    facts=[...pilot.facts,...old.filter(q=>q.category==='story').map(q=>({...q,title:q.title||D[q.id].name}))].filter(x=>!scope||x.book===scope);
+    facts.sort((a,b)=>Number(state.seen.includes(a.key))-Number(state.seen.includes(b.key)));
+  }
+  function safety(){
+    const b=button('Без спойлеров · '+(state.safe?'вкл':'выкл'),()=>{
+      state.safe=!state.safe;persist();filters={};round=null;focus=null;topic='';show(tab);
+    });b.setAttribute('aria-pressed',state.safe);return b;
+  }
+  function links(x){
+    const out=row();
+    for(const id of x.people)if(D[id])out.append(button(D[id].name,()=>go(id)));
+    const refs=x.refs||[x.ref].filter(Boolean);
+    for(const ref of refs.filter((r,i)=>refs.findIndex(v=>v.b===r.b&&v.anchor===r.anchor)===i))out.append(button('Книга · '+ref.c+' ↗',()=>{
+      const origin=tab,y=scrollY;
+      openRef(ref);
+      $('studyReturn')?.remove();
+      const back=button('← '+(origin==='study'?'К вопросу':'К фактам'),()=>{
+        back.remove();switchSection(origin);scrollTo(0,y);
+      });back.id='studyReturn';$('v-library').prepend(back);
+    }));
+    return out;
+  }
+  function rememberReader(){
+    if(tab==='library'&&!$('reader').hidden)readerOrigin={y:scrollY};
+  }
+  function returnToReader(box){
+    if(!readerOrigin)return;
+    box.prepend(button('← К тексту',()=>{
+      const {y}=readerOrigin;readerOrigin=null;
+      show('library');$('reader').hidden=false;scrollTo(0,y);saveScreen();
+    }));
+  }
+  function startSubset(key,value,label){
+    rememberReader();
+    focus={key,value,label};round=null;stats=false;mode='Все';topic=level='';switchSection('study');
+  }
+  function subset(q,f){
+    if(!f)return true;
+    if(f.key==='person')return q.people.includes(f.value);
+    if(f.key==='chapter')return has(q,f.value);
+    return q[f.key]===f.value;
+  }
+  function openFacts(f={}){
+    rememberReader();
+    filters=f;switchSection('facts');
+  }
+  function card(x){
+    const article=el('article',null,'mnem-panel learn-card');
+    const star=button('',()=>{
+      state.stars=state.stars.includes(x.key)?state.stars.filter(k=>k!==x.key):[...state.stars,x.key];
+      persist();update();
+    });
+    function update(){
+      star.textContent=state.stars.includes(x.key)?'★':'☆';star.setAttribute('aria-label','В избранное · '+x.title);
+      star.setAttribute('aria-pressed',state.stars.includes(x.key));
+    }
+    update();
+    article.append(row(el('small',B[x.book]+' · '+x.topic),star),heading(x.title));
+    if(x.fact.split(/\s+/).length>120){
+      const more=el('details');more.append(el('summary','Читать разбор'),el('p',x.fact));article.append(more);
+    }else article.append(el('p',x.fact));
+    article.append(links(x));
+    const related=facts.filter(y=>y!==x&&visible(y)&&y.ref&&x.ref&&(y.episode===x.episode||y.people.some(id=>x.people.includes(id)))).sort((a,b)=>Number(b.episode===x.episode)-Number(a.episode===x.episode)).slice(0,3);
+    if(related.length){
+      const more=el('details');more.append(el('summary','Связанные истории'));
+      for(const y of related)more.append(button(y.title,()=>openFacts({single:y.key,back:filters})));
+      article.append(more);
+    }
+    article.dataset.fact=x.key;return article;
+  }
+  let observer;
+  function showFeed(){
+    refresh();observer?.disconnect();
+    const search=el('input');search.type='search';search.placeholder='Поиск по фактам';search.value=filters.search||'';
+    const out=el('div'),select=choose('Темы',[['','Все темы'],...[...new Set(facts.filter(visible).map(x=>x.topic))].map(t=>[t,t])],filters.topic||'',v=>{filters={topic:v};showFeed()});
+    feed.replaceChildren(row(heading('Факты'),safety()),row(search,select),row(
+      button('Все',()=>openFacts()),button('Новые',()=>openFacts({fresh:true})),button('Избранные',()=>openFacts({star:true})),
+      button('Случайный',()=>openFacts({random:true})),button('Коллекции',()=>openFacts({collections:true}))),out);
+    const collections={'Хитрости':'Как перехитрить судьбу','Вмешательство богов':'Когда вмешиваются боги','Чудесные вещи':'Вещи с секретом','Цена решения':'Цена одного решения','Знаки и обычаи':'От жребия до знамения','Семейные тайны':'О чём молчат близкие'};
+    function draw(){
+      observer?.disconnect();out.replaceChildren();
+      let list=facts.filter(visible).filter(x=>subset(x,filters.focus)&&(!filters.topic||x.topic===filters.topic)&&(!filters.star||state.stars.includes(x.key))&&(!filters.fresh||!state.seen.includes(x.key))&&(!filters.single||x.key===filters.single)&&norm([x.title,x.fact,...x.people.map(i=>D[i]?.name)].join(' ')).includes(norm(search.value)));
+      if(filters.collections){
+        for(const [value,title] of Object.entries(collections)){
+          const n=list.filter(x=>x.topic===value).length;
+          if(n)out.append(button(title+' · '+n,()=>openFacts({topic:value})));
+        }
+        if(!out.children.length)out.append(note('Для выбранных глав пока нет коллекций.'));
+        return;
+      }
+      if(filters.back)out.append(button('← Вернуться',()=>openFacts(filters.back)));
+      out.append(note((filters.focus?.label||collections[filters.topic]||'Историй')+' · '+list.length));
+      if(!list.length){out.append(note(state.safe?'Отметь прочитанные главы в читалке или измени фильтры.':'Попробуй другую тему или книгу.'));return}
+      if(filters.random){
+        const next=()=>{filters.current=mix(list.filter(x=>!state.seen.includes(x.key)))[0]?.key||mix(list.filter(x=>x.key!==filters.current))[0]?.key||list[0].key;draw()};
+        const x=list.find(x=>x.key===filters.current)||mix(list.filter(x=>!state.seen.includes(x.key)))[0]||mix(list)[0];
+        filters.current=x.key;list=[x];out.append(action('Ещё факт →',next));
+        let start;
+        out.ontouchstart=e=>start=e.touches[0].clientX;
+        out.ontouchend=e=>{if(Math.abs(e.changedTouches[0].clientX-start)>70)next()};
+      }
+      observer=new IntersectionObserver(events=>{
+        for(const event of events)if(event.isIntersecting){
+          const key=event.target.dataset.fact;
+          if(!state.seen.includes(key)){state.seen.push(key);persist()}
+          observer.unobserve(event.target);
+        }
+      },{threshold:.35});
+      let i=0;
+      function page(){
+        const end=Math.min(i===0?(filters.shown||12):i+12,list.length);
+        for(;i<end;i++){const node=card(list[i]);out.append(node);observer.observe(node)}
+        if(i<list.length){const more=button('Показать ещё',()=>{more.remove();filters.shown=i+12;page()});out.append(more)}
+        else if(filters.topic)out.append(action('Проверить себя',()=>startSubset('topic',filters.topic,filters.topic)));
+      }
+      page();
+    }
+    returnToReader(feed);
+    if(filters.question)feed.prepend(button('← К вопросу',()=>switchSection('study')));
+    search.oninput=()=>{filters.search=search.value;draw()};draw();
+  }
+  function start(list,max=limit,marathon=false){
+    if(!list.length)return;
+    const attempts=q=>state.reviews[q.key]?.history.length||0;
+    const ordered=mode==='Все'?mix(list).sort((a,b)=>attempts(a)-attempts(b)):mix(list);
+    const queue=arrange(ordered.slice(0,max));
+    round={queue,marathon,score:0,n:0,wrong:[],retry:new Set()};
+    advance();
+  }
+  function advance(){
+    const q=round.queue.shift();
+    Object.assign(round,{q,order:q?mix(q.choices):[],picked:[],hint:0,result:null});
+    render();scrollTo(0,0);
+  }
+  function answer(ok){
+    const r=round,q=r.q;
+    if(r.result!==null)return;
+    r.result=ok;r.n++;if(ok)r.score++;
+    state.reviews[q.key]=recordReview(state.reviews[q.key],ok,r.hint>0);persist();
+    if(!ok){
+      r.wrong.push(q);
+      if(r.marathon)r.queue=[];
+      else if(!r.retry.has(q.key)&&r.queue.length>=2){
+        r.retry.add(q.key);r.queue.splice(2,0,q);
+      }
+    }
+    render();
+  }
+  function play(){
+    const r=round,q=r.q,exit=button('Завершить',()=>{round=null;render()});
+    if(!q){
+      study.append(heading('Верно · '+r.score+' из '+r.n),exit);
+      if(r.wrong.length)study.append(action('Разобрать ошибки',()=>start([...new Set(r.wrong)],Infinity)));
+      return;
+    }
+    const multi=['match','order'].includes(q.kind),done=r.result!==null;
+    study.append(row(note((B[q.book]||q.topic)+' · '+levels[q.level]+' · '+(r.n+Number(!done))+' / '+(r.n+Number(!done)+r.queue.length)),exit),heading(q.question));
+    if(q.hints){
+      study.append(note(q.hints[0]));
+      if(r.hint||done)study.append(note(q.hints[1]));
+      else study.append(button('Ещё подсказка',()=>{r.hint++;render()}));
+    }
+    if(multi){
+      study.append(note(q.labels?'Подбери пары по порядку':'Выбери события от первого к последнему'));
+      r.picked.forEach((v,i)=>study.append(el('p',(q.labels?.[i]||i+1)+' · '+v)));
+      if(q.labels&&!done&&q.labels[r.picked.length])study.append(heading(q.labels[r.picked.length]));
+    }
+    for(const v of r.order){
+      if(multi&&r.picked.includes(v))continue;
+      const b=button((done?(q.choices[0]===v?'✓ ':r.picked.includes(v)?'✗ ':''):'')+v,()=>{
+        r.picked.push(v);if(multi)render();else answer(v===q.choices[0]);
+      },'control learn-answer');
+      b.disabled=done;study.append(b);
+    }
+    if(multi&&!done){
+      if(r.picked.length)study.append(button('Отменить шаг',()=>{r.picked.pop();render()}));
+      if(r.picked.length===q.choices.length)study.append(action('Проверить',()=>answer(r.picked.every((v,i)=>q.choices[i]===v))));
+    }
+    if(done){
+      study.append(heading(r.result?'Верно':'Стоит повторить'));
+      if(multi&&!r.result)q.choices.forEach((v,i)=>study.append(el('p',(q.labels?.[i]||i+1)+' · '+v)));
+      study.append(el('p',q.why),links(q));
+      if(q.source)study.append(button('Связанный факт',()=>openFacts({single:q.source,question:true})));
+      study.append(action(r.queue.length?'Дальше →':'Итоги',advance));
+    }
+  }
+  function render(){
+    refresh();study.replaceChildren();
+    if(round){play();returnToReader(study);return}
+    const all=bank.filter(visible),due=q=>state.reviews[q.key]?.due<=Date.now();
+    const waiting=all.filter(due);
+    study.append(row(heading(stats?'Мои знания':'Викторина'),safety(),button(stats?'Назад':'Статистика',()=>{stats=!stats;render()})));
+    returnToReader(study);
+    if(stats){
+      for(const field of ['book','topic','status']){
+        study.append(el('h3',({book:'Книги',topic:'Темы',status:'Состояние'})[field]));
+        const groups=new Map();
+        for(const q of all){
+          const key=field==='status'?learningStatus(state.reviews[q.key]):field==='book'?B[q.book]||(q.book==='all'?'Несколько книг':'Справочник'):q.topic;
+          if(!groups.has(key))groups.set(key,[]);
+          groups.get(key).push(q);
+        }
+        for(const [label,qs] of groups){
+          const line=row(el('span',label),el('b',field==='status'?String(qs.length):count(qs)));
+          if(field!=='status'){
+            const bar=el('progress');bar.max=qs.length;bar.value=qs.filter(mastered).length;line.append(bar);
+          }
+          study.append(line);
+        }
+      }
+      return;
+    }
+    const modes={'Все':()=>true,'Одиссей и Тесей':q=>!!q.source,'Только новые':q=>!state.reviews[q.key],'Ошибки':q=>state.reviews[q.key]?.failed,'Пора повторить':due,'Марафон':()=>true};
+    const list=all.filter(q=>modes[mode](q)&&subset(q,focus)&&(!level||q.level===+level)&&(!topic||topic===q.topic));
+    if(waiting.length)study.append(button('Пора повторить · '+waiting.length,()=>start(waiting)));
+    if(focus)study.append(button(focus.label+' ×',()=>{focus=null;render()}));
+    const launch=action('Начать · '+(mode==='Марафон'?list.length:Math.min(limit,list.length)),()=>start(list,mode==='Марафон'?Infinity:limit,mode==='Марафон'));
+    launch.disabled=!list.length;study.append(launch);
+    if(!focus&&mode==='Все'&&all.some(q=>q.source))study.append(button('Подборка · Одиссей и Тесей',()=>{
+      mode='Одиссей и Тесей';level=topic='';render();
+    }));
+    if(!list.length)study.append(note('Нет доступных вопросов. Измени фильтры или отметь главы в читалке.'));
+    const opts=a=>a.map(v=>[v,v]);
+    study.append(el('h3','Настроить тренировку'),row(
+      choose('Режим',opts(Object.keys(modes)),mode,v=>{mode=v;render()}),
+      choose('Тематика',[['','Все темы'],...opts([...new Set(all.map(q=>q.topic))])],topic,v=>{topic=v;render()}),
+      choose('Уровень',levels.map((l,i)=>[i||'',l]),level,v=>{level=v;render()}),
+      choose('Длина раунда',[[5,'5 вопросов'],[10,'10 вопросов'],[20,'20 вопросов'],[Infinity,'Без ограничения']],limit,v=>{limit=+v;render()})
+    ),note('Доступно вопросов · '+list.length+' · Освоено '+count(list)));
+    const byChapter=el('details');byChapter.append(el('summary','Проверка по главам'));
+    for(const [b,f,a,c] of Object.values(chapters)){
+      const key=chapterKey(b,f,a);
+      if(all.some(q=>has(q,key)))byChapter.append(button(c,()=>startSubset('chapter',key,c)));
+    }
+    study.append(byChapter);
+  }
+  function profile(id){
+    refresh();
+    const qs=bank.filter(q=>visible(q)&&q.people.includes(id)),n=facts.filter(x=>visible(x)&&x.people.includes(id)).length;
+    const box=row();
+    if(n)box.append(button('Факты · '+n,()=>openFacts({focus:{key:'person',value:id,label:D[id].name}})));
+    if(qs.length)box.append(button('Викторина · освоено '+count(qs),()=>startSubset('person',id,D[id].name)));
+    $('profile').append(box);
+  }
+  let track=null;
+  function reader(book,index,continuous){
+    refresh();track=null;readerOrigin=null;
+    const sel=$('chapterSelect'),content=$('readerContent');
+    $('learnTools')?.remove();
+    if(!book.exact||index<0)return;
+    const keys=book.toc.map(c=>chapterKey(book.key,c.file,c.anchor));
+    const key=keys[index],chapter=book.toc[index];
+    const qs=pilot.questions.filter(q=>has(q,key)&&q.book===book.key);
+    const tools=el('details');tools.id='learnTools';sel.parentElement.after(tools);
+    const end=el('div',null,'learn-row');
+    const next=book.toc[index+1];
+    const boundary=next?.file===chapter.file&&next.anchor?[...content.querySelectorAll('[data-anchor]')].find(x=>x.dataset.anchor===next.anchor):null;
+    if(boundary)boundary.before(end);else content.append(end);
+    function mark(keysToAdd,remove=false){
+      state.done=remove?state.done.filter(k=>!keysToAdd.includes(k)):[...new Set([...state.done,...keysToAdd])];persist();update();
+    }
+    function update(){
+      for(const [i,k] of keys.entries()){
+        const questions=pilot.questions.filter(q=>has(q,k)&&q.book===book.key);
+        sel.options[i].textContent=(state.done.includes(k)?'✓ ':'')+'— '.repeat(book.toc[i].depth)+book.toc[i].name+(questions.length?' · '+count(questions):'');
+      }
+      const done=state.done.includes(key);
+      tools.replaceChildren(el('summary',done?'✓ Глава прочитана':'Отметки чтения'),row(
+        button(done?'Снять отметку':'Глава прочитана',()=>mark([key],done)),
+        button('Прочитано до этого места',()=>mark(keys.slice(0,index+1))),
+        button('Прочитана вся книга',()=>mark(keys))
+      ));
+      end.replaceChildren(button(done?'✓ Прочитано':'Отметить прочитанным',()=>mark([key],done)));
+      if(qs.some(visible))end.append(button('Факты главы',()=>openFacts({focus:{key:'chapter',value:key,label:chapter.name}})),button('Проверить себя',()=>startSubset('chapter',key,chapter.name)));
+    }
+    update();
+    if(continuous&&!state.done.includes(key)){
+      const begin=[...content.querySelectorAll('[data-anchor]')].find(x=>x.dataset.anchor===chapter.anchor)||content;
+      let reached=0;
+      track=()=>{
+        const top=begin.getBoundingClientRect().top,bottom=end.getBoundingClientRect().top;
+        if(top>innerHeight||bottom<0||top < -reached-innerHeight)return;
+        reached=Math.max(reached,innerHeight-top);
+        if(bottom<innerHeight&&reached>0){track=null;mark([key])}
+      };
+    }
+  }
+  window.addEventListener('scroll',()=>{if(tab==='library'&&!$('reader')?.hidden)track?.()},{passive:true});
+  return {render,showFeed,profile,reader,refresh,stars(box){
+    refresh();for(const x of facts.filter(x=>visible(x)&&state.stars.includes(x.key)))box.append(button('★ '+x.title,()=>openFacts({single:x.key})));
+  },daily(){refresh();return facts.filter(visible)}};
+}

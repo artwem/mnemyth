@@ -13,10 +13,10 @@ const symbols=[
 'M5 3h14M5 21h14M7 3c0 12 10 6 10 18M17 3c0 12-10 6-10 18',
 'M4 19h16M3 6l5 5 4-8 4 8 5-5-2 10H5Z',
 'M6 4l14 14-2 2L4 6 3 3ZM12 19l7-7',
-'M3 6h18M5 6q0 13 7 14 7-1 7-14M12 20V4m-3 7 3-7 3 7']
+'M3 6h18M5 6q0 13 7 14 7-1 7-14M12 20V4m-3 7 3-7 3 7','M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4H5v4m7-4h7v4']
 ;
 const glyph=i=>`<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[i]}"/></svg>`;
-document.querySelectorAll('.navicon').forEach((span,i)=>span.innerHTML=glyph(i));
+document.querySelectorAll('.navicon').forEach((span,i)=>span.innerHTML=glyph([1,15,2,10,3][i]));
 function seal(o){
   const symbol=({athena:8,zeus:9,metis:10,cronus:11,rhea:12,perseus:13,odysseus:14})[o.id];
   return `<span aria-hidden="true" class="seal">${symbol?glyph(symbol):esc(o.name[0])}</span>`;

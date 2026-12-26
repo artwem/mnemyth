@@ -312,3 +312,22 @@ dialog.book-search{width:min(640px,96vw);max-width:96vw;padding:0 16px 14px;max-
 #readerContent{touch-action:pan-y pinch-zoom}
 #readerContent :is(h2,h3,h4,h5,h6,p){scroll-margin-top:114px}
 .picture-view a{display:flex;align-items:center;min-height:44px;color:var(--acc);font:550 14px system-ui}
+.primary-nav{grid-template-columns:1.2fr .85fr .9fr .85fr 1.15fr}
+.brand{font:inherit;letter-spacing:inherit;background:none;border:none;color:inherit;padding:0;cursor:pointer}
+#v-facts,#v-study{max-width:680px;margin:0 auto 100px}
+#v-study{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,4vw,30px)}
+.learn-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.learn-row>*{min-width:0;max-width:100%}
+.learn-row h2,.learn-row small,.learn-row span{margin:0 auto 0 0}
+.learn-row select,.learn-row input{flex:1 1 135px;min-height:42px}
+.learn-card{margin:14px 0}
+.learn-card p,#v-study p{line-height:1.65}
+.learn-card small{letter-spacing:.04em;color:var(--acc)}
+.learn-card h2,#v-study h2{line-height:1.28;text-wrap:balance}
+.learn-card summary,#learnTools summary,#v-study summary{cursor:pointer;color:var(--acc);padding:10px 0}
+.learn-card details button,#v-study details button,.learn-answer{display:block;width:100%;margin:8px 0;text-align:left;white-space:normal;line-height:1.4;padding:12px}
+#v-study progress{accent-color:var(--acc)}
+#v-study .control.primary{margin:8px 4px;min-height:46px}
+#v-study button:disabled{opacity:.8}
+#v-facts .control,#v-study .control{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:360px){.bottom-tab{font-size:10px}}

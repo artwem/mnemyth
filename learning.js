@@ -1,0 +1,94 @@
+'use strict';
+const intervals=[0,1,3,7,14,30,60,120];
+function recordReview(previous,correct,help,now=Date.now()){
+  const old=previous?.stage||0;
+  const early=previous?.due>now && old>0;
+  const stage=!correct?Math.max(0,old-2):help||early?old:Math.min(7,old+1);
+  const due=!correct?now:early&&!previous.failed?previous.due:now+86400000*intervals[Math.max(1,stage)];
+  return {stage,due,failed:!correct,history:[...(previous?.history||[]),[now,correct,help]]};
+}
+function learningStatus(r){
+  return !r?'Новый':r.failed?'Повторить':r.stage>=5?'Освоен':r.stage>=2?'Знаком':'Изучаю';
+}
+function mix(items){
+  const a=items.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function arrange(items){
+  const queue=mix(items),result=[];
+  while(queue.length){
+    const prev=result.at(-1);
+    const i=queue.findIndex(q=>!prev||q.episode!==prev.episode);
+    result.push(queue.splice(Math.max(i,0),1)[0]);
+  }
+  return result;
+}
+function chapterKey(b,file,anchor){return [b,file.replace(/^OPS\//,''),anchor||''].join(':')}
+function availableStory(item,scope,done,safe){
+  return (!scope||scope===item.book)&&(!safe||item.chapters?.every(c=>done.includes(c)));
+}
+function legacyBank(){
+  const entries=quizEntries(),pool=quizPool(entries);
+  return pool.map(x=>{
+    const others=pool.filter(y=>y.category===x.category&&x.book===y.book&&x.answer!==y.answer&&!x.exclude?.includes(y.answer));
+    const near=others.filter(y=>D[y.id].k===D[x.id].k);
+    const peers=storyPeers[x.book]?.split('\n').map(line=>line.split(' ')).find(ids=>ids.includes(x.id))||[];
+    const candidates=peers.filter(id=>id!==x.id&&D[id]).map(id=>D[id].name);
+    const wrong=[...new Set([...mix(candidates),...[...mix(near),...mix(others)].map(y=>y.answer)])].slice(0,3);
+    const key=x.category==='story'?'old:'+x.book+':'+x.id+(x.id==='odysseus'&&!x.title?':armor':''):x.category+':'+x.id+':'+x.answer;
+    return {...x,key,people:[x.id],episode:x.id,level:2,topic:({family:'Родство',roman:'Римские имена',story:'Сюжеты'})[x.category],
+      choices:[x.answer,...wrong],why:x.fact};
+  });
+}
+function makePilot(chapters,rows,extra){
+  const facts=[],questions=[];
+  for(const row of rows.trim().split('\n')){
+    const [meta,title,fact,question,...choices]=row.split('|');
+    const [id,chapter,p,group,level,...people]=meta.split(' ');
+    const [book,f,anchor,c]=chapters[chapter];
+    const ref={b:book,f,anchor,p:+p,path:[c],c};
+    const item={key:id,book,ref,chapters:[chapterKey(book,f,anchor)],people,title,fact,episode:chapter+group,topic:topics[group]};
+    facts.push(item);
+    questions.push({...item,key:'q-'+id,source:id,question,choices,why:fact,level:+level});
+  }
+  for(const row of extra.trim().split('\n')){
+    const [meta,question,...parts]=row.split('|');
+    const [id,kind,level,...ids]=meta.split(' ');
+    const sources=ids.map(k=>facts.find(x=>x.key===k)),first=sources[0];
+    const why=parts.pop();
+    const q={...first,key:id,source:first.key,kind,level:+level,question,why,
+      refs:sources.map(x=>x.ref),
+      chapters:[...new Set(sources.flatMap(x=>x.chapters))],people:[...new Set(sources.flatMap(x=>x.people))]};
+    if(kind==='hint')q.hints=parts.splice(0,2);
+    if(kind==='match'){q.labels=parts.map(p=>p.split('~')[0]);q.choices=parts.map(p=>p.split('~')[1])}
+    else q.choices=parts;
+    if(kind==='link')q.topic='Связи между мифами';
+    if(sources.some(x=>x.book!==first.book))q.book='all';
+    questions.push(q);
+  }
+  return {facts,questions};
+}
+function backupChanges(data){
+  const check=ok=>{if(!ok)throw Error('Неверные данные')};
+  const strings=a=>Array.isArray(a)&&a.every(x=>typeof x==='string');
+  const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+  const position=p=>obj(p)&&Object.hasOwn(B,p.b)&&typeof p.file==='string'&&typeof p.anchor==='string'&&Number.isInteger(p.p)&&p.p>0;
+  const {version,favorites,positions,bookmarks,learning,font,links,theme,bookScope}=data;
+  check([1,2].includes(version)&&strings(favorites)&&obj(positions)&&Object.entries(positions).every(([k,p])=>position(p)&&p.b===k));
+  check(Array.isArray(bookmarks)&&bookmarks.every(p=>position(p)&&typeof p.label==='string'));
+  if(version===1)return {favorites,positions,bookmarks};
+  check(Number.isFinite(font)&&font>=15&&font<=30&&typeof links==='boolean'&&[null,'light','dark'].includes(theme));
+  check(bookScope===''||Object.hasOwn(B,bookScope));
+  if(learning!==null){
+    check(obj(learning)&&strings(learning.done)&&strings(learning.seen)&&strings(learning.stars)&&typeof learning.safe==='boolean'&&obj(learning.reviews));
+    for(const r of Object.values(learning.reviews)){
+      check(obj(r)&&Number.isInteger(r.stage)&&r.stage>=0&&r.stage<=7&&Number.isFinite(r.due)&&typeof r.failed==='boolean');
+      check(Array.isArray(r.history)&&r.history.every(h=>Array.isArray(h)&&Number.isFinite(h[0])&&typeof h[1]==='boolean'&&typeof h[2]==='boolean'));
+    }
+  }
+  return {favorites,positions,bookmarks,learning,font,links,theme,bookScope};
+}

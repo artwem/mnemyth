@@ -250,6 +250,7 @@ reading.chapter=b.toc[ix]?.name||'';let content=$('readerContent');clearChapter(
 if(counter.target)highlight(target,hit.terms);
 if(p&&target&&!counter.target)target.classList.add('target');
 positions[k]={...reading,p:p||1};save('positions',positions);const chapter=reading;
+learning.reader(b,ix,!hit&&!p&&!!anchor);
 const scrollToPlace=()=>{
   if(tab!=='library'||reading!==chapter||$('reader').hidden)return;
   const match=counter.target?.querySelector('mark');
@@ -453,9 +454,10 @@ function refreshButtons(){
 new MutationObserver(refreshButtons).observe($('out'),{childList:true,subtree:true});
 // Avoid mutation observer loops by updating labels only on actual changes.
 function renderFavorites(){let box=$('v-favorites');box.innerHTML='<div class="mnem-panel"><button class="control" id="favoritesBack" type="button">← Назад</button><h2>Избранное</h2><p class="sub">Сохраненные персонажи для быстрого доступа.</p><div id="favList"></div></div>';let l=$('favList');if(![...favorites].some(id=>D[id]))l.append(el('p',bookScope?'В выбранной книге нет избранных персонажей.':'Пока пусто. Открой карточку и нажми «Избранное».','muted'));for(let id of [...favorites].filter(id=>D[id]).sort((a,b)=>sort(D[a],D[b]))){let r=el('div',null,'mnem-book');let a=el('div');a.append(button(D[id].name,()=>go(id,'card')),el('div',D[id].role,'muted'));r.append(a,button('Древо',()=>go(id,'tree')),button('×',()=>{favorites.delete(id);save('favorites',[...favorites]);renderFavorites()}));l.append(r)}$('favoritesBack').onclick=previousScreen;
+  learning.stars(l);
   const backup=el('div',null,'backup');
-  backup.append(el('h3','Сохранить данные'),el('p','Избранное, закладки и место чтения в каждой книге. Файлы EPUB не включаются.','muted'),button('Скачать JSON',exportData));
-  box.firstChild.append(backup)}
+  backup.append(el('h3','Сохранить данные'),el('p','Избранное, закладки, чтение, тренировки и настройки. Файлы EPUB не включаются.','muted'),button('Скачать JSON',exportData));
+  backup.append(importControl());box.firstChild.append(backup)}
 document.addEventListener('click',event=>{
   const id=event.target.closest('[data-fav]')?.dataset.fav;
   if(!id)return;
@@ -464,8 +466,33 @@ document.addEventListener('click',event=>{
   refreshButtons();
 });
 
+function importControl(){
+  const input=el('input');input.type='file';input.accept='.json';input.hidden=true;
+  const panel=el('div'),status=el('p');status.role='status';
+  panel.append(input,button('Восстановить из JSON',()=>input.click()),status);
+  input.onchange=async()=>{
+    const file=input.files[0];if(!file)return;
+    input.value='';
+    try{
+      const data=JSON.parse(await file.text());
+      const changes=backupChanges(data),old=new Map();
+      if(!confirm('Заменить данные из резервной копии на этом устройстве? Текущий прогресс лучше сначала скачать.'))return;
+      try{
+        for(const [key,value] of Object.entries(changes)){
+          const k='mnem-'+key;old.set(k,localStorage.getItem(k));
+          localStorage.setItem(k,JSON.stringify(value));
+        }
+      }catch(err){
+        for(const [k,v] of old)v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
+        throw err;
+      }
+      window.removeEventListener('pagehide',rememberPosition);location.reload();
+    }catch{status.textContent='Не удалось восстановить данные. Проверь файл и свободное место.'}
+  };
+  return panel;
+}
 function exportData(){
-  const data={version:1,favorites:[...favorites],bookmarks,positions};
+  const data={version:2,favorites:[...favorites],bookmarks,positions,learning:load('learning',null),font,links:linkNames,theme:load('theme',null),bookScope};
   const link=el('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   link.download='mnemyth-'+new Date().toISOString().slice(0,10)+'.json';
@@ -556,7 +583,7 @@ sheet.addEventListener('click',e=>{
   if(['tree','family'].includes(link.dataset.act))leaveSheet(link.dataset.person,link.dataset.act);
   else preview(link.dataset.person);
 });
-const renderQuiz=createQuiz({button,el,preview});
+const learning=createStudy({button,el,load,save,openRef});
 
 const focusBar=el('div',null,'focus-bar');
 focusBar.append(button('←',()=>step(-1)),button('А−',()=>setFont(font-1)),button('А+',()=>setFont(font+1)),
@@ -659,14 +686,16 @@ function renderHome(){
   const ids=recent.filter(id=>D[id]);
   $('recentTitle').textContent=ids.length?'Недавние':'Персонажи';
   $('homeList').innerHTML=(ids.length?ids:['athena','zeus']).filter(id=>D[id]).slice(0,3).map(id=>personRow(D[id])).join('');
-  const facts=quizEntries().filter(x=>D[x.id]&&(!bookScope||x.book===bookScope));
+  const facts=learning.daily();
+  $('daily').hidden=!facts.length;
+  if(!facts.length)return;
   const now=new Date();
   const day=Math.floor((now.getTime()-now.getTimezoneOffset()*60000)/86400000);
   const item=facts[day%facts.length];
   $('daily').open=false;
-  $('dailyTitle').textContent=item.question;
+  $('dailyTitle').textContent=item.title||item.question;
   $('dailyText').textContent=item.fact;
-  $('dailyPerson').innerHTML=personRow(D[item.id]);
+  $('dailyPerson').innerHTML=personRow(D[item.people[0]]);
 }
 window.mnemTab=t=>{
   if(t==='home')renderHome();
@@ -674,7 +703,9 @@ window.mnemTab=t=>{
   if(t!=='library' && document.body.classList.contains('reading-focus'))setFocusMode(false);
   backToText.hidden=!returnPoint?.isConnected||!['cards','personal'].includes(t);
   if(t==='library'){renderLibrary();message('')}
-  if(t==='study')renderQuiz();
+  if(t==='study')learning.render();
+  if(t==='facts')learning.showFeed();
+  if(t==='personal'&&profileTab==='card')learning.profile(selected);
   if(t==='favorites')renderFavorites();
   refreshButtons();
 };

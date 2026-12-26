@@ -1,0 +1,39 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const data=JSON.parse(html.match(/<script id="data"[^>]*>(.*?)<\/script>/s)[1]);
+const ctx=vm.createContext({B:{m:'Мифы',h:'Герои',k:'Кун',t:'Троя'}});
+vm.runInContext(['learning','pilot'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=pilot;',ctx);
+const {facts,questions}=ctx.result;
+assert.equal(facts.length,50);
+assert.equal(questions.length,80);
+for(const [list,field] of [[facts,'fact'],[questions,'question']]){
+  assert.equal(new Set(list.map(q=>q.key)).size,list.length);
+  assert.equal(new Set(list.map(q=>q[field])).size,list.length);
+  for(const x of list){
+    for(const id of x.people)assert.ok(data.people.some(p=>p.id===id&&(x.book==='all'||p.fryBooks.includes(x.book))),id+' '+x.key);
+    assert.ok(x[field]&&x.ref&&x.chapters.length);
+    assert.ok(!ctx.availableStory(x,'',[],true));
+    assert.ok(ctx.availableStory(x,x.book,x.chapters,true));
+    if(x.book==='all'){
+      assert.ok(!ctx.availableStory(x,'h',x.chapters,false));
+      assert.ok(!ctx.availableStory(x,'',x.chapters.slice(1),true));
+      assert.ok(ctx.availableStory(x,'',x.chapters,true));
+    }
+    if(x.choices){
+      assert.ok(x.why&&x.level>=1&&x.level<=4);
+      assert.equal(new Set(x.choices).size,x.choices.length);
+      if(!['order','match'].includes(x.kind))assert.equal(x.choices.length,4);
+      assert.ok(x.choices.length>=3&&x.choices.every(Boolean));
+    }
+  }
+}
+let r=ctx.recordReview(null,true,false,0);
+assert.equal(r.due,86400000);
+assert.equal(ctx.recordReview(r,true,false,5000).stage,1);
+for(let i=0;i<4;i++)r=ctx.recordReview(r,true,false,r.due);
+assert.equal(ctx.learningStatus(r),'Освоен');
+assert.equal(ctx.learningStatus(ctx.recordReview(r,false,false)),'Повторить');
+assert.equal(ctx.recordReview(null,true,true).stage,0);
+assert.throws(()=>ctx.backupChanges({version:2}));
+if(process.argv.includes('--json'))console.log(JSON.stringify(ctx.result));
+else console.log('50 facts, 80 questions, filters and intervals OK');

@@ -14,6 +14,7 @@ ${html.slice(html.indexOf('const namePattern='), html.indexOf('function linkedNo
 ${read('scope.js')}
 ${read('quiz-stories.js')}
 ${read('quiz.js')}
+${read('learning.js')}
 `, context);
 const entries=context.quizEntries();
 assert.equal(new Set(entries.map(q=>q.question)).size,entries.length);
@@ -64,6 +65,13 @@ for(const book of ['', 'm', 'h', 't', 'k']){
     assert.ok(D.polyphemusLap.refs.every(r=>r.anchor==='id62'));
   }
   const pool=context.quizPool(entries);
+  const legacy=context.legacyBank();
+  assert.equal(new Set(legacy.map(q=>q.key)).size,pool.length);
+  for(const q of legacy)assert.equal(new Set(q.choices).size,4,q.key);
+  for(const item of entries.filter(x=>x.book===book)){
+    const group=vm.runInContext('storyPeers',context)[book].split('\n').map(line=>line.split(' ')).find(ids=>ids.includes(item.id));
+    assert.ok(group?.filter(id=>D[id]).length>=4,item.id);
+  }
   const stories=pool.filter(x=>x.category==='story');
   assert.equal(stories.length,entries.filter(x=>!book||x.book===book).length);
   for(const item of pool){
