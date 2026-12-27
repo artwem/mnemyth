@@ -1,4 +1,4 @@
-const CACHE = 'mnem-v46';
+const CACHE = 'mnem-v47';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 const assets = [

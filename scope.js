@@ -6,12 +6,25 @@ function peopleForBook(book){
   const inside=id=>ids.has(id);
   const variants={
     k:{orpheus:['oeagrus','calliope'],eros1:['chaos'],eros2:['aphrodite'],
+      harmonia:['ares','aphrodite'],prometheus:['iapetus','themis'],hesperides:['atlas'],
+      bellerophon:['glaucusS'],antiopeT:['asopus'],periphetes:['hephaestus'],
+      charon:[],laertes:[],moirai:[],clotho:[],lachesis:[],atropos:[],
       hypnos:['nyx'],thanatos:['nyx'],eris:['nyx'],nemesis:['nyx']},
     h:{ajax:['telamon','periboeaT'],medusa:['poseidon'],tros:['dardanus']},
     t:Object.fromEntries(['moirai','clotho','lachesis','atropos','moros'].map(id=>[id,['erebus','nyx']]))
   };
   const notes={
     k:{thanatos:'У Куна Танат олицетворяет смерть и назван сыном Ночи.',
+      harmonia:'Кун называет жену Кадма дочерью Ареса и Афродиты.',
+      prometheus:'Сын Япета и Фемиды. Передал Ио пророчество своей матери.',
+      hesperides:'Дочери Атласа, хранительницы сада с золотыми яблоками.',
+      bellerophon:'Сын Главка и внук Сизифа. Победил Химеру, оседлав Пегаса.',
+      antiopeT:'Дочь Асопа, мать Зета и Амфиона.',
+      periphetes:'Сын Гефеста. Тесей забрал его железную палицу.',
+      moirai:'Богини судьбы. Их решения обязательны даже для Зевса.',
+      clotho:'Прядёт нить, определяя срок жизни человека.',
+      lachesis:'Не глядя вынимает жребий для человека.',
+      atropos:'Записывает в свиток судьбу, назначенную её сёстрами.',
       teucer:'Сын Теламона и брат Аякса Великого.',oeagrus:'Вместе с Каллиопой назван родителем Орфея.',
       orpheus:'Сын речного бога Эагра и музы Каллиопы. Спустился к Аиду за Эвридикой.',
       eros1:'В рассказе о начале мира Эрос возникает из Хаоса.',eros2:'В рассказе об Афродите Эрот — её сын и посланник.',
@@ -34,7 +47,10 @@ function peopleForBook(book){
       }
       return true;
     }).join(' ');
-    const role=book==='k'&&o.id==='oeagrus'?'речной бог, отец Орфея':o.role;
+    const role=book==='k'?({
+      oeagrus:'речной бог, отец Орфея',cephalus:'охотник, муж Прокриды',
+      lachesis:'вынимает жребий',atropos:'ведёт свиток судьбы',periphetes:'великан с железной палицей'
+    }[o.id]??o.role):o.role;
     return {...o,role,parents,alt,refs,note,kids:[],altKids:[],fryBooks:[book],books:[book],
       partners:o.partners.filter(inside),related:o.related.filter(([id])=>inside(id)),
       nameForms:o.nameForms.filter(a=>a.b===book),nameNote:'',fryNote:'',

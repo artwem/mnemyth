@@ -70,6 +70,12 @@ function createStudy({el,button,load,save,openRef}){
     rememberReader();
     filters=f;switchSection('facts');
   }
+  const parallels=new Map();
+  for(const [kun,fry,subject] of catalog.parallels){
+    parallels.set(kun,{key:fry,subject});
+    parallels.set(fry,{key:kun,subject});
+  }
+  const edition=book=>book==='k'?'Кун':'Фрай · «'+B[book]+'»';
   function card(x){
     const article=el('article',null,'mnem-panel learn-card');
     const star=button('',()=>{
@@ -81,12 +87,20 @@ function createStudy({el,button,load,save,openRef}){
       star.setAttribute('aria-pressed',state.stars.includes(x.key));
     }
     update();
-    article.append(row(el('small',B[x.book]+' · '+x.topic),star),heading(x.title));
+    article.append(row(el('small',edition(x.book)+' · '+x.topic),star),heading(x.title));
     if(x.fact.split(/\s+/).length>120){
       const more=el('details');more.append(el('summary','Читать разбор'),el('p',x.fact));article.append(more);
     }else article.append(el('p',x.fact));
     article.append(links(x));
-    const related=facts.filter(y=>y!==x&&visible(y)&&y.ref&&x.ref&&(y.episode===x.episode||y.people.some(id=>x.people.includes(id)))).sort((a,b)=>Number(b.episode===x.episode)-Number(a.episode===x.episode)).slice(0,3);
+    const pair=parallels.get(x.key);
+    const other=pair&&facts.find(y=>y.key===pair.key&&visible(y));
+    if(other){
+      const comparison=el('details',null,'fact-comparison');
+      comparison.append(el('summary','Сравнить с версией '+(other.book==='k'?'Куна':'Фрая')),
+        note(edition(other.book)),el('strong',pair.subject),el('p',other.fact),links(other));
+      article.append(comparison);
+    }
+    const related=facts.filter(y=>y!==x&&y!==other&&visible(y)&&y.ref&&x.ref&&(y.episode===x.episode||y.people.some(id=>x.people.includes(id)))).sort((a,b)=>Number(b.episode===x.episode)-Number(a.episode===x.episode)).slice(0,3);
     if(related.length){
       const more=el('details');more.append(el('summary','Связанные истории'));
       for(const y of related)more.append(button(y.title,()=>openFacts({single:y.key,back:filters})));

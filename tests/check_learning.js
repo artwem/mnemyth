@@ -7,6 +7,16 @@ const {facts,questions}=ctx.result;
 assert.equal(ctx.sample.facts.length,50);
 assert.equal(ctx.sample.questions.length,80);
 assert.equal(facts.length,2104);
+const compared=new Set();
+for(const [kun,fry,subject] of ctx.result.parallels){
+  assert.equal(facts.find(f=>f.key===kun)?.book,'k',kun);
+  assert.ok(['m','h','t'].includes(facts.find(f=>f.key===fry)?.book),fry);
+  assert.ok(subject.trim());
+  for(const key of [kun,fry]){
+    assert.ok(!compared.has(key),'Повтор сравнения '+key);
+    compared.add(key);
+  }
+}
 assert.equal(new Set(facts.map(f=>f.title)).size,facts.length,'Повтор заголовка факта');
 assert.equal(questions.length,2711);
 for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan','phaethon','helios','europa','cadmus','harmonia','semele','zeus','pentheus','actaeon','asclepius','ixion','tantalus','thanatos','sisyphus','niobe','marsyas','arachne','selene','hyacinthus','tiresias','echo','narcissus','pygmalion','leander','hero','midas','athena','atlas']){

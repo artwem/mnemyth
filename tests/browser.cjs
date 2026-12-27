@@ -15,6 +15,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await click('#v-facts button:has-text("Ещё факт")');
  assert.notEqual(await currentFact(),before,'Ещё факт должна сменить карточку');
  await p.getByRole('button',{name:'Все',exact:true}).click();
+ const factSearch=p.getByPlaceholder('Поиск по фактам');
+ await factSearch.fill('Срок для погребения');
+ const comparison=p.locator('[data-fact=k106c] .fact-comparison');
+ await comparison.locator('summary').click();
+ assert.match(await comparison.innerText(),/двенадцать дней/);
+ assert.match(await p.locator('[data-fact=k106c] > p').first().innerText(),/десять дней/);
+ await p.selectOption('#book','k');
+ await factSearch.fill('Срок для погребения');
+ assert.equal(await p.locator('[data-fact=k106c]').count(),1);
+ assert.equal(await comparison.count(),0);
+ await p.selectOption('#book','');
+ await factSearch.fill('');
  console.log((await p.locator('#v-facts').innerText()).slice(0,320));
  await click('.learn-card button');
  await click('.primary-nav [data-tab=study]');

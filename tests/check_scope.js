@@ -51,6 +51,14 @@ for(const book of ['', 'm', 'h', 't', 'k']){
     assert.ok(D.moirai.parents.includes('erebus'));
   }
   if(book==='k'){
+    assert.deepEqual([...D.harmonia.parents],['ares','aphrodite']);
+    assert.deepEqual([...D.prometheus.parents],['iapetus','themis']);
+    assert.deepEqual([...D.hesperides.parents],['atlas']);
+    assert.deepEqual([...D.bellerophon.parents],['glaucusS']);
+    assert.deepEqual([...D.periphetes.parents],['hephaestus']);
+    assert.deepEqual([...D.antiopeT.parents],['asopus']);
+    assert.equal(D.charon.parents.length,0);
+    assert.match(D.atropos.role,/свиток/);
     assert.deepEqual(Array.from(D.orpheus.parents),['oeagrus','calliope']);
     assert.ok(D.oeagrus.kids.includes('orpheus')&&!D.apollo.kids.includes('orpheus'));
     assert.ok(D.chaos.kids.includes('eros1'));
