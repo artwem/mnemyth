@@ -11,7 +11,9 @@ bank = json.loads(subprocess.check_output(['node','tests/check_learning.js','--j
 questions = Counter(k for q in bank['questions'] for k in q['chapters'])
 facts = Counter(f['chapters'][0] for f in bank['facts'])
 verified = set()
-reviewed = {'m': 179}  # Number of consecutive TOC entries reviewed from the start
+reviewed = {'m': 184}
+reference_only = {'m:ch1-33.xhtml:id182': ('Благодарности', 2),
+                  'm:ch1-34.xhtml:id183': ('Перечень иллюстраций', 33)}  # Number of consecutive TOC entries reviewed from the start
 print(f"Проверено фактов — {len(bank['facts'])}, заданий — {len(bank['questions'])}. Многоглавные задания учтены в каждой главе.\n")
 print('| Книга | Раздел | Факты | Задания | Проверка ссылок |')
 print('|---|---|---:|---:|---|')
@@ -34,7 +36,9 @@ for book,prefix in [('m','Mif'),('h','Gieroi'),('t','Troia'),('k','Kun')]:
                         section = node.get('id')
                     if node.tag.endswith('}p') and 'p1' in node.get('class','').split():
                         paragraphs[len(paragraphs)+1] = (section,''.join(node.itertext()).strip())
-                if checked and not facts[key]:
+                if key in reference_only:
+                    assert sum(sec==anchor and bool(text) for sec,text in paragraphs.values()) == reference_only[key][1],key
+                elif checked and not facts[key]:
                     assert not any(sec==anchor and text for sec,text in paragraphs.values()),key
                 for item in bank['facts']:
                     if key not in item['chapters']:
@@ -44,5 +48,5 @@ for book,prefix in [('m','Mif'),('h','Gieroi'),('t','Troia'),('k','Kun')]:
                     if checked:
                         assert item['ref']['c'] == ' '.join(title.split()),item['key']
                     verified.add(item['key'])
-            print('|',book,'|',' '.join(title.split()),'|',facts[key],'|',questions[key],'|','✓' if facts[key] else 'Заголовок' if checked else '—','|')
+            print('|',book,'|',' '.join(title.split()),'|',facts[key],'|',questions[key],'|','✓' if facts[key] else reference_only[key][0] if key in reference_only else 'Заголовок' if checked else '—','|')
 assert len(verified)==len(bank['facts'])

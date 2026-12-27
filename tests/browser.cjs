@@ -14,7 +14,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await click('.primary-nav [data-tab=study]');
  await click('#v-study .primary');
  console.log((await p.locator('#v-study').innerText()).slice(0,300));
- await click('.learn-answer');
+ while(await p.locator('.learn-answer:enabled').count())await click('.learn-answer:enabled');
+ const firstReview=await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('mnem-learning')).reviews)[0]);
+ assert.ok(firstReview);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),375);
  await click('.primary-nav [data-tab=library]');
  await p.locator('#importEPUB').setInputFiles(['K','G','M'].map(k=>'books/'+fs.readdirSync('books').find(x=>x.startsWith(k))));
@@ -45,7 +47,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const path=await (await download).path();
  const data=JSON.parse(fs.readFileSync(path,'utf8'));
  assert.equal(data.version,2);
- assert.ok(Object.keys(data.learning.reviews).length>=12);
+ // The opening question can also occur in the spoiler-safe round.
+ const chapterKeys=['q-n1','q-n2','q-n3','q-n4','q-n5','q-n6','q-n7','x1','x8','x14','x21'];
+ for(const key of chapterKeys)assert.ok(data.learning.reviews[key]?.history.length,key);
+ assert.ok(data.learning.reviews[firstReview].history.length>=(chapterKeys.includes(firstReview)?2:1));
  p.once('dialog',d=>d.accept());
  await Promise.all([p.waitForEvent('load'),p.locator('.backup input').setInputFiles(path)]);
  assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('mnem-learning'))),data.learning);

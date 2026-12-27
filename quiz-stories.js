@@ -135,22 +135,6 @@ alcmaeon|Кого оракул увидел победителем, входящ
 
 // Comparable figures from each book. The first matching set supplies distractors.
 const storyPeers={
- m:`athena artemis aphrodite hera demeter persephone
-prometheus epimetheus atlas cronus
-pandora pyrrha psyche europa semele io
-sisyphus tantalus ixion midas pentheus
-echo arachne niobe hero
-narcissus hyacinthus actaeon leander
-hermes apollo ares hephaestus zeus
-phaethon deucalion cadmus pygmalion
-chaos uranus gaia cronus
-rhea gaia metis leto maia
-cyclopes hecatoncheires cronus atlas
-hades poseidon zeus apollo
-eros2 thanatos helios hermes
-harmonia semele psyche europa
-argusPan marsyas tiresias asclepius
-selene artemis leto aphrodite`,
  h:`ariadne phaedra medea atalanta
 daedalus chiron orpheus iolaus
 icarus hylas iphicles phrixus
