@@ -699,7 +699,8 @@ function renderHome(){
   $('daily').open=false;
   $('dailyTitle').textContent=item.title||item.question;
   $('dailyText').textContent=item.fact;
-  $('dailyPerson').innerHTML=personRow(D[item.people[0]]);
+  const person=D[item.people[0]];
+  $('dailyPerson').innerHTML=person?personRow(person):'';
 }
 window.mnemTab=t=>{
   if(t==='home')renderHome();
