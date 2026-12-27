@@ -114,6 +114,30 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.equal(await p.locator('#v-study h2').first().textContent(),question);
  await p.selectOption('#book','h');
  assert.doesNotMatch(await p.locator('#v-study').innerText(),/Связи между мифами/);
+ // Five deliberate mistakes must not extend either the round or the manual retry.
+ await p.selectOption('#book','');
+ await p.selectOption('#v-study select[aria-label="Тематика"]','Римские имена');
+ await p.selectOption('#v-study select[aria-label="Длина раунда"]','5');
+ await click('#v-study .primary');
+ const answers=await p.evaluate(()=>Object.fromEntries(legacyBank().filter(q=>q.category==='roman').map(q=>[q.question,q.answer])));
+ async function missFive(){
+   const questions=[];
+   for(let i=1;i<=5;i++){
+     const title=await p.locator('#v-study h2').first().innerText();
+     assert.ok(answers[title],title);
+     questions.push(title);
+     const options=p.locator('.learn-answer:enabled');
+     await options.nth((await options.allTextContents()).findIndex(v=>v!==answers[title])).click();
+     assert.match(await p.locator('#v-study .learn-row p').first().innerText(),new RegExp(i+' / 5$'));
+     await click('#v-study .primary');
+   }
+   assert.equal(new Set(questions).size,5);
+   assert.equal(await p.locator('#v-study h2').innerText(),'Верно · 0 из 5');
+   return questions.sort();
+ }
+ const missed=await missFive();
+ await click('#v-study button:has-text("Повторить ошибки")');
+ assert.deepEqual(await missFive(),missed);
  console.log('Round, restore and book filters OK');
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}

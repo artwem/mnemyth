@@ -153,7 +153,7 @@ function createStudy({el,button,load,save,openRef}){
     const attempts=q=>state.reviews[q.key]?.history.length||0;
     const ordered=mode==='Все'?mix(list).sort((a,b)=>attempts(a)-attempts(b)):mix(list);
     const queue=arrange(ordered.slice(0,max));
-    round={queue,marathon,score:0,n:0,wrong:[],retry:new Set()};
+    round={queue,marathon,score:0,n:0,wrong:[]};
     advance();
   }
   function advance(){
@@ -169,9 +169,6 @@ function createStudy({el,button,load,save,openRef}){
     if(!ok){
       r.wrong.push(q);
       if(r.marathon)r.queue=[];
-      else if(!r.retry.has(q.key)&&r.queue.length>=2){
-        r.retry.add(q.key);r.queue.splice(2,0,q);
-      }
     }
     render();
   }
@@ -179,7 +176,7 @@ function createStudy({el,button,load,save,openRef}){
     const r=round,q=r.q,exit=button('Завершить',()=>{round=null;render()});
     if(!q){
       study.append(heading('Верно · '+r.score+' из '+r.n),exit);
-      if(r.wrong.length)study.append(action('Разобрать ошибки',()=>start([...new Set(r.wrong)],Infinity)));
+      if(r.wrong.length)study.append(action('Повторить ошибки · '+r.wrong.length,()=>start(r.wrong,Infinity)));
       return;
     }
     const multi=['match','order'].includes(q.kind),done=r.result!==null;
