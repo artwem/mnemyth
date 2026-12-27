@@ -6,8 +6,9 @@ vm.runInContext(['learning','pilot','origins','continuation'].map(f=>fs.readFile
 const {facts,questions}=ctx.result;
 assert.equal(ctx.sample.facts.length,50);
 assert.equal(ctx.sample.questions.length,80);
-assert.equal(facts.length,1090);
-assert.equal(questions.length,1459);
+assert.equal(facts.length,1148);
+assert.equal(new Set(facts.map(f=>f.title)).size,facts.length,'Повтор заголовка факта');
+assert.equal(questions.length,1536);
 for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan','phaethon','helios','europa','cadmus','harmonia','semele','zeus','pentheus','actaeon','asclepius','ixion','tantalus','thanatos','sisyphus','niobe','marsyas','arachne','selene','hyacinthus','tiresias','echo','narcissus','pygmalion','leander','hero','midas','athena','atlas']){
   const key='old:m:'+id;
   assert.ok(facts.some(f=>f.key===key)&&questions.some(q=>q.key===key&&q.source===key));
@@ -141,8 +142,8 @@ for(const [id,source,p] of [['athena','m43d',133],['atlas','m26a',38]]){
 }
 assert.deepEqual([...questions.find(q=>q.key==='mx285').chapters],['m:ch1-14.xhtml:id72','m:ch1-31.xhtml:id180']);
 for(const [book,ids] of Object.entries({
-  h:'alcmene iphicles nemean hydra iolaus ceryn eurystheus augeas heracles stymphalian hippolyta geryon orthrus antaeus cerberus danae acrisius dictys polydectes graeae perseus pegasus andromeda cassiopeia phineusEgypt',
-  t:'thetis peleus eris hecuba agelaus oenone aphrodite paris dardanus ganymede ilus laomedon hesione priam telamon',
+  h:'omphale nessus deianira alcmene iphicles nemean hydra iolaus ceryn eurystheus augeas heracles stymphalian hippolyta geryon orthrus antaeus cerberus danae acrisius dictys polydectes graeae perseus pegasus andromeda cassiopeia phineusEgypt',
+  t:'tyndareus helen thetis peleus eris hecuba agelaus oenone aphrodite paris dardanus ganymede ilus laomedon hesione priam telamon',
   k:'syrinx'
 })){
   for(const id of ids.split(' ')){
@@ -156,6 +157,10 @@ for(const [key,expected] of Object.entries({
   hk39b:['h:ch1-11.xhtml:id19', 'k:ch1-9.xhtml:id19'],
   ht39a:['h:ch1-12.xhtml:id25', 't:ch1-6.xhtml:id14'],
   tk39a:['t:ch1-6.xhtml:id14', 'k:ch1-7.xhtml:id16'],
+  ht40a:['h:ch1-13.xhtml:id30', 't:ch1-7.xhtml:id24'],
+  ht40b:['h:ch1-13.xhtml:id33', 't:ch1-7.xhtml:id21'],
+  tk40a:['t:ch1-7.xhtml:id23', 'k:ch1-11.xhtml:id26'],
+  hk40a:['h:ch1-13.xhtml:id31', 'k:ch1-11.xhtml:id26'],
   ht1:['h:ch1-8.xhtml:id10','t:ch1-4.xhtml:id9'],
   ht2:['h:ch1-8.xhtml:id10','t:ch1-3.xhtml:id7'],
   ht3:['h:ch1-8.xhtml:id11','t:ch1-4.xhtml:id11'],
