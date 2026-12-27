@@ -6,9 +6,9 @@ vm.runInContext(['learning','pilot','origins'].map(f=>fs.readFileSync(f+'.js','u
 const {facts,questions}=ctx.result;
 assert.equal(ctx.sample.facts.length,50);
 assert.equal(ctx.sample.questions.length,80);
-assert.equal(facts.length,755);
-assert.equal(questions.length,1046);
-for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan','phaethon','helios','europa','cadmus','harmonia','semele','zeus','pentheus','actaeon','asclepius','ixion','tantalus','thanatos','sisyphus','niobe','marsyas','arachne','selene','hyacinthus','tiresias','echo','narcissus']){
+assert.equal(facts.length,823);
+assert.equal(questions.length,1136);
+for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan','phaethon','helios','europa','cadmus','harmonia','semele','zeus','pentheus','actaeon','asclepius','ixion','tantalus','thanatos','sisyphus','niobe','marsyas','arachne','selene','hyacinthus','tiresias','echo','narcissus','pygmalion','leander','hero','midas']){
   const key='old:m:'+id;
   assert.ok(facts.some(f=>f.key===key)&&questions.some(q=>q.key===key&&q.source===key));
 }
@@ -120,6 +120,18 @@ for(const [key,ids] of Object.entries({
 })){
   const file=id=>id===113?19:id===152?24:id<165?25:26;
   assert.deepEqual([...questions.find(q=>q.key===key).chapters],ids.map(id=>'m:ch1-'+file(id)+'.xhtml:id'+id),key);
+}
+for(const [key,ids] of Object.entries({
+  'old:m:pygmalion':[169], 'old:m:leander':[170], 'old:m:hero':[170], 'old:m:midas':[177],
+  mx262:[166,167,169], mx265:[169,170], mx267:[170,172], mx268:[171,172],
+  mx269:[171,172], mx270:[171,173], mx271:[172,173], mx272:[171,172],
+  mx276:[174,177], mx277:[175,177], mx278:[177,178], mx279:[169,178],
+  mx280:[178,179], mx281:[131,179], mx282:[168,179]
+})){
+  const file=id=>id===131?22:id<169?26:id<171?27:id<174?28:id<176?29:30;
+  const q=questions.find(q=>q.key===key);
+  assert.deepEqual([...q.chapters],ids.map(id=>'m:ch1-'+file(id)+'.xhtml:id'+id),key);
+  for(const chapter of q.chapters)assert.ok(!ctx.availableStory(q,'m',q.chapters.filter(c=>c!==chapter),true),key);
 }
 const namesakes=questions.find(q=>q.key==='mx30');
 assert.deepEqual([...namesakes.chapters],['m:ch1-8.xhtml:id23','m:ch1-8.xhtml:id24']);
