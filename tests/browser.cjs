@@ -15,6 +15,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await click('#v-study .primary');
  console.log((await p.locator('#v-study').innerText()).slice(0,300));
  while(await p.locator('.learn-answer:enabled').count())await click('.learn-answer:enabled');
+ const submit=p.getByRole('button',{name:'Проверить',exact:true});
+ if(await submit.isVisible())await submit.click();
  const firstReview=await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('mnem-learning')).reviews)[0]);
  assert.ok(firstReview);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),375);
