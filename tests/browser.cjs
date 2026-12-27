@@ -9,6 +9,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.goto(require('node:url').pathToFileURL(process.cwd()+'/index.html').href);
  const click=async selector=>p.locator(selector).first().click();
  await click('.primary-nav [data-tab=facts]');
+ await click('#v-facts button:has-text("Случайный")');
+ const currentFact=()=>p.locator('#v-facts [data-fact]').getAttribute('data-fact');
+ const before=await currentFact();
+ await click('#v-facts button:has-text("Ещё факт")');
+ assert.notEqual(await currentFact(),before,'Ещё факт должна сменить карточку');
+ await p.getByRole('button',{name:'Все',exact:true}).click();
  console.log((await p.locator('#v-facts').innerText()).slice(0,320));
  await click('.learn-card button');
  await click('.primary-nav [data-tab=study]');

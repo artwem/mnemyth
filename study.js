@@ -104,7 +104,7 @@ function createStudy({el,button,load,save,openRef}){
       button('Все',()=>openFacts()),button('Новые',()=>openFacts({fresh:true})),button('Избранные',()=>openFacts({star:true})),
       button('Случайный',()=>openFacts({random:true})),button('Коллекции',()=>openFacts({collections:true}))),out);
     const collections={'Устройство мира':'Как устроен Космос','Хитрости':'Как перехитрить судьбу','Вмешательство богов':'Когда вмешиваются боги','Чудесные вещи':'Вещи с секретом','Цена решения':'Цена одного решения','Знаки и обычаи':'От жребия до знамения','Семейные тайны':'О чём молчат близкие'};
-    function draw(){
+    function draw(advance=false){
       observer?.disconnect();out.replaceChildren();
       let list=facts.filter(visible).filter(x=>(!filters.pilotOnly||pilot.facts.includes(x))&&subset(x,filters.focus)&&(!filters.topic||x.topic===filters.topic)&&(!filters.star||state.stars.includes(x.key))&&(!filters.fresh||!state.seen.includes(x.key))&&(!filters.single||x.key===filters.single)&&norm([x.title,x.fact,...x.people.map(i=>D[i]?.name)].join(' ')).includes(norm(search.value)));
       if(filters.collections){
@@ -121,9 +121,11 @@ function createStudy({el,button,load,save,openRef}){
       out.append(note((filters.focus?.label||collections[filters.topic]||'Историй')+' · '+list.length));
       if(!list.length){out.append(note(state.safe?'Отметь прочитанные главы в читалке или измени фильтры.':'Попробуй другую тему или книгу.'));return}
       if(filters.random){
-        const next=()=>{filters.current=mix(list.filter(x=>!state.seen.includes(x.key)))[0]?.key||mix(list.filter(x=>x.key!==filters.current))[0]?.key||list[0].key;draw()};
-        const x=list.find(x=>x.key===filters.current)||mix(list.filter(x=>!state.seen.includes(x.key)))[0]||mix(list)[0];
-        filters.current=x.key;list=[x];out.append(action('Ещё факт →',next));
+        const next=()=>draw(true);
+        const pool=advance&&list.length>1?list.filter(x=>x.key!==filters.current):list;
+        const x=pool.find(x=>x.key===filters.current)||mix(pool.filter(x=>!state.seen.includes(x.key)))[0]||mix(pool)[0];
+        if(list.length>1)out.append(action('Ещё факт →',next));
+        filters.current=x.key;list=[x];
         let start;
         out.ontouchstart=e=>start=e.touches[0].clientX;
         out.ontouchend=e=>{if(Math.abs(e.changedTouches[0].clientX-start)>70)next()};
