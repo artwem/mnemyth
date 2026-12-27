@@ -64,12 +64,17 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   }
   const pool=context.quizPool();
   const legacy=context.legacyBank();
+  assert.deepEqual(new Set(legacy.map(q=>q.level)),new Set([1,2,3]));
   if(!book)assert.equal(pool.length,272);
   for(const q of legacy){
     assert.ok(!reviewedKeys.has(q.key),q.key);
     assert.ok(['family','roman'].includes(q.category));
     assert.equal(new Set(q.choices).size,4,q.key);
     assert.ok(q.choices.includes(q.answer));
+    for(const choice of q.choices.slice(1)){
+      assert.ok(!q.exclude?.includes(choice),q.key);
+      if(q.category==='family')assert.ok(!choice.split(' и ').includes(D[q.id].name),q.key);
+    }
   }
   assert.equal(new Set(legacy.map(q=>q.key)).size,pool.length);
   for(const item of pool){

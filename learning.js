@@ -18,11 +18,23 @@ function mix(items){
   }
   return a;
 }
-function arrange(items){
-  const queue=mix(items),result=[];
+function arrange(items,max=Infinity){
+  // Сначала берём разные эпизоды. Разбор ответа может раскрыть
+  // и вторую часть сопоставления из другой главы.
+  const selected=[],deferred=[],episodes=new Set();
+  for(const q of items){
+    if(selected.length>=max)break;
+    const ids=q.episodes||[q.episode];
+    if(ids.some(id=>episodes.has(id)))deferred.push(q);
+    else{
+      selected.push(q);
+      ids.forEach(id=>episodes.add(id));
+    }
+  }
+  const queue=mix(selected.concat(deferred.slice(0,max-selected.length))),result=[];
   while(queue.length){
     const prev=result.at(-1);
-    const i=queue.findIndex(q=>!prev||q.episode!==prev.episode);
+    const i=queue.findIndex(q=>!prev||!(q.episodes||[q.episode]).some(id=>(prev.episodes||[prev.episode]).includes(id)));
     result.push(queue.splice(Math.max(i,0),1)[0]);
   }
   return result;
@@ -34,11 +46,13 @@ function availableStory(item,scope,done,safe){
 function legacyBank(){
   const pool=quizPool();
   return pool.map(x=>{
-    const others=pool.filter(y=>y.category===x.category&&x.book===y.book&&x.answer!==y.answer&&!x.exclude?.includes(y.answer));
+    const others=pool.filter(y=>y.category===x.category&&x.book===y.book&&x.answer!==y.answer&&
+      !(x.category==='family'&&D[y.id].parents.includes(x.id))&&!x.exclude?.includes(y.answer));
     const near=others.filter(y=>D[y.id].k===D[x.id].k);
-    const wrong=[...new Set([...mix(near),...mix(others)].map(y=>y.answer))].slice(0,3);
+    const relatives=x.category==='family'?others.filter(y=>D[y.id].parents.some(id=>D[x.id].parents.includes(id))):[];
+    const wrong=[...new Set([...mix(relatives),...mix(near),...mix(others)].map(y=>y.answer))].slice(0,3);
     const key=x.category+':'+x.id+':'+x.answer;
-    return {...x,key,people:[x.id],episode:x.id,level:2,topic:({family:'Родство',roman:'Римские имена'})[x.category],
+    return {...x,key,people:[x.id],episode:x.id,episodes:[x.id,x.category+':'+x.answer],topic:({family:'Родство',roman:'Римские имена'})[x.category],
       choices:[x.answer,...wrong],why:x.fact};
   });
 }
@@ -62,7 +76,7 @@ function makePilot(chapters,rows,extra,previous=[]){
     const sources=ids.map(k=>byKey.get(k)),first=sources[0];
     const why=parts.pop();
     const q={...first,key:id,source:first.key,kind,level:+level,question,why,
-      refs:sources.map(x=>x.ref),
+      refs:sources.map(x=>x.ref),episodes:[...new Set(sources.map(x=>x.episode))],
       chapters:[...new Set(sources.flatMap(x=>x.chapters))],people:[...new Set(sources.flatMap(x=>x.people))]};
     if(kind==='hint')q.hints=parts.splice(0,2);
     if(kind==='match'){q.labels=parts.map(p=>p.split('~')[0]);q.choices=parts.map(p=>p.split('~')[1])}

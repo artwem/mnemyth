@@ -152,7 +152,7 @@ function createStudy({el,button,load,save,openRef}){
     if(!list.length)return;
     const attempts=q=>state.reviews[q.key]?.history.length||0;
     const ordered=mode==='Все'?mix(list).sort((a,b)=>attempts(a)-attempts(b)):mix(list);
-    const queue=arrange(ordered.slice(0,max));
+    const queue=arrange(ordered,max);
     round={queue,marathon,score:0,n:0,wrong:[]};
     advance();
   }

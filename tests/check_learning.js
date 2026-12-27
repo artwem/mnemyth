@@ -312,6 +312,15 @@ for(const [list,field] of [[facts,'fact'],[questions,'question']]){
     }
   }
 }
+// Вопрос по двум главам не должен выдавать ответ на вопрос из второй.
+const combined={key:'ab',episodes:['a','b']},same={key:'b',episode:'b'},other={key:'c',episode:'c'};
+const trio=[combined,same,other];
+assert.deepEqual(Array.from(ctx.arrange(trio,2),q=>q.key).sort(),['ab','c']);
+assert.equal(ctx.arrange(trio,3).length,3);
+assert.equal(new Set(ctx.arrange(questions).map(q=>q.key)).size,questions.length);
+for(const q of questions.filter(q=>q.refs)){
+  assert.ok(q.episodes.includes(q.episode),q.key);
+}
 let r=ctx.recordReview(null,true,false,0);
 assert.equal(r.due,86400000);
 assert.equal(ctx.recordReview(r,true,false,5000).stage,1);
