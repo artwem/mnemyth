@@ -98,7 +98,8 @@ function createStudy({el,button,load,save,openRef}){
   function showFeed(){
     refresh();observer?.disconnect();
     const search=el('input');search.type='search';search.placeholder='Поиск по фактам';search.value=filters.search||'';
-    const out=el('div'),select=choose('Темы',[['','Все темы'],...[...new Set(facts.filter(visible).map(x=>x.topic))].map(t=>[t,t])],filters.topic||'',v=>{filters={topic:v};showFeed()});
+    const out=el('div',null,filters.collections?'collection-list':'fact-list');
+    const select=choose('Темы',[['','Все темы'],...[...new Set(facts.filter(visible).map(x=>x.topic))].map(t=>[t,t])],filters.topic||'',v=>{filters={topic:v};showFeed()});
     feed.replaceChildren(row(heading('Факты'),safety()),row(search,select),row(
       button('Все',()=>openFacts()),button('Новые',()=>openFacts({fresh:true})),button('Избранные',()=>openFacts({star:true})),
       button('Случайный',()=>openFacts({random:true})),button('Коллекции',()=>openFacts({collections:true}))),out);
@@ -277,27 +278,70 @@ function createStudy({el,button,load,save,openRef}){
     $('learnTools')?.remove();
     if(!book.exact||index<0)return;
     const keys=book.toc.map(c=>chapterKey(book.key,c.file,c.anchor));
+    const first=book.toc[0]?.name==='Обложка'?1:0;
+    const chapters=keys.slice(first);
     const key=keys[index],chapter=book.toc[index];
     const qs=catalog.questions.filter(q=>has(q,key)&&q.book===book.key);
-    const tools=el('details');tools.id='learnTools';sel.parentElement.after(tools);
+    const tools=el('div');tools.id='learnTools';sel.parentElement.after(tools);
+    const current=el('input');current.type='checkbox';current.id='chapterRead';
+    const label=el('label','Глава прочитана');label.prepend(current);
+    const listButton=button('',openProgress);
+    listButton.setAttribute('aria-haspopup','dialog');
+    tools.append(label,listButton);
+    current.onchange=()=>mark([key],!current.checked);
+    label.hidden=index<first;
+    const counts=keys.map(k=>catalog.questions.filter(q=>q.book===book.key&&has(q,k)));
+    function openProgress(){
+      const dialog=el('dialog');dialog.id='chapterProgress';
+      dialog.setAttribute('aria-labelledby','chapterProgressTitle');
+      const title=heading('Прочитанные главы');title.id='chapterProgressTitle';
+      const close=button('Готово',()=>dialog.close());
+      const list=el('div',null,'chapter-checklist');
+      const total=note('');total.setAttribute('aria-live','polite');
+      const boxes=chapters.map((k,i)=>{
+        const check=el('input');check.type='checkbox';
+        const line=el('label');line.append(check,el('span',book.toc[first+i].name));
+        if(first+i===index){line.setAttribute('aria-current','location');line.append(el('small','Сейчас'))}
+        check.onchange=()=>{mark([k],!check.checked);sync();undo.hidden=false};
+        list.append(line);return check;
+      });
+      function sync(){
+        boxes.forEach((box,i)=>box.checked=state.done.includes(chapters[i]));
+        total.textContent='Прочитано '+boxes.filter(b=>b.checked).length+' из '+chapters.length;
+      }
+      const before=keys.filter(k=>state.done.includes(k));
+      const undo=button('Отменить изменения',()=>{
+        state.done=state.done.filter(k=>!keys.includes(k)).concat(before);
+        persist();update();sync();undo.hidden=true;
+      });
+      undo.hidden=true;
+      function bulk(items){mark(items);sync();undo.hidden=false}
+      const through=button('До текущей включительно',()=>bulk(keys.slice(first,index+1)));
+      through.hidden=index<first;
+      dialog.append(row(title,close),total,note('Нажми на название главы, чтобы поставить или снять отметку о прочтении.'),list,
+        row(through,button('Вся книга',()=>bulk(chapters)),undo));
+      dialog.onclose=()=>{dialog.remove();listButton.focus({preventScroll:true})};
+      document.body.append(dialog);sync();dialog.showModal();
+      const line=boxes[index-first]?.parentElement;
+      if(line)list.scrollTop=line.offsetTop-(list.clientHeight-line.offsetHeight)/2;
+    }
     const end=el('div',null,'learn-row');
     const next=book.toc[index+1];
     const boundary=next?.file===chapter.file&&next.anchor?[...content.querySelectorAll('[data-anchor]')].find(x=>x.dataset.anchor===next.anchor):null;
-    if(boundary)boundary.before(end);else content.append(end);
+    if(index>=first){if(boundary)boundary.before(end);else content.append(end)}
     function mark(keysToAdd,remove=false){
+      if(keysToAdd.includes(key))track=null;
       state.done=remove?state.done.filter(k=>!keysToAdd.includes(k)):[...new Set([...state.done,...keysToAdd])];persist();update();
     }
     function update(){
       for(const [i,k] of keys.entries()){
-        const questions=catalog.questions.filter(q=>has(q,k)&&q.book===book.key);
-        sel.options[i].textContent=(state.done.includes(k)?'✓ ':'')+'— '.repeat(book.toc[i].depth)+book.toc[i].name+(questions.length?' · '+count(questions):'');
+        if(i<first)continue;
+        const questions=counts[i];
+        sel.options[i].textContent=(state.done.includes(k)?'✓ ':'○ ')+'— '.repeat(book.toc[i].depth)+book.toc[i].name+(questions.length?' · заданий освоено '+count(questions):'');
       }
       const done=state.done.includes(key);
-      tools.replaceChildren(el('summary',done?'✓ Глава прочитана':'Отметки чтения'),row(
-        button(done?'Снять отметку':'Глава прочитана',()=>mark([key],done)),
-        button('Прочитано до этого места',()=>mark(keys.slice(0,index+1))),
-        button('Прочитана вся книга',()=>mark(keys))
-      ));
+      current.checked=done;
+      listButton.textContent='Главы · '+chapters.filter(k=>state.done.includes(k)).length+'/'+chapters.length;
       end.replaceChildren(button(done?'✓ Прочитано':'Отметить прочитанным',()=>mark([key],done)));
       if(qs.some(visible))end.append(button('Факты главы',()=>openFacts({focus:{key:'chapter',value:key,label:chapter.name}})),button('Проверить себя',()=>startSubset('chapter',key,chapter.name)));
     }

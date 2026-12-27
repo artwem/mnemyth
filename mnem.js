@@ -45,8 +45,8 @@ $('readerMenu').onclick=()=>{
   const tools=$('readerTools');
   if(!tools.open){rememberPosition();tools.para=currentPara()}
   tools.open=!tools.open;
-  if(tools.open)tools.scrollIntoView();
-  else $('readerContent').querySelector('[data-para="'+tools.para+'"]')?.scrollIntoView();
+  if(tools.open)scrollReaderTo(tools);
+  else scrollReaderTo($('readerContent').querySelector('[data-para="'+tools.para+'"]'));
 };
 $('fontLess').onclick=()=>setFont(font-1);$('fontMore').onclick=()=>setFont(font+1);$('linkNames').checked=linkNames;$('linkNames').onchange=()=>{linkNames=$('linkNames').checked;save('links',linkNames);if(reading)navigate(reading.b,reading.file,reading.anchor,$('readerTools').para||currentPara(),false)};
 $('markPlace').onclick=()=>{if(!reading)return;bookmarks.unshift({...reading,p:$('readerTools').para||currentPara(),label:$('readerPath').textContent});save('bookmarks',bookmarks);renderMarks();message('Закладка сохранена')};
@@ -239,6 +239,13 @@ if(['script','style','iframe','object','embed','link','meta','audio','video','fo
 function currentPara(){let ps=[...document.querySelectorAll('#readerContent [data-para]')];const top=document.body.classList.contains('reading-focus')?12:document.querySelector('.reader-nav')?.offsetHeight||110;let best=ps.find(x=>x.getBoundingClientRect().bottom>top);return +(best?.dataset.para||ps.at(-1)?.dataset.para||1)}
 function rememberPosition(){if(reading&&tab==='library'&&!$('reader').hidden&&!$('readerTools').open){positions[reading.b]={...reading,p:currentPara()};save('positions',positions)}}
 let scrollTimer;window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(rememberPosition,180)},{passive:true});window.addEventListener('pagehide',rememberPosition);
+function scrollReaderTo(target){
+  if(!target)return;
+  const reader=$('reader');
+  const height=reader.querySelector('.reader-nav').offsetHeight;
+  reader.style.setProperty('--reader-nav-height',height+'px');
+  target.scrollIntoView({block:'start'});
+}
 function setFont(n){font=Math.max(15,Math.min(30,n));save('font',font);$('readerContent').style.fontSize=font+'px'}
 async function navigate(k,file,anchor='',p=null,push=true,hit=null){try{if(sheet.open)sheet.close();if(bookScope&&bookScope!==k)return false;let b=await getBook(k);if(!b.zip.entries.has(file))throw Error('Раздел не найден в этом издании');if(reading&&push&&!$('reader').hidden){rememberPosition();readingHistory.push({...reading,p:$('readerTools').para||currentPara()});if(readingHistory.length>100)readingHistory.shift()}let doc=xml(await b.zip.text(file)),body=tags(doc,'body')[0];if(!body)throw Error('Нет текста раздела');if(bookScope&&k!==bookScope)return false;reading={b:k,file,anchor};save('lastBook',k);show('library');$('reader').hidden=false;$('resumeReading').hidden=false;let sel=$('chapterSelect');sel.replaceChildren();b.toc.forEach((c,i)=>{let o=el('option','— '.repeat(c.depth)+c.name);o.value=i;sel.append(o)});let ix=b.toc.findIndex(c=>c.file===file&&c.anchor===anchor);if(ix<0)ix=b.toc.findIndex(c=>c.file===file);sel.selectedIndex=ix;
 $('readerBack').disabled=!readingHistory.length;
@@ -255,7 +262,7 @@ const scrollToPlace=()=>{
   if(tab!=='library'||reading!==chapter||$('reader').hidden)return;
   const match=counter.target?.querySelector('mark');
   if(match)match.scrollIntoView({block:'center'});
-  else (target||$('reader')).scrollIntoView({block:'start'});
+  else scrollReaderTo(target||$('reader'));
   if(p&&!target&&counter.n)message('Абзац не найден; открыт раздел.');
 };
 if(target&&counter.images.length)Promise.all(counter.images).then(scrollToPlace);
@@ -596,10 +603,7 @@ function setFocusMode(active){
   document.body.classList.toggle('reading-focus',active);
   if(active)document.documentElement.requestFullscreen?.().catch(()=>{});
   else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
-  if(tab==='library'&&first){
-    first.scrollIntoView({block:'start'});
-    if(!active)window.scrollBy(0,-document.querySelector('.reader-nav').offsetHeight);
-  }
+  if(tab==='library')scrollReaderTo(first);
 }
 document.addEventListener('fullscreenchange',()=>{
   if(!document.fullscreenElement&&document.body.classList.contains('reading-focus'))setFocusMode(false);
