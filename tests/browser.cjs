@@ -87,6 +87,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    ['h', 'h33c', 'Власть над Арголидой', 'Апофеоз'],
    ['t', 't24b', 'Братья с Саламина', 'Действующие лица'],
    ['k', 'k27d', 'Безмолвные гости', 'ПАНДОРА'],
+   ['h', 'h39g', 'Последний полёт вдвоём', 'Высоковато летаем'],
+   ['t', 't28h', 'Кубок Приама', 'Похищение'],
+   ['k', 'k30r', 'Царство, от которого отказался Персей', 'ПЕРСЕЙ[93]'],
    ['h','h11f','Последний смех Акрисия','Возвращение на Серифос'],
    ['t','old:t:priam','Прозвище на пепелище','Возвращение Геракла'],
    ['k','k14c','Следы в обратную сторону','ГЕРМЕС']
@@ -132,7 +135,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.equal(await p.locator('#v-study h2').first().textContent(),question);
  await p.selectOption('#book','h');
  await p.selectOption('#v-study select[aria-label="Тематика"]','Связи между мифами');
- assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 9\b/);
+ assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 11\b/);
  // Five deliberate mistakes must not extend either the round or the manual retry.
  await p.selectOption('#book','');
  await p.selectOption('#v-study select[aria-label="Тематика"]','Римские имена');

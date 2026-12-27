@@ -44,7 +44,7 @@ function legacyBank(){
       choices:[x.answer,...wrong],why:x.fact};
   });
 }
-function makePilot(chapters,rows,extra){
+function makePilot(chapters,rows,extra,previous=[]){
   const facts=[],questions=[];
   for(const row of rows.trim().split('\n')){
     const [meta,title,fact,question,...choices]=row.split('|');
@@ -55,10 +55,13 @@ function makePilot(chapters,rows,extra){
     facts.push(item);
     questions.push({...item,key:id.startsWith('old:')?id:'q-'+id,source:id,question,choices,why:fact,level:+level});
   }
+  // Сопоставления могут ссылаться на старые карточки без повторной выдачи их в каталоге.
+  const byKey=new Map(facts.map(f=>[f.key,f]));
+  for(const block of previous)for(const fact of block.facts)byKey.set(fact.key,fact);
   for(const row of extra.trim().split('\n')){
     const [meta,question,...parts]=row.split('|');
     const [id,kind,level,...ids]=meta.split(' ');
-    const sources=ids.map(k=>facts.find(x=>x.key===k)),first=sources[0];
+    const sources=ids.map(k=>byKey.get(k)),first=sources[0];
     const why=parts.pop();
     const q={...first,key:id,source:first.key,kind,level:+level,question,why,
       refs:sources.map(x=>x.ref),

@@ -20,7 +20,7 @@ vm.runInContext(['pilot','origins','continuation'].map(f=>read(f+'.js')).join('\
 const reviewedKeys=new Set(vm.runInContext('catalog.questions.map(q=>q.key)',context));
 const entries=context.quizEntries();
 assert.equal(new Set(entries.map(q=>q.question)).size,entries.length);
-assert.equal(entries.length,102);
+assert.equal(entries.length,98);
 const original=JSON.stringify(DATA);
 for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;
