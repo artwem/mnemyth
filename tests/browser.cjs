@@ -81,6 +81,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await click('#v-facts button:has-text("Одиссей и Тесей · 50")');
  assert.match(await p.locator('#v-facts').innerText(),/Историй · 50/);
  for(const [book,key,title,chapter] of [
+   ['h', 'h29g', 'Освобождение с хорошей акустикой', '12. Кербер'],
+   ['t', 't19b', 'Почему братья оказались в дороге', 'Семейные ссоры'],
+   ['k', 'k22b', 'Царский головной убор', 'СОСТЯЗАНИЕ ПАНА С АПОЛЛОНОМ'],
    ['h','h11f','Последний смех Акрисия','Возвращение на Серифос'],
    ['t','old:t:priam','Прозвище на пепелище','Возвращение Геракла'],
    ['k','k14c','Следы в обратную сторону','ГЕРМЕС']
@@ -89,7 +92,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    await p.locator('#v-facts input').fill(title);
    await click(`[data-fact="${key}"] button:has-text("Книга")`);
    await p.locator('#studyReturn').waitFor();
-   await p.waitForFunction(name=>document.querySelector('#chapterSelect option:checked')?.textContent.includes(name),chapter);
+   await p.waitForFunction(name=>document.querySelector('#chapterSelect option:checked')?.textContent.replace(/\s+/g," ").includes(name),chapter);
    await click('#studyReturn');
  }
  await p.selectOption('#book','m');
@@ -126,7 +129,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.equal(await p.locator('#v-study h2').first().textContent(),question);
  await p.selectOption('#book','h');
  await p.selectOption('#v-study select[aria-label="Тематика"]','Связи между мифами');
- assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 3\b/);
+ assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 7\b/);
  // Five deliberate mistakes must not extend either the round or the manual retry.
  await p.selectOption('#book','');
  await p.selectOption('#v-study select[aria-label="Тематика"]','Римские имена');
