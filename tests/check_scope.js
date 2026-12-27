@@ -20,7 +20,7 @@ vm.runInContext(['pilot','origins','continuation'].map(f=>read(f+'.js')).join('\
 const reviewedKeys=new Set(vm.runInContext('catalog.questions.map(q=>q.key)',context));
 const entries=context.quizEntries();
 assert.equal(new Set(entries.map(q=>q.question)).size,entries.length);
-assert.equal(entries.length,98);
+assert.equal(entries.length,89);
 const original=JSON.stringify(DATA);
 for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;
@@ -68,6 +68,10 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   }
   const pool=context.quizPool(entries);
   const legacy=context.legacyBank();
+  if(book==='t'){
+    assert.ok(reviewedKeys.has('old:t:odysseus'));
+    assert.match(legacy.find(q=>q.key==='old:t:odysseus:armor').question,/доспехи Ахилла/);
+  }
   for(const q of legacy)assert.ok(!reviewedKeys.has(q.key),q.key);
   assert.equal(new Set(legacy.map(q=>q.key)).size,pool.length);
   for(const q of legacy)assert.equal(new Set(q.choices).size,4,q.key);
