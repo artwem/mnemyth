@@ -24,7 +24,7 @@ function createStudy({el,button,load,save,openRef}){
     $('studyReturn')?.remove();
     const old=legacyBank();
     bank=[...catalog.questions,...old].filter(q=>!scope||!q.book||scope===q.book);
-    facts=[...catalog.facts,...old.filter(q=>q.category==='story').map(q=>({...q,title:q.title||D[q.id].name}))].filter(x=>!scope||x.book===scope);
+    facts=catalog.facts.filter(x=>!scope||x.book===scope);
     facts.sort((a,b)=>Number(state.seen.includes(a.key))-Number(state.seen.includes(b.key)));
   }
   function safety(){

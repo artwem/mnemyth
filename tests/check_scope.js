@@ -12,15 +12,11 @@ const norm=s=>s.toLowerCase().replace(/ё/g,'е');
 const names=ids=>ids.map(id=>D[id].name).join(' и ');
 ${html.slice(html.indexOf('const namePattern='), html.indexOf('function linkedNote'))}
 ${read('scope.js')}
-${read('quiz-stories.js')}
 ${read('quiz.js')}
 ${read('learning.js')}
 `, context);
-vm.runInContext(['pilot','origins','continuation'].map(f=>read(f+'.js')).join('\n'),context);
+vm.runInContext(['pilot','origins','continuation','cycles'].map(f=>read(f+'.js')).join('\n'),context);
 const reviewedKeys=new Set(vm.runInContext('catalog.questions.map(q=>q.key)',context));
-const entries=context.quizEntries();
-assert.equal(new Set(entries.map(q=>q.question)).size,entries.length);
-assert.equal(entries.length,89);
 const original=JSON.stringify(DATA);
 for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;
@@ -66,32 +62,22 @@ for(const book of ['', 'm', 'h', 't', 'k']){
     assert.ok(D.polyphemus.refs.some(r=>r.anchor==='id122'));
     assert.ok(D.polyphemusLap.refs.every(r=>r.anchor==='id62'));
   }
-  const pool=context.quizPool(entries);
+  const pool=context.quizPool();
   const legacy=context.legacyBank();
-  if(book==='t'){
-    assert.ok(reviewedKeys.has('old:t:odysseus'));
-    assert.match(legacy.find(q=>q.key==='old:t:odysseus:armor').question,/доспехи Ахилла/);
+  if(!book)assert.equal(pool.length,272);
+  for(const q of legacy){
+    assert.ok(!reviewedKeys.has(q.key),q.key);
+    assert.ok(['family','roman'].includes(q.category));
+    assert.equal(new Set(q.choices).size,4,q.key);
+    assert.ok(q.choices.includes(q.answer));
   }
-  for(const q of legacy)assert.ok(!reviewedKeys.has(q.key),q.key);
   assert.equal(new Set(legacy.map(q=>q.key)).size,pool.length);
-  for(const q of legacy)assert.equal(new Set(q.choices).size,4,q.key);
-  for(const item of entries.filter(x=>x.book===book)){
-    const group=vm.runInContext('storyPeers',context)[book].split('\n').map(line=>line.split(' ')).find(ids=>ids.includes(item.id));
-    assert.ok(group?.filter(id=>D[id]).length>=4,item.id);
-  }
-  const stories=pool.filter(x=>x.category==='story');
-  assert.equal(stories.length,entries.filter(x=>!book||x.book===book).length);
   for(const item of pool){
     assert.ok(D[item.id] && item.answer && item.question && item.fact,item.id);
-    if(item.category==='story')assert.ok(D[item.id].fryBooks.includes(item.book),item.id);
     const alternatives=new Set(pool.filter(x=>x.id!==item.id && x.category===item.category &&
       x.book===item.book && x.answer!==item.answer && !item.exclude?.includes(x.answer)).map(x=>x.answer));
-    if(item.category==='story'){
-      const peers=vm.runInContext('storyPeers',context)[item.book].split('\n').map(line=>line.split(' ')).find(ids=>ids.includes(item.id));
-      for(const id of peers)if(D[id]&&D[id].name!==item.answer)alternatives.add(D[id].name);
-    }
     assert.ok(alternatives.size>=3,item.question);
   }
-  console.log(book||'all',people.length,'records,',stories.length,'stories,',pool.length,'questions');
+  console.log(book||'all',people.length,'records,',pool.length,'questions');
 }
 assert.equal(JSON.stringify(DATA),original);

@@ -2,13 +2,13 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8');
 const data=JSON.parse(html.match(/<script id="data"[^>]*>(.*?)<\/script>/s)[1]);
 const ctx=vm.createContext({B:{m:'Мифы',h:'Герои',k:'Кун',t:'Троя'}});
-vm.runInContext(['learning','pilot','origins','continuation'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=catalog;this.sample=pilot;',ctx);
+vm.runInContext(['learning','pilot','origins','continuation','cycles'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=catalog;this.sample=pilot;',ctx);
 const {facts,questions}=ctx.result;
 assert.equal(ctx.sample.facts.length,50);
 assert.equal(ctx.sample.questions.length,80);
-assert.equal(facts.length,1310);
+assert.equal(facts.length,2104);
 assert.equal(new Set(facts.map(f=>f.title)).size,facts.length,'Повтор заголовка факта');
-assert.equal(questions.length,1748);
+assert.equal(questions.length,2711);
 for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan','phaethon','helios','europa','cadmus','harmonia','semele','zeus','pentheus','actaeon','asclepius','ixion','tantalus','thanatos','sisyphus','niobe','marsyas','arachne','selene','hyacinthus','tiresias','echo','narcissus','pygmalion','leander','hero','midas','athena','atlas']){
   const key='old:m:'+id;
   assert.ok(facts.some(f=>f.key===key)&&questions.some(q=>q.key===key&&q.source===key));
@@ -186,6 +186,103 @@ for(const [key,expected] of Object.entries({
   assert.equal(q.book,'all');
   assert.deepEqual([...q.chapters],expected);
 }
+// Все прежние ключи нужны и после импорта старой резервной копии.
+const migrated = [
+  "old:h:aeetes",
+  "old:h:aegeus",
+  "old:h:althaea",
+  "old:h:ariadne",
+  "old:h:atalanta",
+  "old:h:chiron",
+  "old:h:daedalus",
+  "old:h:harpies",
+  "old:h:helle",
+  "old:h:hippomenes",
+  "old:h:hylas",
+  "old:h:icarus",
+  "old:h:jason",
+  "old:h:jocasta",
+  "old:h:laius",
+  "old:h:medea",
+  "old:h:meleager",
+  "old:h:minotaur",
+  "old:h:oedipus",
+  "old:h:oeneus",
+  "old:h:pasiphae",
+  "old:h:pelias",
+  "old:h:phaedra",
+  "old:h:phineus",
+  "old:h:phrixus",
+  "old:h:procrustes",
+  "old:h:sciron",
+  "old:h:sinis",
+  "old:h:talos",
+  "old:h:theseus",
+  "old:k:aeetes",
+  "old:k:aeolusWind",
+  "old:k:alcmaeon",
+  "old:k:antinous",
+  "old:k:argosDog",
+  "old:k:calypso",
+  "old:k:cyparissus",
+  "old:k:demodocus",
+  "old:k:eriphyle",
+  "old:k:eumaeus",
+  "old:k:eurycleia",
+  "old:k:eurylochus",
+  "old:k:nausicaa",
+  "old:k:oeagrus",
+  "old:k:penthesilea",
+  "old:k:philomela",
+  "old:k:polyphemus",
+  "old:k:procris",
+  "old:k:pylades",
+  "old:t:achilles",
+  "old:t:aeneas",
+  "old:t:agamemnon",
+  "old:t:ajax",
+  "old:t:andromache",
+  "old:t:anticlus",
+  "old:t:antiochus",
+  "old:t:apollo",
+  "old:t:ascanius",
+  "old:t:astyanax",
+  "old:t:briseis",
+  "old:t:chryseis",
+  "old:t:chryses",
+  "old:t:creusaT",
+  "old:t:diomedes",
+  "old:t:dolon",
+  "old:t:epeius",
+  "old:t:euphorbus",
+  "old:t:glaucusT",
+  "old:t:hector",
+  "old:t:helenus",
+  "old:t:hephaestus",
+  "old:t:laocoon",
+  "old:t:memnon",
+  "old:t:menelaus",
+  "old:t:neoptolemus",
+  "old:t:odysseus:armor",
+  "old:t:pandarus",
+  "old:t:patroclus",
+  "old:t:penelope",
+  "old:t:penthesilea",
+  "old:t:philoctetes",
+  "old:t:phoenixA",
+  "old:t:protesilaus",
+  "old:t:rhesus",
+  "old:t:sarpedonT",
+  "old:t:scamander",
+  "old:t:sinon",
+  "old:t:telephus",
+  "old:t:teucer"
+];
+for(const key of migrated){
+  const [,book,id]=key.split(':');
+  assert.ok(facts.some(f=>f.key===key&&f.people.includes(id)&&f.book===book),key);
+  assert.ok(questions.some(q=>q.key===key&&q.source===key&&q.book===book),key);
+}
 const namesakes=questions.find(q=>q.key==='mx30');
 assert.deepEqual([...namesakes.chapters],['m:ch1-8.xhtml:id23','m:ch1-8.xhtml:id24']);
 assert.ok(['thaliaM','thaliaC'].every(id=>namesakes.people.includes(id)));
@@ -199,7 +296,7 @@ for(const [list,field] of [[facts,'fact'],[questions,'question']]){
   assert.equal(new Set(list.map(q=>q[field])).size,list.length);
   for(const x of list){
     for(const id of x.people)assert.ok(data.people.some(p=>p.id===id&&(x.book==='all'||p.fryBooks.includes(x.book))),id+' '+x.key);
-    assert.ok(x[field]&&x.ref&&x.chapters.length);
+    assert.ok(x[field]&&x.ref&&x.chapters.length&&x.topic,x.key);
     assert.ok(!ctx.availableStory(x,'',[],true));
     assert.ok(ctx.availableStory(x,x.book,x.chapters,true));
     if(x.book==='all'){

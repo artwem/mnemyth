@@ -32,15 +32,13 @@ function availableStory(item,scope,done,safe){
   return (!scope||scope===item.book)&&(!safe||item.chapters?.every(c=>done.includes(c)));
 }
 function legacyBank(){
-  const entries=quizEntries(),pool=quizPool(entries);
+  const pool=quizPool();
   return pool.map(x=>{
     const others=pool.filter(y=>y.category===x.category&&x.book===y.book&&x.answer!==y.answer&&!x.exclude?.includes(y.answer));
     const near=others.filter(y=>D[y.id].k===D[x.id].k);
-    const peers=storyPeers[x.book]?.split('\n').map(line=>line.split(' ')).find(ids=>ids.includes(x.id))||[];
-    const candidates=peers.filter(id=>id!==x.id&&D[id]).map(id=>D[id].name);
-    const wrong=[...new Set([...mix(candidates),...[...mix(near),...mix(others)].map(y=>y.answer)])].slice(0,3);
-    const key=x.category==='story'?'old:'+x.book+':'+x.id+(x.id==='odysseus'&&!x.title?':armor':''):x.category+':'+x.id+':'+x.answer;
-    return {...x,key,people:[x.id],episode:x.id,level:2,topic:({family:'Родство',roman:'Римские имена',story:'Сюжеты'})[x.category],
+    const wrong=[...new Set([...mix(near),...mix(others)].map(y=>y.answer))].slice(0,3);
+    const key=x.category+':'+x.id+':'+x.answer;
+    return {...x,key,people:[x.id],episode:x.id,level:2,topic:({family:'Родство',roman:'Римские имена'})[x.category],
       choices:[x.answer,...wrong],why:x.fact};
   });
 }
