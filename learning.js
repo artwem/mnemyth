@@ -91,13 +91,16 @@ function backupChanges(data){
   const check=ok=>{if(!ok)throw Error('Неверные данные')};
   const strings=a=>Array.isArray(a)&&a.every(x=>typeof x==='string');
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o);
-  const position=p=>obj(p)&&Object.hasOwn(B,p.b)&&typeof p.file==='string'&&typeof p.anchor==='string'&&Number.isInteger(p.p)&&p.p>0;
+  const book=key=>typeof key==='string'&&Object.hasOwn(B,key);
+  const position=p=>obj(p)&&book(p.b)&&typeof p.file==='string'&&p.file.trim().length>0
+    &&typeof p.anchor==='string'&&Number.isSafeInteger(p.p)&&p.p>0
+    &&(!Object.hasOwn(p,'chapter')||typeof p.chapter==='string');
   const {version,favorites,positions,bookmarks,learning,font,links,theme,bookScope}=data;
   check([1,2].includes(version)&&strings(favorites)&&obj(positions)&&Object.entries(positions).every(([k,p])=>position(p)&&p.b===k));
   check(Array.isArray(bookmarks)&&bookmarks.every(p=>position(p)&&typeof p.label==='string'));
   if(version===1)return {favorites,positions,bookmarks};
   check(Number.isFinite(font)&&font>=15&&font<=30&&typeof links==='boolean'&&[null,'light','dark'].includes(theme));
-  check(bookScope===''||Object.hasOwn(B,bookScope));
+  check(bookScope===''||book(bookScope));
   if(learning!==null){
     check(obj(learning)&&strings(learning.done)&&strings(learning.seen)&&strings(learning.stars)&&typeof learning.safe==='boolean'&&obj(learning.reviews));
     for(const r of Object.values(learning.reviews)){

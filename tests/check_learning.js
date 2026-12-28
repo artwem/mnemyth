@@ -339,5 +339,17 @@ assert.equal(ctx.learningStatus(r),'Освоен');
 assert.equal(ctx.learningStatus(ctx.recordReview(r,false,false)),'Повторить');
 assert.equal(ctx.recordReview(null,true,true).stage,0);
 assert.throws(()=>ctx.backupChanges({version:2}));
+const position={b:'k',file:'chapter.xhtml',anchor:'',p:1};
+const backup={version:2,favorites:[],positions:{k:position},bookmarks:[{...position,label:'Начало'}],
+  learning:null,font:19,links:true,theme:null,bookScope:'k'};
+for(const version of [1,2]){
+  const copy={...backup,version};
+  assert.doesNotThrow(()=>ctx.backupChanges(copy));
+  for(const field of [{chapter:42},{chapter:null},{file:' '},{anchor:7},{p:1.5},{b:['k']}]){
+    assert.throws(()=>ctx.backupChanges({...copy,positions:{k:{...position,...field}}}));
+    assert.throws(()=>ctx.backupChanges({...copy,bookmarks:[{...backup.bookmarks[0],...field}]}));
+  }
+}
+assert.throws(()=>ctx.backupChanges({...backup,bookScope:['k']}));
 if(process.argv.includes('--json'))console.log(JSON.stringify(ctx.result));
 else console.log(facts.length,'facts,',questions.length,'questions, filters and intervals OK');

@@ -1,4 +1,47 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
+async function checkEdition(p){
+ await p.click('header [data-tab=favorites]');
+ const position={b:'k',file:'previous-edition.xhtml',anchor:'old',p:12345,chapter:42};
+ const copy={version:2,favorites:[],positions:{k:position},bookmarks:[],
+   learning:null,font:19,links:true,theme:null,bookScope:'k'};
+ const importCopy=()=>p.locator('.backup input').setInputFiles({
+   name:'copy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(copy))
+ });
+ const snapshot=()=>p.evaluate(()=>({...localStorage}));
+ const before=await snapshot();
+ let prompted=false;
+ const reject=dialog=>{prompted=true;return dialog.dismiss()};
+ p.on('dialog',reject);
+ await importCopy();
+ await p.getByText(/Не удалось восстановить/).waitFor();
+ p.off('dialog',reject);
+ assert.equal(prompted,false);
+ assert.deepEqual(await snapshot(),before);
+
+ position.chapter='Глава из прежнего издания';
+ copy.bookmarks.push({...position,label:'Старая закладка'});
+ p.once('dialog',dialog=>dialog.accept());
+ await Promise.all([p.waitForEvent('load'),importCopy()]);
+ await p.locator('#resume:has-text("Глава из прежнего издания")').click();
+ await p.locator('#reader').waitFor();
+ const status=p.locator('#readerStatus');
+ assert.match(await status.textContent(),/нет нужной главы.*Открыто начало книги/);
+ assert.equal(await p.inputValue('#chapterSelect'),'0');
+ const saved=JSON.parse((await snapshot())['mnem-positions']).k;
+ assert.notEqual(saved.file,position.file);
+ assert.notEqual(saved.anchor,position.anchor);
+ assert.equal(saved.p,1);
+ await p.click('#nextChapter');
+ await p.waitForFunction(()=>document.querySelector('#chapterSelect').value==='1');
+ assert.equal(await status.textContent(),'');
+ await p.click('.primary-nav [data-tab=library]');
+ await p.click('#v-library details:has(#marks) summary');
+ await p.getByText('Старая закладка',{exact:true}).click();
+ await p.waitForFunction(()=>document.querySelector('#chapterSelect').value==='0');
+ assert.match(await status.textContent(),/Открыто начало книги/);
+ assert.deepEqual(JSON.parse((await snapshot())['mnem-bookmarks']),copy.bookmarks);
+ console.log('Invalid backup, missing chapter and bookmark OK');
+}
 (async()=>{
  const browser=await chromium.launch();
  try{
@@ -219,6 +262,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await click('#v-study button:has-text("Повторить ошибки")');
  assert.deepEqual(await missFive(),missed);
  console.log('Round, restore and book filters OK');
+ await checkEdition(p);
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

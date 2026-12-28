@@ -56,6 +56,10 @@ function resolve(base,path){const u=new URL(path,'https://epub.invalid/'+base);i
 async function parseBook(blob){const buf=await blob.arrayBuffer(),zip=new Zip(buf);const container=xml(await zip.text('META-INF/container.xml')),opfPath=tags(container,'rootfile')[0]?.getAttribute('full-path');if(!opfPath)throw Error('Нет оглавления EPUB');const opf=xml(await zip.text(opfPath)),title=tags(opf,'title')[0]?.textContent||'',author=tags(opf,'creator')[0]?.textContent||'',t=norm(title);const key=norm(author).split(/[^а-я]+/).includes('кун')&&t.includes('легенды и мифы древней греции')?'k':!norm(author).includes('фра')?null:t.includes('троя')?'t':t.includes('герои')?'h':t.includes('миф')?'m':null;if(!key)throw Error('Выберите EPUB «Мифы», «Герои» или «Троя» Стивена Фрая либо «Легенды и мифы древней Греции» Николая Куна');const hash=crypto.subtle?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join(''):'';let manifest=new Map(tags(opf,'item').map(i=>[i.getAttribute('id'),i])),spine=tags(opf,'itemref').filter(i=>i.getAttribute('linear')!=='no').map(i=>manifest.get(i.getAttribute('idref'))).filter(Boolean).map(i=>resolve(opfPath,i.getAttribute('href'))).filter(Boolean);let ncx=[...manifest.values()].find(i=>i.getAttribute('media-type')==='application/x-dtbncx+xml'),toc=[];if(ncx){let path=resolve(opfPath,ncx.getAttribute('href')),doc=xml(await zip.text(path));for(let n of tags(doc,'navPoint')){let c=[...n.children].find(x=>x.localName==='content'),l=[...n.children].find(x=>x.localName==='navLabel');if(c){let [f,a]=c.getAttribute('src').split('#');let depth=0;for(let p=n.parentElement;p;p=p.parentElement)if(p.localName==='navPoint')depth++;toc.push({file:resolve(path,f),anchor:a||'',name:l?.textContent.trim()||f,depth})}}}if(!toc.length)toc=spine.map((f,i)=>({file:f,anchor:'',name:'Раздел '+(i+1),depth:0}));// Covers often appear in the spine but not in the NCX.
 const cover=spine.find(f=>/(^|\/)cover\.x?html?$/i.test(f));
 if(cover&&!toc.some(c=>c.file===cover))toc.unshift({file:cover,anchor:'',name:'Обложка',depth:0});
+if(!toc.some(c=>zip.entries.has(c.file))){
+  toc=spine.filter(file=>zip.entries.has(file)).map((file,i)=>({file,anchor:'',name:'Раздел '+(i+1),depth:0}));
+  if(!toc.length)throw Error('В этом издании нет доступных разделов.');
+}
 // This edition splits Hercules across two files without an NCX entry for the continuation.
 if(key==='k'&&hash===expected.k){
   const next=toc.findIndex(c=>c.file==='OPS/ch1-14.xhtml');
@@ -288,22 +292,53 @@ function scrollReaderTo(target){
   target.scrollIntoView({block:'start'});
 }
 function setFont(n){font=Math.max(15,Math.min(30,n));save('font',font);$('readerContent').style.fontSize=font+'px'}
-async function navigate(k,file,anchor='',p=null,push=true,hit=null){try{if(sheet.open)sheet.close();if(bookScope&&bookScope!==k)return false;let b=await getBook(k);if(!b.zip.entries.has(file))throw Error('Раздел не найден в этом издании');if(reading&&push&&!$('reader').hidden){rememberPosition();readingHistory.push({...reading,p:$('readerTools').para||currentPara()});if(readingHistory.length>100)readingHistory.shift()}let doc=xml(await b.zip.text(file)),body=tags(doc,'body')[0];if(!body)throw Error('Нет текста раздела');if(bookScope&&k!==bookScope)return false;reading={b:k,file,anchor};save('lastBook',k);show('library');$('reader').hidden=false;$('resumeReading').hidden=false;let sel=$('chapterSelect');sel.replaceChildren();b.toc.forEach((c,i)=>{let o=el('option','— '.repeat(c.depth)+c.name);o.value=i;sel.append(o)});let ix=b.toc.findIndex(c=>c.file===file&&c.anchor===anchor);if(ix<0)ix=b.toc.findIndex(c=>c.file===file);sel.selectedIndex=ix;
+async function navigate(k,file,anchor='',p=null,push=true,hit=null){try{
+  if(sheet.open)sheet.close();
+  if(bookScope&&bookScope!==k)return false;
+  const b=await getBook(k);
+  const missing=!b.zip.entries.has(file);
+  if(missing){
+    const first=b.toc.find(c=>b.zip.entries.has(c.file));
+    if(!first)throw Error('В этом издании нет доступных разделов.');
+    file=first.file;
+    anchor=first.anchor;
+    p=null;
+    hit=null;
+  }
+  if(reading&&push&&!$('reader').hidden){
+    rememberPosition();
+    readingHistory.push({...reading,p:$('readerTools').para||currentPara()});
+    if(readingHistory.length>100)readingHistory.shift();
+  }
+  const doc=xml(await b.zip.text(file)),body=tags(doc,'body')[0];
+  if(!body)throw Error('Нет текста раздела');
+  if(bookScope&&k!==bookScope)return false;
+  reading={b:k,file,anchor};
+  save('lastBook',k);
+  show('library');
+  $('reader').hidden=false;
+  $('resumeReading').hidden=false;
+  const sel=$('chapterSelect');
+  sel.replaceChildren();
+  b.toc.forEach((c,i)=>{let o=el('option','— '.repeat(c.depth)+c.name);o.value=i;sel.append(o)});
+  let ix=b.toc.findIndex(c=>c.file===file&&c.anchor===anchor);
+  if(ix<0)ix=b.toc.findIndex(c=>c.file===file);
+  sel.selectedIndex=ix;
 $('readerBack').disabled=!readingHistory.length;
 $('prevChapter').disabled=ix<=0;
 $('nextChapter').disabled=ix>=b.toc.length-1;
 $('readerTools').open=false;$('readerTools').para=null;
-message('');
+message(missing?'В этом издании нет нужной главы. Открыто начало книги.':'');
 reading.chapter=b.toc[ix]?.name||'';let content=$('readerContent');clearChapter();let counter={n:0,images:[],hit:hit&&searchBlocks(body)[hit.index]};for(let n of body.childNodes)renderNode(n,content,b,file,counter);setFont(font);$('readerPath').textContent=B[k]+' · '+(b.toc[ix]?.name||file);let target=counter.target||(p?content.querySelector('[data-para="'+Number(p)+'"]'):[...content.querySelectorAll('[data-anchor]')].find(x=>x.dataset.anchor===anchor));
 if(counter.target)highlight(target,hit.terms);
 if(p&&target&&!counter.target)target.classList.add('target');
 positions[k]={...reading,p:p||1};save('positions',positions);const chapter=reading;
-learning.reader(b,ix,!hit&&!p&&!!anchor);
+learning.reader(b,ix,!missing&&!hit&&!p&&!!anchor);
 const scrollToPlace=()=>{
   if(tab!=='library'||reading!==chapter||$('reader').hidden)return;
   const match=counter.target?.querySelector('mark');
   if(match)match.scrollIntoView({block:'center'});
-  else scrollReaderTo(target||$('reader'));
+  else scrollReaderTo(missing?$('reader'):target||$('reader'));
   if(p&&!target&&counter.n)message('Абзац не найден; открыт раздел.');
 };
 if(target&&counter.images.length)Promise.all(counter.images).then(scrollToPlace);
@@ -733,7 +768,7 @@ function renderHome(){
   const last=load('lastBook','');
   const k=keys.includes(last)?last:keys.find(i=>positions[i])||keys[0];
   const p=positions[k];
-  const chapter=p?.chapter?.trim();
+  const chapter=typeof p?.chapter==='string'?p.chapter.trim():'';
   $('resume').innerHTML=`<small>${(k||bookScope)==='k'?'Николай Кун':k||bookScope?'Стивен Фрай':'Библиотека'}${chapter&&k!=='k'?' · '+B[k]:''}</small><strong>${esc(chapter||((k||bookScope)==='k'?'Легенды и мифы древней Греции':B[k||bookScope])||'От Хаоса до Трои')}</strong><span>${p?'Продолжить чтение':k?'Начать читать':'Открыть библиотеку'} →</span>`;
   $('resume').onclick=async()=>{
     switchSection('library');
