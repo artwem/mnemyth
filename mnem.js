@@ -604,7 +604,7 @@ const scheme=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){
   const dark=load('theme',scheme.matches?'dark':'light')==='dark';
   document.documentElement.dataset.theme=dark?'dark':'light';
-  document.querySelector('meta[name=theme-color]').content=dark?'#152629':'#f7f7f1';
+  document.querySelector('meta[name=theme-color]').content=dark?'#0c2427':'#faf7ed';
   $('theme').textContent=dark?'☀ Светлая':'☾ Ночная';
   $('theme').title=dark?'Светлая тема':'Ночная тема';
   $('theme').setAttribute('aria-label',$('theme').title);
@@ -790,18 +790,28 @@ function renderHome(){
   };
   const ids=recent.filter(id=>D[id]);
   $('recentTitle').textContent=ids.length?'Недавние':'Персонажи';
-  $('homeList').innerHTML=(ids.length?ids:['athena','zeus']).filter(id=>D[id]).slice(0,3).map(id=>personRow(D[id])).join('');
+  const portraits=art.filter(id=>D[id]);
+  $('homeList').innerHTML=(ids.length?ids:portraits).slice(0,3).map(id=>tile(D[id])).join('');
+  const now=new Date();
+  const day=Math.floor((now.getTime()-now.getTimezoneOffset()*60000)/86400000);
+  const featured=D[portraits[day%portraits.length]]||L[0];
+  $('featured').dataset.person=featured.id;
+  $('featured').innerHTML=`${portrait(featured)}<span><small>Персонаж дня</small><strong>${esc(featured.name)}</strong>${esc(featured.role)}</span>`;
+  const practice=learning.home();
+  $('practice').innerHTML=glyph(17)+practice.label+' →';
+  $('practice').disabled=!practice.enabled;
+  $('practice').onclick=practice.launch;
+  $('knowledge').textContent=practice.progress;
   const facts=learning.daily();
   $('daily').hidden=!facts.length;
   if(!facts.length)return;
-  const now=new Date();
-  const day=Math.floor((now.getTime()-now.getTimezoneOffset()*60000)/86400000);
   const item=facts[day%facts.length];
   $('daily').open=false;
   $('dailyTitle').textContent=item.title||item.question;
   $('dailyText').textContent=item.fact;
   const person=D[item.people[0]];
   $('dailyPerson').innerHTML=person?personRow(person):'';
+  $('dailyPerson').append(button('К истории →',()=>learning.story(item.key)));
 }
 window.mnemTab=t=>{
   if(t==='home')renderHome();

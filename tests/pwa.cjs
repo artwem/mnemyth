@@ -7,7 +7,7 @@ const {profile} = require('./profile.cjs');
 const buildWorker = require('../tools/cache.cjs');
 
 const types = {'.js':'text/javascript', '.html':'text/html', '.css':'text/css',
-  '.webmanifest':'application/manifest+json', '.png':'image/png', '.svg':'image/svg+xml'};
+  '.webmanifest':'application/manifest+json', '.webp':'image/webp', '.png':'image/png', '.svg':'image/svg+xml'};
 
 function release(marker) {
   const files = new Map();
@@ -49,7 +49,7 @@ async function main() {
       const tab = await context.newPage();
       const response = await tab.goto(url);
       assert(response.fromServiceWorker());
-      await tab.click('.primary-nav [data-tab=library]');
+      await tab.click('header [data-tab=library]');
       await tab.locator('#importEPUB').waitFor({state:'attached'});
       assert.equal(await tab.evaluate(() =>
         getComputedStyle(document.documentElement).getPropertyValue('--test-release').trim()), marker);

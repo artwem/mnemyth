@@ -9,7 +9,7 @@ async function main() {
   try {
     const page = await browser.newPage({viewport: {width: 375, height: 810}});
     page.setDefaultTimeout(8000);
-    const library = () => page.click('.primary-nav [data-tab=library]');
+    const library = () => page.click('header [data-tab=library]');
     await page.goto(pathToFileURL('index.html').href);
     await library();
     await page.locator('#importEPUB').setInputFiles({

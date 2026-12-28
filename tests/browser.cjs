@@ -35,7 +35,7 @@ async function checkEdition(p){
  await p.click('#nextChapter');
  await p.waitForFunction(()=>document.querySelector('#chapterSelect').value==='1');
  assert.equal(await status.textContent(),'');
- await p.click('.primary-nav [data-tab=library]');
+ await p.click('header [data-tab=library]');
  await p.click('#v-library details:has(#marks) summary');
  await p.getByText('Старая закладка',{exact:true}).click();
  await p.waitForFunction(()=>document.querySelector('#chapterSelect').value==='0');
@@ -82,7 +82,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.selectOption('#v-study select[aria-label="Режим"]','Только новые');
  assert.equal(await due.count(),0);
  await p.selectOption('#book','m');
- await click('.primary-nav [data-tab=library]');
+ await click('header [data-tab=library]');
  await p.locator('#importEPUB').setInputFiles('books/'+fs.readdirSync('books').find(x=>x.startsWith('M')));
  await p.getByText('Точные ссылки',{exact:true}).waitFor();
  await click('.primary-nav [data-tab=facts]');
@@ -94,7 +94,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.locator('#v-study').getByText(/Доступно вопросов · 2\b/).first().waitFor();
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 2\b/);
  await click('#v-study .primary');
- await click('.primary-nav [data-tab=library]');
+ await click('header [data-tab=library]');
  await click('#resumeReading');
  await p.uncheck('#chapterRead');
  await study();
@@ -103,7 +103,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  assert.ok(await p.locator('#v-study .primary').isDisabled());
 
  // A chapter removed in another tab must disappear from the feedback and retry list too.
- await click('.primary-nav [data-tab=library]');
+ await click('header [data-tab=library]');
  await click('#resumeReading');
  await p.check('#chapterRead');
  const other=await context.newPage();
@@ -163,7 +163,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  const firstReview=Object.keys((await profile(p)).learning.reviews)[0];
  assert.ok(firstReview);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),375);
- await click('.primary-nav [data-tab=library]');
+ await click('header [data-tab=library]');
  await p.locator('#importEPUB').setInputFiles(['K','G','M','T'].map(k=>'books/'+fs.readdirSync('books').find(x=>x.startsWith(k))));
  await p.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===5,null,{timeout:15000});
  await click('#bookList button:has-text("Читать")');
@@ -185,7 +185,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  const saved=(await profile(p)).bookmarks;
  assert.equal(saved.length,1);
  await p.reload();
- await click('.primary-nav [data-tab=library]');
+ await click('header [data-tab=library]');
  await click('#v-library details:has(#marks) summary');
  assert.deepEqual(await marks.locator('button:first-child').allTextContents(),[saved[0].label]);
  console.log('Bookmark failure, retry and reload OK');

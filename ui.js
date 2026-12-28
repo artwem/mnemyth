@@ -13,16 +13,52 @@ const symbols=[
 'M5 3h14M5 21h14M7 3c0 12 10 6 10 18M17 3c0 12-10 6-10 18',
 'M4 19h16M3 6l5 5 4-8 4 8 5-5-2 10H5Z',
 'M6 4l14 14-2 2L4 6 3 3ZM12 19l7-7',
-'M3 6h18M5 6q0 13 7 14 7-1 7-14M12 20V4m-3 7 3-7 3 7','M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4H5v4m7-4h7v4']
-;
+'M3 6h18M5 6q0 13 7 14 7-1 7-14M12 20V4m-3 7 3-7 3 7','M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4H5v4m7-4h7v4',
+'M6 3H20Q23 3 22 8H18M18 18V6Q18 3 21 3M6 3Q4 3 4 6V17M2 17H15Q14 21 17 21Q19 21 18 17M4 21H17M2 17Q1 21 4 21M8 8H14M8 12H13',
+'M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z',
+'M4 4V20M8 4V20M13 5 15 4 20 19 18 20Z',
+'M3 7H8M12 7H21M3 17H12M16 17H21M12 7A2 2 0 1 1 8 7A2 2 0 1 1 12 7M16 17A2 2 0 1 1 12 17A2 2 0 1 1 16 17'];
 const glyph=i=>`<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[i]}"/></svg>`;
-document.querySelectorAll('.navicon').forEach((span,i)=>span.innerHTML=glyph([1,15,2,10,3][i]));
-function seal(o){
-  const symbol=({athena:8,zeus:9,metis:10,cronus:11,rhea:12,perseus:13,odysseus:14})[o.id];
-  return `<span aria-hidden="true" class="seal">${symbol?glyph(symbol):esc(o.name[0])}</span>`;
+document.querySelectorAll('.navicon').forEach((span,i)=>span.innerHTML=glyph([0,2,15,16,17][i]));
+document.querySelectorAll('header .icon-action').forEach((button,i)=>button.innerHTML=glyph([18,5,19][i]));
+const sheets={
+  olympians:'athena zeus hera poseidon demeter apollo artemis hermes ares aphrodite hephaestus dionysus',
+  primordial:'chaos gaia tartarus erebus nyx eros1 uranus pontus aether hemera thalassa hades',
+  titans:'cronus rhea prometheus atlas hestia persephone helios oceanus medusa pegasus cerberus minotaur',
+  heroes:'odysseus heracles perseus theseus achilles hector helen orpheus jason pandora polyphemus penelope'
+};
+const art=Object.values(sheets).join(' ').split(' ');
+function portrait(p){
+  const n=art.indexOf(p.id);
+  if(n<0)return `<span class="portrait initial" aria-hidden="true">${esc(p.name[0])}</span>`;
+  const sheet=Object.keys(sheets)[Math.floor(n/12)];
+  // The gaps between rows vary slightly from one sheet to another.
+  const cuts={olympians:[0,353,708,1086],primordial:[0,356,710,1086],
+    titans:[0,348,711,1086],heroes:[0,358,726,1086]}[sheet];
+  const r=Math.floor(n%12/4),height=cuts[r+1]-cuts[r];
+  return `<span aria-hidden="true" class="portrait" data-art="${p.id}" style="--sheet:url(icons/${sheet}.webp);--x:${n%4*100/3}%;--height:${108600/height}%;--y:${100*cuts[r]/(1086-height)}%"></span>`;
 }
+
+function tile(o){
+  return `<button class="tile" data-person="${o.id}">${portrait(o)}<b>${esc(o.name)}</b><small class="k-${o.k}">${esc(K[o.k])}</small></button>`;
+}
+function artwork(o){
+  return art.includes(o.id)?`<button class="zoom-art" data-zoom="${o.id}" aria-label="Увеличить изображение · ${esc(o.name)}">${portrait(o)}</button>`:portrait(o);
+}
+document.addEventListener('click',event=>{
+  const source=event.target.closest('[data-zoom]');
+  if(!source)return;
+  const o=D[source.dataset.zoom];
+  const dialog=document.createElement('dialog');
+  dialog.className='enlarged';
+  dialog.setAttribute('aria-label',o.name);
+  dialog.innerHTML=`<form method="dialog" class="home-line"><h2>${esc(o.name)}</h2><button>Закрыть</button></form>${portrait(o)}`;
+  dialog.onclose=()=>dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+});
 function personRow(o){
-  return `<button class="person-row" data-person="${esc(o.id)}">${seal(o)}<span><b>${esc(o.name)}</b><small>${esc(o.role)}</small></span>${glyph(6)}</button>`;
+  return `<button class="person-row" data-person="${esc(o.id)}">${portrait(o)}<span><b>${esc(o.name)}</b><small>${esc(o.role)}</small></span>${glyph(6)}</button>`;
 }
 function detail(o){
   const close=o.parents.length?o.parents:o.kids.slice(0,2);
@@ -79,7 +115,7 @@ function go(id,act='card'){
 function renderPersonal(){
   const o=D[selected];
   $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
-    <div class="identity">${seal(o)}<div><h2>${esc(o.name)}</h2>${esc(o.role)}</div></div>
+    <div class="identity">${artwork(o)}<div><h2>${esc(o.name)}</h2>${esc(o.role)}</div></div>
     <div class="profile-tabs">${[['card','Кратко'],['family','Семья'],['tree','Древо']].map(([key,title])=>
     `<button aria-pressed="${profileTab===key}" data-person="${o.id}" data-act="${key}">${title}</button>`).join('')}</div>
     ${profileTab==='card'?detail(o):profileTab==='family'?familyList(o):''}`;

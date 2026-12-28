@@ -467,7 +467,21 @@ function createStudy({el,button,load,updateProfile,openRef}){
     }
   }
   window.addEventListener('scroll',()=>{if(tab==='library'&&!$('reader')?.hidden)track?.()},{passive:true});
-  return {sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
+  function home(){
+    refresh();
+    if(round)recheckRound();
+    const all=bank.filter(visible);
+    const due=all.filter(q=>state.reviews[q.key]?.due<=Date.now());
+    const history=all.flatMap(q=>state.reviews[q.key]?.history||[]);
+    const label=round?'Продолжить тренировку':due.length?'Пора повторить':'Начать тренировку';
+    const progress=history.length?`Освоено ${count(all)}. Верных ответов · ${history.filter(h=>h[1]).length} из ${history.length}.`:
+      all.length?`Начни с первого раунда · ${Math.min(5,all.length)} вопр.`:'Отметь прочитанные главы для тренировки.';
+    return {progress,label,enabled:!!(round||all.length),launch(){
+      switchSection('study');
+      if(!round){mode='Все';stats=false;focus=null;topic=level='';start(due.length?due:all,5)}
+    }};
+  }
+  return {home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
     refresh();for(const x of facts.filter(x=>visible(x)&&state.stars.includes(x.key)))box.append(button('★ '+x.title,()=>openFacts({single:x.key})));
-  },daily(){refresh();return facts.filter(visible)}};
+  },daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
 }
