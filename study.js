@@ -305,7 +305,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
           const matches=L.filter(p=>p.name===name);
           return matches.length===1?matches[0].id:null;
         });
-        if(pair.every(Boolean))review.confusion=pair;
+        rememberConfusion(review,pair);
       }
       next.reviews[q.key]=review;
     },true);
@@ -325,8 +325,9 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     render();
   }
+  const canCompare=pair=>!state.safe&&pair?.every(id=>Object.hasOwn(D,id))&&pair[0]!==pair[1];
   function comparePair(pair){
-    if(state.safe||!pair?.every(id=>D[id]))return;
+    if(!canCompare(pair))return;
     const [a,b]=pair.map(id=>D[id]);
     const box=el('details');
     box.append(el('summary','Сравнить · '+a.name+' и '+b.name));
@@ -431,6 +432,67 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       study.append(action(r.queue.length?'Дальше →':'Итоги',advance));
     }
   }
+  function percentage(value){
+    if(value>0&&value<1)return '<1%';
+    if(value>99&&value<100)return '>99%';
+    return Math.round(value)+'%';
+  }
+  function showKnowledge(list){
+    if(!list.length){
+      study.append(note('Нет доступных вопросов. Измени фильтры или отметь главы в настройках.'));
+      return;
+    }
+    const reviews=state.reviews;
+    function summary(label,k,practice=false){
+      const box=el('section',null,'knowledge');
+      box.append(el('h4',label));
+      function metric(title,n,total,percent){
+        const value=total?percentage(percent)+' · '+n+' из '+total:'—';
+        box.append(row(el('span',title),el('b',value)));
+        if(total){
+          const bar=el('progress');
+          bar.max=total;bar.value=n;bar.setAttribute('aria-label',title);
+          box.append(bar);
+        }
+      }
+      metric('Охват',k.answered,k.total,k.coverage);
+      metric('Точность первой попытки',k.correct,k.answered,k.accuracy);
+      if(k.answered){
+        box.append(note('Сразу без помощи · '+k.independent+' из '+k.answered+
+          '. Последний ответ верный · '+k.latest+' из '+k.answered+'. Освоено · '+k.mastered+' из '+k.total+'.'));
+        if(practice&&k.weak.length){
+          box.append(button('Повторить · '+label+' · '+Math.min(limit,k.weak.length),()=>start(k.weak)));
+        }
+      }
+      study.append(box);
+    }
+    summary('Все доступные задания',knowledge(list,reviews));
+    study.append(note('Охват учитывает вопросы с ответом. Точность учитывает первый ответ на каждый из них, включая ответы с помощью. Повторить можно ошибки и вопросы на нулевой ступени.'));
+    for(const field of ['topic','book','status']){
+      study.append(el('h3',({book:'Книги',topic:'Темы',status:'Состояние'})[field]));
+      const groups=new Map();
+      for(const q of list){
+        const key=field==='status'?learningStatus(reviews[q.key]):field==='book'?B[q.book]||(q.book==='all'?'Несколько книг':'Справочник'):q.topic;
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(q);
+      }
+      if(field==='status'){
+        for(const [label,items] of groups)study.append(row(el('span',label),el('b',String(items.length))));
+        continue;
+      }
+      const rows=[...groups].map(([label,items])=>[label,knowledge(items,reviews)]);
+      if(field==='topic')rows.sort((a,b)=>b[1].weak.length-a[1].weak.length);
+      for(const [label,k] of rows)summary(label,k,field==='topic');
+    }
+    if(!state.safe){
+      const pairs=new Map();
+      for(const q of list)for(const pair of confusionPairs(reviews[q.key])){
+        if(canCompare(pair))pairs.set(JSON.stringify(pair),pair);
+      }
+      if(pairs.size)study.append(el('h3','Перепутанные персонажи'),note('Первым указан верный ответ, вторым — выбранный.'));
+      for(const pair of pairs.values())comparePair(pair);
+    }
+  }
   function render(){
     refresh();study.replaceChildren();
     if(round)recheckRound();
@@ -438,27 +500,14 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     const all=bank.filter(visible),due=q=>state.reviews[q.key]?.due<=Date.now();
     study.append(row(heading(stats?'Мои знания':'Викторина'),safety(),button(stats?'Назад':'Статистика',()=>{stats=!stats;render()})));
     returnToReader(study);
-    if(stats){
-      for(const field of ['book','topic','status']){
-        study.append(el('h3',({book:'Книги',topic:'Темы',status:'Состояние'})[field]));
-        const groups=new Map();
-        for(const q of all){
-          const key=field==='status'?learningStatus(state.reviews[q.key]):field==='book'?B[q.book]||(q.book==='all'?'Несколько книг':'Справочник'):q.topic;
-          if(!groups.has(key))groups.set(key,[]);
-          groups.get(key).push(q);
-        }
-        for(const [label,qs] of groups){
-          const line=row(el('span',label),el('b',field==='status'?String(qs.length):count(qs)));
-          if(field!=='status'){
-            const bar=el('progress');bar.max=qs.length;bar.value=qs.filter(mastered).length;line.append(bar);
-          }
-          study.append(line);
-        }
-      }
-      return;
-    }
     const modes={'Все':()=>true,'Одиссей и Тесей':q=>pilot.questions.includes(q),'Только новые':q=>!state.reviews[q.key],'Ошибки':q=>state.reviews[q.key]?.failed,'Обратные вопросы':q=>q.kind==='reverse','Перечни':q=>q.kind==='list','Пора повторить':due,'Марафон':()=>true};
     const list=all.filter(q=>modes[mode](q)&&subset(q,focus)&&(!level||q.level===+level)&&(!topic||topic===q.topic));
+    if(stats){
+      const filters=[focus?.label,mode!=='Все'&&mode,topic,levels[level]].filter(Boolean);
+      if(filters.length)study.append(note(filters.join(' · ')));
+      showKnowledge(list);
+      return;
+    }
     const waiting=list.filter(due);
     if(waiting.length)study.append(button('Пора повторить · '+waiting.length,()=>start(waiting)));
     if(focus)study.append(button(focus.label+' ×',()=>{focus=null;render()}));
@@ -634,9 +683,9 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(round)recheckRound();
     const all=bank.filter(visible);
 
-    const history=all.flatMap(q=>state.reviews[q.key]?.history||[]);
+    const k=knowledge(all,state.reviews);
     const label=round?'Продолжить тренировку':!all.length?'Нет доступных вопросов':free?'Свободная тренировка':'На сегодня · '+Math.min(10,all.length);
-    const progress=history.length?`Освоено ${count(all)}. Верных ответов · ${history.filter(h=>h[1]).length} из ${history.length}.`:
+    const progress=k.answered?`Охват · ${percentage(k.coverage)}. Точность первой попытки · ${percentage(k.accuracy)}. Освоено ${k.mastered} из ${k.total}.`:
       all.length?`Начни с первого раунда · ${Math.min(10,all.length)} вопр.`:'Отметь прочитанные главы для тренировки.';
     return {progress,label,enabled:!!(round||all.length),launch(){
       switchSection('study');

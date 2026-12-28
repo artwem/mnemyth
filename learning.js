@@ -6,7 +6,35 @@ function recordReview(previous,correct,help,now=Date.now(),hard=false){
   const stage=!correct?Math.max(0,old-2):help||early?old:Math.min(7,old+1);
   const delay=86400000*intervals[Math.max(1,stage)];
   const due=!correct?now:early?previous.due:now+(hard?delay/2:delay);
-  return {...(previous?.confusion?{confusion:previous.confusion}:{}),stage,due,failed:!correct,history:[...(previous?.history||[]),[now,correct,help]]};
+  return {...previous,stage,due,failed:!correct,history:[...(previous?.history||[]),[now,correct,help]]};
+}
+function confusionPairs(review){
+  return review?.confusions??(review?.confusion?[review.confusion]:[]);
+}
+function rememberConfusion(review,pair){
+  const [correct,chosen]=pair;
+  if(!correct||!chosen||correct===chosen)return;
+  const others=confusionPairs(review).filter(([a,b])=>a!==correct||b!==chosen);
+  review.confusions=[pair,...others];
+  review.confusion=pair;
+}
+function knowledge(items,reviews){
+  let answered=0,correct=0,independent=0,latest=0,mastered=0;
+  const weak=[];
+  for(const q of items){
+    const r=reviews[q.key];
+    if(!r?.history.length)continue;
+    answered++;
+    const [,ok,help]=r.history[0];
+    if(ok)correct++;
+    if(ok&&!help)independent++;
+    if(r.history.at(-1)[1])latest++;
+    if(learningStatus(r)==='Освоен')mastered++;
+    if(r.failed||r.stage===0)weak.push(q);
+  }
+  const percent=(n,total)=>total?100*n/total:null;
+  return {total:items.length,answered,correct,independent,latest,mastered,weak,
+    coverage:percent(answered,items.length),accuracy:percent(correct,answered)};
 }
 // A correction is another attempt, not a second scheduled review.
 function correction(previous,correct,now){
@@ -157,7 +185,9 @@ function backupChanges(data){
     check(obj(learning)&&strings(learning.done)&&strings(learning.seen)&&strings(learning.stars)&&typeof learning.safe==='boolean'&&obj(learning.reviews));
     for(const r of Object.values(learning.reviews)){
       check(obj(r)&&Number.isInteger(r.stage)&&r.stage>=0&&r.stage<=7&&Number.isFinite(r.due)&&typeof r.failed==='boolean');
-      if(r.confusion!==undefined)check(strings(r.confusion)&&r.confusion.length===2);
+      const pair=p=>strings(p)&&p.length===2;
+      if(r.confusion!==undefined)check(pair(r.confusion));
+      if(r.confusions!==undefined)check(Array.isArray(r.confusions)&&r.confusions.every(pair));
       check(Array.isArray(r.history)&&r.history.every(h=>Array.isArray(h)&&Number.isFinite(h[0])&&typeof h[1]==='boolean'&&typeof h[2]==='boolean'));
     }
   }
