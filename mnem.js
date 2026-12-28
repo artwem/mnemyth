@@ -825,6 +825,7 @@ function openHit(hit,link){
     if((safe||namesOnly)&&!confirm('Открыть полную карточку? В ней могут быть сведения о непрочитанных событиях.'))return;
     preview(hit.key,link);
   }else if(hit.type==='relation')go(hit.person,'family');
+  else if(hit.type==='episode')learning.openEpisode(hit.key,restrictions().safe);
   else if(hit.type==='fact')learning.story(hit.key);
   else if(hit.type==='question')learning.launchQuestion(hit.key);
   else{
@@ -921,9 +922,9 @@ function globalSearch(){
   const keys=availableBooks().filter(k=>!safe||books[k].exact);
   let hits=[];
   if(type!=='book'){
-    searchIndex??=atlasSearch.build({people:L,facts:catalog.facts,questions:learning.questions(),book:bookScope,safe,done,namesOnly});
+    searchIndex??=atlasSearch.build({episodes:learning.episodes,people:L,facts:catalog.facts,questions:learning.questions(),book:bookScope,safe,done,namesOnly});
     hits=searchIndex.find(query).filter(x=>!type||x.type===type);
-    for(const [key,label] of Object.entries({person:'Персонажи',fact:'Факты',relation:'Связи',question:'Тренировки'}))
+    for(const [key,label] of Object.entries({person:'Персонажи',fact:'Факты',episode:'Эпизоды',relation:'Связи',question:'Тренировки'}))
       searchGroup(label,hits.filter(x=>x.type===key));
   }
   if(!namesOnly&&(!type||type==='book')&&keys.length){
@@ -999,6 +1000,7 @@ function renderHome(){
   $('dailyPerson').append(button('К истории →',()=>learning.story(item.key)));
 }
 window.mnemTab=t=>{
+  document.querySelector('.episode[open]')?.close();
   if(t==='home')renderHome();
   else if(t!=='library'||!searchOrigin){
     searchOrigin=null;

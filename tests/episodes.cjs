@@ -15,6 +15,14 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
       ids.add(record.id);
     }
     for (const version of episode.versions) {
+      for(const link of version.links||[]){
+        assert(['cause','order','influence'].includes(link.kind));
+        assert(['direct','inference','alternative','tradition'].includes(link.basis));
+      }
+      for(const r of version.relations||[]){
+        assert(actors.has(r.subject)&&actors.has(r.object));
+        assert(version.facts.includes(r.source)&&Number.isInteger(r.p)&&r.p>0);
+      }
       for (const key of version.facts) {
         const fact = byKey.get(key);
         assert(fact && !sources.has(key),key);
@@ -35,26 +43,42 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
     }
   }
 
-  function search(episode, {bookScope,learning}, query='') {
-    const visible = item => item.chapters?.length &&
-      availableStory(item,bookScope,learning.done,learning.safe);
-    const rows = [];
-    const allowed = new Set();
-    for (const version of episode.versions) {
-      const items = version.facts.map(key=>byKey.get(key));
-      if (!items.every(visible)) continue;
-      for (const item of items) {
-        allowed.add(item.key);
-        rows.push({kind:'fact',key:item.key,version:version.id,text:item.title+' '+item.fact});
-      }
-    }
-    for (const {key,sources} of episode.questions) {
-      const q = tasks.get(key);
-      if (sources.every(k=>allowed.has(k)) && visible(q))
-        rows.push({kind:'question',key,text:q.question});
-    }
-    const norm = s=>s.toLowerCase().replaceAll('ё','е');
-    const hits = rows.filter(r=>norm(query).trim().split(/\s+/).every(w=>norm(r.text).includes(w)));
+  const createEpisodes=require('../src/episodes.js');
+  const model=createEpisodes(episodes,{facts,questions});
+  const chapter=byKey.get('o1').chapters[0];
+  const view=model.select('k',[chapter],true);
+  const cave=view.byId.get('escape-polyphemus');
+  assert.equal(view.byId.size,1);
+  assert.equal(cave.versions.length,1);
+  const [v]=cave.versions;
+  assert.deepEqual(v.items.map(f=>f.key),['old:k:polyphemus','o1','o2','k122name']);
+  for(const item of v.items)assert.deepEqual(view.fact.get(item.key),[cave]);
+  for(const id of ['polyphemus','odysseus','poseidon'])assert(view.person.get(id).includes(cave));
+  assert(!view.person.has('polyphemusLap'));
+  assert(!view.fact.has('o3'));
+  assert.deepEqual(view.cycle.get('odyssey'),[cave]);
+  assert.deepEqual(cave.tasks.map(q=>q.key),['old:k:polyphemus','q-o1','q-o2','x24','q-k122name']);
+  for(const q of cave.tasks)assert.deepEqual(view.question.get(q.key),[cave]);
+  assert.deepEqual(v.links.map(l=>l.kind),['cause','order','influence']);
+  assert.deepEqual(v.links[2].refs.map(r=>r.p),[28,31]);
+  assert.equal(v.relations[0].subject,'polyphemus');
+  assert.equal(v.relations[0].object,'poseidon');
+  assert(!model.select('t',[chapter],true).byId.size);
+  assert(!model.select('',[],true).person.size);
+  const unknown=createEpisodes(episodes,{facts:facts.map(f=>f.key==='o1'?{...f,chapters:[]}:f),questions});
+  assert(!unknown.select('',[chapter],true).fact.size);
+  const invalid=structuredClone(episodes);
+  invalid[1].versions[0].links=[{kind:'cause',source:'k110a',target:'old:t:odysseus:armor'}];
+  assert.throws(()=>createEpisodes(invalid,{facts,questions}),/вне версии/);
+
+  function search(episode,{bookScope,learning},query=''){
+    const visible=model.select(bookScope,learning.done,learning.safe).byId.get(episode.id);
+    const rows=visible?[
+      ...visible.versions.flatMap(v=>v.items.map(f=>({key:f.key,text:f.title+' '+f.fact}))),
+      ...visible.tasks.map(q=>({key:q.key,text:q.question}))
+    ]:[];
+    const norm=s=>s.toLowerCase().replaceAll('ё','е');
+    const hits=rows.filter(r=>norm(query).trim().split(/\s+/).every(w=>norm(r.text).includes(w)));
     return {hits,total:hits.length};
   }
 
@@ -71,9 +95,12 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert.equal(find([kun,fry]).total,5);
   assert.equal(find([], '',false).total,5);
   for (const done of [[kun],[fry],[kun,fry],[kun]]) {
+    const index=model.select('',done,true);
+    const episode=index.byId.get(armor.id);
+    assert.equal(index.question.has('xZ14'),done.length===2);
+    assert.equal(Boolean(episode.difference),done.length===2);
+    assert.equal(availableStory(tasks.get('xZ14'),'',done,true),done.length===2);
     assert.equal(find(done).hits.some(r=>r.key==='xZ14'),done.length===2);
   }
-  const cave = episodes.find(e=>e.id==='escape-polyphemus');
-  const learning = {safe:true,done:byKey.get('o1').chapters};
-  assert.deepEqual(search(cave,{bookScope:'k',learning},'барана').hits.map(r=>r.key),['o1']);
+  assert.deepEqual(search(cave,{bookScope:'k',learning:{safe:true,done:[chapter]}},'три барана').hits.map(r=>r.key),['o1']);
 };

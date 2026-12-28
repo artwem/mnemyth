@@ -1,26 +1,146 @@
 [
   {
     "id": "escape-polyphemus",
-    "cycles": ["odyssey"],
+    "cycles": [
+      "odyssey"
+    ],
     "versions": [
-      {"id":"escape-polyphemus-k", "book":"k", "people":["odysseus","polyphemus"], "facts":["o1","k122name"]}
+      {
+        "id": "escape-polyphemus-k",
+        "book": "k",
+        "people": [
+          "odysseus",
+          "polyphemus"
+        ],
+        "facts": [
+          "old:k:polyphemus",
+          "o1",
+          "o2",
+          "k122name"
+        ],
+        "summary": "Ослеплённый Полифем зовёт соседей на помощь, но те слышат, что его обидел Никто, и уходят. Утром великан выпускает стадо и ощупывает спины животных. Одиссей прячет товарищей под баранами, а сам цепляется за шерсть самого крупного из них. Так все уцелевшие выбираются из пещеры. Уже с корабля Одиссей называет своё имя и родину. Полифем просит отца, Посейдона, покарать обидчика.",
+        "links": [
+          {
+            "kind": "cause",
+            "source": "o1",
+            "target": "o2",
+            "text": "Полифем проверял спины животных, поэтому не заметил людей под ними.",
+            "basis": "direct"
+          },
+          {
+            "kind": "order",
+            "source": "o2",
+            "target": "k122name",
+            "text": "Только после побега Одиссей назвал себя.",
+            "basis": "direct"
+          },
+          {
+            "kind": "influence",
+            "source": "k122name",
+            "target": "prayer",
+            "text": "Раскрыв имя, Одиссей дал Полифему возможность назвать обидчика. Поводом для мести было ослепление.",
+            "basis": "inference"
+          }
+        ],
+        "relations": [
+          {
+            "id": "prayer",
+            "subject": "polyphemus",
+            "object": "poseidon",
+            "text": "просит покарать Одиссея",
+            "source": "k122name",
+            "p": 31
+          }
+        ]
+      }
     ],
     "questions": [
-      {"key":"q-o1", "sources":["o1"]},
-      {"key":"q-k122name", "sources":["k122name"]}
-    ]
+      {
+        "key": "old:k:polyphemus",
+        "sources": [
+          "old:k:polyphemus"
+        ]
+      },
+      {
+        "key": "q-o1",
+        "sources": [
+          "o1"
+        ]
+      },
+      {
+        "key": "q-o2",
+        "sources": [
+          "o2"
+        ]
+      },
+      {
+        "key": "x24",
+        "sources": [
+          "o1"
+        ]
+      },
+      {
+        "key": "q-k122name",
+        "sources": [
+          "k122name"
+        ]
+      }
+    ],
+    "title": "Побег из пещеры Полифема"
   },
   {
     "id": "achilles-armor",
-    "cycles": ["trojan-war"],
+    "cycles": [
+      "trojan-war"
+    ],
     "versions": [
-      {"id":"achilles-armor-k", "book":"k", "people":["odysseus","ajax"], "facts":["k110a"]},
-      {"id":"achilles-armor-t", "book":"t", "people":["odysseus","ajax"], "facts":["old:t:odysseus:armor"]}
+      {
+        "id": "achilles-armor-k",
+        "book": "k",
+        "people": [
+          "odysseus",
+          "ajax"
+        ],
+        "facts": [
+          "k110a"
+        ],
+        "summary": "У Куна победу Одиссею обеспечивают подмена жребия и неверный подсчёт голосов."
+      },
+      {
+        "id": "achilles-armor-t",
+        "book": "t",
+        "people": [
+          "odysseus",
+          "ajax"
+        ],
+        "facts": [
+          "old:t:odysseus:armor"
+        ],
+        "summary": "У Фрая троянцы считают Одиссея самым грозным противником. Аякс оспаривает заслуги победителя."
+      }
     ],
     "questions": [
-      {"key":"q-k110a", "sources":["k110a"]},
-      {"key":"old:t:odysseus:armor", "sources":["old:t:odysseus:armor"]},
-      {"key":"xZ14", "sources":["old:t:odysseus:armor","k110a"]}
-    ]
+      {
+        "key": "q-k110a",
+        "sources": [
+          "k110a"
+        ]
+      },
+      {
+        "key": "old:t:odysseus:armor",
+        "sources": [
+          "old:t:odysseus:armor"
+        ]
+      },
+      {
+        "key": "xZ14",
+        "sources": [
+          "old:t:odysseus:armor",
+          "k110a"
+        ]
+      }
+    ],
+    "title": "Спор за доспехи Ахилла",
+    "difference": "У Куна в исход спора вмешиваются Афина и сыновья Атрея. У Фрая решающим оказывается мнение троянцев."
   }
 ]

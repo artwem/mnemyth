@@ -49,7 +49,7 @@ function buildReference() {
     nameReviewed:people.filter(p=>p.nameCheck==='reviewed').length,
     index:index.length, matched:index.filter(r=>r.match).length, locations:locations.length
   };
-  return {people,groups,index,stats,sourceLocations,readerForms};
+  return {people,groups,index,stats,sourceLocations,readerForms,episodes:read('episodes')};
 }
 
 // A classic script works directly on file:// as well as in the offline PWA.

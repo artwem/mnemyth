@@ -88,6 +88,14 @@ async function checkBookSearch(p){
  await ready();
  assert.equal(await hits.count(),0);
  console.log('Read-only EPUB search, return and removal OK');
+ await p.selectOption('#visibility','all');
+ await p.selectOption('#resultKind','episode');
+ await p.fill('#homeSearch','Одиссей Полифем');
+ await p.click('[data-key=escape-polyphemus]');
+ await p.locator('.episode').getByLabel(/абзац 31/).first().click();
+ await p.waitForSelector('#readerContent .target[data-para="31"]');
+ assert.match(await p.innerText('#readerContent .target'),/Посейдона/);
+ console.log('Episode to exact EPUB paragraph OK');
 }
 async function checkStudy(browser,width=375,colorScheme='light'){
  const context=await browser.newContext({viewport:{width,height:810},colorScheme});

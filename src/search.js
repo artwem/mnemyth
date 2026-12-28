@@ -34,7 +34,7 @@ const atlasSearch=(()=>{
       return mark;
     }));
   }
-  function build({people,facts,questions=[],book,safe,done,namesOnly}){
+  function build({episodes,people,facts,questions=[],book,safe,done,namesOnly}){
     const read=new Set(done);
     const allowed=x=>(!book||x.book===book)&&(!safe||x.chapters?.length&&x.chapters.every(k=>read.has(k)));
     const visible=facts.filter(allowed);
@@ -83,6 +83,13 @@ const atlasSearch=(()=>{
         }
         for(const [id,label] of p.related)relation(id,label);
       }
+    }
+    if(!namesOnly)for(const e of episodes.select(book,done,safe).byId.values()){
+      const participants=e.people.map(id=>persons.get(id)).filter(Boolean);
+      const detail=participants.map(p=>p.title).join(' · ');
+      const text=e.versions.flatMap(v=>[v.summary,...v.links.map(l=>l.text),...v.items.map(f=>f.title+' '+f.fact)]);
+      add({type:'episode',key:e.id,title:e.title,detail},
+        new Set([...tokens([e.title,...text].join(' ')),...participants.flatMap(p=>[...p.nameTerms])]));
     }
     const sources=new Set(visible.map(f=>f.key));
     if(!namesOnly)for(const q of questions){

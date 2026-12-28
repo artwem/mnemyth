@@ -25,6 +25,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   }
   function refresh(){
     if(scope===bookScope)return;
+    currentEpisodes=null;
     scope=bookScope;round=null;filters={};topic=level='';focus=null;stats=false;mode='Все';readerOrigin=null;
     $('studyReturn')?.remove();
     const old=legacyBank();
@@ -89,6 +90,74 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     parallels.set(fry,{key:kun,subject});
   }
   const edition=book=>book==='k'?'Кун':'Фрай · «'+B[book]+'»';
+  const episodes=createEpisodes(DATA.episodes,catalog);
+  let currentEpisodes;
+  function episodeIndex(){
+    return currentEpisodes??=episodes.select(bookScope,state.done,state.safe);
+  }
+  function episodeButtons(type,key){
+    return (episodeIndex()[type].get(key)||[]).map(e=>
+      button('Эпизод · '+e.title,()=>openEpisode(e.id)));
+  }
+  const episodeDialog=el('dialog',null,'person-sheet episode');
+  episodeDialog.setAttribute('aria-labelledby','episodeTitle');
+  document.body.append(episodeDialog);
+  function openEpisode(id,readChaptersOnly=false){
+    refresh();
+    const index=readChaptersOnly?episodes.select(bookScope,state.done,true):episodeIndex();
+    const episode=index.byId.get(id);
+    if(!episode)return;
+    const bar=el('div',null,'sheet-bar'),body=el('div',null,'sheet-content');
+    const title=heading(episode.title);
+    title.id='episodeTitle';
+    const close=button('×',()=>episodeDialog.close());
+    close.setAttribute('aria-label','Закрыть эпизод');
+    bar.append(title,close);
+    episodeDialog.replaceChildren(bar,body);
+    episodeDialog.dataset.episode=id;
+    function leave(fn){
+      return ()=>{episodeDialog.close();fn()};
+    }
+    function source(ref){
+      const b=button('§ '+ref.p+' ↗',leave(()=>openRef(ref)));
+      b.setAttribute('aria-label',edition(ref.b)+' · '+ref.c+' · абзац '+ref.p);
+      return b;
+    }
+    if(episode.difference)body.append(note('Различие версий · '+episode.difference));
+    const labels={cause:'Прямая причина',order:'Порядок событий',influence:'Влияние'};
+    const evidence={direct:'По тексту',inference:'Вывод',alternative:'Другой вариант',tradition:'Общая традиция'};
+    for(const v of episode.versions){
+      const section=el('section');
+      section.dataset.version=v.id;
+      section.append(el('h3',edition(v.book)),row(...v.people.filter(key=>D[key]).map(key=>
+        button(D[key].name,e=>{
+          if((readChaptersOnly||state.safe)&&!confirm('Открыть полную карточку? В ней могут быть сведения о непрочитанных событиях.'))return;
+          preview(key,e.currentTarget);
+        }))),el('p',v.summary));
+      for(const link of v.links){
+        section.append(el('strong',labels[link.kind]),el('p',link.text),
+          row(note(evidence[link.basis]),...link.refs.filter((r,i,refs)=>!i||r.p!==refs[0].p||r.f!==refs[0].f).map(source)));
+      }
+      for(const r of v.relations){
+        section.append(row(el('span',D[r.subject].name+' → '+D[r.object].name+' · '+r.text),source(r.ref)));
+      }
+      const details=el('details');
+      details.append(el('summary','Детали и источники · '+v.items.length));
+      for(const f of v.items)details.append(row(button(f.title,leave(()=>openFacts({single:f.key}))),source(f.ref)));
+      section.append(details);
+      body.append(section);
+    }
+    if(episode.tasks.length){
+      body.append(el('h3','Проверить себя'));
+      for(const q of episode.tasks){
+        const b=button(q.question,leave(()=>launchQuestion(q.key)));
+        b.dataset.task=q.key;
+        body.append(row(b));
+      }
+    }
+    episodeDialog.showModal();
+    episodeDialog.scrollTop=0;
+  }
   function editCollections(key){
     const dialog=el('dialog');
     dialog.id='editCollections';
@@ -145,7 +214,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(x.fact.split(/\s+/).length>120){
       const more=el('details');more.append(el('summary','Читать разбор'),el('p',x.fact));article.append(more);
     }else article.append(el('p',x.fact));
-    article.append(links(x));
+    article.append(links(x),...episodeButtons('fact',x.key));
     const pair=parallels.get(x.key);
     const other=pair&&facts.find(y=>y.key===pair.key&&visible(y));
     if(other){
@@ -262,6 +331,8 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     state=latest;
     if(changed){
+      currentEpisodes=null;
+      episodeDialog.close();
       if(['study','facts','home','favorites','personal'].includes(tab))show(tab);
       if($('options').open)renderSettings();
       readerUpdate?.();
@@ -427,7 +498,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
         else if(r.hard)study.append(note('До повторения — половина обычного интервала.'));
       }
       if(multi&&!r.result)q.choices.forEach((v,i)=>study.append(el('p',(q.labels?.[i]||i+1)+' · '+v)));
-      study.append(el('p',q.why),links(q));
+      study.append(el('p',q.why),links(q),...episodeButtons('question',q.key));
       if(q.source)study.append(button('Связанный факт',()=>openFacts({single:q.source,question:true})));
       study.append(action(r.queue.length?'Дальше →':'Итоги',advance));
     }
@@ -546,6 +617,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     const box=row();
     if(n)box.append(button('Факты · '+n,()=>openFacts({focus:{key:'person',value:id,label:D[id].name}})));
     if(qs.length)box.append(button('Викторина · освоено '+count(qs),()=>startSubset('person',id,D[id].name)));
+    box.append(...episodeButtons('person',id));
     $('profile').append(box);
   }
   let track=null,readerUpdate=null,progressUpdate=null;
@@ -705,7 +777,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     switchSection('study');
     start([question],1);
   }
-  return {launchQuestion,questions(){refresh();return bank},renderSettings,home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
+  return {episodes,openEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
     refresh();for(const x of facts.filter(x=>visible(x)&&state.stars.includes(x.key)))box.append(button('★ '+x.title,()=>openFacts({single:x.key})));
   },daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
 }
