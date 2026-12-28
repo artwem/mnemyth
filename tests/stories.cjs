@@ -24,7 +24,11 @@ async function check(browser,width,colorScheme){
   await cards.last().evaluate(e=>e.scrollIntoView());
   await press('Сюжеты');
   await fit();
-  assert.equal(await feed.locator('[data-plot]').count(),9);
+  assert.equal(await feed.locator('[data-plot]').count(),53);
+  await click('[data-plot=areopagus-k]');
+  await click('[data-next=taurian-prisoners-k]');
+  assert.match(await dialog.innerText(),/изображением Артемиды/);
+  await close();
   for(const book of ['t','k']){
     await click('[data-plot=achilles-armor-'+book+']');
     await click('[data-next=ajax-night-'+book+']');
@@ -79,7 +83,7 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');
   await click('#chapterProgress button:has-text("Готово")');
   await click('#closeOptions');
-  assert.equal(await feed.locator('[data-plot]').count(),3);
+  assert.equal(await feed.locator('[data-plot]').count(),7);
   assert(!/Аякс|доспехи/.test(await feed.innerText()));
   await press('Подборки');
   await feed.getByText('Когда видимость обманывает · 2').click();

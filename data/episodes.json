@@ -161,7 +161,8 @@
           "o3",
           "o4"
         ],
-        "summary": "На прощание Эол вручает Одиссею мех с ветрами. Только Зефир остаётся на свободе и гонит корабли к Итаке. Когда родной берег уже близко, Одиссей засыпает. Спутники решают, что в мехе спрятаны сокровища, которыми вождь не пожелал поделиться. Они развязывают мех и выпускают на волю все ветры."
+        "summary": "Эол даёт Одиссею мех с ветрами и велит не открывать его до возвращения домой. Зефир несёт корабли к Итаке. Когда на десятый день показывается берег, Одиссей засыпает. Спутники подозревают, что Эол положил в мех золото и серебро. Любопытство берёт верх, и на волю вырываются ветры.",
+        "links": [{"kind":"influence","basis":"direct","source":"o3","target":"o4","text":"Запрет открывать мех навёл моряков на мысль, что внутри спрятаны сокровища."}]
       }
     ],
     "questions": [
@@ -196,7 +197,7 @@
         "facts": [
           "old:k:aeolusWind"
         ],
-        "summary": "Вместо долгожданной Итаки перед моряками снова остров Эола. Одиссей идёт к хозяину дворца и просит ещё раз помочь ему попасть домой. Но Эол видит в неожиданном возвращении гостя знак враждебности богов. Он больше не хочет вмешиваться в судьбу Одиссея и велит ему покинуть остров."
+        "summary": "Буря уносит корабли от Итаки обратно к Эолу. Одиссей просит снова отправить его домой. Эол считает, что сами боги преследуют гостя, и прогоняет его."
       }
     ],
     "questions": [
@@ -315,5 +316,1951 @@
       }
     ],
     "difference": "У Куна царя убеждает Одиссей. У Фрая решение меняет протест Тевкра."
+  },
+  {
+    "id": "circe-house",
+    "title": "Пленники Кирки",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "circe-house-k",
+        "book": "k",
+        "people": ["circe","odysseus","eurylochus","hermes"],
+        "facts": ["o5","o6","old:k:eurylochus"],
+        "summary": "У дома Кирки львы и волки встречают пришельцев ласково. Кирка превращает вошедших в свиней. Эврилох остаётся снаружи и бежит за помощью. По пути к Кирке Одиссей встречает Гермеса и получает от него защитный корень.",
+        "links": [{"kind":"cause","basis":"direct","source":"o6","target":"old:k:eurylochus","text":"Эврилох приносит весть о беде, и Одиссей отправляется выручать спутников."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-o5","sources":["o5"]},
+      {"key":"q-o6","sources":["o6"]},
+      {"key":"old:k:eurylochus","sources":["old:k:eurylochus"]},
+      {"key":"x17","sources":["o5","o6"]}
+    ]
+  },
+  {
+    "id": "siren-song",
+    "title": "Приказ у мачты",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "siren-song-k",
+        "book": "k",
+        "people": ["odysseus"],
+        "facts": ["o7"],
+        "summary": "Одиссей хочет услышать сирен и заранее велит связать себя. Когда песня заставляет его просить свободы, гребцы помнят первый приказ. Они развязывают Одиссея, лишь когда остров скрывается из виду."
+      }
+    ],
+    "questions": [
+      {"key":"q-o7","sources":["o7"]}
+    ]
+  },
+  {
+    "id": "cattle-sun",
+    "title": "Нарушенный запрет Гелиоса",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "cattle-sun-k",
+        "book": "k",
+        "people": ["eurylochus","helios","odysseus"],
+        "facts": ["k122vow","o8"],
+        "summary": "Эврилох убеждает голодных моряков заколоть священных быков. Расплатиться с Гелиосом он надеется дома. Но уже во время трапезы спутники видят дурное знамение."
+      }
+    ],
+    "questions": [
+      {"key":"q-k122vow","sources":["k122vow"]},
+      {"key":"q-o8","sources":["o8"]}
+    ]
+  },
+  {
+    "id": "fig-tree",
+    "title": "Над водоворотом Харибды",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "fig-tree-k",
+        "book": "k",
+        "people": ["odysseus","charybdis"],
+        "facts": ["o9"],
+        "summary": "После гибели корабля Одиссея снова несёт к Харибде. Водоворот отнимает у него даже обломки. Одиссей повисает на ветвях смоковницы и ждёт, когда из воды покажутся мачта и киль."
+      }
+    ],
+    "questions": [
+      {"key":"q-o9","sources":["o9"]}
+    ]
+  },
+  {
+    "id": "phaeacian-ship",
+    "title": "Последний рейс феакийцев",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "phaeacian-ship-k",
+        "book": "k",
+        "people": ["odysseus","poseidon","zeus","alcinous"],
+        "facts": ["k123a","k123b"],
+        "summary": "Феакийцы оставляют спящего Одиссея с дарами на берегу Итаки. Когда корабль возвращается в родную гавань, Посейдон обращает его в скалу. Из страха перед Посейдоном жители отказываются впредь отвозить странников домой."
+      }
+    ],
+    "questions": [
+      {"key":"q-k123a","sources":["k123a"]},
+      {"key":"q-k123b","sources":["k123b"]}
+    ]
+  },
+  {
+    "id": "ithaca-mist",
+    "title": "Незнакомый берег Итаки",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "ithaca-mist-k",
+        "book": "k",
+        "people": ["odysseus","athena"],
+        "facts": ["k123c","k123d"],
+        "summary": "Одиссей скрывает своё имя от встречного юноши. Под этим обликом прячется сама Афина. Она рассеивает туман над Итакой и превращает царя в старого нищего."
+      }
+    ],
+    "questions": [
+      {"key":"q-k123c","sources":["k123c"]},
+      {"key":"q-k123d","sources":["k123d"]}
+    ]
+  },
+  {
+    "id": "swineherd-cloak",
+    "title": "Как странник выпросил плащ",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "swineherd-cloak-k",
+        "book": "k",
+        "people": ["eumaeus","odysseus"],
+        "facts": ["k124a","k124b","k124c"],
+        "summary": "Эвмей отдаёт незнакомцу лучший кусок за ужином. Перед сном гость рассказывает, как однажды под Троей добыл тёплый плащ. Эвмей понимает намёк и укрывает его своим.",
+        "links": [{"kind":"cause","basis":"direct","source":"k124b","target":"k124c","text":"После рассказа о ночном холоде Эвмей даёт гостю собственный плащ."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k124a","sources":["k124a"]},
+      {"key":"q-k124b","sources":["k124b"]},
+      {"key":"q-k124c","sources":["k124c"]}
+    ]
+  },
+  {
+    "id": "helen-omen",
+    "title": "Прощание Телемаха с Еленой",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "helen-omen-k",
+        "book": "k",
+        "people": ["helen","telemachus","menelaus"],
+        "facts": ["k125a","k125b"],
+        "summary": "Елена передаёт Телемаху наряд для будущей невесты. Увидев орла с гусем, она предсказывает, что Одиссей расправится с женихами."
+      }
+    ],
+    "questions": [
+      {"key":"q-k125a","sources":["k125a"]},
+      {"key":"q-k125b","sources":["k125b"]}
+    ]
+  },
+  {
+    "id": "eumaeus-childhood",
+    "title": "Как царевич стал свинопасом",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "eumaeus-childhood-k",
+        "book": "k",
+        "people": ["eumaeus","laertes"],
+        "facts": ["k125c"],
+        "summary": "Эвмей рассказывает гостю, как рабыня увела его из отцовского дворца. Финикийские купцы увезли царского сына на Итаку и продали Лаэрту."
+      }
+    ],
+    "questions": [
+      {"key":"q-k125c","sources":["k125c"]}
+    ]
+  },
+  {
+    "id": "falcon-ithaca",
+    "title": "Сокол над Итакой",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "falcon-ithaca-k",
+        "book": "k",
+        "people": ["telemachus"],
+        "facts": ["k125d"],
+        "summary": "Телемах поручает Перайю принять у себя Феоклимена. Перед тем как Телемах уходит к свинопасу, над путниками пролетает сокол с голубкой в когтях."
+      }
+    ],
+    "questions": [
+      {"key":"q-k125d","sources":["k125d"]}
+    ]
+  },
+  {
+    "id": "father-son",
+    "title": "Телемах узнаёт отца",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "father-son-k",
+        "book": "k",
+        "people": ["telemachus","odysseus","eumaeus","athena"],
+        "facts": ["k126a","old:k:eumaeus","k126c"],
+        "summary": "Собаки Эвмея первыми встречают Телемаха. Когда свинопас уходит, Афина возвращает Одиссею прежний вид. Сын принимает его за бога. Одиссей называет себя и объясняет, как убрать оружие из зала."
+      }
+    ],
+    "questions": [
+      {"key":"q-k126a","sources":["k126a"]},
+      {"key":"old:k:eumaeus","sources":["old:k:eumaeus"]},
+      {"key":"q-k126c","sources":["k126c"]}
+    ]
+  },
+  {
+    "id": "penelope-reproach",
+    "title": "Упрёк Антиною",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "penelope-reproach-k",
+        "book": "k",
+        "people": ["penelope","antinous"],
+        "facts": ["k126d"],
+        "summary": "Узнав об угрозе сыну, Пенелопа напоминает Антиною, кому обязан жизнью его отец. Теперь Антиной замышляет гибель сына своего благодетеля."
+      }
+    ],
+    "questions": [
+      {"key":"q-k126d","sources":["k126d"]}
+    ]
+  },
+  {
+    "id": "argos-return",
+    "title": "Последняя встреча с Аргусом",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "argos-return-k",
+        "book": "k",
+        "people": ["argosDog","odysseus"],
+        "facts": ["old:k:argosDog"],
+        "summary": "У ворот дворца старый Аргус узнаёт голос Одиссея после долгой разлуки. У пса хватает сил лишь шевельнуть ушами и вильнуть хвостом. Одиссей прячет слезу, и пёс умирает."
+      }
+    ],
+    "questions": [
+      {"key":"old:k:argosDog","sources":["old:k:argosDog"]}
+    ]
+  },
+  {
+    "id": "beggar-feast",
+    "title": "Испытания незваного гостя",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "beggar-feast-k",
+        "book": "k",
+        "people": ["odysseus","antinous","penelope","telemachus","irus","eurymachus"],
+        "facts": ["k127b","k127c","k127d","k127e"],
+        "summary": "Антиной бросает в странника скамейку. Пенелопа надеется на возмездие, а Одиссею приходится скрывать свою силу даже в бою с Иром. Вторая скамейка, брошенная Эвримахом, попадает в слугу."
+      }
+    ],
+    "questions": [
+      {"key":"q-k127b","sources":["k127b"]},
+      {"key":"q-k127c","sources":["k127c"]},
+      {"key":"q-k127d","sources":["k127d"]},
+      {"key":"q-k127e","sources":["k127e"]},
+      {"key":"xK5g","sources":["k127b","k127e"]}
+    ]
+  },
+  {
+    "id": "hidden-weapons",
+    "title": "Куда исчезло оружие",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "hidden-weapons-k",
+        "book": "k",
+        "people": ["odysseus","telemachus","eurycleia","athena"],
+        "facts": ["k127f"],
+        "summary": "Телемах говорит Эвриклее, что дым вредит оружию. Под этим предлогом они с отцом убирают его из зала. Афина освещает им дорогу."
+      }
+    ],
+    "questions": [
+      {"key":"q-k127f","sources":["k127f"]}
+    ]
+  },
+  {
+    "id": "penelope-guest",
+    "title": "Беседа Пенелопы со странником",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "penelope-guest-k",
+        "book": "k",
+        "people": ["penelope","odysseus","eurycleia"],
+        "facts": ["k128a","old:k:eurycleia","k128c","k128d"],
+        "summary": "Пенелопа проверяет рассказ гостя, расспрашивая об одежде мужа. Пока она ищет доказательств, Эвриклея узнаёт хозяина по рубцу. Пенелопа рассказывает страннику сон о гусях и делится замыслом испытать женихов."
+      }
+    ],
+    "questions": [
+      {"key":"q-k128a","sources":["k128a"]},
+      {"key":"old:k:eurycleia","sources":["old:k:eurycleia"]},
+      {"key":"q-k128c","sources":["k128c"]},
+      {"key":"q-k128d","sources":["k128d"]}
+    ]
+  },
+  {
+    "id": "bow-contest",
+    "title": "Испытание луком Одиссея",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "bow-contest-k",
+        "book": "k",
+        "people": ["odysseus","telemachus","philoetius","eumaeus","penelope"],
+        "facts": ["k129a","k129b","k129c","k129d"],
+        "summary": "Телемах по знаку отца уступает лук женихам. Одиссей открывается двум верным слугам и поручает им запереть выходы. Сам он пускает стрелу через двенадцать колец, даже не вставая с места."
+      }
+    ],
+    "questions": [
+      {"key":"q-k129a","sources":["k129a"]},
+      {"key":"q-k129b","sources":["k129b"]},
+      {"key":"q-k129c","sources":["k129c"]},
+      {"key":"q-k129d","sources":["k129d"]}
+    ]
+  },
+  {
+    "id": "suitors-fall",
+    "title": "Схватка в пиршественном зале",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "suitors-fall-k",
+        "book": "k",
+        "people": ["odysseus","telemachus","athena","antinous","melanthius"],
+        "facts": ["old:k:antinous","k129f","k129g","k129h"],
+        "summary": "Первым гибнет Антиной. Мелантий успевает принести женихам оружие. Афина наблюдает за боем с балки под потолком. После схватки Одиссей щадит певца и глашатая."
+      }
+    ],
+    "questions": [
+      {"key":"old:k:antinous","sources":["old:k:antinous"]},
+      {"key":"q-k129f","sources":["k129f"]},
+      {"key":"q-k129g","sources":["k129g"]},
+      {"key":"q-k129h","sources":["k129h"]}
+    ]
+  },
+  {
+    "id": "olive-bed",
+    "title": "Тайна постели из маслины",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "olive-bed-k",
+        "book": "k",
+        "people": ["odysseus","penelope","athena","eos"],
+        "facts": ["k130a","k130b","k130c"],
+        "summary": "Пока за стенами дворца шум принимают за свадьбу, Пенелопа велит вынести супружеское ложе. Одиссей объясняет, почему постель невозможно сдвинуть. Теперь Пенелопа уверена, что перед ней муж. Афина продлевает им ночь."
+      }
+    ],
+    "questions": [
+      {"key":"q-k130a","sources":["k130a"]},
+      {"key":"q-k130b","sources":["k130b"]},
+      {"key":"q-k130c","sources":["k130c"]}
+    ]
+  },
+  {
+    "id": "suitors-shades",
+    "title": "Рассказ жениха в царстве теней",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "suitors-shades-k",
+        "book": "k",
+        "people": ["hermes","agamemnon","achilles"],
+        "facts": ["k131a","k131b","k131c"],
+        "summary": "Гермес приводит души женихов в подземный мир. Агамемнон узнаёт Амфимедонта, у которого когда-то гостил. Выслушав его, царь предрекает верной Пенелопе славу в песнях."
+      }
+    ],
+    "questions": [
+      {"key":"q-k131a","sources":["k131a"]},
+      {"key":"q-k131b","sources":["k131b"]},
+      {"key":"q-k131c","sources":["k131c"]},
+      {"key":"xK5k","sources":["k131b","k131c"]}
+    ]
+  },
+  {
+    "id": "laertes-orchard",
+    "title": "Деревья в саду Лаэрта",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "laertes-orchard-k",
+        "book": "k",
+        "people": ["odysseus","laertes"],
+        "facts": ["k132a","k132b","k132c"],
+        "summary": "Лаэрт занят в саду, когда незнакомец рассказывает ему о давней встрече с Одиссеем. Чтобы отец поверил в возвращение сына, Одиссей показывает рубец и перечисляет деревья, подаренные ему в детстве."
+      }
+    ],
+    "questions": [
+      {"key":"q-k132a","sources":["k132a"]},
+      {"key":"q-k132b","sources":["k132b"]},
+      {"key":"q-k132c","sources":["k132c"]}
+    ]
+  },
+  {
+    "id": "ithaca-peace",
+    "title": "Мир на Итаке",
+    "cycles": ["odyssey"],
+    "versions": [
+      {
+        "id": "ithaca-peace-k",
+        "book": "k",
+        "people": ["eupeithes","laertes","athena","zeus","odysseus"],
+        "facts": ["k133a","k133b","k133c","k133d"],
+        "summary": "Эвпейт ведёт мстителей против Одиссея, но гибнет от копья Лаэрта. Молния Зевса останавливает погоню. Афина в облике Ментора скрепляет мир клятвой."
+      }
+    ],
+    "questions": [
+      {"key":"q-k133a","sources":["k133a"]},
+      {"key":"q-k133b","sources":["k133b"]},
+      {"key":"q-k133c","sources":["k133c"]},
+      {"key":"q-k133d","sources":["k133d"]}
+    ]
+  },
+  {
+    "id": "purple-path",
+    "title": "Пурпурная дорога во дворец",
+    "cycles": ["orestes"],
+    "versions": [
+      {
+        "id": "purple-path-k",
+        "book": "k",
+        "people": ["agamemnon","clytemnestra","aegisthus"],
+        "facts": ["k135a","k135b","k135c","k135d"],
+        "summary": "Сигнальный огонь предупреждает Клитемнестру о падении Трои. Она встречает Агамемнона царскими почестями, а в купальне набрасывает на него покрывало и убивает. Разгневанную толпу от Эгисфа удерживает сама царица."
+      }
+    ],
+    "questions": [
+      {"key":"q-k135a","sources":["k135a"]},
+      {"key":"q-k135b","sources":["k135b"]},
+      {"key":"q-k135c","sources":["k135c"]},
+      {"key":"q-k135d","sources":["k135d"]},
+      {"key":"xK7a","sources":["k135a","k135b","k135c","k135d"]}
+    ]
+  },
+  {
+    "id": "electra-cloth",
+    "title": "Встреча у могилы Агамемнона",
+    "cycles": ["orestes"],
+    "versions": [
+      {
+        "id": "electra-cloth-k",
+        "book": "k",
+        "people": ["orestes","pylades","electraA"],
+        "facts": ["k136a","k136b","k136c"],
+        "summary": "Выросший в Фокиде Орест возвращается с Пиладом. У могилы отца Электра молит о мести. Она узнаёт брата, лишь когда он показывает одежду, которую сестра сама для него выткала."
+      }
+    ],
+    "questions": [
+      {"key":"q-k136a","sources":["k136a"]},
+      {"key":"q-k136b","sources":["k136b"]},
+      {"key":"q-k136c","sources":["k136c"]}
+    ]
+  },
+  {
+    "id": "orestes-revenge",
+    "title": "Весть о смерти самого вестника",
+    "cycles": ["orestes"],
+    "versions": [
+      {
+        "id": "orestes-revenge-k",
+        "book": "k",
+        "people": ["orestes","clytemnestra","aegisthus","erinyes","apollo"],
+        "facts": ["k136d","k136e"],
+        "summary": "Орест выдаёт себя за вестника собственной смерти. Эгисф спешит во дворец без охраны. Убив его и мать, Орест видит Эриний и бежит за помощью в Дельфы."
+      }
+    ],
+    "questions": [
+      {"key":"q-k136d","sources":["k136d"]},
+      {"key":"q-k136e","sources":["k136e"]}
+    ]
+  },
+  {
+    "id": "delphi-flight",
+    "title": "Погоня из Дельф",
+    "cycles": ["orestes"],
+    "versions": [
+      {
+        "id": "delphi-flight-k",
+        "book": "k",
+        "people": ["orestes","hermes","erinyes","apollo","clytemnestra"],
+        "facts": ["k137a","k137b"],
+        "summary": "Аполлон даёт Оресту в проводники Гермеса. Пока они идут в Афины, тень Клитемнестры будит Эриний и требует продолжить преследование."
+      }
+    ],
+    "questions": [
+      {"key":"q-k137a","sources":["k137a"]},
+      {"key":"q-k137b","sources":["k137b"]}
+    ]
+  },
+  {
+    "id": "areopagus",
+    "title": "Решающий голос Афины",
+    "cycles": ["orestes"],
+    "versions": [
+      {
+        "id": "areopagus-k",
+        "book": "k",
+        "people": ["athena","orestes","apollo","erinyes"],
+        "facts": ["k137c","k137d","k137e"],
+        "summary": "Афина поручает дело Ореста афинским старейшинам. Её собственный голос уравнивает стороны, и Орест выходит на свободу. Примирившихся с Афиной богинь мести начинают почитать как защитниц Аттики.",
+        "links": [{"kind":"order","basis":"direct","source":"k137d","target":"k137e","text":"После суда Афина убеждает разгневанных Эриний остаться в Аттике."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k137c","sources":["k137c"]},
+      {"key":"q-k137d","sources":["k137d"]},
+      {"key":"q-k137e","sources":["k137e"]}
+    ]
+  },
+  {
+    "id": "taurian-prisoners",
+    "title": "Двое пленников в Тавриде",
+    "cycles": ["orestes"],
+    "versions": [
+      {
+        "id": "taurian-prisoners-k",
+        "book": "k",
+        "people": ["orestes","pylades","iphigenia","apollo","artemis"],
+        "facts": ["k138a","old:k:pylades"],
+        "summary": "Аполлон посылает Ореста за изображением Артемиды. Орест и Пилад прячут корабль и попадают в плен. Им предстоит погибнуть от руки жрицы, сестры Ореста."
+      }
+    ],
+    "questions": [
+      {"key":"q-k138a","sources":["k138a"]},
+      {"key":"old:k:pylades","sources":["old:k:pylades"]}
+    ]
+  },
+  {
+    "id": "iphigenia-letter",
+    "title": "Письмо для пленника",
+    "cycles": ["orestes"],
+    "versions": [
+      {
+        "id": "iphigenia-letter-k",
+        "book": "k",
+        "people": ["iphigenia","orestes","pylades"],
+        "facts": ["k138b","k138c"],
+        "summary": "Ифигения принимает сон за весть о гибели брата. И всё же она решает послать домой письмо для Ореста. Оказывается, адресат стоит перед ней."
+      }
+    ],
+    "questions": [
+      {"key":"q-k138b","sources":["k138b"]},
+      {"key":"q-k138c","sources":["k138c"]}
+    ]
+  },
+  {
+    "id": "taurian-escape",
+    "title": "Омовение у спрятанного корабля",
+    "cycles": ["orestes"],
+    "versions": [
+      {
+        "id": "taurian-escape-k",
+        "book": "k",
+        "people": ["iphigenia","orestes","pylades","athena","electraA"],
+        "facts": ["k138d","k138e","k138f"],
+        "summary": "Под предлогом очищения Ифигения уводит пленников к морю. Когда корабль прибивает обратно, Афина добивается свободы даже для прислужниц храма. После возвращения Пилад женится на Электре."
+      }
+    ],
+    "questions": [
+      {"key":"q-k138d","sources":["k138d"]},
+      {"key":"q-k138e","sources":["k138e"]},
+      {"key":"q-k138f","sources":["k138f"]}
+    ]
+  },
+  {
+    "id": "laius-curse",
+    "title": "Проклятие Пелопса",
+    "cycles": ["oedipus"],
+    "versions": [
+      {
+        "id": "laius-curse-k",
+        "book": "k",
+        "people": ["laius","pelops","chrysippus","oedipus","polybus"],
+        "facts": ["k140a","k140b"],
+        "summary": "За похищение Хрисиппа Пелопс желает Лаю погибнуть от руки родного сына. Лай велит бросить новорождённого в лесу. Два слуги спасают ребёнка, и Полиб растит его под именем Эдипа."
+      }
+    ],
+    "questions": [
+      {"key":"q-k140a","sources":["k140a"]},
+      {"key":"q-k140b","sources":["k140b"]}
+    ]
+  },
+  {
+    "id": "delphi-road",
+    "title": "Две дороги в Дельфы",
+    "cycles": ["oedipus"],
+    "versions": [
+      {
+        "id": "delphi-road-k",
+        "book": "k",
+        "people": ["oedipus","polybus","laius","apollo"],
+        "facts": ["k140c","k140d"],
+        "summary": "Оракул предсказывает Эдипу убийство отца и брак с матерью, но не называет родителей. Чтобы уберечь Полиба, Эдип избегает Коринфа. На дороге он убивает Лая, который едет спросить о спасении Фив."
+      }
+    ],
+    "questions": [
+      {"key":"q-k140c","sources":["k140c"]},
+      {"key":"q-k140d","sources":["k140d"]}
+    ]
+  },
+  {
+    "id": "sphinx-riddle",
+    "title": "Цена разгадки Сфинкса",
+    "cycles": ["oedipus"],
+    "versions": [
+      {
+        "id": "sphinx-riddle-k",
+        "book": "k",
+        "people": ["oedipus","sphinx","creonT","jocasta"],
+        "facts": ["k140e","k140f"],
+        "summary": "Эдип узнаёт в загадке человека в разные годы жизни. По решению Креонта избавитель города получает царскую власть. Женившись на вдове Лая, Эдип исполняет вторую часть пророчества."
+      }
+    ],
+    "questions": [
+      {"key":"q-k140e","sources":["k140e"]},
+      {"key":"q-k140f","sources":["k140f"]}
+    ]
+  },
+  {
+    "id": "laius-killer",
+    "title": "Поиски убийцы Лая",
+    "cycles": ["oedipus"],
+    "versions": [
+      {
+        "id": "laius-killer-k",
+        "book": "k",
+        "people": ["oedipus","tiresias","creonT","apollo"],
+        "facts": ["k141a","k141b"],
+        "summary": "Из Дельф приходит требование покарать убийцу Лая. Когда Тиресий указывает на самого Эдипа, царь видит в этом происки Креонта."
+      }
+    ],
+    "questions": [
+      {"key":"q-k141a","sources":["k141a"]},
+      {"key":"q-k141b","sources":["k141b"]}
+    ]
+  },
+  {
+    "id": "two-shepherds",
+    "title": "Свидетельства двух пастухов",
+    "cycles": ["oedipus"],
+    "versions": [
+      {
+        "id": "two-shepherds-k",
+        "book": "k",
+        "people": ["oedipus","polybus","jocasta","laius"],
+        "facts": ["k141c","k141d","k141e"],
+        "summary": "Смерть Полиба дарит Эдипу надежду, что пророчество не сбылось. Но коринфский вестник сам некогда принёс младенца Полибу. Пастух Лая подтверждает, чей это был сын. После смерти Иокасты Эдип ослепляет себя её пряжками."
+      }
+    ],
+    "questions": [
+      {"key":"q-k141c","sources":["k141c"]},
+      {"key":"q-k141d","sources":["k141d"]},
+      {"key":"q-k141e","sources":["k141e"]}
+    ]
+  },
+  {
+    "id": "colonus-grove",
+    "title": "Прибежище в Колоне",
+    "cycles": ["oedipus"],
+    "versions": [
+      {
+        "id": "colonus-grove-k",
+        "book": "k",
+        "people": ["oedipus","antigone","ismene","polynices","eteocles","creonT","erinyes"],
+        "facts": ["k142a","k142b","k142c"],
+        "summary": "Сыновья делят власть с Креонтом. Антигона ведёт изгнанного отца в скитаниях. В роще Эвменид Эдип узнаёт предсказанное место последнего приюта. Исмена вызывается принести за него жертвы.",
+        "relations": [{"id":"antigone-guide","subject":"antigone","object":"oedipus","text":"сопровождает отца в изгнании","source":"k142a","p":3}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k142a","sources":["k142a"]},
+      {"key":"q-k142b","sources":["k142b"]},
+      {"key":"q-k142c","sources":["k142c"]}
+    ]
+  },
+  {
+    "id": "last-journey",
+    "title": "Последняя тайна Эдипа",
+    "cycles": ["oedipus"],
+    "versions": [
+      {
+        "id": "last-journey-k",
+        "book": "k",
+        "people": ["oedipus","polynices","theseus","antigone","ismene","hermes","persephone"],
+        "facts": ["k142d","k142e","k142f"],
+        "summary": "Полиник просит отца о помощи, но слышит предсказание о гибели обоих братьев. По знаку Зевса слепой Эдип сам ведёт спутников в последний путь. Тайну места своей смерти он доверяет Тесею."
+      }
+    ],
+    "questions": [
+      {"key":"q-k142d","sources":["k142d"]},
+      {"key":"q-k142e","sources":["k142e"]},
+      {"key":"q-k142f","sources":["k142f"]}
+    ]
+  },
+  {
+    "id": "argos-alliance",
+    "title": "Лев и кабан у дверей Адраста",
+    "cycles": ["thebes"],
+    "versions": [
+      {
+        "id": "argos-alliance-k",
+        "book": "k",
+        "people": ["adrastus","polynices","tydeus"],
+        "facts": ["k143a"],
+        "summary": "Адраст видит на двух дерущихся воинах звериные шкуры. Так царь понимает, кого оракул предназначил его дочерям в мужья."
+      }
+    ],
+    "questions": [
+      {"key":"q-k143a","sources":["k143a"]}
+    ]
+  },
+  {
+    "id": "harmonia-necklace",
+    "title": "Ожерелье за решение Эрифилы",
+    "cycles": ["thebes"],
+    "versions": [
+      {
+        "id": "harmonia-necklace-k",
+        "book": "k",
+        "people": ["eriphyle","polynices","amphiaraus","alcmaeon"],
+        "facts": ["old:k:eriphyle","k143b"],
+        "summary": "Полиник дарит Эрифиле ожерелье Гармонии. Она вынуждает Амфиарая участвовать в походе. Перед отъездом прорицатель поручает сыну отомстить матери.",
+        "links": [{"kind":"cause","basis":"direct","source":"old:k:eriphyle","target":"k143b","text":"Решение Эрифилы вынуждает Амфиарая уйти на войну, и он поручает сыну отомстить."}]
+      }
+    ],
+    "questions": [
+      {"key":"old:k:eriphyle","sources":["old:k:eriphyle"]},
+      {"key":"q-k143b","sources":["k143b"]}
+    ]
+  },
+  {
+    "id": "nemean-games",
+    "title": "Игры в память об Офельте",
+    "cycles": ["thebes"],
+    "versions": [
+      {
+        "id": "nemean-games-k",
+        "book": "k",
+        "people": ["amphiaraus"],
+        "facts": ["k143c"],
+        "summary": "Воины устраивают состязания на похоронах ребёнка. Для Амфиарая его смерть служит предупреждением о судьбе всей рати."
+      }
+    ],
+    "questions": [
+      {"key":"q-k143c","sources":["k143c"]}
+    ]
+  },
+  {
+    "id": "thebes-duel",
+    "title": "Жертва за город и поединок братьев",
+    "cycles": ["thebes"],
+    "versions": [
+      {
+        "id": "thebes-duel-k",
+        "book": "k",
+        "people": ["tiresias","ares","eteocles","polynices"],
+        "facts": ["k143d","k143e"],
+        "summary": "Ради победы Фив Менойкей жертвует собой. В поединке Этеокл уже считает брата мёртвым и наклоняется снять доспехи. Полиник успевает нанести ответный удар."
+      }
+    ],
+    "questions": [
+      {"key":"q-k143d","sources":["k143d"]},
+      {"key":"q-k143e","sources":["k143e"]}
+    ]
+  },
+  {
+    "id": "argive-defeat",
+    "title": "Поражение семерых",
+    "cycles": ["thebes"],
+    "versions": [
+      {
+        "id": "argive-defeat-k",
+        "book": "k",
+        "people": ["tydeus","athena","amphiaraus","adrastus"],
+        "facts": ["k143f","k143g"],
+        "summary": "Тидей теряет надежду на бессмертие и просит о нём для сына. Земля поглощает колесницу Амфиарая. Из предводителей похода только Адраст спасается на своём коне."
+      }
+    ],
+    "questions": [
+      {"key":"q-k143f","sources":["k143f"]},
+      {"key":"q-k143g","sources":["k143g"]}
+    ]
+  },
+  {
+    "id": "capaneus-ashes",
+    "title": "Прах Капанея",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "capaneus-ashes-k",
+        "book": "k",
+        "people": ["theseus","capaneus","zeus"],
+        "facts": ["k143h"],
+        "summary": "Тесей добивается выдачи тел аргосцев. Прах Капанея оставляют в Елевсине, поскольку героя поразила молния Зевса."
+      }
+    ],
+    "questions": [
+      {"key":"q-k143h","sources":["k143h"]}
+    ]
+  },
+  {
+    "id": "antigone-rites",
+    "title": "Обряд над телом Полиника",
+    "cycles": ["thebes"],
+    "versions": [
+      {
+        "id": "antigone-rites-k",
+        "book": "k",
+        "people": ["antigone","ismene","polynices","creonT"],
+        "facts": ["k144a","k144b"],
+        "summary": "Стража застаёт Антигону за возлиянием у тела брата. Исмена хочет разделить наказание, но Антигона не позволяет сестре отвечать за чужой поступок."
+      }
+    ],
+    "questions": [
+      {"key":"q-k144a","sources":["k144a"]},
+      {"key":"q-k144b","sources":["k144b"]}
+    ]
+  },
+  {
+    "id": "creon-warning",
+    "title": "Запоздалое решение Креонта",
+    "cycles": ["thebes"],
+    "versions": [
+      {
+        "id": "creon-warning-k",
+        "book": "k",
+        "people": ["creonT","haemon","tiresias","antigone","polynices"],
+        "facts": ["k144c","k144d","k144e"],
+        "summary": "Гемон говорит отцу, что фиванцы считают Антигону невиновной. Креонт подозревает даже Тиресия в подкупе. Когда царь наконец хоронит Полиника и спешит к Антигоне, спасти её уже поздно."
+      }
+    ],
+    "questions": [
+      {"key":"q-k144c","sources":["k144c"]},
+      {"key":"q-k144d","sources":["k144d"]},
+      {"key":"q-k144e","sources":["k144e"]}
+    ]
+  },
+  {
+    "id": "epigoni",
+    "title": "Второй поход на Фивы",
+    "cycles": ["thebes"],
+    "versions": [
+      {
+        "id": "epigoni-k",
+        "book": "k",
+        "people": ["thersander","eriphyle","alcmaeon","tiresias"],
+        "facts": ["k145a","old:k:alcmaeon","k145b"],
+        "summary": "Ферсандр дарит Эрифиле одежду Гармонии, и теперь она отправляет в поход сыновей. Оракул предрекает победу Алкмеону. По совету Тиресия фиванцы под покровом ночи покидают город."
+      }
+    ],
+    "questions": [
+      {"key":"q-k145a","sources":["k145a"]},
+      {"key":"old:k:alcmaeon","sources":["old:k:alcmaeon"]},
+      {"key":"q-k145b","sources":["k145b"]}
+    ]
+  },
+  {
+    "id": "new-land",
+    "title": "Земля моложе проклятия",
+    "cycles": ["thebes"],
+    "versions": [
+      {
+        "id": "new-land-k",
+        "book": "k",
+        "people": ["alcmaeon","eriphyle","erinyes","achelous"],
+        "facts": ["k146a"],
+        "summary": "За убийство матери Алкмеона преследуют Эринии. Пифия указывает, где он найдёт покой. Устье Ахелоя подходит потому, что река успела намыть там новый остров."
+      }
+    ],
+    "questions": [
+      {"key":"q-k146a","sources":["k146a"]}
+    ]
+  },
+  {
+    "id": "harmonia-gifts",
+    "title": "Последние владельцы даров Гармонии",
+    "cycles": ["thebes"],
+    "versions": [
+      {
+        "id": "harmonia-gifts-k",
+        "book": "k",
+        "people": ["alcmaeon","zeus"],
+        "facts": ["k146b","k146c"],
+        "summary": "Алкмеон уверяет Фегея, что посвятит дары Аполлону. Раб выдаёт, что они предназначены Каллирое. Сыновья Фегея убивают Алкмеона, а Зевс за ночь делает сыновей Каллирои взрослыми мстителями.",
+        "links": [{"kind":"cause","basis":"direct","source":"k146b","target":"k146c","text":"После гибели Алкмеона Каллироя просит Зевса дать её сыновьям силы для мести."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k146b","sources":["k146b"]},
+      {"key":"q-k146c","sources":["k146c"]}
+    ]
+  },
+  {
+    "id": "first-light",
+    "title": "Появление света и дня",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "first-light-k",
+        "book": "k",
+        "people": ["chaos","eros2","erebus","nyx"],
+        "facts": ["k5a","k5b"],
+        "summary": "Вместе с другими первыми силами из Хаоса возникает Эрос. Мрак и Ночь дают начало светлому Эфиру и дню, Гемере."
+      }
+    ],
+    "questions": [
+      {"key":"q-k5a","sources":["k5a"]},
+      {"key":"q-k5b","sources":["k5b"]}
+    ]
+  },
+  {
+    "id": "zeus-cave",
+    "title": "Как скрыли младенца Зевса",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "zeus-cave-k",
+        "book": "k",
+        "people": ["zeus","cronus"],
+        "facts": ["k6a","k6b"],
+        "summary": "В критской пещере нимфы кормят Зевса, а пчёлы приносят мёд. Снаружи куреты заглушают плач младенца, чтобы его не услышал Крон."
+      }
+    ],
+    "questions": [
+      {"key":"q-k6a","sources":["k6a"]},
+      {"key":"q-k6b","sources":["k6b"]}
+    ]
+  },
+  {
+    "id": "typhon-rise",
+    "title": "Новый противник олимпийцев",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "typhon-rise-k",
+        "book": "k",
+        "people": ["zeus","gaia","typhon"],
+        "facts": ["k6e","k6f"],
+        "summary": "В войне с титанами на сторону Зевса переходят Океан и Стикс. Расправа победителей над побеждёнными гневит Гею. От Тартара она рождает стоглавого Тифона."
+      }
+    ],
+    "questions": [
+      {"key":"q-k6e","sources":["k6e"]},
+      {"key":"q-k6f","sources":["k6f"]}
+    ]
+  },
+  {
+    "id": "olympus-feast",
+    "title": "Кто прислуживает олимпийцам",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "olympus-feast-k",
+        "book": "k",
+        "people": ["hebe","ganymede"],
+        "facts": ["k6c"],
+        "summary": "На пиру богов рядом с Гебой появляется Ганимед. У Куна дочь громовержца и троянский царевич делят одну обязанность."
+      }
+    ],
+    "questions": [
+      {"key":"q-k6c","sources":["k6c"]}
+    ]
+  },
+  {
+    "id": "zeus-justice",
+    "title": "Как Зевс вершит суд",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "zeus-justice-k",
+        "book": "k",
+        "people": ["zeus","themis"],
+        "facts": ["k6d","k6g"],
+        "summary": "У ворот дворца Зевса стоят сосуды с добром и злом. Фемида созывает собрания, а Дикэ следит за решениями судей и сообщает о несправедливости."
+      }
+    ],
+    "questions": [
+      {"key":"q-k6d","sources":["k6d"]},
+      {"key":"q-k6g","sources":["k6g"]}
+    ]
+  },
+  {
+    "id": "dolphin-search",
+    "title": "Дельфин на звёздном небе",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "dolphin-search-k",
+        "book": "k",
+        "people": ["poseidon","amphitrite"],
+        "facts": ["k7c"],
+        "summary": "Амфитрита прячется у Атласа. Дельфин выдаёт Посейдону её убежище, и в награду бог помещает его среди звёзд."
+      }
+    ],
+    "questions": [
+      {"key":"q-k7c","sources":["k7c"]}
+    ]
+  },
+  {
+    "id": "triton-shell",
+    "title": "Буря по сигналу Тритона",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "triton-shell-k",
+        "book": "k",
+        "people": ["triton","poseidon"],
+        "facts": ["k7a"],
+        "summary": "Морская раковина служит Тритону трубой. Стоит сыну Посейдона затрубить, как море приходит в волнение."
+      }
+    ],
+    "questions": [
+      {"key":"q-k7a","sources":["k7a"]}
+    ]
+  },
+  {
+    "id": "proteus-shapes",
+    "title": "Как добиться предсказания Протея",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "proteus-shapes-k",
+        "book": "k",
+        "people": ["proteus"],
+        "facts": ["k7b"],
+        "summary": "Протей знает будущее, но меняет облик, ускользая от расспросов. Чтобы получить ответ, его приходится застать врасплох и удержать."
+      }
+    ],
+    "questions": [
+      {"key":"q-k7b","sources":["k7b"]}
+    ]
+  },
+  {
+    "id": "lethe-water",
+    "title": "Забвение в царстве Аида",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "lethe-water-k",
+        "book": "k",
+        "people": ["hades"],
+        "facts": ["k8c"],
+        "summary": "Среди подземных вод Кун особо отмечает источник Леты. Испив его воды, умершие забывают земную жизнь."
+      }
+    ],
+    "questions": [
+      {"key":"q-k8c","sources":["k8c"]}
+    ]
+  },
+  {
+    "id": "hypnos-sleep",
+    "title": "Как приходит сон",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hypnos-sleep-k",
+        "book": "k",
+        "people": ["hypnos"],
+        "facts": ["k8a"],
+        "summary": "Гипнос несёт мак, льёт снотворное из рога и касается глаз жезлом. Уснуть под его властью могут даже боги."
+      }
+    ],
+    "questions": [
+      {"key":"q-k8a","sources":["k8a"]}
+    ]
+  },
+  {
+    "id": "charon-crossing",
+    "title": "Переправа Харона",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "charon-crossing-k",
+        "book": "k",
+        "people": ["charon"],
+        "facts": ["k8b"],
+        "summary": "На иллюстрации Харон перевозит тени умерших через Ахеронт. Именно эту реку называет подпись к рисунку у Куна."
+      }
+    ],
+    "questions": [
+      {"key":"q-k8b","sources":["k8b"]}
+    ]
+  },
+  {
+    "id": "hera-ocean",
+    "title": "От берегов Океана до Олимпа",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hera-ocean-k",
+        "book": "k",
+        "people": ["hera","rhea","zeus"],
+        "facts": ["k9a","k9b"],
+        "summary": "Рея уносит освобождённую Геру на край земли. Повзрослев вдали от Олимпа, Гера становится царицей богов и получает власть над громом и молниями."
+      }
+    ],
+    "questions": [
+      {"key":"q-k9a","sources":["k9a"]},
+      {"key":"q-k9b","sources":["k9b"]}
+    ]
+  },
+  {
+    "id": "argus-eyes",
+    "title": "Как уснул страж Ио",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "argus-eyes-k",
+        "book": "k",
+        "people": ["hermes","io","argusPan"],
+        "facts": ["k10a"],
+        "summary": "Гермес усыпляет Аргуса речами. Он ждёт, пока закроются все сто глаз, и только тогда поражает стража."
+      },
+      {
+        "id": "argus-eyes-m",
+        "book": "m",
+        "people": ["hermes","argusPan"],
+        "facts": ["m89f"],
+        "summary": "Гермес играет на флейте, пока не закрывается последний глаз Аргуса. Только тогда он подбирается к стражу."
+      }
+    ],
+    "difference": "У Куна Аргус засыпает от речей Гермеса. В «Мифах» Фрая Гермес поёт и играет на флейте.",
+    "questions": [
+      {"key":"q-k10a","sources":["k10a"]},
+      {"key":"q-m89f","sources":["m89f"]}
+    ]
+  },
+  {
+    "id": "io-gadfly",
+    "title": "Новая погоня за Ио",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "io-gadfly-k",
+        "book": "k",
+        "people": ["io","hera"],
+        "facts": ["k10b"],
+        "summary": "Гера заменяет погибшего стража оводом. Теперь Ио не может остановиться из-за болезненных укусов."
+      }
+    ],
+    "questions": [
+      {"key":"q-k10b","sources":["k10b"]}
+    ]
+  },
+  {
+    "id": "delos-pillars",
+    "title": "Остров перестаёт странствовать",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "delos-pillars-k",
+        "book": "k",
+        "people": ["leto","apollo"],
+        "facts": ["k11c"],
+        "summary": "Едва Латона ступает на Делос, со дна моря поднимаются столбы. Плавучий остров становится неподвижным и даёт ей приют для рождения Аполлона."
+      }
+    ],
+    "questions": [
+      {"key":"q-k11c","sources":["k11c"]}
+    ]
+  },
+  {
+    "id": "delphi-priests",
+    "title": "Корабль будущих жрецов",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "delphi-priests-k",
+        "book": "k",
+        "people": ["apollo"],
+        "facts": ["k11d"],
+        "summary": "Критских моряков ведёт к берегу Аполлон в облике дельфина. От пристани они идут за звуками кифары к святилищу, где станут жрецами."
+      }
+    ],
+    "questions": [
+      {"key":"q-k11d","sources":["k11d"]}
+    ]
+  },
+  {
+    "id": "daphne-arrows",
+    "title": "Две стрелы Эрота",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "daphne-arrows-k",
+        "book": "k",
+        "people": ["apollo","eros2","daphne"],
+        "facts": ["k11e"],
+        "summary": "Эрот мстит Аполлону за насмешку. Один выстрел зажигает любовь бога, другой лишает Дафну способности ответить ему взаимностью."
+      }
+    ],
+    "questions": [
+      {"key":"q-k11e","sources":["k11e"]}
+    ]
+  },
+  {
+    "id": "admetus-herd",
+    "title": "Служба у Адмета",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "admetus-herd-k",
+        "book": "k",
+        "people": ["apollo"],
+        "facts": ["k11a"],
+        "summary": "По воле Зевса Аполлон искупает убийство Пифона трудом пастуха. Его музыка укрощает даже хищников рядом со стадом."
+      }
+    ],
+    "questions": [
+      {"key":"q-k11a","sources":["k11a"]}
+    ]
+  },
+  {
+    "id": "marsyas-contest",
+    "title": "Флейта против кифары",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "marsyas-contest-k",
+        "book": "k",
+        "people": ["apollo","marsyas"],
+        "facts": ["k11f"],
+        "summary": "Освоив игру на найденной флейте, Марсий вызывает Аполлона на состязание. Бог отвечает ему звоном золотых струн."
+      }
+    ],
+    "questions": [
+      {"key":"q-k11f","sources":["k11f"]}
+    ]
+  },
+  {
+    "id": "asclepius-dead",
+    "title": "Граница врачевания",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "asclepius-dead-k",
+        "book": "k",
+        "people": ["asclepius","chiron"],
+        "facts": ["k11b"],
+        "summary": "Ученик Хирона Асклепий научился возвращать мёртвых к жизни. Для Аида такое искусство становится угрозой установленному порядку."
+      }
+    ],
+    "questions": [
+      {"key":"q-k11b","sources":["k11b"]}
+    ]
+  },
+  {
+    "id": "actaeon-hunt",
+    "title": "Охотник становится добычей",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "actaeon-hunt-k",
+        "book": "k",
+        "people": ["actaeon","artemis"],
+        "facts": ["k12b","k12a"],
+        "summary": "Нимфы заслоняют Артемиду от взгляда Актеона. Богиня превращает охотника в оленя. Его собственные собаки берут след и бросаются в погоню.",
+        "links": [{"kind":"cause","basis":"direct","source":"k12b","target":"k12a","text":"Артемида превращает Актеона в оленя, и собаки принимают хозяина за добычу."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k12b","sources":["k12b"]},
+      {"key":"q-k12a","sources":["k12a"]}
+    ]
+  },
+  {
+    "id": "metis-prophecy",
+    "title": "Нерождённый соперник Зевса",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "metis-prophecy-k",
+        "book": "k",
+        "people": ["zeus","athena"],
+        "facts": ["k13c"],
+        "summary": "Зевс узнаёт от мойр, что сын Метис отнимет у него престол. Он проглатывает Метис ещё до рождения её дочери Афины."
+      }
+    ],
+    "questions": [
+      {"key":"q-k13c","sources":["k13c"]}
+    ]
+  },
+  {
+    "id": "arachne-cloth",
+    "title": "Урок на покрывале Афины",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "arachne-cloth-k",
+        "book": "k",
+        "people": ["athena","arachne"],
+        "facts": ["k13d","k13a","k13b"],
+        "summary": "Арахна не слушает предостережения старухи. Тогда Афина открывает свой облик и вступает в состязание. На ткани богини появляется её спор с Посейдоном. Самой Арахне предстоит ткать уже в облике паука."
+      }
+    ],
+    "questions": [
+      {"key":"q-k13d","sources":["k13d"]},
+      {"key":"q-k13a","sources":["k13a"]},
+      {"key":"q-k13b","sources":["k13b"]}
+    ]
+  },
+  {
+    "id": "hermes-cattle",
+    "title": "Коровьи следы у пещеры",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hermes-cattle-k",
+        "book": "k",
+        "people": ["hermes","apollo"],
+        "facts": ["k14a","k14c","k14b"],
+        "summary": "Гермес заставляет замолчать свидетеля кражи и прячет коров так, что следы ведут наружу. Когда Аполлон возвращает стадо, музыка Гермеса убеждает его обменять коров на лиру."
+      }
+    ],
+    "questions": [
+      {"key":"q-k14a","sources":["k14a"]},
+      {"key":"q-k14c","sources":["k14c"]},
+      {"key":"q-k14b","sources":["k14b"]}
+    ]
+  },
+  {
+    "id": "ares-complaint",
+    "title": "Жалоба Ареса отцу",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "ares-complaint-k",
+        "book": "k",
+        "people": ["ares","athena","zeus"],
+        "facts": ["k15a"],
+        "summary": "Раненый Арес ищет у Зевса поддержки против Афины. Вместо утешения он слышит, как отцу ненавистна его любовь к распрям."
+      }
+    ],
+    "questions": [
+      {"key":"q-k15a","sources":["k15a"]}
+    ]
+  },
+  {
+    "id": "aphrodite-limits",
+    "title": "Кому не страшна власть Афродиты",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "aphrodite-limits-k",
+        "book": "k",
+        "people": ["aphrodite","athena","artemis","hestia"],
+        "facts": ["k15b"],
+        "summary": "У Куна даже олимпийцы подвластны любви. Исключение составляют три богини, Афина, Артемида и Гестия."
+      }
+    ],
+    "questions": [
+      {"key":"q-k15b","sources":["k15b"]}
+    ]
+  },
+  {
+    "id": "pygmalion-prayer",
+    "title": "Просьба Пигмалиона",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pygmalion-prayer-k",
+        "book": "k",
+        "people": ["pygmalion","aphrodite"],
+        "facts": ["k15c"],
+        "summary": "Пигмалион не решается прямо просить об оживлении статуи. У жертвенника он говорит о жене, равной ей красотой. Пламя вспыхивает в ответ."
+      }
+    ],
+    "questions": [
+      {"key":"q-k15c","sources":["k15c"]}
+    ]
+  },
+  {
+    "id": "narcissus-flower",
+    "title": "Что нашли нимфы",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "narcissus-flower-k",
+        "book": "k",
+        "people": ["narcissus"],
+        "facts": ["k15d"],
+        "summary": "Нимфы приходят хоронить Нарцисса. На месте, где лежала его голова, распускается белый цветок."
+      }
+    ],
+    "questions": [
+      {"key":"q-k15d","sources":["k15d"]}
+    ]
+  },
+  {
+    "id": "adonis-blood",
+    "title": "Два следа на земле",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "adonis-blood-k",
+        "book": "k",
+        "people": ["adonis","aphrodite"],
+        "facts": ["k15e"],
+        "summary": "На месте гибели Адониса Афродита велит вырасти анемону. Капли крови с ног самой богини оставляют на её пути алые розы."
+      }
+    ],
+    "questions": [
+      {"key":"q-k15e","sources":["k15e"]}
+    ]
+  },
+  {
+    "id": "eros-lionesses",
+    "title": "Лесные кормилицы Эрота",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "eros-lionesses-k",
+        "book": "k",
+        "people": ["aphrodite","eros2","zeus"],
+        "facts": ["k15f"],
+        "summary": "Спасая сына от Зевса, Афродита прячет его в лесу. Там маленького Эрота выкармливают две львицы."
+      }
+    ],
+    "questions": [
+      {"key":"q-k15f","sources":["k15f"]}
+    ]
+  },
+  {
+    "id": "sea-smith",
+    "title": "Кто вырастил Гефеста",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "sea-smith-k",
+        "book": "k",
+        "people": ["hephaestus","thetis"],
+        "facts": ["k16a"],
+        "summary": "После падения с Олимпа Гефест находит приют у Фетиды и Эвриномы. В море он учится мастерству и делает для обеих украшения."
+      },
+      {
+        "id": "sea-smith-m",
+        "book": "m",
+        "people": ["hephaestus","eurynome","tethys","thetis"],
+        "facts": ["m38a"],
+        "summary": "Фрай перечисляет разные рассказы о воспитании Гефеста. Среди возможных воспитательниц оказываются Эвринома, её мать Тефида и нереида Фетида."
+      }
+    ],
+    "difference": "У Куна Фетида и Эвринома растят Гефеста вместе. В «Мифах» Фрай оставляет несколько вариантов и различает Фетиду и Тефиду.",
+    "questions": [
+      {"key":"q-k16a","sources":["k16a"]},
+      {"key":"q-m38a","sources":["m38a"]}
+    ]
+  },
+  {
+    "id": "golden-chair",
+    "title": "Кресло, из которого не встать",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "golden-chair-k",
+        "book": "k",
+        "people": ["hephaestus","hera","dionysus","hermes"],
+        "facts": ["k16b","k16c"],
+        "summary": "Едва Гера садится в золотое кресло, её опутывают узы. Освободить её может только мастер. Уговоры Гермеса не помогают. Тогда Дионис угощает мастера вином, и вдвоём боги отвозят его на Олимп.",
+        "links": [{"kind":"cause","basis":"direct","source":"k16b","target":"k16c","text":"Боги не могут освободить Геру своими силами, поэтому посылают за мастером."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k16b","sources":["k16b"]},
+      {"key":"q-k16c","sources":["k16c"]},
+      {"key":"kx39a","sources":["k16b","k16c"]}
+    ]
+  },
+  {
+    "id": "bellows",
+    "title": "Послушные мехи",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "bellows-k",
+        "book": "k",
+        "people": ["hephaestus"],
+        "facts": ["k16d"],
+        "summary": "Гефест продолжает работать у наковальни, пока кузнечные мехи раздувают огонь. Мастеру достаточно произнести приказ."
+      }
+    ],
+    "questions": [
+      {"key":"q-k16d","sources":["k16d"]}
+    ]
+  },
+  {
+    "id": "nectar-laughter",
+    "title": "Как прервать ссору богов",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "nectar-laughter-k",
+        "book": "k",
+        "people": ["hephaestus"],
+        "facts": ["k16e"],
+        "summary": "Когда за столом разгорается спор, Гефест берётся разносить нектар. Боги смеются и забывают о размолвке."
+      }
+    ],
+    "questions": [
+      {"key":"q-k16e","sources":["k16e"]}
+    ]
+  },
+  {
+    "id": "persephone-witness",
+    "title": "Свидетель похищения",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "persephone-witness-k",
+        "book": "k",
+        "people": ["demeter","helios","persephone"],
+        "facts": ["k17a"],
+        "summary": "Персефона тянется за необыкновенным цветком. В этот миг разверзается земля и появляется Аид. Из свидетелей один Гелиос может сказать Деметре, кто увёз её дочь."
+      }
+    ],
+    "questions": [
+      {"key":"q-k17a","sources":["k17a"]}
+    ]
+  },
+  {
+    "id": "demophon-fire",
+    "title": "Деметра у очага Метанейры",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "demophon-fire-k",
+        "book": "k",
+        "people": ["demeter","demophonEleusis"],
+        "facts": ["k17b","k17c"],
+        "summary": "Шутки Ямбы впервые заставляют скорбящую Деметру улыбнуться. В доме Метанейры богиня пытается сделать Демофонта бессмертным. Испуганная мать видит сына в огне и прерывает обряд."
+      }
+    ],
+    "questions": [
+      {"key":"q-k17b","sources":["k17b"]},
+      {"key":"q-k17c","sources":["k17c"]}
+    ]
+  },
+  {
+    "id": "pomegranate",
+    "title": "Гранат перед возвращением",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pomegranate-k",
+        "book": "k",
+        "people": ["hades","persephone"],
+        "facts": ["k17d"],
+        "summary": "Прежде чем отпустить Персефону к матери, Аид даёт ей зерно граната. Кун связывает этот плод с брачным союзом."
+      },
+      {
+        "id": "pomegranate-m",
+        "book": "m",
+        "people": ["persephone","hades","hermes"],
+        "facts": ["old:m:persephone"],
+        "summary": "Когда появляется Гермес, Аид напоминает о правиле подземного царства. За каждое из шести съеденных зёрен Персефоне придётся возвращаться к нему на месяц."
+      }
+    ],
+    "difference": "Кун говорит об одном зерне и объясняет символику брака. В «Мифах» Фрая число зёрен определяет срок разлуки с матерью.",
+    "questions": [
+      {"key":"q-k17d","sources":["k17d"]},
+      {"key":"old:m:persephone","sources":["old:m:persephone"]}
+    ]
+  },
+  {
+    "id": "persephone-year",
+    "title": "Как разделили год Персефоны",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "persephone-year-k",
+        "book": "k",
+        "people": ["demeter","persephone","hades","zeus"],
+        "facts": ["k17e"],
+        "summary": "Зевс определяет, сколько времени Персефона проведёт с каждым из близких. Две трети года ей предстоит жить у Деметры и одну треть у Аида."
+      },
+      {
+        "id": "persephone-year-h",
+        "book": "h",
+        "people": ["persephone","hades","demeter","orpheus"],
+        "facts": ["h43f"],
+        "summary": "Слушая Орфея, Аид вспоминает уговор с Деметрой. Лишь половину года он может провести с женой."
+      }
+    ],
+    "difference": "У Куна Персефона остаётся с Аидом треть года. В «Героях» Фрая Аид вспоминает о половине года.",
+    "questions": [
+      {"key":"q-k17e","sources":["k17e"]},
+      {"key":"q-h43f","sources":["h43f"]}
+    ]
+  },
+  {
+    "id": "triptolemus-seed",
+    "title": "Посевы Триптолема",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "triptolemus-seed-k",
+        "book": "k",
+        "people": ["triptolemus","demeter"],
+        "facts": ["k17f"],
+        "summary": "Семена Деметры всходят на поле у Элевсина. Теперь Триптолем отправляется на колеснице с крылатыми змеями учить другие народы возделывать землю."
+      }
+    ],
+    "questions": [
+      {"key":"q-k17f","sources":["k17f"]}
+    ]
+  },
+  {
+    "id": "erysichthon-hunger",
+    "title": "Цена неутолимого голода",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "erysichthon-hunger-k",
+        "book": "k",
+        "people": ["erysichthon","demeter"],
+        "facts": ["k17g"],
+        "summary": "Эрисихтон проедает всё состояние и продаёт дочь. Дар Посейдона позволяет ей ускользать от покупателей в разных обличьях. Даже повторные продажи не спасают отца от голода."
+      }
+    ],
+    "questions": [
+      {"key":"q-k17g","sources":["k17g"]}
+    ]
+  },
+  {
+    "id": "selene-sleep",
+    "title": "Безответные признания Селены",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "selene-sleep-k",
+        "book": "k",
+        "people": ["selene","endymion"],
+        "facts": ["k18a"],
+        "summary": "Селена склоняется над Эндимионом и говорит ему о любви. Но сон не позволяет юноше услышать её слова."
+      }
+    ],
+    "questions": [
+      {"key":"q-k18a","sources":["k18a"]}
+    ]
+  },
+  {
+    "id": "twice-born",
+    "title": "Дважды рождённый Дионис",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "twice-born-k",
+        "book": "k",
+        "people": ["dionysus","semele","zeus"],
+        "facts": ["k19a","k19b","k19c"],
+        "summary": "Плющ заслоняет младенца от пламени, в котором погибает Семела. Зевс зашивает сына в бедро, пока тот не окрепнет. Позже воспитательницы Диониса становятся небесными Гиадами."
+      }
+    ],
+    "questions": [
+      {"key":"q-k19a","sources":["k19a"]},
+      {"key":"q-k19b","sources":["k19b"]},
+      {"key":"q-k19c","sources":["k19c"]}
+    ]
+  },
+  {
+    "id": "pirate-dolphins",
+    "title": "Единственный уцелевший на корабле",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pirate-dolphins-k",
+        "book": "k",
+        "people": ["dionysus"],
+        "facts": ["k19d"],
+        "summary": "Кормчий пытается защитить пленника от разбойников. Когда Дионис принимает облик льва, остальные прыгают в море и становятся дельфинами."
+      }
+    ],
+    "questions": [
+      {"key":"q-k19d","sources":["k19d"]}
+    ]
+  },
+  {
+    "id": "icarius-wine",
+    "title": "Первое вино пастухов",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "icarius-wine-k",
+        "book": "k",
+        "people": ["dionysus"],
+        "facts": ["k19e","k19f"],
+        "summary": "Незнакомые с опьянением пастухи убивают Икария, решив, что он их отравил. Собака Майра приводит его дочь к могиле отца. Дионис переносит всех троих на небо.",
+        "links": [{"kind":"cause","basis":"direct","source":"k19e","target":"k19f","text":"После убийства Икария дочь отправляется на его поиски."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k19e","sources":["k19e"]},
+      {"key":"q-k19f","sources":["k19f"]}
+    ]
+  },
+  {
+    "id": "pactolus",
+    "title": "Откуда в Пактоле золото",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pactolus-k",
+        "book": "k",
+        "people": ["midas","dionysus"],
+        "facts": ["k19g"],
+        "summary": "По совету Диониса Мидас купается у истока Пактола. Вода уносит его губительный дар, и с тех пор река приносит золото."
+      }
+    ],
+    "questions": [
+      {"key":"q-k19g","sources":["k19g"]}
+    ]
+  },
+  {
+    "id": "pan-birth",
+    "title": "Младенец с бородой",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pan-birth-k",
+        "book": "k",
+        "people": ["pan","hermes"],
+        "facts": ["k20a"],
+        "summary": "Дриопа пугается вида новорождённого Пана. Гермес, напротив, радуется сыну и несёт его на Олимп."
+      }
+    ],
+    "questions": [
+      {"key":"q-k20a","sources":["k20a"]}
+    ]
+  },
+  {
+    "id": "pan-noon",
+    "title": "Страх в полуденном лесу",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pan-noon-k",
+        "book": "k",
+        "people": ["pan"],
+        "facts": ["k20b"],
+        "summary": "Потревоженный во сне Пан обращает путника в бегство. Страх так силён, что человек уже не замечает опасностей на своём пути."
+      }
+    ],
+    "questions": [
+      {"key":"q-k20b","sources":["k20b"]}
+    ]
+  },
+  {
+    "id": "syrinx-reeds",
+    "title": "Свирель из тростника",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "syrinx-reeds-k",
+        "book": "k",
+        "people": ["pan","syrinx"],
+        "facts": ["old:k:syrinx"],
+        "summary": "Пан слышит в шелесте тростника прощание нимфы. Из стеблей разной длины он делает свирель и даёт ей имя Сиринги."
+      }
+    ],
+    "questions": [
+      {"key":"old:k:syrinx","sources":["old:k:syrinx"]}
+    ]
+  },
+  {
+    "id": "tmolus-judge",
+    "title": "Несогласный с судьёй",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "tmolus-judge-k",
+        "book": "k",
+        "people": ["pan","apollo","midas"],
+        "facts": ["k22a","k22b"],
+        "summary": "Бог горы Тмол присуждает победу Аполлону. Мидас предпочитает свирель Пана и получает от победителя ослиные уши. Теперь царю нужен большой тюрбан.",
+        "links": [{"kind":"cause","basis":"direct","source":"k22a","target":"k22b","text":"За несогласие с судьёй Мидас получает ослиные уши и вынужден их прятать."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k22a","sources":["k22a"]},
+      {"key":"q-k22b","sources":["k22b"]}
+    ]
+  },
+  {
+    "id": "five-ages",
+    "title": "От золотого века до железного",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "five-ages-k",
+        "book": "k",
+        "people": ["zeus","cronus"],
+        "facts": ["k24a","k24b","k24c","k24d","k24e"],
+        "summary": "Люди золотого века становятся хранителями следующих поколений. За долгим детством серебряного века следует воинственный медный век. Между ним и железным Кун помещает поколение героев. В железном веке людей покидают даже Совесть и Правосудие."
+      }
+    ],
+    "questions": [
+      {"key":"q-k24a","sources":["k24a"]},
+      {"key":"q-k24b","sources":["k24b"]},
+      {"key":"q-k24c","sources":["k24c"]},
+      {"key":"q-k24d","sources":["k24d"]},
+      {"key":"q-k24e","sources":["k24e"]},
+      {"key":"kx40a","sources":["k24a","k24b","k24c","k24d"]}
+    ]
+  },
+  {
+    "id": "lycaon-feast",
+    "title": "Испытание гостя Ликаоном",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "lycaon-feast-k",
+        "book": "k",
+        "people": ["zeus"],
+        "facts": ["k25a"],
+        "summary": "Ликаон проверяет, действительно ли перед ним бог, и подаёт Зевсу мясо убитого заложника. Молния уничтожает дворец, а хозяин становится волком."
+      },
+      {
+        "id": "lycaon-feast-m",
+        "book": "m",
+        "people": ["zeus"],
+        "facts": ["m69d"],
+        "summary": "Царь подаёт Зевсу собственного сына Никтима. Зевс возвращает мальчика к жизни, и тот наследует престол отца."
+      }
+    ],
+    "difference": "У Куна жертва Ликаона — заложник. У Фрая в «Мифах» это сын царя, а мотив испытания бога назван лишь возможным.",
+    "questions": [
+      {"key":"q-k25a","sources":["k25a"]},
+      {"key":"q-m69d","sources":["m69d"]}
+    ]
+  },
+  {
+    "id": "deucalion-flood",
+    "title": "Как вновь населить землю",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "deucalion-flood-k",
+        "book": "k",
+        "people": ["zeus","notus","deucalion","pyrrha","prometheus"],
+        "facts": ["k25b","k25c","k25d"],
+        "summary": "Зевс оставляет на воле один дождевой ветер. По совету Прометея Девкалион и Пирра пережидают потоп в ящике. После спасения супруги бросают за спину камни, из которых появляются люди."
+      }
+    ],
+    "questions": [
+      {"key":"q-k25b","sources":["k25b"]},
+      {"key":"q-k25c","sources":["k25c"]},
+      {"key":"q-k25d","sources":["k25d"]},
+      {"key":"kx40b","sources":["k25b","k25c","k25d"]}
+    ]
+  },
+  {
+    "id": "prometheus-chains",
+    "title": "Мастер заковывает друга",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "prometheus-chains-k",
+        "book": "k",
+        "people": ["hephaestus","prometheus","zeus"],
+        "facts": ["k26a"],
+        "summary": "Зевс поручает Гефесту приковать Прометея к скале. Мастер вынужден обратить своё искусство против друга, который помог людям."
+      }
+    ],
+    "questions": [
+      {"key":"q-k26a","sources":["k26a"]}
+    ]
+  },
+  {
+    "id": "stolen-fire",
+    "title": "Откуда Прометей принёс огонь",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "stolen-fire-k",
+        "book": "k",
+        "people": ["prometheus","hephaestus"],
+        "facts": ["k26b"],
+        "summary": "Прометей похищает огонь в кузнице Гефеста на Лемносе и учит людей работать с металлом."
+      },
+      {
+        "id": "stolen-fire-m",
+        "book": "m",
+        "people": ["prometheus"],
+        "facts": ["old:m:prometheus"],
+        "summary": "Прометей спускается с Олимпа со стеблем фенхеля в зубах. Чтобы сердцевина не погасла, ему приходится время от времени раздувать огонь."
+      }
+    ],
+    "difference": "Кун указывает горн Гефеста на Лемносе. В «Мифах» Фрая Прометей несёт тлеющий стебель с Олимпа.",
+    "questions": [
+      {"key":"q-k26b","sources":["k26b"]},
+      {"key":"old:m:prometheus","sources":["old:m:prometheus"]}
+    ]
+  },
+  {
+    "id": "prometheus-io",
+    "title": "Предсказание у скалы",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "prometheus-io-k",
+        "book": "k",
+        "people": ["io","prometheus","themis"],
+        "facts": ["k26c"],
+        "summary": "Прометей рассказывает Ио, где закончатся её скитания. Из рода её будущего сына Эпафа выйдет смертный, которому суждено разбить оковы титана."
+      }
+    ],
+    "questions": [
+      {"key":"q-k26c","sources":["k26c"]}
+    ]
+  },
+  {
+    "id": "prometheus-release",
+    "title": "Освобождение Прометея",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "prometheus-release-k",
+        "book": "k",
+        "people": ["prometheus","zeus","heracles","chiron","thetis"],
+        "facts": ["k26d","k26e","k26f","k26g"],
+        "summary": "Каждое утро орёл находит раны Прометея зажившими. Геракл убивает птицу. Титан открывает Зевсу, чем опасен брак с Фетидой, и Геракл разбивает оковы. Занять место узника в подземном мире соглашается Хирон."
+      }
+    ],
+    "questions": [
+      {"key":"q-k26d","sources":["k26d"]},
+      {"key":"q-k26e","sources":["k26e"]},
+      {"key":"q-k26f","sources":["k26f"]},
+      {"key":"q-k26g","sources":["k26g"]}
+    ]
+  },
+  {
+    "id": "pandora-jar",
+    "title": "Подарок, которого следовало опасаться",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pandora-jar-k",
+        "book": "k",
+        "people": ["pandora","zeus","epimetheus","hermes","prometheus"],
+        "facts": ["k27a","k27b","k27c"],
+        "summary": "Боги наделяют Пандору дарами. Эпиметей забывает предупреждение брата и принимает её в свой дом. Когда Пандора поднимает крышку сосуда, бедствия вырываются наружу. На дне остаётся Надежда."
+      }
+    ],
+    "questions": [
+      {"key":"q-k27a","sources":["k27a"]},
+      {"key":"q-k27b","sources":["k27b"]},
+      {"key":"q-k27c","sources":["k27c"]}
+    ]
   }
 ]

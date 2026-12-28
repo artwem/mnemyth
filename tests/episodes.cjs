@@ -23,12 +23,16 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
         assert(actors.has(r.subject)&&actors.has(r.object));
         assert(version.facts.includes(r.source)&&Number.isInteger(r.p)&&r.p>0);
       }
+      // Участники разных сцен могут подтверждаться разными деталями одной версии.
+      assert.equal(new Set(version.people).size,version.people.length);
+      for(const id of version.people){
+        assert(actors.has(id)&&version.facts.some(k=>byKey.get(k)?.people.includes(id)),version.id+' '+id);
+      }
       for (const key of version.facts) {
         const fact = byKey.get(key);
         assert(fact && !sources.has(key),key);
         sources.add(key);
         assert.equal(fact.book,version.book);
-        for (const id of version.people) assert(actors.has(id) && fact.people.includes(id),id);
         const {b,f,anchor} = fact.ref;
         assert.equal(b,version.book);
         assert.deepEqual([...fact.chapters],[chapterKey(b,f,anchor)]);
@@ -46,10 +50,27 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   const createEpisodes=require('../src/episodes.js');
   const stories=require('../data/stories.json');
   const model=createEpisodes(episodes,{facts,questions},stories);
+  const all=model.select('',[],false);
+  assert.equal(all.byId.size,episodes.length);
+  for(const episode of all.byId.values()){
+    for(const v of episode.versions){
+      for(const f of v.items)assert.deepEqual(all.fact.get(f.key),[episode],f.key);
+      for(const id of v.people)assert(all.person.get(id).includes(episode),id);
+    }
+    for(const q of episode.tasks)assert.deepEqual(all.question.get(q.key),[episode],q.key);
+    if(!episode.difference)continue;
+    for(const v of episode.versions){
+      const read=v.items.flatMap(f=>f.chapters);
+      const only=model.select('',read,true).byId.get(episode.id);
+      assert.deepEqual(only.versions.map(a=>a.id),[v.id]);
+      assert(!only.difference);
+      assert(only.tasks.every(q=>q.chapters.every(c=>read.includes(c))));
+    }
+  }
   const chapter=byKey.get('o1').chapters[0];
   const view=model.select('k',[chapter],true);
   const cave=view.byId.get('escape-polyphemus');
-  assert.equal(view.byId.size,3);
+  assert.equal(view.byId.size,7);
   assert.equal(cave.versions.length,1);
   const [v]=cave.versions;
   assert.deepEqual(v.items.map(f=>f.key),['old:k:polyphemus','o1','o2','k122name']);
@@ -57,9 +78,12 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   for(const id of ['polyphemus','odysseus','poseidon'])assert(view.person.get(id).includes(cave));
   assert(!view.person.has('polyphemusLap'));
   assert(!view.fact.get('o3').includes(cave));
-  assert.deepEqual(view.timelines[0].branches[0].map(n=>n.episode.id),['escape-polyphemus','winds','return-aeolus']);
+  assert.deepEqual(view.timelines[0].branches[0].map(n=>n.episode.id),[
+    'escape-polyphemus','winds','return-aeolus','circe-house','siren-song','cattle-sun','fig-tree'
+  ]);
+  assert(!view.transitions.get('fig-tree-k').some(t=>t.to.version.id==='phaeacian-ship-k'));
   assert.equal(view.transitions.get('winds-k')[1].kind,'cause');
-  assert.equal(view.cycle.get('odyssey').length,3);
+  assert.equal(view.cycle.get('odyssey').length,7);
   assert.deepEqual(cave.tasks.map(q=>q.key),['old:k:polyphemus','q-o1','q-o2','x24','q-k122name']);
   for(const q of cave.tasks)assert.deepEqual(view.question.get(q.key),[cave]);
   assert.deepEqual(v.links.map(l=>l.kind),['cause','order','influence']);
@@ -95,7 +119,8 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   ]);
   assert.equal(model.select('',[kun],true).timelines[0].branches.length,1);
   const gap=createEpisodes(episodes,{facts:facts.map(f=>f.key==='o3'?{...f,chapters:[]}:f),questions},stories).select('',[chapter],true);
-  assert(!gap.transitions.size);
+  assert(!gap.transitions.has('escape-polyphemus-k'));
+  assert.deepEqual(gap.transitions.get('return-aeolus-k').map(t=>t.to.version.id),['circe-house-k']);
   assert.equal(gap.timelines[0].branches[0][1].period,'');
   const find = (done,bookScope='',safe=true,query='') =>
     search(armor,{bookScope,learning:{done,safe}},query);

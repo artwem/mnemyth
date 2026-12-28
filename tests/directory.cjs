@@ -55,7 +55,9 @@ async function check(browser,width,colorScheme){
   assert.match(await profile.innerText(),/Организует побег/);
   assert(!/Спор|Лаэрт/.test(await profile.innerText()));
   assert.deepEqual(await profile.locator('.biography button').allTextContents(),[
-    'Эпизод · Побег из пещеры Полифема','Эпизод · Подарок повелителя ветров','Эпизод · Возвращение к Эолу'
+    'Эпизод · Побег из пещеры Полифема','Эпизод · Подарок повелителя ветров','Эпизод · Возвращение к Эолу',
+    'Эпизод · Пленники Кирки','Эпизод · Приказ у мачты','Эпизод · Нарушенный запрет Гелиоса',
+    'Эпизод · Над водоворотом Харибды'
   ]);
   await profile.getByText('Эпизод · Побег из пещеры Полифема').click();
   await page.locator('.episode').getByText('Полифем (киклоп)',{exact:true}).click();

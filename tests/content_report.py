@@ -1,5 +1,6 @@
 """Check chapter boundaries and print the coverage register for local EPUBs."""
 from collections import Counter
+import csv
 import json
 from pathlib import Path
 import subprocess
@@ -8,6 +9,30 @@ from zipfile import ZipFile
 
 root = Path(__file__).resolve().parents[1]
 bank = json.loads(subprocess.check_output(['node','tests/check_learning.js','--json'],cwd=root))
+by_key = {f['key']: f for f in bank['facts']}
+pairs = {}
+for kun, fry, topic in bank['parallels']:
+    pairs[kun] = (fry, topic)
+    pairs[fry] = (kun, topic)
+with (root/'docs/versions.csv').open(encoding='utf-8', newline='') as stream:
+    rows = csv.reader(stream)
+    next(rows)
+    registered = set()
+    for book, key, title, source, partner, topic in rows:
+        assert key not in registered, key
+        registered.add(key)
+        fact = by_key[key]
+        ref = fact['ref']
+        assert (book, title) == (fact['book'], fact['title']), key
+        assert source == f"{book}:{ref['f']}:{ref['p']}", key
+        assert (partner, topic) == pairs.get(key, ('', '')), key
+    assert registered == by_key.keys(), registered ^ by_key.keys()
+relations = {}
+for episode in json.loads((root/'data/episodes.json').read_text(encoding='utf-8')):
+    for version in episode['versions']:
+        for relation in version.get('relations', []):
+            key = by_key[relation['source']]['chapters'][0]
+            relations.setdefault(key, []).append(relation)
 questions = Counter(k for q in bank['questions'] for k in q['chapters'])
 facts = Counter(f['chapters'][0] for f in bank['facts'])
 verified = set()
@@ -51,6 +76,9 @@ for book,prefix in [('m','Mif'),('h','Gieroi'),('t','Troia'),('k','Kun')]:
                 assert sum(sec==anchor and bool(text) for sec,text in paragraphs.values()) == reference_only[key][1],key
             elif not facts[key]:
                 assert not any(sec==anchor and text for sec,text in paragraphs.values()),key
+            for relation in relations.get(key, []):
+                section, text = paragraphs[relation['p']]
+                assert section == anchor and text, relation['id']
             for item in bank['facts']:
                 if key not in item['chapters']:
                     continue
