@@ -9,6 +9,7 @@
 | `python -X utf8 tests/check_links.py` | Идентификаторы, ссылки и обратные связи |
 | `python -X utf8 tests/check_links.py --books` | Дополнительно контрольные суммы и координаты в четырёх EPUB из books/ |
 | `python -X utf8 tests/content_report.py` | Отчёт по главам и проверка привязок с локальными книгами |
+| `node tests/transactions.cjs` | Изолированная база, экспорт перед переходом, чистый старт, параллельная запись, откат и отказ доступа. Нужны Playwright и Chromium |
 | `node tests/storage.cjs` | Отказ записи ответа, повтор, две вкладки, экспорт и восстановление. Нужны Playwright и Chromium. По умолчанию ширина 375 и светлая тема. Для других размеров и темы задай переменные среды WIDTH и THEME (light или dark) |
 | `node tests/import.cjs` | Импорт и повторное открытие искусственного EPUB без books/. Нужны Python, Playwright и Chromium |
 | `node tests/browser.cjs` | Мобильный сценарий, восстановление и тренировки. Нужны Playwright, Chromium и четыре локальные книги с ожидаемыми начальными буквами имён файлов |
