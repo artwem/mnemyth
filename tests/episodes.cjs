@@ -78,7 +78,7 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert(continued.transitions.get('cerberus-terms-k').some(e=>e.to.version.id==='antaeus-earth-k'));
   assert.equal(continued.byId.get('atlas-burden').versions[0].relations[0].ref.p,19);
   assert.equal(continued.byId.get('atlas-burden').versions[0].items[0].ref.p,17);
-  for(const key of ['xZ01','xZ02','xZ03','xZ04','xZ05','xZ06','xZ07']){
+  for(const key of ['xZ01','xZ02','xZ03','xZ04','xZ05','xZ06','xZ07','xZ15']){
     const {chapters}=tasks.get(key);
     assert.equal(chapters.length,2,key);
     assert.equal(model.select('',chapters,true).question.get(key).length,1,key);
@@ -86,6 +86,18 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
     assert(!model.select('k',chapters,true).question.has(key),key);
   }
   const view=model.select('k',[chapter],true);
+  const [stone]=byKey.get('old:m:rhea').chapters;
+  const [crete]=byKey.get('m15a').chapters;
+  const [decree]=byKey.get('m16a').chapters;
+  const beforeCrete=model.select('',[stone,decree,...byKey.get('k6a').chapters],true);
+  assert(!beforeCrete.transitions.has('rhea-stone-m'));
+  assert(!beforeCrete.byId.get('zeus-cave').difference);
+  const afterCrete=model.select('',[stone,crete,decree],true);
+  assert.deepEqual(afterCrete.transitions.get('zeus-cave-m').map(t=>[t.from.version.id,t.to.version.id]),[
+    ['rhea-stone-m','zeus-cave-m'],['zeus-cave-m','cronus-decree-m']
+  ]);
+  assert.equal(all.fact.get('k106b')[0].versions[0].items[0].ref.p,77);
+  assert.equal(all.fact.get('m10b')[0].versions[0].items[0].ref.p,109);
   const cave=view.byId.get('escape-polyphemus');
   assert.equal(view.byId.size,7);
   assert.equal(cave.versions.length,1);

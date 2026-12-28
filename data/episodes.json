@@ -1217,17 +1217,27 @@
         "people": ["chaos","eros2","erebus","nyx"],
         "facts": ["k5a","k5b"],
         "summary": "Вместе с другими первыми силами из Хаоса возникает Эрос. Мрак и Ночь дают начало светлому Эфиру и дню, Гемере."
+      },
+      {
+        "id": "first-light-m",
+        "book": "m",
+        "people": ["nyx","erebus","hemera","aether"],
+        "facts": ["m4a"],
+        "summary": "Из Хаоса возникают Никта и Эреб. Дети Ночи и Тьмы воплощают противоположные начала, День и Свет."
       }
     ],
     "questions": [
       {"key":"q-k5a","sources":["k5a"]},
-      {"key":"q-k5b","sources":["k5b"]}
-    ]
+      {"key":"q-k5b","sources":["k5b"]},
+      {"key":"q-m4a","sources":["m4a"]},
+      {"key":"mx1","sources":["m4a"]}
+    ],
+    "difference": "У обоих авторов от Ночи и Мрака рождаются День и Свет. В рассказе Куна среди первых сил назван также Эрос."
   },
   {
     "id": "zeus-cave",
     "title": "Как скрыли младенца Зевса",
-    "cycles": [],
+    "cycles": ["zeus-rise"],
     "versions": [
       {
         "id": "zeus-cave-k",
@@ -1235,12 +1245,22 @@
         "people": ["zeus","cronus"],
         "facts": ["k6a","k6b"],
         "summary": "В критской пещере нимфы кормят Зевса, а пчёлы приносят мёд. Снаружи куреты заглушают плач младенца, чтобы его не услышал Крон."
+      },
+      {
+        "id": "zeus-cave-m",
+        "book": "m",
+        "people": ["rhea","zeus","meliae","cronus"],
+        "facts": ["m15a","m15b"],
+        "summary": "Амальтея кормит Зевса молоком, мелии собирают манну. Фрай приводит и другой рассказ, в котором Адамантея прячет ребёнка между владениями Кроноса, подвесив его к дереву."
       }
     ],
     "questions": [
       {"key":"q-k6a","sources":["k6a"]},
-      {"key":"q-k6b","sources":["k6b"]}
-    ]
+      {"key":"q-k6b","sources":["k6b"]},
+      {"key":"q-m15a","sources":["m15a"]},
+      {"key":"q-m15b","sources":["m15b"]}
+    ],
+    "difference": "Кун рассказывает о куретах, заглушающих плач ребёнка. Фрай называет кормилиц и приводит вариант с ребёнком, подвешенным к дереву."
   },
   {
     "id": "typhon-rise",
@@ -4761,6 +4781,2353 @@
     ],
     "questions": [
       {"key":"q-k78a","sources":["k78a"]}
+    ]
+  },
+  {
+    "id": "paris-altar",
+    "title": "Узнавание у алтаря",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "paris-altar-k",
+        "book": "k",
+        "people": ["paris","cassandra"],
+        "facts": ["k79a"],
+        "summary": "Победив царевичей на состязаниях, пастух ищет защиты от меча Деифоба у алтаря Зевса. Кассандра узнаёт брата Париса."
+      }
+    ],
+    "questions": [
+      {"key":"q-k79a","sources":["k79a"]}
+    ]
+  },
+  {
+    "id": "nereus-warning",
+    "title": "Предсказание в море",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "nereus-warning-k",
+        "book": "k",
+        "people": ["paris","nereus","aphrodite"],
+        "facts": ["k80a"],
+        "summary": "Нерей останавливает судно и предсказывает гибель Париса и Трои. Афродита даёт царевичу спокойно продолжить плавание."
+      }
+    ],
+    "questions": [
+      {"key":"q-k80a","sources":["k80a"]}
+    ]
+  },
+  {
+    "id": "palamedes-furrow",
+    "title": "Телемах на борозде",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "palamedes-furrow-k",
+        "book": "k",
+        "people": ["odysseus","palamedes","telemachus"],
+        "facts": ["k81a"],
+        "summary": "Положив ребёнка перед плугом, Паламед вынуждает Одиссея остановиться. Разоблачённый царь Итаки уходит на войну, затаив обиду."
+      }
+    ],
+    "questions": [
+      {"key":"q-k81a","sources":["k81a"]}
+    ]
+  },
+  {
+    "id": "peleus-arms",
+    "title": "Снаряжение отца",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "peleus-arms-k",
+        "book": "k",
+        "people": ["achilles","peleus","thetis","chiron","poseidon"],
+        "facts": ["k82a"],
+        "summary": "Пелей снаряжает Ахилла в поход. Вместе с доспехами сын получает копьё Хирона и коней Посейдона."
+      }
+    ],
+    "questions": [
+      {"key":"q-k82a","sources":["k82a"]}
+    ]
+  },
+  {
+    "id": "aeacus-wall",
+    "title": "Уязвимый участок стены",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "aeacus-wall-k",
+        "book": "k",
+        "people": ["aeacus","poseidon","apollo"],
+        "facts": ["k83a"],
+        "summary": "В стене, которую возводили Посейдон и Аполлон, есть слабое место. Разрушить можно участок, где им помогал смертный Эак."
+      }
+    ],
+    "questions": [
+      {"key":"q-k83a","sources":["k83a"]}
+    ]
+  },
+  {
+    "id": "telephus-shore",
+    "title": "Ошибка при высадке",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "telephus-shore-k",
+        "book": "k",
+        "people": ["telephus"],
+        "facts": ["k84a"],
+        "summary": "Греки принимают владения Телефа за Трою и разоряют побережье. Царь выступает против пришельцев."
+      }
+    ],
+    "questions": [
+      {"key":"q-k84a","sources":["k84a"]}
+    ]
+  },
+  {
+    "id": "telephus-cure",
+    "title": "Лекарство на острие",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "telephus-cure-k",
+        "book": "k",
+        "people": ["achilles","odysseus","telephus"],
+        "facts": ["k85a","k85c"],
+        "summary": "Одиссей советует соскоблить железо с копья Ахилла и присыпать им рану Телефа. В благодарность царь берётся провести флот к Трое.",
+        "links": [
+          {
+            "kind": "cause",
+            "basis": "direct",
+            "source": "k85a",
+            "target": "k85c",
+            "text": "Исцеление меняет решение Телефа. Теперь он согласен вести греческие корабли."
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {"key":"q-k85a","sources":["k85a"]},
+      {"key":"q-k85c","sources":["k85c"]}
+    ]
+  },
+  {
+    "id": "iphigenia-altar",
+    "title": "Исчезновение Ифигении",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "iphigenia-altar-k",
+        "book": "k",
+        "people": ["iphigenia","artemis"],
+        "facts": ["k85b"],
+        "summary": "Артемида уносит Ифигению от жертвенника в Тавриду. Там девушка становится жрицей спасшей её богини."
+      }
+    ],
+    "questions": [
+      {"key":"q-k85b","sources":["k85b"]}
+    ]
+  },
+  {
+    "id": "abandoned-archer",
+    "title": "Филоктет остаётся на берегу",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "abandoned-archer-k",
+        "book": "k",
+        "people": ["philoctetes"],
+        "facts": ["k86a"],
+        "summary": "Греки отплывают без Филоктета, оставив ему лук и стрелы. На десятом году осады им придётся просить лучника вернуться."
+      }
+    ],
+    "questions": [
+      {"key":"q-k86a","sources":["k86a"]}
+    ]
+  },
+  {
+    "id": "palamedes-burial",
+    "title": "Запрет хоронить Паламеда",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "palamedes-burial-k",
+        "book": "k",
+        "people": ["palamedes","ajax","agamemnon"],
+        "facts": ["k87a"],
+        "summary": "Агамемнон велит оставить казнённого без погребения. Аякс Теламонид убеждён в невиновности Паламеда и хоронит его с честью."
+      }
+    ],
+    "questions": [
+      {"key":"q-k87a","sources":["k87a"]}
+    ]
+  },
+  {
+    "id": "briseis-envoys",
+    "title": "Ссора из-за Брисеиды",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "briseis-envoys-k",
+        "book": "k",
+        "people": ["calchas","achilles","apollo","agamemnon","athena","hera","patroclus","briseis"],
+        "facts": ["k88a","k88b","k88c"],
+        "summary": "Калхас решается заговорить под защитой Ахилла. В споре с Агамемноном Ахилл берётся за меч, но его останавливает Афина. Глашатаям царя он без сопротивления отдаёт Брисеиду."
+      }
+    ],
+    "questions": [
+      {"key":"q-k88a","sources":["k88a"]},
+      {"key":"q-k88b","sources":["k88b"]},
+      {"key":"q-k88c","sources":["k88c"]}
+    ]
+  },
+  {
+    "id": "thetis-appeal",
+    "title": "Просьба Фетиды",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "thetis-appeal-k",
+        "book": "k",
+        "people": ["thetis","zeus","achilles"],
+        "facts": ["k88d","k88e"],
+        "summary": "Фетида ждёт, пока Зевс вернётся с пира у эфиопов. В ответ на просьбу матери Ахилла бог хмурит брови так, что сотрясается Олимп."
+      }
+    ],
+    "questions": [
+      {"key":"q-k88d","sources":["k88d"]},
+      {"key":"q-k88e","sources":["k88e"]}
+    ]
+  },
+  {
+    "id": "nestor-dream",
+    "title": "Испытание войска",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "nestor-dream-k",
+        "book": "k",
+        "people": ["zeus","nestor","agamemnon"],
+        "facts": ["k89a","k89b"],
+        "summary": "Сон в облике Нестора убеждает Агамемнона готовиться к бою. Желая проверить воинов, царь предлагает отплыть домой. Те устремляются к кораблям."
+      }
+    ],
+    "questions": [
+      {"key":"q-k89a","sources":["k89a"]},
+      {"key":"q-k89b","sources":["k89b"]}
+    ]
+  },
+  {
+    "id": "royal-sceptre",
+    "title": "Скипетр в руках Одиссея",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "royal-sceptre-k",
+        "book": "k",
+        "people": ["odysseus","agamemnon","achilles"],
+        "facts": ["k89c","k89d"],
+        "summary": "Одиссей берёт у Агамемнона скипетр, чтобы остановить бегущих. Когда Терсит поносит вождей, Одиссей ударяет его тем же скипетром."
+      }
+    ],
+    "questions": [
+      {"key":"q-k89c","sources":["k89c"]},
+      {"key":"q-k89d","sources":["k89d"]}
+    ]
+  },
+  {
+    "id": "iris-polites",
+    "title": "Весть от мнимого Полита",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "iris-polites-k",
+        "book": "k",
+        "people": ["iris","priam","polites"],
+        "facts": ["k90a"],
+        "summary": "Ирида принимает облик Полита, сына Приама. Троянцы узнают от неё о приближении греков."
+      }
+    ],
+    "questions": [
+      {"key":"q-k90a","sources":["k90a"]}
+    ]
+  },
+  {
+    "id": "paris-lot",
+    "title": "Клятва и жребий перед боем",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "paris-lot-k",
+        "book": "k",
+        "people": ["menelaus","priam","paris"],
+        "facts": ["k90b","k90c","k90d"],
+        "summary": "Менелай требует клятвы самого Приама. Скрепив договор, царь уезжает, не в силах смотреть на бой сына. Парис по жребию метает копьё первым."
+      }
+    ],
+    "questions": [
+      {"key":"q-k90b","sources":["k90b"]},
+      {"key":"q-k90c","sources":["k90c"]},
+      {"key":"q-k90d","sources":["k90d"]},
+      {"key":"xK3c","sources":["k90b","k90c"]}
+    ]
+  },
+  {
+    "id": "aphrodite-wound",
+    "title": "Рана Афродиты",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "aphrodite-wound-k",
+        "book": "k",
+        "people": ["aeneas","aphrodite","diomedes","apollo","ares"],
+        "facts": ["k91a","k91b","k91c"],
+        "summary": "Афродита закрывает упавшего Энея одеждой. Диомед ранит её в руку, и сына подхватывает Аполлон. На Олимпе Диона исцеляет богиню.",
+        "links": [
+          {
+            "kind": "cause",
+            "basis": "direct",
+            "source": "k91a",
+            "target": "k91b",
+            "text": "Защищая Энея, Афродита сама оказывается в пределах досягаемости копья Диомеда."
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {"key":"q-k91a","sources":["k91a"]},
+      {"key":"q-k91b","sources":["k91b"]},
+      {"key":"q-k91c","sources":["k91c"]},
+      {"key":"xK3d","sources":["k91a","k91b","k91c"]}
+    ]
+  },
+  {
+    "id": "athena-driver",
+    "title": "Невидимая возница",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "athena-driver-k",
+        "book": "k",
+        "people": ["athena","diomedes","ares"],
+        "facts": ["k91d"],
+        "summary": "Место Сфенела на колеснице Диомеда занимает Афина. Арес её не видит, но под тяжестью богини скрипит ось."
+      }
+    ],
+    "questions": [
+      {"key":"q-k91d","sources":["k91d"]}
+    ]
+  },
+  {
+    "id": "hecuba-prayer",
+    "title": "Поручение Гекабе",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "hecuba-prayer-k",
+        "book": "k",
+        "people": ["hecuba","hector","diomedes","athena"],
+        "facts": ["k92a"],
+        "summary": "Гектор просит мать собрать троянок. Он надеется, что молитвы горожанок побудят Афину остановить Диомеда."
+      }
+    ],
+    "questions": [
+      {"key":"q-k92a","sources":["k92a"]}
+    ]
+  },
+  {
+    "id": "hector-farewell",
+    "title": "Прощание у Скейских ворот",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "hector-farewell-k",
+        "book": "k",
+        "people": ["andromache","hector","astyanax"],
+        "facts": ["k92b","k92c"],
+        "summary": "Андромаха просит Гектора поставить воинов у смоковницы, где стену легче разрушить. Гектор молит о том, чтобы сын превзошёл его отвагой."
+      }
+    ],
+    "questions": [
+      {"key":"q-k92b","sources":["k92b"]},
+      {"key":"q-k92c","sources":["k92c"]},
+      {"key":"xK3e","sources":["k92b","k92c"]}
+    ]
+  },
+  {
+    "id": "hector-belt",
+    "title": "Дары после поединка",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "hector-belt-k",
+        "book": "k",
+        "people": ["ajax","diomedes","agamemnon","hector"],
+        "facts": ["k93a","k93b"],
+        "summary": "Жребий выводит против Гектора Аякса Теламонида. По окончании боя Гектор дарит ему меч, а сам получает пурпурный пояс."
+      }
+    ],
+    "questions": [
+      {"key":"q-k93a","sources":["k93a"]},
+      {"key":"q-k93b","sources":["k93b"]}
+    ]
+  },
+  {
+    "id": "nestor-wall",
+    "title": "День для укрепления стана",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "nestor-wall-k",
+        "book": "k",
+        "people": ["nestor"],
+        "facts": ["k93c"],
+        "summary": "Нестор предлагает за время перерыва в боях похоронить павших и оградить стан стеной с башнями."
+      }
+    ],
+    "questions": [
+      {"key":"q-k93c","sources":["k93c"]}
+    ]
+  },
+  {
+    "id": "antenor-counsel",
+    "title": "Предложение Антенора",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "antenor-counsel-k",
+        "book": "k",
+        "people": ["antenor","paris","helen"],
+        "facts": ["k93d"],
+        "summary": "Антенор предлагает отдать Елену и сокровища. Парис готов добавить к добыче свои дары, лишь бы оставить Елену в Трое."
+      }
+    ],
+    "questions": [
+      {"key":"q-k93d","sources":["k93d"]}
+    ]
+  },
+  {
+    "id": "trojan-fires",
+    "title": "Ночь перед греческим станом",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "trojan-fires-k",
+        "book": "k",
+        "people": ["zeus","ajax","teucer","hector"],
+        "facts": ["k94a","k94b","k94c"],
+        "summary": "Весы Зевса сулят победу троянцам. Гектор ранит Тевкра, и Аякс прикрывает брата. На ночь победители остаются в поле и разводят костры."
+      }
+    ],
+    "questions": [
+      {"key":"q-k94a","sources":["k94a"]},
+      {"key":"q-k94b","sources":["k94b"]},
+      {"key":"q-k94c","sources":["k94c"]}
+    ]
+  },
+  {
+    "id": "achilles-embassy",
+    "title": "Послы у шатра Ахилла",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "achilles-embassy-k",
+        "book": "k",
+        "people": ["achilles","ajax","odysseus","phoenixA","patroclus","hector"],
+        "facts": ["k95a","k95b","k95c"],
+        "summary": "Феникс, Одиссей и Аякс застают Ахилла за пением под лиру. Герой готов вступить в бой, лишь когда Гектор дойдёт до его собственных кораблей."
+      }
+    ],
+    "questions": [
+      {"key":"q-k95a","sources":["k95a"]},
+      {"key":"q-k95b","sources":["k95b"]},
+      {"key":"q-k95c","sources":["k95c"]}
+    ]
+  },
+  {
+    "id": "dolon-ambush",
+    "title": "Засада на Долона",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "dolon-ambush-k",
+        "book": "k",
+        "people": ["dolon","odysseus","diomedes"],
+        "facts": ["k96a","k96b"],
+        "summary": "Одиссей и Диомед пропускают вперёд троянского разведчика и догоняют его. Оружие Долона они оставляют до обратного пути.",
+        "links": [
+          {
+            "kind": "influence",
+            "basis": "inference",
+            "source": "k96a",
+            "target": "k96b",
+            "text": "Узнав от Долона о фракийцах, разведчики решают идти дальше без лишнего груза."
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {"key":"q-k96a","sources":["k96a"]},
+      {"key":"q-k96b","sources":["k96b"]}
+    ]
+  },
+  {
+    "id": "rhesus-horses",
+    "title": "Кони Реса",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "rhesus-horses-k",
+        "book": "k",
+        "people": ["rhesus","odysseus","diomedes","athena","dolon"],
+        "facts": ["k96c","k96d"],
+        "summary": "Одиссей уводит коней Реса. Афина торопит Диомеда с возвращением, и колесница остаётся у фракийцев. На обратном пути греки забирают оружие Долона."
+      }
+    ],
+    "questions": [
+      {"key":"q-k96c","sources":["k96c"]},
+      {"key":"q-k96d","sources":["k96d"]}
+    ]
+  },
+  {
+    "id": "iris-order",
+    "title": "Условие Зевса для Гектора",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "iris-order-k",
+        "book": "k",
+        "people": ["iris","zeus","hector","agamemnon"],
+        "facts": ["k97a"],
+        "summary": "Через Ириду Зевс указывает Гектору момент для атаки. Когда раненный Коонтом Агамемнон покидает поле, троянцы переходят в наступление."
+      }
+    ],
+    "questions": [
+      {"key":"q-k97a","sources":["k97a"]}
+    ]
+  },
+  {
+    "id": "nestor-plan",
+    "title": "Совет Нестора Патроклу",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "nestor-plan-k",
+        "book": "k",
+        "people": ["nestor","machaon","patroclus","achilles"],
+        "facts": ["k97b"],
+        "summary": "Ахилл посылает друга узнать о раненом. Нестор предлагает Патроклу надеть доспехи Ахилла и тем обмануть врага."
+      }
+    ],
+    "questions": [
+      {"key":"q-k97b","sources":["k97b"]}
+    ]
+  },
+  {
+    "id": "hector-gate",
+    "title": "Пролом в воротах",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "hector-gate-k",
+        "book": "k",
+        "people": ["polydamas","hector","zeus","sarpedonT","ajax","teucer"],
+        "facts": ["k97c","k97d"],
+        "summary": "Орёл роняет змею, и Полидамант советует отступить. Гектор продолжает штурм, разбивает камнем ворота и врывается в стан."
+      }
+    ],
+    "questions": [
+      {"key":"q-k97c","sources":["k97c"]},
+      {"key":"q-k97d","sources":["k97d"]}
+    ]
+  },
+  {
+    "id": "hypnos-ida",
+    "title": "Сон Зевса на Иде",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "hypnos-ida-k",
+        "book": "k",
+        "people": ["hypnos","hera","zeus","poseidon"],
+        "facts": ["k98a"],
+        "summary": "Усыпив Зевса по просьбе Геры, Гипнос спешит известить Посейдона."
+      }
+    ],
+    "questions": [
+      {"key":"q-k98a","sources":["k98a"]}
+    ]
+  },
+  {
+    "id": "apollo-aegis",
+    "title": "Помощь Гектору",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "apollo-aegis-k",
+        "book": "k",
+        "people": ["apollo","hector","zeus","iris","poseidon","teucer","ajax"],
+        "facts": ["k98b","k98c"],
+        "summary": "Проснувшийся Зевс отзывает Посейдона и посылает Аполлона с эгидой на помощь Гектору. Когда Тевкр целится в троянца, тетива лопается."
+      }
+    ],
+    "questions": [
+      {"key":"q-k98b","sources":["k98b"]},
+      {"key":"q-k98c","sources":["k98c"]}
+    ]
+  },
+  {
+    "id": "patroclus-arms",
+    "title": "Чужие доспехи",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "patroclus-arms-k",
+        "book": "k",
+        "people": ["patroclus","achilles"],
+        "facts": ["k99a"],
+        "summary": "Патрокл надевает доспехи Ахилла, оставив ему тяжёлое копьё. Ахилл велит отогнать врага от кораблей и не идти к стенам Трои."
+      }
+    ],
+    "questions": [
+      {"key":"q-k99a","sources":["k99a"]}
+    ]
+  },
+  {
+    "id": "sarpedon-fate",
+    "title": "Судьба Сарпедона",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "sarpedon-fate-k",
+        "book": "k",
+        "people": ["sarpedonT","zeus","hera","patroclus","apollo","hypnos","thanatos"],
+        "facts": ["k99b","k99c"],
+        "summary": "Гера убеждает Зевса не спасать сына от Патрокла. По воле Зевса Аполлон готовит тело к погребению, а Сон и Смерть переносят его в Ликию."
+      }
+    ],
+    "questions": [
+      {"key":"q-k99b","sources":["k99b"]},
+      {"key":"q-k99c","sources":["k99c"]}
+    ]
+  },
+  {
+    "id": "patroclus-death",
+    "title": "Три удара по Патроклу",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "patroclus-death-k",
+        "book": "k",
+        "people": ["apollo","euphorbus","hector","patroclus"],
+        "facts": ["k99d"],
+        "summary": "Аполлон обезоруживает Патрокла. Эвфорб ранит его и исчезает в толпе. Отступающего героя убивает Гектор."
+      }
+    ],
+    "questions": [
+      {"key":"q-k99d","sources":["k99d"]}
+    ]
+  },
+  {
+    "id": "mourning-horses",
+    "title": "Кони оплакивают Патрокла",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "mourning-horses-k",
+        "book": "k",
+        "people": ["zeus","achilles","patroclus"],
+        "facts": ["k100a"],
+        "summary": "Автомедонт не может сдвинуть коней Ахилла с места. Зевс возвращает им силы, и они снова мчатся в бой."
+      }
+    ],
+    "questions": [
+      {"key":"q-k100a","sources":["k100a"]}
+    ]
+  },
+  {
+    "id": "achilles-cry",
+    "title": "Крик с вала",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "achilles-cry-k",
+        "book": "k",
+        "people": ["achilles","patroclus","nestor","athena","iris"],
+        "facts": ["k100b","k100c"],
+        "summary": "Антилох сообщает Ахиллу о гибели друга. Безоружный Ахилл выходит на вал. Вместе с ним кричит Афина, и троянцы отступают от тела Патрокла."
+      }
+    ],
+    "questions": [
+      {"key":"q-k100b","sources":["k100b"]},
+      {"key":"q-k100c","sources":["k100c"]}
+    ]
+  },
+  {
+    "id": "moving-tripods",
+    "title": "Треножники на колёсах",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "moving-tripods-k",
+        "book": "k",
+        "people": ["hephaestus","thetis"],
+        "facts": ["k101a"],
+        "summary": "Фетида застаёт Гефеста за работой над ручками для треножников. На золотых колёсах они сами добираются на собрание богов и обратно."
+      }
+    ],
+    "questions": [
+      {"key":"q-k101a","sources":["k101a"]}
+    ]
+  },
+  {
+    "id": "achilles-shield",
+    "title": "Мир на щите Ахилла",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "achilles-shield-k",
+        "book": "k",
+        "people": ["hephaestus","achilles","oceanus"],
+        "facts": ["k101b","k101c"],
+        "summary": "Гефест изображает на щите суд старейшин, осаду города, труды и праздники людей. Вокруг всех сцен течёт Океан."
+      }
+    ],
+    "questions": [
+      {"key":"q-k101b","sources":["k101b"]},
+      {"key":"q-k101c","sources":["k101c"]}
+    ]
+  },
+  {
+    "id": "thetis-nectar",
+    "title": "Забота о теле друга",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "thetis-nectar-k",
+        "book": "k",
+        "people": ["thetis","achilles","patroclus"],
+        "facts": ["k102a"],
+        "summary": "Новые доспехи готовы, но Ахилл боится оставить Патрокла. Фетида обещает сохранить тело с помощью нектара и амврозии."
+      }
+    ],
+    "questions": [
+      {"key":"q-k102a","sources":["k102a"]}
+    ]
+  },
+  {
+    "id": "achilles-fasting",
+    "title": "Трапеза перед боем",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "achilles-fasting-k",
+        "book": "k",
+        "people": ["odysseus","agamemnon","briseis","achilles","athena","zeus"],
+        "facts": ["k102b","k102c"],
+        "summary": "После примирения вождей Одиссей добивается передышки для еды. Ахилл отказывается есть до отмщения, и Афина подкрепляет его нектаром и амврозией."
+      }
+    ],
+    "questions": [
+      {"key":"q-k102b","sources":["k102b"]},
+      {"key":"q-k102c","sources":["k102c"]}
+    ]
+  },
+  {
+    "id": "xanthus-horse",
+    "title": "Пророчество коня",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "xanthus-horse-k",
+        "book": "k",
+        "people": ["hera","achilles"],
+        "facts": ["k103a"],
+        "summary": "Гера даёт Ксанфу вещий дар. Конь человеческим голосом предсказывает Ахиллу скорую смерть."
+      }
+    ],
+    "questions": [
+      {"key":"q-k103a","sources":["k103a"]}
+    ]
+  },
+  {
+    "id": "aeneas-rescue",
+    "title": "Предостережение Энею",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "aeneas-rescue-k",
+        "book": "k",
+        "people": ["poseidon","aeneas","achilles"],
+        "facts": ["k103b"],
+        "summary": "Посейдон скрывает от Ахилла Энея и переносит его в безопасное место. Пока Ахилл жив, Энею велено избегать первых рядов."
+      }
+    ],
+    "questions": [
+      {"key":"q-k103b","sources":["k103b"]}
+    ]
+  },
+  {
+    "id": "scamander-fire",
+    "title": "Огонь против речных богов",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "scamander-fire-k",
+        "book": "k",
+        "people": ["scamander","achilles","hephaestus","hera"],
+        "facts": ["k103c","k103d"],
+        "summary": "Тела убитых преграждают Скамандру путь к морю. На зов реки приходит Симоис, но Гефест по приказу Геры обращает против него огонь."
+      }
+    ],
+    "questions": [
+      {"key":"q-k103c","sources":["k103c"]},
+      {"key":"q-k103d","sources":["k103d"]}
+    ]
+  },
+  {
+    "id": "agenor-decoy",
+    "title": "Погоня за Агенором",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "agenor-decoy-k",
+        "book": "k",
+        "people": ["apollo","achilles","priam"],
+        "facts": ["k103e"],
+        "summary": "Аполлон прячет Агенора и отвлекает Ахилла погоней за его двойником. Троянцы успевают укрыться в городе."
+      }
+    ],
+    "questions": [
+      {"key":"q-k103e","sources":["k103e"]}
+    ]
+  },
+  {
+    "id": "hector-last-stand",
+    "title": "Последний бой Гектора",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "hector-last-stand-k",
+        "book": "k",
+        "people": ["zeus","hector","achilles","apollo","athena","deiphobus","paris"],
+        "facts": ["k104a","k104b","k104c","k104d"],
+        "summary": "Жребий Гектора опускается к Аиду. Аполлон оставляет его, а Афина в облике Деифоба склоняет принять бой. Лишившись копья, Гектор идёт с мечом на Ахилла. Перед смертью он предсказывает гибель победителя.",
+        "links": [
+          {
+            "kind": "influence",
+            "basis": "direct",
+            "source": "k104b",
+            "target": "k104c",
+            "text": "Оставшись без копья, Гектор зовёт на помощь Деифоба и лишь тогда замечает обман Афины."
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {"key":"q-k104a","sources":["k104a"]},
+      {"key":"q-k104b","sources":["k104b"]},
+      {"key":"q-k104c","sources":["k104c"]},
+      {"key":"q-k104d","sources":["k104d"]}
+    ]
+  },
+  {
+    "id": "patroclus-pyre",
+    "title": "Просьба тени Патрокла",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "patroclus-pyre-k",
+        "book": "k",
+        "people": ["patroclus","achilles","thetis","boreas","zephyrus","iris"],
+        "facts": ["k105a","k105b"],
+        "summary": "Патрокл просит во сне об общей урне для праха друзей. Когда костёр не разгорается, на помощь приходят Борей и Зефир."
+      }
+    ],
+    "questions": [
+      {"key":"q-k105a","sources":["k105a"]},
+      {"key":"q-k105b","sources":["k105b"]}
+    ]
+  },
+  {
+    "id": "patroclus-games",
+    "title": "Состязания в память о Патрокле",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "patroclus-games-k",
+        "book": "k",
+        "people": ["diomedes","athena","eumelus","teucer","meriones"],
+        "facts": ["k105c","k105d"],
+        "summary": "Афина ломает дышло колесницы Эвмела, и в гонке побеждает Диомед. В стрельбе Мерион поражает птицу, которую освободила стрела Тевкра."
+      }
+    ],
+    "questions": [
+      {"key":"q-k105c","sources":["k105c"]},
+      {"key":"q-k105d","sources":["k105d"]}
+    ]
+  },
+  {
+    "id": "priam-guide",
+    "title": "Проводник Приама",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "priam-guide-k",
+        "book": "k",
+        "people": ["hermes","priam","achilles"],
+        "facts": ["k106a"],
+        "summary": "Гермес выдаёт себя за слугу Ахилла и проводит Приама мимо стражи. У шатра он открывает царю своё имя."
+      }
+    ],
+    "questions": [
+      {"key":"q-k106a","sources":["k106a"]}
+    ]
+  },
+  {
+    "id": "hector-ransom",
+    "title": "Выкуп за Гектора",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "hector-ransom-k",
+        "book": "k",
+        "people": ["priam","peleus","achilles","hector"],
+        "facts": ["k106b","k106c"],
+        "summary": "Приам пробуждает в Ахилле воспоминания о Пелее. Оба плачут. Позднее Ахилл обещает удержать греков от боя на десять дней."
+      },
+      {
+        "id": "hector-ransom-t",
+        "book": "t",
+        "people": ["priam","achilles","hector"],
+        "facts": ["t58d"],
+        "summary": "Приам и Ахилл плачут вместе и делят трапезу. Они договариваются о выкупе и двенадцати днях перемирия."
+      }
+    ],
+    "difference": "У Куна Приам просит десять дней на похороны. У Фрая стороны договариваются о двенадцати днях.",
+    "questions": [
+      {"key":"q-t58d","sources":["t58d"]},
+      {"key":"q-k106b","sources":["k106b"]},
+      {"key":"q-k106c","sources":["k106c"]}
+    ]
+  },
+  {
+    "id": "cassandra-dawn",
+    "title": "Возвращение Приама",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "cassandra-dawn-k",
+        "book": "k",
+        "people": ["cassandra","priam","hector"],
+        "facts": ["k106d"],
+        "summary": "На рассвете Кассандра первой замечает отца с телом Гектора и созывает горожан."
+      }
+    ],
+    "questions": [
+      {"key":"q-k106d","sources":["k106d"]}
+    ]
+  },
+  {
+    "id": "amazon-queen",
+    "title": "Пенфесилия под Троей",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "amazon-queen-k",
+        "book": "k",
+        "people": ["penthesilea","ares","priam","achilles"],
+        "facts": ["old:k:penthesilea","k107b"],
+        "summary": "Царица амазонок надеется искупить случайное убийство сестры. Приам встречает её как дочь, но в бою её убивает Ахилл."
+      }
+    ],
+    "questions": [
+      {"key":"old:k:penthesilea","sources":["old:k:penthesilea"]},
+      {"key":"q-k107b","sources":["k107b"]}
+    ]
+  },
+  {
+    "id": "thersites-insult",
+    "title": "Оскорбление павшей царицы",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "thersites-insult-k",
+        "book": "k",
+        "people": ["penthesilea","achilles","diomedes"],
+        "facts": ["k107c"],
+        "summary": "Терсит высмеивает горе Ахилла и пронзает глаз Пенфесилии копьём. Ахилл убивает насмешника и едва не вступает в бой с его родичем Диомедом."
+      },
+      {
+        "id": "thersites-insult-t",
+        "book": "t",
+        "people": ["thersites","diomedes","achilles","penthesilea"],
+        "facts": ["t59c"],
+        "summary": "Ферсит смеётся над Ахиллом и плюёт на тело Пенфесилеи. От удара Ахилла он погибает. Товарищи удерживают Диомеда от поединка."
+      }
+    ],
+    "difference": "У Куна Терсит пронзает глаз погибшей копьём, у Фрая Ферсит плюёт на её тело.",
+    "questions": [
+      {"key":"q-t59c","sources":["t59c"]},
+      {"key":"q-k107c","sources":["k107c"]}
+    ]
+  },
+  {
+    "id": "lesbos-rite",
+    "title": "Очищение на Лесбосе",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "lesbos-rite-k",
+        "book": "k",
+        "people": ["achilles","odysseus","apollo"],
+        "facts": ["k107d"],
+        "summary": "Ахилл приносит жертвы трём богам. По велению Аполлона обряд очищения совершает Одиссей."
+      }
+    ],
+    "questions": [
+      {"key":"q-k107d","sources":["k107d"]}
+    ]
+  },
+  {
+    "id": "antilochus-defense",
+    "title": "Антилох спасает отца",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "antilochus-defense-k",
+        "book": "k",
+        "people": ["nestor","memnon","paris"],
+        "facts": ["k108a"],
+        "summary": "Парис ранит коня Нестора. На помощь отцу приходит Антилох и погибает от руки Мемнона."
+      }
+    ],
+    "questions": [
+      {"key":"q-k108a","sources":["k108a"]}
+    ]
+  },
+  {
+    "id": "memnon-scales",
+    "title": "Жребий Мемнона",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "memnon-scales-k",
+        "book": "k",
+        "people": ["memnon","achilles","thetis","eos","zeus"],
+        "facts": ["k108b","k108c","k108d"],
+        "summary": "Несмотря на мольбу Эос, жребий её сына опускается ниже. Ахилл убивает Мемнона. Ветры уносят тело, а превращённые в птиц эфиопы ежегодно прилетают к могиле."
+      }
+    ],
+    "questions": [
+      {"key":"q-k108b","sources":["k108b"]},
+      {"key":"q-k108c","sources":["k108c"]},
+      {"key":"q-k108d","sources":["k108d"]}
+    ]
+  },
+  {
+    "id": "paris-arrow",
+    "title": "Стрела Париса",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "paris-arrow-k",
+        "book": "k",
+        "people": ["apollo","paris","achilles","peleus","thetis"],
+        "facts": ["k109a"],
+        "summary": "Ахилл грозит копьём Аполлону. Забыв обещание беречь героя, бог направляет стрелу Париса в его пяту."
+      }
+    ],
+    "questions": [
+      {"key":"q-k109a","sources":["k109a"]}
+    ]
+  },
+  {
+    "id": "achilles-urn",
+    "title": "Общая урна друзей",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "achilles-urn-k",
+        "book": "k",
+        "people": ["ajax","odysseus","achilles","zeus","thetis","dionysus","patroclus"],
+        "facts": ["k109b","k109c"],
+        "summary": "Аякс уносит тело Ахилла под защитой Одиссея. Кости Ахилла кладут в урну с останками Патрокла. В одной могиле с ними хоронят Антилоха."
+      }
+    ],
+    "questions": [
+      {"key":"q-k109b","sources":["k109b"]},
+      {"key":"q-k109c","sources":["k109c"]}
+    ]
+  },
+  {
+    "id": "helenus-oracle",
+    "title": "Условие победы над Троей",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "helenus-oracle-k",
+        "book": "k",
+        "people": ["helenus","odysseus","philoctetes","neoptolemus"],
+        "facts": ["k111a"],
+        "summary": "Взятый в плен Гелен открывает Одиссею, что грекам нужны Неоптолем и Филоктет со стрелами Геракла."
+      },
+      {
+        "id": "helenus-oracle-t",
+        "book": "t",
+        "people": ["calchas","philoctetes","heracles"],
+        "facts": ["t65a"],
+        "summary": "По полёту журавлей Калхас узнаёт, что грекам нужен Филоктет со стрелами Геракла."
+      }
+    ],
+    "difference": "У Куна тайну открывает пленный Гелен, у Фрая о необходимости вернуть лучника говорит Калхас.",
+    "questions": [
+      {"key":"q-t65a","sources":["t65a"]},
+      {"key":"q-k111a","sources":["k111a"]}
+    ]
+  },
+  {
+    "id": "philoctetes-return",
+    "title": "За Филоктетом на Лемнос",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "philoctetes-return-k",
+        "book": "k",
+        "people": ["odysseus","neoptolemus","philoctetes","heracles"],
+        "facts": ["k111b","k111c"],
+        "summary": "Одиссей предлагает Неоптолему притвориться обиженным на вождей. В итоге Филоктета убеждает явившийся ему Геракл, обещая исцеление и славу."
+      },
+      {
+        "id": "philoctetes-return-t",
+        "book": "t",
+        "people": ["philoctetes","odysseus","diomedes"],
+        "facts": ["t65b"],
+        "summary": "Одиссей и Диомед приезжают за Филоктетом. Лучник шутит, что даже после смерти ему придётся слушать Одиссея. Диомед предлагает выход из положения — отплыть."
+      }
+    ],
+    "difference": "У Куна спутник Одиссея на Лемносе — Неоптолем, у Фрая — Диомед.",
+    "questions": [
+      {"key":"q-t65b","sources":["t65b"]},
+      {"key":"q-k111b","sources":["k111b"]},
+      {"key":"q-k111c","sources":["k111c"]}
+    ]
+  },
+  {
+    "id": "eurypylus-vine",
+    "title": "Золотая лоза за помощь Трое",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "eurypylus-vine-k",
+        "book": "k",
+        "people": ["telephus","ganymede","zeus","neoptolemus"],
+        "facts": ["k111d"],
+        "summary": "Золотая лоза склоняет мать Эврипила отправить сына на помощь Приаму. Его противником становится Неоптолем, который убивает его."
+      }
+    ],
+    "questions": [
+      {"key":"q-k111d","sources":["k111d"]}
+    ]
+  },
+  {
+    "id": "paris-funeral",
+    "title": "Последний путь Париса",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "paris-funeral-k",
+        "book": "k",
+        "people": ["philoctetes","paris","heracles"],
+        "facts": ["k111e"],
+        "summary": "Отравленная стрела Филоктета смертельно ранит Париса. Царевич умирает там, где когда-то пас стада. Его хоронят пастухи."
+      },
+      {
+        "id": "paris-funeral-t",
+        "book": "t",
+        "people": ["oenone","paris"],
+        "facts": ["t65f"],
+        "summary": "Парис умирает после возвращения в Трою. Энона прорывается к костру и бросается в огонь."
+      }
+    ],
+    "difference": "У Куна Парис умирает в лесу, где его хоронят пастухи. У Фрая он успевает вернуться в город.",
+    "questions": [
+      {"key":"q-t65f","sources":["t65f"]},
+      {"key":"q-k111e","sources":["k111e"]}
+    ]
+  },
+  {
+    "id": "palladium-theft",
+    "title": "Кража палладия",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "palladium-theft-k",
+        "book": "k",
+        "people": ["helen","odysseus","diomedes","athena"],
+        "facts": ["k111f"],
+        "summary": "Елена узнаёт Одиссея под видом нищего. Позднее он с Диомедом похищает из святилища деревянное изображение Афины, защищавшее Трою."
+      },
+      {
+        "id": "palladium-theft-t",
+        "book": "t",
+        "people": ["helen","odysseus","theseus","ariadne","diomedes"],
+        "facts": ["t66a"],
+        "summary": "Одиссей и Диомед теряют дорогу в Трое. Одиссей просит Елену стать его Ариадной, и она проводит их к храму."
+      }
+    ],
+    "difference": "У Куна Елена узнаёт Одиссея во время первой вылазки. У Фрая она служит проводницей обоим героям.",
+    "questions": [
+      {"key":"q-t66a","sources":["t66a"]},
+      {"key":"q-k111f","sources":["k111f"]},
+      {"key":"xZ15","sources":["t66a","k111f"]}
+    ]
+  },
+  {
+    "id": "horse-building",
+    "title": "Тайный вход в коня",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "horse-building-k",
+        "book": "k",
+        "people": ["epeius","athena","odysseus","calchas"],
+        "facts": ["k112a"],
+        "summary": "По замыслу Одиссея Эпей вместе с учеником строит деревянного коня. Когда воины занимают места, мастер скрывает вход."
+      },
+      {
+        "id": "horse-building-t",
+        "book": "t",
+        "people": ["odysseus","epeius"],
+        "facts": ["t69b"],
+        "summary": "Одиссей предлагает скрыть стройку за оградой, которая издали сойдёт за продолжение частокола."
+      }
+    ],
+    "difference": "Кун объясняет, как Эпей скрыл вход в коня. Фрай описывает, как Одиссей задумал скрыть саму стройку.",
+    "questions": [
+      {"key":"q-t69b","sources":["t69b"]},
+      {"key":"q-k112a","sources":["k112a"]}
+    ]
+  },
+  {
+    "id": "laocoon-blow",
+    "title": "Удар по деревянному коню",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "laocoon-blow-k",
+        "book": "k",
+        "people": ["laocoon","apollo","odysseus"],
+        "facts": ["k112b"],
+        "summary": "Лаокоон подозревает уловку Одиссея. От удара его копья внутри коня слышен звон оружия."
+      },
+      {
+        "id": "laocoon-blow-t",
+        "book": "t",
+        "people": ["laocoon","priam"],
+        "facts": ["old:t:laocoon"],
+        "summary": "Лаокоон берёт у воина меч, бьёт плашмя по брюху коня и предлагает сжечь дар греков."
+      }
+    ],
+    "difference": "У Куна жрец бросает копьё, у Фрая ударяет плоской стороной меча.",
+    "questions": [
+      {"key":"old:t:laocoon","sources":["old:t:laocoon"]},
+      {"key":"q-k112b","sources":["k112b"]}
+    ]
+  },
+  {
+    "id": "sinon-tale",
+    "title": "Рассказ Синона",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "sinon-tale-k",
+        "book": "k",
+        "people": ["sinon","odysseus","athena","priam"],
+        "facts": ["k112c"],
+        "summary": "Синон уверяет Приама, что конём греки хотят загладить похищение палладия и что внутри стен он будет защищать город."
+      }
+    ],
+    "questions": [
+      {"key":"q-k112c","sources":["k112c"]}
+    ]
+  },
+  {
+    "id": "laocoon-serpents",
+    "title": "Гибель Лаокоона и его сыновей",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "laocoon-serpents-k",
+        "book": "k",
+        "people": ["laocoon","athena","poseidon"],
+        "facts": ["k112d"],
+        "summary": "Морские змеи обвивают детей Лаокоона. Отец гибнет, пытаясь их спасти. Змеи находят укрытие под щитом статуи Афины."
+      },
+      {
+        "id": "laocoon-serpents-t",
+        "book": "t",
+        "people": ["laocoon","antiphas","thymbraeus","deiphobus"],
+        "facts": ["t70e"],
+        "summary": "Змеи увлекают жреца и обоих сыновей в море. Деифоб считает случившееся карой за сомнения Лаокоона."
+      }
+    ],
+    "difference": "У Куна змеи скрываются под щитом статуи Афины. У Фрая они уносят жертв в море.",
+    "questions": [
+      {"key":"q-t70e","sources":["t70e"]},
+      {"key":"q-k112d","sources":["k112d"]}
+    ]
+  },
+  {
+    "id": "helen-voices",
+    "title": "Голоса у коня",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "helen-voices-k",
+        "book": "k",
+        "people": ["helen","odysseus","sinon"],
+        "facts": ["k112e"],
+        "summary": "Елена подражает голосам жён спрятавшихся греков. Одиссей удерживает товарища от ответа. Ночью Синон подаёт сигнал выходить."
+      }
+    ],
+    "questions": [
+      {"key":"q-k112e","sources":["k112e"]}
+    ]
+  },
+  {
+    "id": "priam-sword",
+    "title": "Гибель Приама",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "priam-sword-k",
+        "book": "k",
+        "people": ["neoptolemus","priam","polites"],
+        "facts": ["k112f"],
+        "summary": "Неоптолем убивает Полита на глазах отца. Копьё Приама отскакивает от доспехов, и царь погибает от меча Неоптолема."
+      }
+    ],
+    "questions": [
+      {"key":"q-k112f","sources":["k112f"]}
+    ]
+  },
+  {
+    "id": "cassandra-sanctuary",
+    "title": "Кассандра в святилище",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "cassandra-sanctuary-k",
+        "book": "k",
+        "people": ["cassandra","athena","ajaxL"],
+        "facts": ["k112g"],
+        "summary": "Аякс Оилид отрывает Кассандру от статуи Афины. Изваяние разбивается, и богиня гневается на Аякса."
+      }
+    ],
+    "questions": [
+      {"key":"q-k112g","sources":["k112g"]}
+    ]
+  },
+  {
+    "id": "antenor-spared",
+    "title": "Спасшиеся из Трои",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "antenor-spared-k",
+        "book": "k",
+        "people": ["aeneas","anchises","ascanius","antenor","helen"],
+        "facts": ["k112h"],
+        "summary": "Эней выносит отца и сына. Антенору греки сохраняют жизнь за его совет вернуть Елену и сокровища."
+      }
+    ],
+    "questions": [
+      {"key":"q-k112h","sources":["k112h"]}
+    ]
+  },
+  {
+    "id": "polyxena-sacrifice",
+    "title": "Требование тени Ахилла",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "polyxena-sacrifice-k",
+        "book": "k",
+        "people": ["polyxena","achilles","cassandra","neoptolemus"],
+        "facts": ["k113a"],
+        "summary": "Тень Ахилла требует принести в жертву Поликсену. Кассандра напрасно просит за сестру. Одиссей настаивает на исполнении воли Ахилла, и Неоптолем приносит девушку в жертву."
+      }
+    ],
+    "questions": [
+      {"key":"q-k113a","sources":["k113a"]}
+    ]
+  },
+  {
+    "id": "tenedos-turn",
+    "title": "Спор об отплытии",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "tenedos-turn-k",
+        "book": "k",
+        "people": ["agamemnon","menelaus","odysseus","athena"],
+        "facts": ["k113b"],
+        "summary": "Менелай торопится домой, Агамемнон хочет умилостивить Афину. Одиссей отплывает, но с Тенедоса возвращается к Агамемнону."
+      }
+    ],
+    "questions": [
+      {"key":"q-k113b","sources":["k113b"]}
+    ]
+  },
+  {
+    "id": "seal-skins",
+    "title": "Засада на Протея",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "seal-skins-k",
+        "book": "k",
+        "people": ["menelaus","proteus"],
+        "facts": ["k113c"],
+        "summary": "Идофея с помощью амврозии заглушает запах шкур, под которыми прячутся Менелай и его спутники. От пойманного Протея Менелай узнаёт, что должен вернуться в Египет и принести жертву."
+      }
+    ],
+    "questions": [
+      {"key":"q-k113c","sources":["k113c"]}
+    ]
+  },
+  {
+    "id": "ajax-rock",
+    "title": "Похвальба Аякса Оилида",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "ajax-rock-k",
+        "book": "k",
+        "people": ["ajaxL","poseidon","athena"],
+        "facts": ["k113d"],
+        "summary": "Посейдон спасает Аякса от бури Афины. Хвастовство спасённого гневит бога, и он разбивает скалу под ногами Аякса."
+      }
+    ],
+    "questions": [
+      {"key":"q-k113d","sources":["k113d"]}
+    ]
+  },
+  {
+    "id": "ithaca-decision",
+    "title": "Решение вернуть Одиссея",
+    "cycles": ["telemachus-search"],
+    "versions": [
+      {
+        "id": "ithaca-decision-k",
+        "book": "k",
+        "people": ["calypso","odysseus","athena","zeus","poseidon","polyphemus"],
+        "facts": ["old:k:calypso","k115b"],
+        "summary": "Калипсо удерживает Одиссея на Огигии. Несмотря на гнев Посейдона за ослепление Полифема, Зевс соглашается исполнить просьбу Афины о возвращении героя."
+      }
+    ],
+    "questions": [
+      {"key":"old:k:calypso","sources":["old:k:calypso"]},
+      {"key":"q-k115b","sources":["k115b"]}
+    ]
+  },
+  {
+    "id": "mentes-visit",
+    "title": "Афина в гостях у Телемаха",
+    "cycles": ["telemachus-search"],
+    "versions": [
+      {
+        "id": "mentes-visit-k",
+        "book": "k",
+        "people": ["athena","telemachus"],
+        "facts": ["k116a"],
+        "summary": "Приняв облик царя Мента, Афина входит в дом Одиссея. В зале уже пируют женихи Пенелопы."
+      }
+    ],
+    "questions": [
+      {"key":"q-k116a","sources":["k116a"]}
+    ]
+  },
+  {
+    "id": "ithaca-assembly",
+    "title": "Спор на собрании итакийцев",
+    "cycles": ["telemachus-search"],
+    "versions": [
+      {
+        "id": "ithaca-assembly-k",
+        "book": "k",
+        "people": ["penelope","antinous","telemachus","zeus","eurymachus"],
+        "facts": ["k116b","k116c"],
+        "summary": "Антиной раскрывает уловку Пенелопы с покровом. Драку двух орлов Галиферс толкует как предвестие возвращения Одиссея и расправы с женихами."
+      }
+    ],
+    "questions": [
+      {"key":"q-k116b","sources":["k116b"]},
+      {"key":"q-k116c","sources":["k116c"]}
+    ]
+  },
+  {
+    "id": "noemon-ship",
+    "title": "Корабль для Телемаха",
+    "cycles": ["telemachus-search"],
+    "versions": [
+      {
+        "id": "noemon-ship-k",
+        "book": "k",
+        "people": ["athena","telemachus"],
+        "facts": ["k116d"],
+        "summary": "От имени Телемаха Афина собирает гребцов и просит у Ноемона корабль. Перед отплытием она усыпляет женихов."
+      }
+    ],
+    "questions": [
+      {"key":"q-k116d","sources":["k116d"]}
+    ]
+  },
+  {
+    "id": "pylos-eagle",
+    "title": "Морской орёл в Пилосе",
+    "cycles": ["telemachus-search"],
+    "versions": [
+      {
+        "id": "pylos-eagle-k",
+        "book": "k",
+        "people": ["athena","mentor","nestor","telemachus","menelaus"],
+        "facts": ["k117a","k117b"],
+        "summary": "По превращению Ментора в орла Нестор узнаёт Афину. Дальше с Телемахом едет сын Нестора Писистрат."
+      }
+    ],
+    "questions": [
+      {"key":"q-k117a","sources":["k117a"]},
+      {"key":"q-k117b","sources":["k117b"]}
+    ]
+  },
+  {
+    "id": "sparta-news",
+    "title": "Весть от Протея",
+    "cycles": ["telemachus-search"],
+    "versions": [
+      {
+        "id": "sparta-news-k",
+        "book": "k",
+        "people": ["menelaus","proteus","telemachus","calypso"],
+        "facts": ["k117c"],
+        "summary": "Менелай сообщает Телемаху, что его отец жив и остаётся у Калипсо. Об этом царю рассказал морской бог Протей."
+      }
+    ],
+    "questions": [
+      {"key":"q-k117c","sources":["k117c"]}
+    ]
+  },
+  {
+    "id": "suitors-ambush",
+    "title": "Засада и сон Пенелопы",
+    "cycles": ["telemachus-search"],
+    "versions": [
+      {
+        "id": "suitors-ambush-k",
+        "book": "k",
+        "people": ["antinous","telemachus","penelope","athena","eurycleia"],
+        "facts": ["k118a","k118b"],
+        "summary": "Узнав об отплытии, Антиной предлагает устроить засаду. Во сне тень Ифтимы обещает Пенелопе спасение сына, но о муже молчит."
+      }
+    ],
+    "questions": [
+      {"key":"q-k118a","sources":["k118a"]},
+      {"key":"q-k118b","sources":["k118b"]}
+    ]
+  },
+  {
+    "id": "ogygia-order",
+    "title": "Два поручения богов",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "ogygia-order-k",
+        "book": "k",
+        "people": ["hermes","athena","calypso","zeus"],
+        "facts": ["k119a"],
+        "summary": "Афине предстоит уберечь Телемаха от засады. Гермес отправляется к Калипсо с приказом Зевса отпустить Одиссея."
+      }
+    ],
+    "questions": [
+      {"key":"q-k119a","sources":["k119a"]}
+    ]
+  },
+  {
+    "id": "calypso-offer",
+    "title": "Выбор Одиссея на Огигии",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "calypso-offer-k",
+        "book": "k",
+        "people": ["odysseus","calypso"],
+        "facts": ["k119b","k119c"],
+        "summary": "Калипсо клянётся водами Стикса, что не желает Одиссею зла. Даже предложение бессмертия не удерживает его на острове."
+      }
+    ],
+    "questions": [
+      {"key":"q-k119b","sources":["k119b"]},
+      {"key":"q-k119c","sources":["k119c"]}
+    ]
+  },
+  {
+    "id": "leucothea-veil",
+    "title": "Покрывало Левкотеи",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "leucothea-veil-k",
+        "book": "k",
+        "people": ["odysseus","poseidon","ino"],
+        "facts": ["k119d","k119e","k119f"],
+        "summary": "У земли феаков Посейдон поднимает бурю. Левкотея даёт Одиссею покрывало. С помощью речного бога он выбирается на берег и возвращает дар в воду.",
+        "links": [
+          {
+            "kind": "cause",
+            "basis": "direct",
+            "source": "k119d",
+            "target": "k119e",
+            "text": "Увидев, что буря угрожает Одиссею, Левкотея спускается на плот."
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {"key":"q-k119d","sources":["k119d"]},
+      {"key":"q-k119e","sources":["k119e"]},
+      {"key":"q-k119f","sources":["k119f"]}
+    ]
+  },
+  {
+    "id": "nausicaa-laundry",
+    "title": "Навсикая собирается на реку",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "nausicaa-laundry-k",
+        "book": "k",
+        "people": ["nausicaa","athena","odysseus","alcinous","arete"],
+        "facts": ["n1","n2","n3"],
+        "summary": "Во сне Афина является царевне в облике подруги. Навсикая просит отца устроить стирку, умалчивая о свадьбе. Арета собирает дочери припасы."
+      }
+    ],
+    "questions": [
+      {"key":"q-n1","sources":["n1"]},
+      {"key":"q-n2","sources":["n2"]},
+      {"key":"q-n3","sources":["n3"]},
+      {"key":"x21","sources":["n2"]}
+    ]
+  },
+  {
+    "id": "nausicaa-ball",
+    "title": "Мяч и незнакомец на берегу",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "nausicaa-ball-k",
+        "book": "k",
+        "people": ["nausicaa","odysseus","athena","alcinous","zeus"],
+        "facts": ["n4","n5","old:k:nausicaa"],
+        "summary": "Крики девушек будят Одиссея. Он сравнивает Навсикаю с пальмой на Делосе. По его речи царевна узнаёт в оборванном путнике мудрого человека.",
+        "links": [
+          {
+            "kind": "cause",
+            "basis": "direct",
+            "source": "n5",
+            "target": "old:k:nausicaa",
+            "text": "Речь незнакомца убеждает Навсикаю в его мудрости."
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {"key":"q-n4","sources":["n4"]},
+      {"key":"q-n5","sources":["n5"]},
+      {"key":"old:k:nausicaa","sources":["old:k:nausicaa"]}
+    ]
+  },
+  {
+    "id": "nausicaa-rumours",
+    "title": "Просьба у городских ворот",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "nausicaa-rumours-k",
+        "book": "k",
+        "people": ["odysseus","athena","nausicaa"],
+        "facts": ["n6","n7"],
+        "summary": "После купания Афина преображает Одиссея. Чтобы горожане не приняли спутника за её жениха, Навсикая просит его войти в город отдельно."
+      }
+    ],
+    "questions": [
+      {"key":"q-n6","sources":["n6"]},
+      {"key":"q-n7","sources":["n7"]}
+    ]
+  },
+  {
+    "id": "phaeacian-cloud",
+    "title": "Проводница под облаком",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "phaeacian-cloud-k",
+        "book": "k",
+        "people": ["athena","odysseus"],
+        "facts": ["a1"],
+        "summary": "Афина окутывает Одиссея облаком и в облике девушки показывает ему дорогу во дворец."
+      }
+    ],
+    "questions": [
+      {"key":"q-a1","sources":["a1"]}
+    ]
+  },
+  {
+    "id": "arete-hearth",
+    "title": "От дворцовых ворот к очагу",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "arete-hearth-k",
+        "book": "k",
+        "people": ["hephaestus","alcinous","odysseus","arete"],
+        "facts": ["a2","a3","a4"],
+        "summary": "Одиссей видит живых металлических собак у дверей и сад, где круглый год зреет виноград. Попросив защиты у Ареты, он садится на пепел у очага."
+      }
+    ],
+    "questions": [
+      {"key":"q-a2","sources":["a2"]},
+      {"key":"q-a3","sources":["a3"]},
+      {"key":"q-a4","sources":["a4"]}
+    ]
+  },
+  {
+    "id": "demodocus-quarrel",
+    "title": "Первая песня Демодока",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "demodocus-quarrel-k",
+        "book": "k",
+        "people": ["demodocus","odysseus","achilles"],
+        "facts": ["a5","old:k:demodocus"],
+        "summary": "На пиру Демодок поёт о споре Одиссея и Ахилла. Слушая рассказ о себе, гость прячет слёзы под мантией."
+      }
+    ],
+    "questions": [
+      {"key":"q-a5","sources":["a5"]},
+      {"key":"old:k:demodocus","sources":["old:k:demodocus"]}
+    ]
+  },
+  {
+    "id": "odysseus-throw",
+    "title": "Ответ на насмешку Эвриала",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "odysseus-throw-k",
+        "book": "k",
+        "people": ["odysseus","athena"],
+        "facts": ["a6","a7"],
+        "summary": "Одиссей бросает камень дальше, чем феаки метали диски. Афина отмечает дальность броска. Эвриал заглаживает обиду подарком.",
+        "links": [
+          {
+            "kind": "influence",
+            "basis": "inference",
+            "source": "a6",
+            "target": "a7",
+            "text": "После удачного броска Одиссея Эвриалу приходится заглаживать обиду."
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {"key":"q-a6","sources":["a6"]},
+      {"key":"q-a7","sources":["a7"]},
+      {"key":"x22","sources":["a6"]}
+    ]
+  },
+  {
+    "id": "circe-knot",
+    "title": "Узел на коробе Ареты",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "circe-knot-k",
+        "book": "k",
+        "people": ["odysseus","circe","arete"],
+        "facts": ["a8"],
+        "summary": "Укладывая дары феаков, Одиссей обвязывает короб верёвкой и вспоминает особый узел, которому научила его Кирка."
+      }
+    ],
+    "questions": [
+      {"key":"q-a8","sources":["a8"]}
+    ]
+  },
+  {
+    "id": "demodocus-horse",
+    "title": "Песня о коне",
+    "cycles": ["ogygia-passage"],
+    "versions": [
+      {
+        "id": "demodocus-horse-k",
+        "book": "k",
+        "people": ["alcinous","demodocus","odysseus"],
+        "facts": ["a9"],
+        "summary": "Одиссей просит Демодока спеть о деревянном коне. Слёзы гостя побуждают Алкиноя остановить песню и спросить, кто перед ним."
+      }
+    ],
+    "questions": [
+      {"key":"q-a9","sources":["a9"]},
+      {"key":"x23","sources":["a9"]}
+    ]
+  },
+  {
+    "id": "chaos-time",
+    "title": "Что было до Хаоса?",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "chaos-time-m",
+        "book": "m",
+        "people": ["chaos"],
+        "facts": ["old:m:chaos","m3b"],
+        "summary": "Рассказ начинается с Хаоса, который Фрай предлагает представить зияющей пустотой. Спрашивать о прошлом ещё рано, ведь само время пока не возникло."
+      }
+    ],
+    "questions": [
+      {"key":"old:m:chaos","sources":["old:m:chaos"]},
+      {"key":"q-m3b","sources":["m3b"]}
+    ]
+  },
+  {
+    "id": "two-seas",
+    "title": "Два воплощения моря",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "two-seas-m",
+        "book": "m",
+        "people": ["gaia","pontus","uranus","hemera","aether"],
+        "facts": ["m4b"],
+        "summary": "Гея сама рождает Понта и Урана. У Гемеры и Эфира появляется Таласса, женское воплощение моря."
+      }
+    ],
+    "questions": [
+      {"key":"q-m4b","sources":["m4b"]}
+    ]
+  },
+  {
+    "id": "uranus-triplets",
+    "title": "Судьба двух троен",
+    "cycles": ["uranus-fall"],
+    "versions": [
+      {
+        "id": "uranus-triplets-m",
+        "book": "m",
+        "people": ["cyclopes","uranus","gaia","hecatoncheires"],
+        "facts": ["m5a","old:m:uranus"],
+        "summary": "Циклопы дают Урану гром и вспышки молний. Увидев сторуких, он проклинает новорождённых и заталкивает в утробу Геи обе тройни."
+      }
+    ],
+    "questions": [
+      {"key":"q-m5a","sources":["m5a"]},
+      {"key":"old:m:uranus","sources":["old:m:uranus"]},
+      {"key":"mx2","sources":["m5a"]}
+    ]
+  },
+  {
+    "id": "gaia-allies",
+    "title": "Гея ищет союзника",
+    "cycles": ["uranus-fall"],
+    "versions": [
+      {
+        "id": "gaia-allies-m",
+        "book": "m",
+        "people": ["gaia","iapetus","clymene","rhea","cronus","uranus"],
+        "facts": ["m6a","m6b"],
+        "summary": "Климена и Иапет отвергают предложение убить Урана. Гея проклинает сына и внуков. Рея тоже отказывает, но советует обратиться к Кроносу."
+      }
+    ],
+    "questions": [
+      {"key":"q-m6a","sources":["m6a"]},
+      {"key":"q-m6b","sources":["m6b"]}
+    ]
+  },
+  {
+    "id": "tartarus-anvil",
+    "title": "Мера глубины Тартара",
+    "cycles": ["uranus-fall"],
+    "versions": [
+      {
+        "id": "tartarus-anvil-m",
+        "book": "m",
+        "people": ["tartarus","gaia"],
+        "facts": ["m6c"],
+        "summary": "Фрай измеряет путь Геи временем падения наковальни. От земли до Тартара она летела бы столько же, сколько от неба до земли."
+      }
+    ],
+    "questions": [
+      {"key":"q-m6c","sources":["m6c"]}
+    ]
+  },
+  {
+    "id": "gaia-sickle",
+    "title": "Серп и засада",
+    "cycles": ["uranus-fall"],
+    "versions": [
+      {
+        "id": "gaia-sickle-m",
+        "book": "m",
+        "people": ["gaia","cronus","uranus"],
+        "facts": ["old:m:gaia","m7b"],
+        "summary": "На Офрисе Гея показывает Кроносу серп с лезвием из адамантина. Она велит сыну спрятаться в опустевшей расселине и ждать приближения отца."
+      }
+    ],
+    "questions": [
+      {"key":"old:m:gaia","sources":["old:m:gaia"]},
+      {"key":"q-m7b","sources":["m7b"]},
+      {"key":"mx5","sources":["old:m:gaia"]}
+    ]
+  },
+  {
+    "id": "dream-makers",
+    "title": "Кто создаёт сновидения",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "dream-makers-m",
+        "book": "m",
+        "people": ["nyx","erebus","hypnos","oneiroi"],
+        "facts": ["m8a"],
+        "summary": "Гипнос воплощает сон, а образы во сне создают ониры. За причудливые превращения отвечает Фантаз, за кошмары Фобетор."
+      }
+    ],
+    "questions": [
+      {"key":"q-m8a","sources":["m8a"]},
+      {"key":"mx6","sources":["m8a"]}
+    ]
+  },
+  {
+    "id": "hesperides-evening",
+    "title": "Золотой час Гесперид",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hesperides-evening-m",
+        "book": "m",
+        "people": ["nyx","erebus"],
+        "facts": ["m8b"],
+        "summary": "С заходом солнца три Геспериды золотым сиянием возвещают приход своих родителей, Никты и Эреба."
+      }
+    ],
+    "questions": [
+      {"key":"q-m8b","sources":["m8b"]}
+    ]
+  },
+  {
+    "id": "uranus-curse",
+    "title": "Проклятие Урана",
+    "cycles": ["uranus-fall"],
+    "versions": [
+      {
+        "id": "uranus-curse-m",
+        "book": "m",
+        "people": ["cronus","uranus","gaia"],
+        "facts": ["m9a","m9b"],
+        "summary": "Кронос выбирает момент для удара и оскопляет отца. Уран желает сыну такого же поражения от собственных детей, но победитель смеётся над проклятием."
+      }
+    ],
+    "questions": [
+      {"key":"q-m9a","sources":["m9a"]},
+      {"key":"q-m9b","sources":["m9b"]},
+      {"key":"mx7","sources":["m9b"]}
+    ]
+  },
+  {
+    "id": "uranus-blood",
+    "title": "Что породила кровь Урана",
+    "cycles": ["uranus-fall"],
+    "versions": [
+      {
+        "id": "uranus-blood-m",
+        "book": "m",
+        "people": ["erinyes","giants","meliae","uranus"],
+        "facts": ["m10a"],
+        "summary": "Из пропитанной кровью земли выходят эринии, за ними гиганты, затем мелии, которым предстоит хранить ясени."
+      }
+    ],
+    "questions": [
+      {"key":"q-m10a","sources":["m10a"]},
+      {"key":"mx8","sources":["m10a"]}
+    ]
+  },
+  {
+    "id": "cronus-prison",
+    "title": "Из одной темницы в другую",
+    "cycles": ["uranus-fall"],
+    "versions": [
+      {
+        "id": "cronus-prison-m",
+        "book": "m",
+        "people": ["cronus","gaia","cyclopes","hecatoncheires","uranus","tartarus"],
+        "facts": ["m10b"],
+        "summary": "Кронос выпускает циклопов и сторуких из утробы Геи, но сразу запирает их в Тартаре. Урана он закапывает ещё глубже."
+      }
+    ],
+    "questions": [
+      {"key":"q-m10b","sources":["m10b"]}
+    ]
+  },
+  {
+    "id": "aphrodite-shell",
+    "title": "Из пены к берегу Кипра",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "aphrodite-shell-m",
+        "book": "m",
+        "people": ["aphrodite","uranus"],
+        "facts": ["old:m:aphrodite"],
+        "summary": "У берегов Китиры море вспенивается там, куда упала отсечённая плоть Урана. Из пены появляется Афродита, и раковина приносит её на Кипр."
+      }
+    ],
+    "questions": [
+      {"key":"old:m:aphrodite","sources":["old:m:aphrodite"]},
+      {"key":"mx10","sources":["old:m:aphrodite"]}
+    ]
+  },
+  {
+    "id": "hestia-swallowed",
+    "title": "Первенец Реи",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "hestia-swallowed-m",
+        "book": "m",
+        "people": ["rhea","hestia","cronus","gaia","uranus"],
+        "facts": ["m12b","old:m:cronus"],
+        "summary": "Гестия рождается в старом укрытии Кроноса. Опасаясь пророчества Урана, отец проглатывает её, едва Рея успевает дать дочери имя."
+      }
+    ],
+    "questions": [
+      {"key":"old:m:cronus","sources":["old:m:cronus"]},
+      {"key":"q-m12b","sources":["m12b"]}
+    ]
+  },
+  {
+    "id": "cronus-seas",
+    "title": "Власть над морем",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "cronus-seas-m",
+        "book": "m",
+        "people": ["cronus","gaia","uranus","pontus","oceanus","tethys"],
+        "facts": ["m13a"],
+        "summary": "Получив землю и небо, Кронос угрозами добивается от Понта, Талассы, Океана и Тефиды власти над водами."
+      }
+    ],
+    "questions": [
+      {"key":"q-m13a","sources":["m13a"]}
+    ]
+  },
+  {
+    "id": "rhea-vow",
+    "title": "Клятва Реи",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "rhea-vow-m",
+        "book": "m",
+        "people": ["rhea","cronus","hera","hades","demeter","poseidon","gaia","uranus"],
+        "facts": ["m13b","m13c"],
+        "summary": "После потери Геры Рея решает спасти следующего ребёнка. Узнав о новой беременности, она обращается к Гее и Урану. Вместе они находят выход.",
+        "links": [
+          {
+            "kind": "cause",
+            "basis": "direct",
+            "source": "m13b",
+            "target": "m13c",
+            "text": "Чтобы исполнить клятву о спасении шестого ребёнка, Рея ищет помощи у родителей."
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {"key":"q-m13b","sources":["m13b"]},
+      {"key":"q-m13c","sources":["m13c"]},
+      {"key":"list:m13c","sources":["m13c"]}
+    ]
+  },
+  {
+    "id": "rhea-stone",
+    "title": "Подмена на Офрисе",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "rhea-stone-m",
+        "book": "m",
+        "people": ["cronus","rhea","gaia","oceanus","tethys"],
+        "facts": ["m14a","old:m:rhea"],
+        "summary": "Пока Кронос навещает родню, Рея находит указанный Геей камень. Она изображает роды и плач младенца. Кронос проглатывает свёрток, и Рея уезжает на Крит."
+      }
+    ],
+    "questions": [
+      {"key":"q-m14a","sources":["m14a"]},
+      {"key":"old:m:rhea","sources":["old:m:rhea"]},
+      {"key":"mx14","sources":["old:m:rhea"]}
+    ]
+  },
+  {
+    "id": "cronus-decree",
+    "title": "Условие Кроноса",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "cronus-decree-m",
+        "book": "m",
+        "people": ["cronus","zeus"],
+        "facts": ["m16a"],
+        "summary": "Кронос объявляет себя бездетным по воле судьбы. Другим титанам он обещает наделы, если они воспитают детей в покорности ему."
+      }
+    ],
+    "questions": [
+      {"key":"q-m16a","sources":["m16a"]}
+    ]
+  },
+  {
+    "id": "zeus-horn",
+    "title": "Зевс у Амальтеи",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "zeus-horn-m",
+        "book": "m",
+        "people": ["moros","zeus","cronus"],
+        "facts": ["m17a","m17b"],
+        "summary": "Мора забавляет уверенность Кроноса, ведь на Крите растёт Зевс. По местному преданию, во время игры с козой он случайно получает неиссякаемый Рог изобилия."
+      }
+    ],
+    "questions": [
+      {"key":"q-m17a","sources":["m17a"]},
+      {"key":"q-m17b","sources":["m17b"]},
+      {"key":"mx17","sources":["m17a"]}
+    ]
+  },
+  {
+    "id": "rhea-fear",
+    "title": "Слабость устрашающей власти",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "rhea-fear-m",
+        "book": "m",
+        "people": ["rhea","zeus","cronus"],
+        "facts": ["m17c"],
+        "summary": "Рея объясняет Зевсу, что страх перед Кроносом порождает недовольство даже среди его родичей."
+      }
+    ],
+    "questions": [
+      {"key":"q-m17c","sources":["m17c"]}
+    ]
+  },
+  {
+    "id": "metis-lessons",
+    "title": "Уроки и зелье Метиды",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "metis-lessons-m",
+        "book": "m",
+        "people": ["metis","zeus","rhea","meliae"],
+        "facts": ["m18a","old:m:metis"],
+        "summary": "Метида учит Зевса владеть собой и менять планы. К его семнадцатилетию она готовит зелье для похода на Офрис."
+      }
+    ],
+    "questions": [
+      {"key":"q-m18a","sources":["m18a"]},
+      {"key":"old:m:metis","sources":["old:m:metis"]}
+    ]
+  },
+  {
+    "id": "cronus-cup",
+    "title": "Кубок виночерпия",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "cronus-cup-m",
+        "book": "m",
+        "people": ["zeus","rhea","cronus","hypnos","morpheus","uranus","hera","poseidon","demeter","hades","hestia"],
+        "facts": ["m19a","m19b","m19c"],
+        "summary": "Кронос осушает кубок, поданный Зевсом. Сначала из его желудка выходит камень, затем в обратном порядке рождения появляются дети, от Геры до Гестии.",
+        "links": [
+          {
+            "kind": "cause",
+            "basis": "direct",
+            "source": "m19a",
+            "target": "m19b",
+            "text": "Выпитое зелье заставляет Кроноса извергнуть камень."
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {"key":"q-m19a","sources":["m19a"]},
+      {"key":"q-m19b","sources":["m19b"]},
+      {"key":"q-m19c","sources":["m19c"]}
+    ]
+  },
+  {
+    "id": "immovable-sickle",
+    "title": "Неподъёмный серп",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "immovable-sickle-m",
+        "book": "m",
+        "people": ["gaia","cronus","zeus","rhea"],
+        "facts": ["m19d"],
+        "summary": "Зевс хочет обезглавить уснувшего Кроноса, но не может поднять его серп. Распорядиться подарком вправе сама Гея."
+      }
+    ],
+    "questions": [
+      {"key":"q-m19d","sources":["m19d"]},
+      {"key":"mx21","sources":["m19d"]}
+    ]
+  },
+  {
+    "id": "gods-oath",
+    "title": "Новое имя для шестерых",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "gods-oath-m",
+        "book": "m",
+        "people": ["zeus","hera","poseidon","demeter","hades","hestia"],
+        "facts": ["m19e"],
+        "summary": "Освобождённые признают Зевса старшим после своего второго рождения и присягают ему. Отныне шестеро называют себя богами."
+      }
+    ],
+    "questions": [
+      {"key":"q-m19e","sources":["m19e"]}
+    ]
+  },
+  {
+    "id": "othrys-flight",
+    "title": "Бегство с Офриса",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "othrys-flight-m",
+        "book": "m",
+        "people": ["rhea","zeus","cronus","moros"],
+        "facts": ["m21a","m21b"],
+        "summary": "Рея уводит детей до того, как титаны узнают об их спасении. Зевс готовится оспорить власть отца, слыша в шёпоте Мора обещание царства."
+      }
+    ],
+    "questions": [
+      {"key":"q-m21a","sources":["m21a"]},
+      {"key":"q-m21b","sources":["m21b"]}
+    ]
+  },
+  {
+    "id": "titanomachy-land",
+    "title": "Как война меняет очертания суши",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "titanomachy-land-m",
+        "book": "m",
+        "people": ["zeus","cronus"],
+        "facts": ["m21c"],
+        "summary": "Фрай связывает появление островов и смещение материков с потрясениями десятилетней войны богов и титанов."
+      }
+    ],
+    "questions": [
+      {"key":"q-m21c","sources":["m21c"]}
+    ]
+  },
+  {
+    "id": "tartarus-bargain",
+    "title": "Союзники из Тартара",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "tartarus-bargain-m",
+        "book": "m",
+        "people": ["clymene","prometheus","epimetheus","cronus","metis","zeus","tartarus","cyclopes","hecatoncheires","giants"],
+        "facts": ["m21d","m21e"],
+        "summary": "Среди титанов лишь Прометей и Эпиметей не идут за Кроносом. По совету Метиды Зевс предлагает шести узникам Тартара свободу в обмен на помощь.",
+        "links": [
+          {
+            "kind": "influence",
+            "basis": "inference",
+            "source": "m21d",
+            "target": "m21e",
+            "text": "Перевес титанов заставляет Зевса искать союзников среди пленников отца."
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {"key":"q-m21d","sources":["m21d"]},
+      {"key":"q-m21e","sources":["m21e"]}
+    ]
+  },
+  {
+    "id": "thunder-stones",
+    "title": "Молнии и каменный град",
+    "cycles": ["zeus-rise"],
+    "versions": [
+      {
+        "id": "thunder-stones-m",
+        "book": "m",
+        "people": ["cyclopes","zeus","hecatoncheires","cronus"],
+        "facts": ["old:m:cyclopes","old:m:hecatoncheires"],
+        "summary": "Циклопы снабжают Зевса молниями. Пока гром оглушает титанов, сторукие братья непрерывно забрасывают их валунами."
+      }
+    ],
+    "questions": [
+      {"key":"old:m:cyclopes","sources":["old:m:cyclopes"]},
+      {"key":"old:m:hecatoncheires","sources":["old:m:hecatoncheires"]}
+    ]
+  },
+  {
+    "id": "muses-spring",
+    "title": "Дочери Памяти и вдохновение",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "muses-spring-m",
+        "book": "m",
+        "people": ["muses","mnemosyne","zeus"],
+        "facts": ["m23a","m23b"],
+        "summary": "С девятью дочерьми Мнемосины Фрай связывает Пиерийский родник. Вслед за Оденом он вспоминает и о том, как легко муза может обмануть надежды поэта."
+      }
+    ],
+    "questions": [
+      {"key":"q-m23a","sources":["m23a"]},
+      {"key":"q-m23b","sources":["m23b"]}
+    ]
+  },
+  {
+    "id": "calliope-voice",
+    "title": "Голос Каллиопы",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "calliope-voice-m",
+        "book": "m",
+        "people": ["calliope","orpheus"],
+        "facts": ["m23c"],
+        "summary": "Каллиопу призывают поэты, берясь за эпос. Имя музы и матери Орфея достаётся даже ярмарочному инструменту."
+      }
+    ],
+    "questions": [
+      {"key":"q-m23c","sources":["m23c"]}
     ]
   }
 ]

@@ -31,8 +31,11 @@ async function check(browser,width,colorScheme){
   assert.match(await profile.innerText(),/Царь Итаки/);
   const path=await profile.locator('.biography button').allTextContents();
   assert.equal(path[0],'Эпизод · Клятва женихов Елены');
-  assert.match(path[1],/Спор/);
-  assert.match(path[2],/Побег/);
+  assert.equal(path[1],'Эпизод · Телемах на борозде');
+  const armor=path.indexOf('Эпизод · Спор за доспехи Ахилла');
+  const song=path.indexOf('Эпизод · Песня о коне');
+  assert(armor>1&&song>armor);
+  assert.equal(path[song+1],'Эпизод · Побег из пещеры Полифема');
   await profile.locator('.attributes button').first().click();
   assert.match(await page.innerText('#refDialog'),/Троя/);
   await click('#closeRef');

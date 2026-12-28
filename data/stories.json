@@ -170,6 +170,150 @@
         {"version":"poisoned-crown-k","period":"В Коринфе","kind":"order","reason":"Когда Ясон решает жениться вновь, Медея обращается к его невесте через детей."},
         {"version":"argo-stern-k","period":"Конец жизни Ясона","kind":"order","reason":"Оставшись один, Ясон находит последнее пристанище возле старого корабля."}
       ]
+    ]},
+    {"id":"to-troy","title":"Поход на Трою","era":"От возвращения Париса до суда над Паламедом","branches":[
+      [
+        {"version":"paris-altar-k","period":"В Трое"},
+        {"version":"nereus-warning-k","period":"На пути из Спарты","kind":"order","reason":"После возвращения в царскую семью Парис отправляется в Спарту и увозит оттуда Елену."},
+        {"version":"palamedes-furrow-k","period":"На Итаке","kind":"order","reason":"Для похода против Трои грекам приходится добиваться участия Одиссея."},
+        {"version":"peleus-arms-k","period":"Перед походом","kind":"order","reason":"Вслед за Одиссеем к походу присоединяется Ахилл."},
+        {"version":"telephus-shore-k","period":"Первая высадка","kind":"order","reason":"Собрав войско, греки сбиваются с пути."},
+        {"version":"telephus-cure-k","period":"После ранения Телефа","kind":"order","reason":"Бывший противник может вывести греков к цели, но сперва ему самому нужна помощь."},
+        {"version":"iphigenia-altar-k","period":"В Авлиде","kind":"order","reason":"Перед новым отплытием в опасности оказывается дочь Агамемнона."},
+        {"version":"abandoned-archer-k","period":"По пути к Трое","kind":"order","reason":"Выйдя в море, греки лишаются одного из участников похода."},
+        {"version":"palamedes-burial-k","period":"Под Троей","kind":"order","reason":"Под Троей Одиссей получает возможность отомстить Паламеду."}
+      ]
+    ]},
+    {"id":"achilles-wrath","title":"Гнев Ахилла","era":"От спора с Агамемноном до гибели Патрокла","branches":[
+      [
+        {"version":"briseis-envoys-k","period":"На собрании греков"},
+        {"version":"thetis-appeal-k","period":"На Олимпе","kind":"cause","reason":"Обиженный Ахилл обращается за помощью к матери."},
+        {"version":"nestor-dream-k","period":"Утром","kind":"order","reason":"После обещания Фетиде Зевс посылает царю обманчивый сон."},
+        {"version":"royal-sceptre-k","period":"У кораблей","kind":"cause","reason":"Войско готово отплыть, и Одиссею приходится восстанавливать порядок."},
+        {"version":"iris-polites-k","period":"В Трое","kind":"order","reason":"Вместо отплытия греки идут в наступление."},
+        {"version":"paris-lot-k","period":"Перед поединком","kind":"order","reason":"Противники решают доверить исход спора Менелаю и Парису."},
+        {"version":"aphrodite-wound-k","period":"В бою за Энея","kind":"order","reason":"После поединка сражение продолжается, и теперь в бой вступают боги."},
+        {"version":"athena-driver-k","period":"На колеснице Диомеда","kind":"order","reason":"Диомед сам получает помощь богини."},
+        {"version":"hecuba-prayer-k","period":"Во дворце Приама","kind":"cause","reason":"Натиск Диомеда заставляет Гектора искать защиты для города."},
+        {"version":"hector-farewell-k","period":"Перед возвращением в бой","kind":"order","reason":"В городе Гектор встречается с женой и сыном."},
+        {"version":"hector-belt-k","period":"Перед обоими войсками","kind":"order","reason":"Вернувшись на поле боя, Гектор вызывает на поединок одного из греков."},
+        {"version":"nestor-wall-k","period":"Совет греков","kind":"order","reason":"После возвращения бойцов греки обсуждают передышку."},
+        {"version":"antenor-counsel-k","period":"Совет троянцев","kind":"order","reason":"В другом стане спорят об условиях возвращения добычи."},
+        {"version":"trojan-fires-k","period":"После нового сражения","kind":"order","reason":"Соглашения о Елене нет, и войска вновь сходятся в бою."},
+        {"version":"achilles-embassy-k","period":"У шатра Ахилла","kind":"order","reason":"Угроза лагерю побуждает вождей искать примирения с Ахиллом."},
+        {"version":"dolon-ambush-k","period":"Ночная разведка","kind":"order","reason":"Пока Ахилл остаётся в шатре, Одиссей с Диомедом выходят на разведку."},
+        {"version":"rhesus-horses-k","period":"У фракийцев","kind":"order","reason":"Долон рассказал разведчикам, где искать лагерь Реса."},
+        {"version":"iris-order-k","period":"Днём","kind":"order","reason":"С возобновлением битвы Зевс вновь даёт преимущество троянцам."},
+        {"version":"nestor-plan-k","period":"У Нестора","kind":"order","reason":"Среди раненых с поля увозят Махаона."},
+        {"version":"hector-gate-k","period":"У стены греков","kind":"order","reason":"Троянцы тем временем доходят до укреплений."},
+        {"version":"hypnos-ida-k","period":"На Иде","kind":"order","reason":"Пока идёт бой за стан, Гера пытается отвлечь Зевса."},
+        {"version":"apollo-aegis-k","period":"После пробуждения Зевса","kind":"order","reason":"Проснувшись, Зевс обнаруживает, что Посейдон помогает грекам."},
+        {"version":"patroclus-arms-k","period":"У кораблей","kind":"order","reason":"Патрокл берётся осуществить замысел Нестора."},
+        {"version":"sarpedon-fate-k","period":"В бою с ликийцами","kind":"order","reason":"В бою с троянцами Патрокл встречает сына Зевса."},
+        {"version":"patroclus-death-k","period":"У Трои","kind":"order","reason":"После победы над Сарпедоном Патрокл продолжает бой."}
+      ]
+    ]},
+    {"id":"achilles-return","title":"Возвращение Ахилла в бой","era":"От вести о Патрокле до общей могилы","branches":[
+      [
+        {"version":"mourning-horses-k","period":"После гибели Патрокла"},
+        {"version":"achilles-cry-k","period":"У греческого вала","kind":"order","reason":"Пока идёт бой за тело, весть о гибели Патрокла доходит до Ахилла."},
+        {"version":"moving-tripods-k","period":"В кузнице","kind":"order","reason":"Чтобы вооружить сына, Фетида отправляется к Гефесту."},
+        {"version":"achilles-shield-k","period":"Работа Гефеста","kind":"order","reason":"Теперь Гефест берётся за оружие для Ахилла."},
+        {"version":"thetis-nectar-k","period":"В шатре Ахилла","kind":"order","reason":"Мать доставляет сыну работу Гефеста."},
+        {"version":"achilles-fasting-k","period":"После примирения","kind":"order","reason":"Получив доспехи, Ахилл торопит войско в бой."},
+        {"version":"xanthus-horse-k","period":"У колесницы","kind":"order","reason":"Перед выездом Ахилл обращается к коням."},
+        {"version":"aeneas-rescue-k","period":"На поле боя","kind":"order","reason":"С вернувшимся в бой Ахиллом сталкивается Эней."},
+        {"version":"scamander-fire-k","period":"В русле реки","kind":"order","reason":"Ахилл теснит троянцев к воде."},
+        {"version":"agenor-decoy-k","period":"Перед воротами","kind":"order","reason":"Пока Ахилл преследует отступающих, Приам велит открыть ворота."},
+        {"version":"hector-last-stand-k","period":"У стен Трои","kind":"order","reason":"Теперь Ахилл гонится за Гектором."},
+        {"version":"patroclus-pyre-k","period":"У погребального костра","kind":"order","reason":"Отомстив за друга, Ахилл готовится к его похоронам."},
+        {"version":"patroclus-games-k","period":"Погребальные игры","kind":"order","reason":"После похорон Ахилл устраивает состязания."},
+        {"version":"priam-guide-k","period":"Ночью в стане греков","kind":"order","reason":"Пока греки чтут Патрокла, Приам ищет способ вернуть тело сына."},
+        {"version":"hector-ransom-k","period":"В шатре Ахилла","kind":"order","reason":"Оставшись с Ахиллом, Приам просит его вспомнить об отце."},
+        {"version":"cassandra-dawn-k","period":"У Трои на заре","kind":"order","reason":"Получив тело сына, Приам возвращается в город."},
+        {"version":"amazon-queen-k","period":"После похорон Гектора","kind":"order","reason":"На помощь потерявшей Гектора Трое приходят амазонки."},
+        {"version":"thersites-insult-k","period":"После поединка","kind":"order","reason":"Сняв шлем с погибшей, Ахилл видит её лицо и скорбит о ней."},
+        {"version":"lesbos-rite-k","period":"На Лесбосе","kind":"cause","reason":"За убийство Терсита Ахиллу нужно очиститься."},
+        {"version":"antilochus-defense-k","period":"У колесницы Нестора","kind":"order","reason":"После амазонок на стороне Трои сражается Мемнон."},
+        {"version":"memnon-scales-k","period":"После гибели Антилоха","kind":"order","reason":"Против Мемнона выступает Ахилл."},
+        {"version":"paris-arrow-k","period":"У Скейских ворот","kind":"order","reason":"После победы над Мемноном Ахилл снова теснит троянцев."},
+        {"version":"achilles-urn-k","period":"Погребение Ахилла","kind":"order","reason":"Грекам нужно вынести павшего героя с поля."}
+      ]
+    ]},
+    {"id":"fall-of-troy","title":"Падение Трои","era":"От пророчества Гелена до отплытия греков","branches":[
+      [
+        {"version":"helenus-oracle-k","period":"После гибели Аякса"},
+        {"version":"philoctetes-return-k","period":"На Лемносе","kind":"cause","reason":"Чтобы исполнить предсказание, Одиссей отправляется за лучником."},
+        {"version":"eurypylus-vine-k","period":"Под Троей","kind":"order","reason":"Неоптолем вступает в бой с сыном Телефа."},
+        {"version":"paris-funeral-k","period":"После возвращения лучника","kind":"order","reason":"В борьбу за Трою вступает и Филоктет."},
+        {"version":"palladium-theft-k","period":"Внутри стен","kind":"order","reason":"Для взятия города грекам нужно лишить его священной защиты."},
+        {"version":"horse-building-k","period":"В лагере греков","kind":"order","reason":"Следующий замысел Одиссея должен провести воинов за стены."},
+        {"version":"laocoon-blow-k","period":"У деревянного коня","kind":"order","reason":"Троянцы осматривают оставленного греками коня."},
+        {"version":"sinon-tale-k","period":"Перед Приамом","kind":"order","reason":"После предостережения жреца троянцы слышат объяснение грека."},
+        {"version":"laocoon-serpents-k","period":"У жертвенника","kind":"order","reason":"Пока троянцы решают судьбу коня, жрец приносит жертву Посейдону."},
+        {"version":"helen-voices-k","period":"В городе","kind":"order","reason":"Когда конь оказывается в Трое, воинам грозит новое разоблачение."},
+        {"version":"priam-sword-k","period":"Во дворце","kind":"order","reason":"Ворвавшиеся в город греки доходят до царского дворца."},
+        {"version":"cassandra-sanctuary-k","period":"В храме Афины","kind":"order","reason":"Во время разгрома города Кассандра ищет убежища у богини."},
+        {"version":"antenor-spared-k","period":"При взятии города","kind":"order","reason":"Среди троянцев есть и те, кому удаётся спастись."},
+        {"version":"polyxena-sacrifice-k","period":"После взятия Трои","kind":"order","reason":"Перед отплытием грекам является тень Ахилла."},
+        {"version":"tenedos-turn-k","period":"У Тенедоса","kind":"order","reason":"Победители расходятся во мнениях о времени отплытия."}
+      ]
+    ]},
+    {"id":"telemachus-search","title":"Телемах ищет отца","era":"От совета богов до засады женихов","branches":[
+      [
+        {"version":"ithaca-decision-k","period":"Восьмой год на Огигии"},
+        {"version":"mentes-visit-k","period":"На Итаке","kind":"order","reason":"После совета богов Афина навещает сына Одиссея."},
+        {"version":"ithaca-assembly-k","period":"На собрании","kind":"order","reason":"Дело о поведении женихов выносят на обсуждение итакийцев."},
+        {"version":"noemon-ship-k","period":"Перед отплытием","kind":"order","reason":"После собрания Афина помогает юноше тайно покинуть остров."},
+        {"version":"pylos-eagle-k","period":"В Пилосе","kind":"order","reason":"Корабль доставляет Телемаха к Нестору."},
+        {"version":"sparta-news-k","period":"В Спарте","kind":"order","reason":"Из Пилоса спутники едут к Менелаю."},
+        {"version":"suitors-ambush-k","period":"Тем временем на Итаке","kind":"order","reason":"Пока Телемах ищет отца, Ноемон выдаёт женихам тайну поездки."}
+      ]
+    ]},
+    {"id":"ogygia-passage","title":"От Огигии до пира у Алкиноя","era":"Путь Одиссея к феакам","branches":[
+      [
+        {"version":"ogygia-order-k","period":"На совете богов"},
+        {"version":"calypso-offer-k","period":"Перед разлукой","kind":"order","reason":"Получив приказ, Калипсо предлагает Одиссею пуститься в море на плоту."},
+        {"version":"leucothea-veil-k","period":"После восемнадцати дней пути","kind":"order","reason":"Одиссей уходит с Огигии, но у цели его замечает Посейдон."},
+        {"version":"nausicaa-laundry-k","period":"Во дворце Алкиноя","kind":"order","reason":"Пока Одиссей спит на берегу, Афина готовит ему встречу с царевной."},
+        {"version":"nausicaa-ball-k","period":"После стирки","kind":"order","reason":"Афина направляет мяч в море во время игры девушек."},
+        {"version":"nausicaa-rumours-k","period":"По пути в город","kind":"order","reason":"Получив помощь царевны, Одиссей идёт к городу."},
+        {"version":"phaeacian-cloud-k","period":"В городе феаков","kind":"order","reason":"Расставшись с Навсикаей, Одиссей нуждается в проводнике."},
+        {"version":"arete-hearth-k","period":"Во дворце","kind":"order","reason":"Афина приводит гостя к дому Алкиноя."},
+        {"version":"demodocus-quarrel-k","period":"На пиру","kind":"order","reason":"Во дворце Одиссей слышит знакомую историю."},
+        {"version":"odysseus-throw-k","period":"На состязаниях","kind":"order","reason":"После пира феаки приглашают гостя на игры."},
+        {"version":"circe-knot-k","period":"Сборы в дорогу","kind":"order","reason":"После состязаний гость получает дары."},
+        {"version":"demodocus-horse-k","period":"На последнем пиру","kind":"order","reason":"Вернувшись к столу, Одиссей сам выбирает тему песни."}
+      ]
+    ]},
+    {"id":"uranus-fall","title":"Свержение Урана","era":"От рождения циклопов до заточения в Тартаре","branches":[
+      [
+        {"version":"uranus-triplets-m","period":"Рождение сторуких"},
+        {"version":"gaia-allies-m","period":"Среди титанов","kind":"cause","reason":"Страдания Геи побуждают её искать среди детей противника Урана."},
+        {"version":"tartarus-anvil-m","period":"В глубинах земли","kind":"order","reason":"По совету Реи мать отправляется искать младшего сына."},
+        {"version":"gaia-sickle-m","period":"На Офрисе","kind":"order","reason":"Найдя Кроноса, Гея ведёт его к тайнику."},
+        {"version":"uranus-curse-m","period":"В засаде","kind":"order","reason":"Кронос дожидается оговорённого сигнала."},
+        {"version":"uranus-blood-m","period":"После удара серпом","kind":"cause","reason":"Кровь раненого Урана попадает на землю."},
+        {"version":"cronus-prison-m","period":"В Тартаре","kind":"order","reason":"Расправившись с отцом, Кронос исполняет обещание избавить мать от боли."}
+      ]
+    ]},
+    {"id":"zeus-rise","title":"Зевс против Кроноса","era":"От рождения Гестии до Титаномахии","branches":[
+      [
+        {"version":"hestia-swallowed-m","period":"На Офрисе"},
+        {"version":"rhea-vow-m","period":"После пятого ребёнка","kind":"order","reason":"За Гестией Кронос проглатывает ещё четверых детей."},
+        {"version":"rhea-stone-m","period":"Перед родами","kind":"order","reason":"Для обмана Кроноса Рее нужно отлучиться незаметно."},
+        {"version":"zeus-cave-m","period":"На Крите","kind":"order","reason":"Обман даёт Рее время родить сына вдали от мужа."},
+        {"version":"cronus-decree-m","period":"Среди титанов","kind":"order","reason":"Пока Зевс растёт втайне, Кронос убеждён, что обошёл пророчество."},
+        {"version":"zeus-horn-m","period":"Детство Зевса","kind":"order","reason":"На Крите сын Кроноса тем временем набирается сил."},
+        {"version":"rhea-fear-m","period":"Беседа с матерью","kind":"order","reason":"Подросшему Зевсу пора узнать о противниках отца."},
+        {"version":"metis-lessons-m","period":"Год обучения","kind":"order","reason":"Для встречи с Кроносом Зевсу нужна подготовка."},
+        {"version":"cronus-cup-m","period":"В полночь на Офрисе","kind":"order","reason":"Зевс приносит приготовленное зелье отцу."},
+        {"version":"immovable-sickle-m","period":"У спящего Кроноса","kind":"order","reason":"Пока действует зелье, Зевс пытается расправиться с отцом."},
+        {"version":"gods-oath-m","period":"На вершине Офриса","kind":"order","reason":"Братья и сёстры выбирают своим вождём освободителя."},
+        {"version":"othrys-flight-m","period":"Той же ночью","kind":"cause","reason":"Пока Кронос спит, у семьи есть возможность уйти."},
+        {"version":"tartarus-bargain-m","period":"Начало войны","kind":"order","reason":"Для открытого столкновения с отцом Зевсу нужны союзники."},
+        {"version":"thunder-stones-m","period":"В решающей битве","kind":"order","reason":"Освобождённые братья вступают в бой на стороне Зевса."}
+      ]
     ]}
   ],
   "sets": [
