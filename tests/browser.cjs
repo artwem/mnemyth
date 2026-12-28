@@ -43,6 +43,48 @@ async function checkEdition(p){
  assert.deepEqual((await snapshot()).bookmarks,copy.bookmarks);
  console.log('Invalid backup, missing chapter and bookmark OK');
 }
+async function checkBookSearch(p){
+ const home=()=>p.click('.primary-nav [data-tab=home]');
+ await home();
+ await p.selectOption('#book','k');
+ await p.fill('#homeSearch','Прометей');
+ await p.selectOption('#resultKind','book');
+ const hits=p.locator('#globalResults [data-type=book] .search-hit');
+ const ready=()=>p.waitForFunction(()=>!document.querySelector('#globalCount').textContent.includes('Ищу'));
+ await hits.first().waitFor();
+ await p.selectOption('#visibility','read');
+ await ready();
+ assert.equal(await hits.count(),0);
+ await p.click('#settings');
+ await p.click('#readingSettings [data-book=k]');
+ await p.locator('.chapter-checklist input').nth(25).check();
+ await p.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');
+ await p.click('#chapterProgress button:has-text("Готово")');
+ await p.click('#closeOptions');
+ await hits.first().waitFor();
+ await p.click('[data-type=book] .control');
+ const target=hits.nth(6);
+ assert((await hits.locator('strong').allTextContents()).every(t=>t==='Кун · ПРОМЕТЕЙ'));
+ await target.evaluate(e=>e.scrollIntoView({block:'center'}));
+ const y=await p.evaluate(()=>scrollY);
+ assert(y>0);
+ await target.click();
+ await p.waitForSelector('#readerContent mark');
+ assert.match(await p.innerText('#readerContent mark >> nth=0'),/промете/i);
+ await p.click('#backToSearch');
+ await p.waitForFunction(()=>document.activeElement.matches('#globalResults .search-hit'));
+ assert(await target.evaluate(e=>document.activeElement===e));
+ assert.equal(await p.evaluate(()=>scrollY),y);
+ await p.click('#settings');
+ await p.click('#readingSettings [data-book=k]');
+ await p.locator('.chapter-checklist input').nth(25).uncheck();
+ await p.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 0 из")');
+ await p.click('#chapterProgress button:has-text("Готово")');
+ await p.click('#closeOptions');
+ await ready();
+ assert.equal(await hits.count(),0);
+ console.log('Read-only EPUB search, return and removal OK');
+}
 async function checkStudy(browser,width=375,colorScheme='light'){
  const context=await browser.newContext({viewport:{width,height:810},colorScheme});
  context.setDefaultTimeout(4000);
@@ -343,6 +385,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  assert.deepEqual(await missFive(),missed);
  console.log('Round, restore and book filters OK');
  await checkEdition(p);
+ await checkBookSearch(p);
  await checkStudy(browser);
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}

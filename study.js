@@ -535,7 +535,20 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       if(!round){mode='Все';stats=false;focus=null;topic=level='';start(due.length?due:all,limit)}
     }};
   }
-  return {renderSettings,home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
+  function launchQuestion(key){
+    refresh();
+    const question=bank.find(q=>q.key===key&&visible(q));
+    if(!question)return;
+    if(round?.saving||round?.pending!==undefined){
+      switchSection('study');
+      return;
+    }
+    if(round?.q&&!confirm('Завершить текущий раунд и открыть выбранный вопрос?'))return;
+    round=null;stats=false;readerOrigin=null;
+    switchSection('study');
+    start([question],1);
+  }
+  return {launchQuestion,questions(){refresh();return bank},renderSettings,home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
     refresh();for(const x of facts.filter(x=>visible(x)&&state.stars.includes(x.key)))box.append(button('★ '+x.title,()=>openFacts({single:x.key})));
   },daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
 }

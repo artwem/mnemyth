@@ -49,6 +49,8 @@ async function main() {
       const tab = await context.newPage();
       const response = await tab.goto(url);
       assert(response.fromServiceWorker());
+      await tab.fill('#homeSearch','печень орёл');
+      await tab.waitForSelector('#globalResults [data-key=prometheus]');
       await tab.click('header [data-tab=library]');
       await tab.locator('#importEPUB').waitFor({state:'attached'});
       assert.equal(await tab.evaluate(() =>

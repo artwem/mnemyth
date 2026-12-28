@@ -76,7 +76,7 @@ return {key,hash,exact:hash===expected[key],title,zip,toc,spine,opfPath};}
 async function getBook(k){if(opened.has(k))return opened.get(k);let row=await dbOp('readonly',s=>s.get(k));if(!row)throw Error('Сначала импортируй книгу');let b=await parseBook(row.blob);opened.set(k,b);return b}
 async function initBooks(){for(let k of Object.keys(B)){let row=await dbOp('readonly',s=>s.get(k));if(row)books[k]={title:row.title,exact:row.exact}}}
 function libraryShell(){if($('readerStatus'))return; $('v-library').innerHTML=`<div class="mnem-panel"><h2>Библиотека</h2><p class="sub">Книги EPUB остаются на этом устройстве.</p><button class="control" id="librarySearch">${glyph(4)} Поиск по книгам</button><div id="bookList"></div><div class="mnem-row"><label>Добавить EPUB <input type="file" id="importEPUB" accept=".epub,application/epub+zip" multiple></label></div><p id="readerStatus" class="mnem-status" aria-live="polite"></p><details><summary>Закладки</summary><div id="marks"></div></details><div class="mnem-row"><button class="control" id="persistBooks">Запросить постоянное хранение</button><button class="control" id="resumeReading" hidden>Вернуться к тексту ↓</button></div></div><div id="reader" class="mnem-panel" hidden><div class="reader-nav"><div class="mnem-row"><button class="control" id="prevChapter">← Раздел</button><button class="control" id="nextChapter">Раздел →</button><button class="control" id="readerBack">↶ Назад</button><button class="control" id="focusReading" aria-label="На весь экран" title="На весь экран">⛶</button></div><div class="chapter-line"><select id="chapterSelect" aria-label="Оглавление"></select><button class="control" id="readerSearch" title="Поиск по тексту (Ctrl+F)">${glyph(4)} Поиск</button><button class="control" id="readerMenu" aria-label="Настройки чтения и закладки">Аа</button></div></div><details id="readerTools"><summary>Шрифт и закладки</summary><div class="mnem-row"><button class="control" id="fontLess">А−</button><button class="control" id="fontMore">А+</button><button class="control" id="markPlace">＋ Закладка</button><label><input type="checkbox" id="linkNames"> Имена → карточки</label></div><p class="mnem-status" id="readerPath"></p></details><article class="reader-content" id="readerContent"></article></div>`;
-$('importEPUB').onchange=async e=>{if(bookBusy)return;bookBusy=true;try{for(const f of e.target.files){try{if(f.size>100*1024*1024)throw Error('Файл больше 100 МБ');message('Импорт: '+f.name);let b=await parseBook(f);await dbOp('readwrite',s=>s.put({blob:f,title:b.title,exact:b.exact},b.key));books[b.key]={title:b.title,exact:b.exact};opened.set(b.key,b);resetSearch();message('Книга добавлена · '+B[b.key]+'. '+(b.exact?'Точные отсылки доступны.':'Другое издание: точные переходы отключены.'));renderLibrary();if(pending?.b===b.key&&b.exact){let r=pending;pending=null;await openRef(r)}}catch(err){message(f.name+': '+err.message)}}}finally{bookBusy=false;e.target.value=''}};
+$('importEPUB').onchange=async e=>{if(bookBusy)return;bookBusy=true;try{for(const f of e.target.files){try{if(f.size>100*1024*1024)throw Error('Файл больше 100 МБ');message('Импорт: '+f.name);let b=await parseBook(f);await dbOp('readwrite',s=>s.put({blob:f,title:b.title,exact:b.exact},b.key));books[b.key]={title:b.title,exact:b.exact};opened.set(b.key,b);resetSearch();searchOrigin=null;if(tab==='home')globalSearch();message('Книга добавлена · '+B[b.key]+'. '+(b.exact?'Точные отсылки доступны.':'Другое издание: точные переходы отключены.'));renderLibrary();if(pending?.b===b.key&&b.exact){let r=pending;pending=null;await openRef(r)}}catch(err){message(f.name+': '+err.message)}}}finally{bookBusy=false;e.target.value=''}};
 $('resumeReading').onclick=()=>{if(reading){let p=positions[reading.b];navigate(reading.b,p?.file||reading.file,p?.anchor||reading.anchor,p?.p,false)}};
 $('persistBooks').onclick=async()=>{try{let v=await navigator.storage?.persist?.();message(v?'Браузер подтвердил постоянное хранение.':'Браузер не гарантирует сохранность. Храни исходные EPUB отдельно.')}catch{message('Запрос недоступен. Храни оригиналы отдельно.')}};
 $('chapterSelect').onchange=()=>{let b=opened.get(reading.b),c=b.toc[+$('chapterSelect').value];navigate(reading.b,c.file,c.anchor)};
@@ -111,7 +111,7 @@ function renderMarks(){let box=$('marks');if(!box)return;box.replaceChildren();i
     if(index>=0)data.bookmarks.splice(index,1);
   }))renderMarks();
 }));box.append(r)})}
-function renderLibrary(){libraryShell();$('librarySearch').hidden=!availableBooks().length;$('resumeReading').hidden=!reading;let box=$('bookList');box.replaceChildren();for(let k of Object.keys(B)){if(bookScope&&bookScope!==k)continue;let row=el('div',null,'mnem-book'),a=el('div');a.append(el('b',k==='k'?'Н. А. Кун · Легенды и мифы древней Греции':B[k]),el('div',books[k]?(books[k].exact?'Точные ссылки':'Импортировано · другое издание'):'Нет на устройстве','mnem-status'));row.append(a);if(books[k])row.append(button('Читать',async()=>{try{let b=await getBook(k),p=positions[k],c=b.toc[0];await navigate(k,p?.file||c.file,p?.anchor||c.anchor,p?.p)}catch(e){message(e.message)}}),button('Удалить',async()=>{if(!confirm('Удалить локальную копию '+B[k]+'?'))return;try{await dbOp('readwrite',s=>s.delete(k));delete books[k];opened.delete(k);resetSearch();if(reading?.b===k){reading=null;clearChapter();$('reader').hidden=true}renderLibrary()}catch(e){message(e.message)}}));box.append(row)}renderMarks()}
+function renderLibrary(){libraryShell();$('librarySearch').hidden=!availableBooks().length;$('resumeReading').hidden=!reading;let box=$('bookList');box.replaceChildren();for(let k of Object.keys(B)){if(bookScope&&bookScope!==k)continue;let row=el('div',null,'mnem-book'),a=el('div');a.append(el('b',k==='k'?'Н. А. Кун · Легенды и мифы древней Греции':B[k]),el('div',books[k]?(books[k].exact?'Точные ссылки':'Импортировано · другое издание'):'Нет на устройстве','mnem-status'));row.append(a);if(books[k])row.append(button('Читать',async()=>{try{let b=await getBook(k),p=positions[k],c=b.toc[0];await navigate(k,p?.file||c.file,p?.anchor||c.anchor,p?.p)}catch(e){message(e.message)}}),button('Удалить',async()=>{if(!confirm('Удалить локальную копию '+B[k]+'?'))return;try{await dbOp('readwrite',s=>s.delete(k));delete books[k];opened.delete(k);resetSearch();searchOrigin=null;if(reading?.b===k){reading=null;clearChapter();$('reader').hidden=true}renderLibrary()}catch(e){message(e.message)}}));box.append(row)}renderMarks()}
 const chooseName=el('dialog');
 chooseName.setAttribute('aria-labelledby','chooseNameTitle');
 document.body.append(chooseName);
@@ -149,6 +149,7 @@ async function findMentions(control){
   const id=control.dataset.mentions;
   const results=[];
   let shown=0;
+  const seq=searchSeq,read=readLimit();
   const status=el('p','Ищу в локальных книгах…','muted');
   box.replaceChildren(status);
   control.disabled=true;
@@ -168,31 +169,25 @@ async function findMentions(control){
     for(const book of Object.keys(B)){
       if(!books[book]||(bookScope&&book!==bookScope))continue;
       const b=await getBook(book);
+      if(read&&!b.exact)continue;
       scanned.push(B[book]);
-      for(const file of new Set(b.spine)){
-        if(!box.isConnected)return;
-        if(!/\.x?html?$/i.test(file))continue;
-        const doc=xml(await b.zip.text(file));
-        const chapter=b.toc.find(c=>c.file===file)?.name||file;
-        let p=0;
-        for(const node of tags(doc,'p')){
-          if(!node.classList.contains('p1'))continue;
-          p++;
-          const text=cleanText(node);
-          for(const {word,ids,index} of referenceNames.matches(text)){
-            if(!ids.includes(id))continue;
-            const start=Math.max(0,index-36),end=index+word.length+48;
-            const excerpt=(start?'…':'')+text.slice(start,end)+(end<text.length?'…':'');
-            const label=B[book]+' · '+chapter+(ids.length>1?' · возможны тёзки':'')+' — '+excerpt;
-            results.push({book,file,p,label});
-            break;
-          }
+      for(const row of await indexBook(b)){
+        if(!box.isConnected||seq!==searchSeq)return;
+        if(!row.p||!rowAllowed(row,read))continue;
+        const {file,p,text}=row,chapter=row.chapter?.name||file;
+        for(const {word,ids,index} of referenceNames.matches(text)){
+          if(!ids.includes(id))continue;
+          const start=Math.max(0,index-36),end=index+word.length+48;
+          const excerpt=(start?'…':'')+text.slice(start,end)+(end<text.length?'…':'');
+          const label=B[book]+' · '+chapter+(ids.length>1?' · возможны тёзки':'')+' — '+excerpt;
+          results.push({book,file,p,label});
+          break;
         }
       }
     }
     status.textContent=scanned.length
       ?scanned.join(', ')+' · абзацев с совпадениями: '+results.length+'. Проверьте имя по контексту.'
-      :'Добавьте EPUB в разделе «Читать», чтобы искать по тексту.';
+      :read?'Для поиска по прочитанному нужно точное издание.':'Добавьте EPUB в библиотеке, чтобы искать по тексту.';
     page();
   }catch(error){status.textContent=error.message}
   finally{control.disabled=false}
@@ -425,7 +420,7 @@ async function scanBook(b){
     if(!body)continue;
     const chapters=b.toc.filter(c=>c.file===file);
     const anchors=new Map(chapters.map(c=>[c.anchor,c]));
-    let chapter=chapters[0],p=0;
+    let chapter=anchors.get(''),p=0;
     const blocks=searchBlocks(body);
     let index=0;
     for(const node of body.querySelectorAll('*')){
@@ -433,7 +428,10 @@ async function scanBook(b){
       if(node.matches('p.p1'))p++;
       if(node!==blocks[index])continue;
       const text=cleanText(node);
-      if(text)rows.push({file,chapter,index,p:node.matches('p.p1')?p:null,text,lower:norm(text)});
+      // A heading may contain the next anchor. Never attribute it to the preceding chapter.
+      const certain=chapter&&![...node.querySelectorAll('[id]')].some(n=>anchors.has(n.id));
+      if(text)rows.push({file,chapter,index,p:node.matches('p.p1')?p:null,text,lower:norm(text),
+        chapterKey:b.exact&&certain?chapterKey(b.key,file,chapter.anchor):null});
       index++;
     }
   }
@@ -481,7 +479,7 @@ async function searchBook(){
   const q=norm(query.value).replace(/\s+/g,' ');
   if(!q)return;
   const terms=$('exactPhrase').checked?[q]:[...new Set(q.split(' '))];
-  const seq=searchSeq,hits=[];
+  const seq=searchSeq,hits=[],read=readLimit();
   const keys=scope.value?[scope.value]:availableBooks();
   statusLine.textContent='Ищу в книгах…';
   let shown=0;
@@ -510,7 +508,7 @@ async function searchBook(){
     for(const k of keys){
       const rows=await indexBook(await getBook(k));
       if(seq!==searchSeq)return;
-      for(const row of rows)if(terms.every(t=>row.lower.includes(t)))hits.push({k,row});
+      for(const row of rows)if(rowAllowed(row,read)&&terms.every(t=>row.lower.includes(t)))hits.push({k,row});
     }
     statusLine.textContent=hits.length?'Найдено фрагментов: '+hits.length:'Ничего не найдено. Попробуй часть слова.';
     page();
@@ -706,13 +704,27 @@ $('openLibrary').onclick=()=>{
   $('options').close();
   switchSection('library');
 };
+const accessKey=state=>JSON.stringify([!!state?.safe,state?.done||[]]);
+let lastAccess=accessKey(profile.data.learning),lastSafe=!!profile.data.learning?.safe;
 profile.changed=data=>{
   favorites=new Set(data.favorites);
   positions=data.positions;
   bookmarks=data.bookmarks;
   refreshButtons();
   applyTheme();
-  if(searchIndex)searchIndex=null;
+  const access=accessKey(data.learning);
+  if(access!==lastAccess){
+    lastAccess=access;
+    searchIndex=null;searchOrigin=null;temporary=false;
+    for(const link of document.querySelectorAll('[data-mentions]'))link.nextElementSibling?.replaceChildren();
+    searchVersion++;clearTimeout(searchTimer);
+    $('globalResults').replaceChildren();
+    $('globalCount').textContent='';
+    resetSearch();
+    const safe=!!data.learning?.safe;
+    if(lastSafe!==safe&&visibility.value!=='names')visibility.value=safe?'read':'all';
+    lastSafe=safe;
+  }
   learning.sync(data.learning);
 };
 
@@ -796,23 +808,49 @@ attachZoom($('branchcontent'));
 attachZoom($('overviewcontent'));
 
 window.savePlace=rememberPosition;
-let searchIndex=null;
-const homeInput=$('homeSearch');
+let searchIndex=null,searchVersion=0,searchTimer,searchOrigin=null,temporary=false;
+const homeInput=$('homeSearch'),visibility=$('visibility'),kind=$('resultKind');
+const backToSearch=button('← К результатам поиска',()=>{
+  switchSection('home');
+});
+backToSearch.id='backToSearch';
+backToSearch.hidden=true;
+function restrictions(){
+  const {done=[],safe=false}=load('learning',{});
+  return {done,safe:safe||visibility.value==='read',namesOnly:visibility.value==='names'&&!temporary};
+}
+function openHit(hit,link){
+  if(hit.type==='person'){
+    const {safe,namesOnly}=restrictions();
+    if((safe||namesOnly)&&!confirm('Открыть полную карточку? В ней могут быть сведения о непрочитанных событиях.'))return;
+    preview(hit.key,link);
+  }else if(hit.type==='relation')go(hit.person,'family');
+  else if(hit.type==='fact')learning.story(hit.key);
+  else if(hit.type==='question')learning.launchQuestion(hit.key);
+  else{
+    searchOrigin={link,y:scrollY};
+    const {row,terms}=hit;
+    navigate(hit.book,row.file,row.chapter?.anchor||'',row.p,false,{index:row.index,terms}).then(ok=>{
+      if(!ok&&tab==='home'&&link.isConnected){
+        searchOrigin=null;
+        $('globalCount').textContent='Не удалось открыть раздел';
+      }
+    });
+  }
+}
 function searchGroup(title,hits){
   if(!hits.length)return;
   const section=el('section');
+  section.dataset.type=hits[0].type;
   section.append(el('h2',title+' · '+hits.length));
   let shown=0;
   const more=button('Показать ещё',page);
   function page(){
     more.remove();
     for(const hit of hits.slice(shown,shown+4)){
-      const link=button('',()=>{
-        if(hit.type==='person')preview(hit.key,link);
-        else learning.story(hit.key);
-      },'search-hit');
+      const link=button('',()=>openHit(hit,link),'search-hit');
       link.dataset.key=hit.key;
-      const label=hit.book?B[hit.book]+' · '+hit.title:hit.title;
+      const label=hit.book?(B[hit.book]||'Несколько книг')+' · '+hit.title:hit.title;
       link.append(el('strong',label),el('span',hit.detail));
       for(const field of link.children)atlasSearch.emphasize(field,homeInput.value);
       section.append(link);
@@ -823,24 +861,98 @@ function searchGroup(title,hits){
   page();
   $('globalResults').append(section);
 }
+function readLimit(){
+  const state=load('learning',{});
+  return state.safe?new Set(state.done):null;
+}
+function rowAllowed(row,read){
+  return !read||row.chapterKey&&read.has(row.chapterKey);
+}
+async function searchVolumes(query,keys,read,version,total){
+  const matches=atlasSearch.paragraphMatcher(query),hits=[];
+  let failed=false;
+  for(const key of keys){
+    try{
+      const book=await getBook(key);
+      if(version!==searchVersion)return;
+      if(read&&!book.exact)continue;
+      const rows=await indexBook(book);
+      if(version!==searchVersion)return;
+      for(const row of rows){
+        if(!rowAllowed(row,read))continue;
+        const terms=matches(row);
+        if(!terms)continue;
+        const pos=Math.min(...terms.map(t=>row.lower.indexOf(t)));
+        const start=Math.max(0,pos-55),end=pos+125;
+        const detail=(start?'…':'')+row.text.slice(start,end)+(end<row.text.length?'…':'');
+        hits.push({type:'book',key:key+':'+row.file+':'+row.index,book:key,row,terms,
+          title:row.chapter?.name||row.file,detail});
+      }
+    }catch{failed=true}
+  }
+  if(version!==searchVersion)return;
+  searchGroup('В книгах',hits);
+  searchCount(total+hits.length);
+  if(failed)$('globalResults').append(el('p','Не все книги удалось открыть.','muted'));
+}
+function searchCount(total){
+  $('globalCount').textContent=total?'Найдено · '+total:'Совпадений нет';
+  if(!total)$('globalResults').append(el('p','Попробуй другое имя или меньше деталей.','muted'));
+}
 function globalSearch(){
+  const version=++searchVersion;
+  clearTimeout(searchTimer);
+  searchOrigin=null;
   const query=homeInput.value.trim();
   $('globalSearch').hidden=!query;
   $('homeContent').hidden=!!query;
   $('globalResults').replaceChildren();
+  $('globalCount').textContent='';
+  const locked=!!load('learning',{}).safe;
+  visibility.options[0].disabled=locked;
+  if(locked&&visibility.value==='all')visibility.value='read';
   if(!query)return;
-  const {done=[],safe=false}=load('learning',{});
-  searchIndex??=atlasSearch.build({people:L,facts:catalog.facts,book:bookScope,safe,done});
-  const hits=searchIndex.find(query);
-  $('globalCount').textContent=hits.length?'Найдено · '+hits.length:'Совпадений нет';
-  if(!hits.length)$('globalResults').append(el('p','Попробуй другое имя или меньше деталей.','muted'));
-  searchGroup('Персонажи',hits.filter(x=>x.type==='person'));
-  searchGroup('Факты',hits.filter(x=>x.type==='fact'));
+  const {safe,done,namesOnly}=restrictions();
+  $('searchPolicy').textContent=namesOnly?'Только имена. Сюжетные сведения скрыты.':
+    safe?'Только отмеченные главы. Связи без точных источников скрыты.':'';
+  $('revealSearch').hidden=visibility.value!=='names';
+  $('revealSearch').textContent=temporary?'Снова скрыть':'Раскрыть для этого запроса';
+  const type=kind.value;
+  const keys=availableBooks().filter(k=>!safe||books[k].exact);
+  let hits=[];
+  if(type!=='book'){
+    searchIndex??=atlasSearch.build({people:L,facts:catalog.facts,questions:learning.questions(),book:bookScope,safe,done,namesOnly});
+    hits=searchIndex.find(query).filter(x=>!type||x.type===type);
+    for(const [key,label] of Object.entries({person:'Персонажи',fact:'Факты',relation:'Связи',question:'Тренировки'}))
+      searchGroup(label,hits.filter(x=>x.type===key));
+  }
+  if(!namesOnly&&(!type||type==='book')&&keys.length){
+    $('globalCount').textContent='Ищу в книгах…';
+    searchTimer=setTimeout(()=>searchVolumes(query,keys,safe?new Set(done):null,version,hits.length),220);
+  }else{
+    searchCount(hits.length);
+    if(type==='book'&&!keys.length)$('globalResults').append(el('p',safe?'Для поиска по прочитанному нужно точное издание.':'Добавь EPUB в библиотеке.','muted'));
+  }
 }
-homeInput.oninput=globalSearch;
-$('clearGlobal').onclick=()=>{homeInput.value='';globalSearch();homeInput.focus()};
-function renderHome(){
+function resetTemporary(){
+  if(temporary){temporary=false;searchIndex=null}
   globalSearch();
+}
+homeInput.oninput=resetTemporary;
+visibility.onchange=()=>{searchIndex=null;resetTemporary()};
+kind.onchange=globalSearch;
+$('revealSearch').onclick=()=>{temporary=!temporary;searchIndex=null;globalSearch()};
+$('clearGlobal').onclick=()=>{homeInput.value='';kind.value='';resetTemporary();homeInput.focus()};
+function renderHome(){
+  if(searchOrigin?.link.isConnected){
+    const {link,y}=searchOrigin;
+    searchOrigin=null;
+    requestAnimationFrame(()=>{
+      if(tab!=='home'||!link.isConnected)return;
+      link.focus({preventScroll:true});
+      scrollTo(0,y);
+    });
+  }else globalSearch();
   const keys=Object.keys(books).filter(k=>!bookScope||bookScope===k);
   const last=load('lastBook','');
   const k=keys.includes(last)?last:keys.find(i=>positions[i])||keys[0];
@@ -888,10 +1000,19 @@ function renderHome(){
 }
 window.mnemTab=t=>{
   if(t==='home')renderHome();
+  else if(t!=='library'||!searchOrigin){
+    searchOrigin=null;
+    searchVersion++;clearTimeout(searchTimer);
+    if(temporary){temporary=false;searchIndex=null;$('globalResults').replaceChildren();$('globalCount').textContent=''}
+  }
+  backToSearch.hidden=t!=='library'||!searchOrigin;
   if(t==='library')returnPoint=null;
   if(t!=='library' && document.body.classList.contains('reading-focus'))setFocusMode(false);
   backToText.hidden=!returnPoint?.isConnected||!['cards','personal'].includes(t);
-  if(t==='library'){renderLibrary();message('')}
+  if(t==='library'){
+    renderLibrary();message('');
+    if(!backToSearch.hidden)$('reader').querySelector('.reader-nav').prepend(backToSearch);
+  }
   if(t==='study')learning.render();
   if(t==='facts')learning.showFeed();
   if(t==='personal'&&profileTab==='card')learning.profile(selected);
@@ -899,7 +1020,7 @@ window.mnemTab=t=>{
   refreshButtons();
 };
 function selectBook(value){
-  searchIndex=null;
+  searchIndex=null;searchOrigin=null;temporary=false;
   rememberPosition();
   returnPoint=null;pending=null;reading=null;readingHistory=[];resetSearch();
   if($('reader')){

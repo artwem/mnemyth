@@ -458,3 +458,9 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 #globalResults .control{margin-top:8px;min-height:44px;width:100%}
 #globalResults .search-hit span{font:normal .94rem/1.45 system-ui}
 #globalResults mark{background:var(--soft);color:var(--acc);font-weight:650}
+
+.search-options{display:grid;grid-template-columns: minmax(0, .85fr) minmax(0,1.15fr);gap:8px}
+.search-options select{min-width:0;width:100%;min-height:44px;font:14px system-ui;padding-inline:5px}
+#searchPolicy{font-size:.9rem;margin:10px 0}
+#searchPolicy:empty{display:none}
+#backToSearch{width:100%;margin-bottom:6px;min-height:44px}

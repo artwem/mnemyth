@@ -19,6 +19,18 @@ async function main() {
 
     // Повторное открытие читает сохранённую книгу из IndexedDB.
     await page.reload();
+    await page.fill('#homeSearch','зеленый фонарь');
+    await page.selectOption('#resultKind','book');
+    const hit=page.locator('#globalResults [data-type=book] .search-hit').first();
+    await hit.waitFor();
+    assert.match(await hit.innerText(),/зелёный фонарь/);
+    await hit.click();
+    await page.waitForSelector('#readerContent mark');
+    await page.click('#backToSearch');
+    await page.waitForFunction(()=>document.activeElement.matches('#globalResults .search-hit'));
+    assert.equal(await page.inputValue('#homeSearch'),'зеленый фонарь');
+    await page.selectOption('#visibility','read');
+    assert.equal(await page.locator('#globalResults .search-hit').count(),0);
     await library();
     const row = page.locator('.mnem-book').filter({hasText: 'Импортировано · другое издание'});
     assert.match(await row.innerText(), /Мифы/);

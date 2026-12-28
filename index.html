@@ -75,9 +75,20 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <button class="control icon-action" data-tab="favorites" aria-label="Избранное"></button>
 <button class="control icon-action" id="settings" aria-label="Настройки"></button></div><span id="meta" hidden></span></header><main>
 <div id="v-home" hidden>
-<input type="search" id="homeSearch" aria-label="Поиск по справочнику и фактам" placeholder="Имя, роль или деталь" autocomplete="off">
+<input type="search" id="homeSearch" aria-label="Глобальный поиск" placeholder="Имя, роль или деталь" autocomplete="off">
 <div id="globalSearch" hidden>
 <div class="home-line"><span id="globalCount" role="status"></span><button id="clearGlobal">Очистить</button></div>
+<div class="search-options">
+<select id="resultKind" aria-label="Где искать">
+<option value="">Везде</option><option value="person">Персонажи</option><option value="fact">Факты</option>
+<option value="relation">Связи</option><option value="question">Тренировки</option><option value="book">В книгах</option>
+</select>
+<select id="visibility" aria-label="Что показывать">
+<option value="all">Всё</option><option value="read">По прочитанному</option><option value="names">Скрыть судьбу</option>
+</select>
+</div>
+<p class="muted" id="searchPolicy"></p>
+<button class="control" id="revealSearch" hidden>Раскрыть для этого запроса</button>
 <div id="globalResults"></div>
 </div>
 <div id="homeContent">

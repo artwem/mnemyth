@@ -34,9 +34,9 @@ const atlasSearch=(()=>{
       return mark;
     }));
   }
-  function build({people,facts,book,safe,done}){
+  function build({people,facts,questions=[],book,safe,done,namesOnly}){
     const read=new Set(done);
-    const allowed=x=>availableStory(x,book,done,safe)&&(!safe||x.chapters?.length);
+    const allowed=x=>(!book||x.book===book)&&(!safe||x.chapters?.length&&x.chapters.every(k=>read.has(k)));
     const visible=facts.filter(allowed);
     const known=new Set(visible.flatMap(x=>x.people));
     const persons=new Map(),index=new Map();
@@ -55,16 +55,47 @@ const atlasSearch=(()=>{
     }
     for(const p of people){
       if(safe&&!known.has(p.id)&&!p.refs.some(r=>read.has(chapterKey(r.b,r.f,r.anchor))))continue;
-      const names=[p.name,...(forms.get(p.id)||[])];
-      if(!safe)names.push(p.roman,p.alias,...p.nameForms.map(f=>f.name));
+      const title=safe||namesOnly?p.name.split(' (')[0]:p.name;
+      const names=[title,...(safe?[]:forms.get(p.id)||[])];
+      if(!safe&&!namesOnly)names.push(p.roman,p.alias,...p.nameForms.map(f=>f.name));
       const nameTerms=tokens(names.join(' '));
-      const role=safe?'':p.role,note=safe?'':p.note;
-      const row={type:'person',key:p.id,title:p.name,names:names.filter(Boolean).map(norm),
+      const role=safe||namesOnly?'':p.role,note=safe||namesOnly?'':p.note;
+      const row={type:'person',key:p.id,title,names:names.filter(Boolean).map(norm),
         nameTerms,role,note,roleTerms:tokens(role)};
       persons.set(p.id,row);
       add(row,new Set([...nameTerms,...row.roleTerms,...tokens(note)]));
     }
-    for(const f of visible){
+    if(!safe&&!namesOnly){
+      const peopleById=new Map(people.map(p=>[p.id,p]));
+      for(const p of people){
+        function relation(id,label,extra=''){
+          const a=persons.get(p.id),b=persons.get(id);
+          if(!b)return;
+          const title=a.title+' и '+b.title;
+          add({type:'relation',key:[p.id,id,label].join(':'),person:p.id,title,detail:label},
+            new Set([...a.nameTerms,...b.nameTerms,...tokens(label+' '+extra)]));
+        }
+        for(const id of p.parents)relation(id,'Родитель · '+persons.get(id).title,'родители дети родство');
+        for(const alt of p.alt)for(const id of alt.parents)relation(id,'Другой вариант происхождения · '+alt.note,'родители');
+        for(const id of p.partners){
+          if(id<p.id&&peopleById.get(id)?.partners.includes(p.id))continue;
+          relation(id,'Супруги и возлюбленные','муж жена');
+        }
+        for(const [id,label] of p.related)relation(id,label);
+      }
+    }
+    const sources=new Set(visible.map(f=>f.key));
+    if(!namesOnly)for(const q of questions){
+      if(!allowed(q)||q.source&&!sources.has(q.source))continue;
+      if(safe){
+        const refs=q.refs||[q.ref];
+        if(!q.source||refs.some(r=>!r?.f||!read.has(chapterKey(r.b,r.f,r.anchor))))continue;
+      }
+      const detail=q.topic+' · Открыть вопрос';
+      add({type:'question',key:q.key,title:q.question,detail,book:q.book},
+        tokens(q.question+' '+q.topic));
+    }
+    if(!namesOnly)for(const f of visible){
       const participants=f.people.map(id=>persons.get(id)).filter(Boolean);
       const textTerms=tokens(f.title+' '+f.fact);
       add({type:'fact',key:f.key,title:f.title,text:f.fact,book:f.book,participants,textTerms},
@@ -88,6 +119,8 @@ const atlasSearch=(()=>{
           const score=norm(row.title)===raw?100:row.names.includes(raw)?95:byName?85:byRole?70:60;
           const detail=byRole?row.role:[row.role,'Описание · '+row.note].filter(Boolean).join(' · ');
           keep({...row,score,detail});
+        }else if(row.type!=='fact'){
+          keep({...row,score:1});
         }else{
           const direct=terms.filter(t=>row.textTerms.has(t)).length;
           if(!direct&&!terms.every(t=>row.participants.some(p=>p.nameTerms.has(t))))continue;
@@ -110,5 +143,22 @@ const atlasSearch=(()=>{
     }
     return {find};
   }
-  return {build,emphasize};
+  // The reader highlights actual spellings, including inflected matches.
+  function paragraphMatcher(query){
+    const terms=tokens(query);
+    return row=>{
+      if(!terms.size)return null;
+      if(!row.vocabulary){
+        row.vocabulary=new Map();
+        for(const word of words(row.lower))row.vocabulary.set(token(word),word);
+      }
+      const found=[];
+      for(const term of terms){
+        if(!row.vocabulary.has(term))return null;
+        found.push(row.vocabulary.get(term));
+      }
+      return found;
+    };
+  }
+  return {build,emphasize,paragraphMatcher};
 })();
