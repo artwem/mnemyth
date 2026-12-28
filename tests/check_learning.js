@@ -4,6 +4,13 @@ const ctx=vm.createContext({B:{m:'Мифы',h:'Герои',k:'Кун',t:'Тро�
 vm.runInContext(['learning','pilot','origins','continuation','cycles','data/training'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=catalog;this.sample=pilot;',ctx);
 const {facts,questions}=ctx.result;
 require('./episodes.cjs')(ctx.result,data.people,ctx.availableStory,ctx.chapterKey);
+for(const [id,attributes] of Object.entries(data.directory.attributes)){
+  for(const a of attributes.filter(a=>a.fact)){
+    const f=facts.find(item=>item.key===a.fact);
+    assert(f.people.includes(id));
+    for(const field of ['b','f','anchor','p'])assert.equal(data.sourceLocations[a.rid][field],f.ref[field]);
+  }
+}
 assert.equal(ctx.sample.facts.length,50);
 assert.equal(ctx.sample.questions.length,80);
 assert.equal(facts.length,2104);

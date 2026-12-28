@@ -62,12 +62,15 @@ function personRow(o){
 }
 function detail(o){
   const close=o.parents.length?o.parents:o.kids.slice(0,2);
-  return `<p class="note">${linkedNote(o)}</p>
+  return `${o.note?`<p class="note">${linkedNote(o)}</p>`:''}
     ${o.roman?`<p>Римское имя · <b>${esc(o.roman)}</b></p>`:''}
     ${o.alias?`<p class="muted">Также · ${esc(o.alias)}</p>`:''}
     ${close.length?`<h3>${o.parents.length?'Родители':'Дети'}</h3>${close.map(i=>personRow(D[i])).join('')}`:''}
+    ${o.alt.map(a=>`<p class="muted">Другая версия · ${esc(a.note)}</p>`).join('')}
     ${o.alt.length||o.altKids.length?`<button class="control" data-person="${o.id}" data-act="family">Другие версии родства →</button>`:''}
-    <p class="muted">${esc(K[o.k])} · ${esc(G[o.group])}</p>${proof(o)}`;
+    <p class="muted">${esc(K[o.k])} · ${esc(G[o.group])}</p>
+    <p class="muted">Справочная сводка · общая традиция. Отсылка к имени подтверждает только упоминание.</p>
+    ${proof(o)}`;
 }
 let profileTab='card', depth=0;
 const session=Date.now();
@@ -114,11 +117,13 @@ function go(id,act='card'){
 }
 function renderPersonal(){
   const o=D[selected];
+  if(directory.restricted())profileTab='card';
   $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
-    <div class="identity">${artwork(o)}<div><h2>${esc(o.name)}</h2>${esc(o.role)}</div></div>
-    <div class="profile-tabs">${[['card','Кратко'],['family','Семья'],['tree','Древо']].map(([key,title])=>
+    <div class="identity">${artwork(o)}<div><h2>${esc(o.name)}</h2>${profileTab==='card'?'':esc(o.role)}</div></div>
+    <div class="profile-tabs" ${directory.restricted()?'hidden':''}>${[['card','Кратко'],['family','Семья'],['tree','Древо']].map(([key,title])=>
     `<button aria-pressed="${profileTab===key}" data-person="${o.id}" data-act="${key}">${title}</button>`).join('')}</div>
-    ${profileTab==='card'?detail(o):profileTab==='family'?familyList(o):''}`;
+    ${profileTab==='card'?'<div class="directory-card"></div>':profileTab==='family'?familyList(o):''}`;
+  if(profileTab==='card')directory.mount(o,$('profile').querySelector('.directory-card'));
   $('goBack').onclick=previousScreen;
   $('personaltree').hidden=profileTab!=='tree';
   if(profileTab==='tree')renderDiagram();

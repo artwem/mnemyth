@@ -131,7 +131,6 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       section.dataset.version=v.id;
       section.append(el('h3',edition(v.book)),row(...v.people.filter(key=>D[key]).map(key=>
         button(D[key].name,e=>{
-          if((readChaptersOnly||state.safe)&&!confirm('Открыть полную карточку? В ней могут быть сведения о непрочитанных событиях.'))return;
           preview(key,e.currentTarget);
         }))),el('p',v.summary));
       for(const link of v.links){
@@ -396,16 +395,13 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     render();
   }
-  const canCompare=pair=>!state.safe&&pair?.every(id=>Object.hasOwn(D,id))&&pair[0]!==pair[1];
+  const canCompare=pair=>!state.safe&&!directory.restricted()&&pair?.every(id=>Object.hasOwn(D,id))&&pair[0]!==pair[1];
   function comparePair(pair){
     if(!canCompare(pair))return;
     const [a,b]=pair.map(id=>D[id]);
     const box=el('details');
     box.append(el('summary','Сравнить · '+a.name+' и '+b.name));
-    for(const p of [a,b]){
-      const link=button(p.name,e=>preview(p.id,e.currentTarget));
-      box.append(link,note([p.role,p.roman].filter(Boolean).join(' · ')));
-    }
+    box.append(directory.comparison(a,b));
     study.append(box);
   }
   function play(){
@@ -617,7 +613,6 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     const box=row();
     if(n)box.append(button('Факты · '+n,()=>openFacts({focus:{key:'person',value:id,label:D[id].name}})));
     if(qs.length)box.append(button('Викторина · освоено '+count(qs),()=>startSubset('person',id,D[id].name)));
-    box.append(...episodeButtons('person',id));
     $('profile').append(box);
   }
   let track=null,readerUpdate=null,progressUpdate=null;

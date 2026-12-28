@@ -30,6 +30,19 @@ function buildReference() {
     for (const id of person.parents) byId.get(id).kids.push(person.id);
     for (const id of new Set(person.alt.flatMap(a=>a.parents))) byId.get(id).altKids.push(person.id);
   }
+  const episodes=read('episodes');
+  const directoryData=read('directory');
+  for(const [id,attributes] of Object.entries(directoryData.attributes)){
+    for(const a of attributes){
+      assert(a.label.trim()&&a.value.trim()&&byId.has(id)&&sourceLocations[a.rid],id);
+      if(a.fact)assert(episodes.some(e=>e.versions.some(v=>v.people.includes(id)&&v.facts.includes(a.fact))),id);
+      else assert(byId.get(id).refs.some(r=>r.rid===a.rid),id);
+    }
+  }
+  const facts=new Set(episodes.flatMap(e=>e.versions.flatMap(v=>v.facts)));
+  for(const item of [...directoryData.places,...directoryData.objects]){
+    assert(item.name&&item.label&&item.value&&item.facts.length&&item.facts.every(k=>facts.has(k)),item.name);
+  }
   const names = read('names');
   for (const [word,ids] of names) {
     assert(word && ids.length && ids.every(id=>byId.has(id)) && new Set(ids).size===ids.length,word);
@@ -49,7 +62,7 @@ function buildReference() {
     nameReviewed:people.filter(p=>p.nameCheck==='reviewed').length,
     index:index.length, matched:index.filter(r=>r.match).length, locations:locations.length
   };
-  return {people,groups,index,stats,sourceLocations,readerForms,episodes:read('episodes')};
+  return {people,groups,index,stats,sourceLocations,readerForms,episodes,directory:directoryData};
 }
 
 // A classic script works directly on file:// as well as in the offline PWA.

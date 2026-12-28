@@ -475,3 +475,28 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 
 #v-study .learn-answer[aria-pressed=true]{background:var(--soft);border-color:var(--acc);box-shadow:inset 4px 0 var(--acc);font-weight:650}
 #v-study .learn-answer[aria-pressed=false]:disabled{opacity:.68}
+
+/* Directory */
+.directory-card,.attributes dd,#otherEntries{overflow-wrap:anywhere}
+.directory-card .control,#otherEntries .control,#v-cards select{min-height:44px;max-width:100%;white-space:normal}
+.card-role{font-size:1.08em;font-weight:600}
+.biography,.attributes{border-block-start:1px solid var(--line);margin-block:16px;padding-top:8px}
+.biography h3,.biography h4{margin:8px 0}
+.event-row,.attributes dd,#otherEntries article{display:grid;gap:6px;margin:6px 0 12px}
+.event-row button,.attributes button,#otherEntries button{text-align:left}
+.attributes dt{font-size:.9em;color:var(--mut)}
+.attributes dd{margin-inline:0;font-weight:600}
+.attributes button{justify-self:start}
+#otherEntries>.control{display:block;margin-block:8px}
+.profile-tabs[hidden]{display:none}
+.manual-compare{margin-block:14px}
+.manual-compare summary{padding:10px 0;cursor:pointer;font-weight:600}
+.manual-compare input,.manual-compare select{width:100%;min-width:0;box-sizing:border-box;min-height:44px;margin-bottom:8px}
+.comparison{padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
+.comparison h4{margin:12px 0 6px;padding-top:8px;border-top:1px solid var(--line);font-size:.92em;color:var(--mut)}
+.pair-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair-values .control{min-width:0;white-space:normal;overflow-wrap:anywhere;min-height:44px;padding:6px}
+.card-role .control{display:block;margin-top:8px;font-weight:400}
+.directory-card details>.control{display:block;text-align:left;margin-block:6px}
+.directory-card summary{min-height:44px;padding-block:10px;cursor:pointer}
+.pair-values>strong,.pair-values>span{white-space:pre-line}

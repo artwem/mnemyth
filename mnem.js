@@ -653,9 +653,10 @@ function preview(id,source=null,back=false){
   window.trackRecent(id);
   const o=D[id];
   sheet.innerHTML=`<div class="sheet-bar"><button class="control" id="sheetBack" ${trail.length<2?'hidden':''}>←</button><h2 id="sheetTitle">${esc(o.name)}</h2><button class="control" id="sheetClose" aria-label="Закрыть карточку">×</button></div>
-    <div class="sheet-content"><div class="identity">${artwork(o)}<span>${esc(o.role)}</span></div>
+    <div class="sheet-content"><div class="identity">${artwork(o)}</div>
     <div class="mnem-row"><button class="control" data-fav="${id}"></button><button class="control" id="fullCard">В справочник →</button></div>
-    ${detail(o)}</div>`;
+    <div class="directory-card"></div></div>`;
+  directory.mount(o,sheet.querySelector('.directory-card'),true);
   sheet.querySelector('.toolbar [data-fav]')?.remove();
   $('sheetClose').onclick=()=>sheet.close();
   $('sheetBack').setAttribute('aria-label','Предыдущий персонаж');
@@ -724,6 +725,8 @@ profile.changed=data=>{
     const safe=!!data.learning?.safe;
     if(lastSafe!==safe&&visibility.value!=='names')visibility.value=safe?'read':'all';
     lastSafe=safe;
+    if(sheet.open)sheet.close();
+    if(tab==='cards')renderCards();
   }
   learning.sync(data.learning);
 };
@@ -821,8 +824,6 @@ function restrictions(){
 }
 function openHit(hit,link){
   if(hit.type==='person'){
-    const {safe,namesOnly}=restrictions();
-    if((safe||namesOnly)&&!confirm('Открыть полную карточку? В ней могут быть сведения о непрочитанных событиях.'))return;
     preview(hit.key,link);
   }else if(hit.type==='relation')go(hit.person,'family');
   else if(hit.type==='episode')learning.openEpisode(hit.key,restrictions().safe);
@@ -1017,7 +1018,7 @@ window.mnemTab=t=>{
   }
   if(t==='study')learning.render();
   if(t==='facts')learning.showFeed();
-  if(t==='personal'&&profileTab==='card')learning.profile(selected);
+  if(t==='personal'&&profileTab==='card'&&!directory.restricted())learning.profile(selected);
   if(t==='favorites')renderFavorites();
   refreshButtons();
 };
@@ -1040,6 +1041,10 @@ function selectBook(value){
   if(profile.data.bookScope!==bookScope)save('bookScope',bookScope);
 }
 $('book').onchange=()=>selectBook($('book').value);
+window.directory=createDirectory({learning,load,el,button,openRef,previewPerson:preview,resetSearch(){
+  searchIndex=null;
+  resetTemporary();
+}});
 const savedBook=load('bookScope','');
 tab='home';
 if(savedBook)selectBook(savedBook);

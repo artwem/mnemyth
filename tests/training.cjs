@@ -82,11 +82,13 @@ async function check(browser,width,colorScheme){
   const wrong=(await choices.allTextContents()).find(x=>x!==answer);
   await press(wrong);
   await study.locator('summary').filter({hasText:'Сравнить ·'}).click();
+  assert.equal(await study.locator('details[open] .comparison button').count(),2);
   const pair=(await reviews()).find(r=>r.confusion)?.confusion;
   assert.deepEqual(await page.evaluate(ids=>ids.map(id=>D[id].name),pair),[answer,wrong]);
   await press('Завершить');
   await press('Статистика');
   await study.locator('summary').filter({hasText:'Сравнить · '+answer+' и '+wrong}).click();
+  assert.deepEqual(await study.locator('details[open] .comparison button').allTextContents(),[answer,wrong]);
   await fit();
   await press('Назад');
   await page.selectOption('#v-study select[aria-label="Тематика"]','');
