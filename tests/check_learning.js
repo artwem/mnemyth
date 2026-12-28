@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const data = require('../tools/reference.cjs')();
 const ctx=vm.createContext({B:{m:'Мифы',h:'Герои',k:'Кун',t:'Троя'}});
-vm.runInContext(['learning','pilot','origins','continuation','cycles'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=catalog;this.sample=pilot;',ctx);
+vm.runInContext(['learning','pilot','origins','continuation','cycles','data/training'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=catalog;this.sample=pilot;',ctx);
 const {facts,questions}=ctx.result;
 require('./episodes.cjs')(ctx.result,data.people,ctx.availableStory,ctx.chapterKey);
 assert.equal(ctx.sample.facts.length,50);
@@ -18,7 +18,36 @@ for(const [kun,fry,subject] of ctx.result.parallels){
   }
 }
 assert.equal(new Set(facts.map(f=>f.title)).size,facts.length,'Повтор заголовка факта');
-assert.equal(questions.length,2711);
+assert.equal(questions.length,2723);
+const reverse=questions.filter(q=>q.kind==='reverse');
+const lists=questions.filter(q=>q.kind==='list');
+assert.equal(reverse.length,8);
+assert.equal(lists.length,4);
+for(const q of [...reverse,...lists]){
+  const original=questions.find(x=>!x.kind&&x.source===q.source);
+  assert(original,q.key);
+  assert.equal(original.ref,q.ref);
+  assert.equal(original.book,q.book);
+  assert.equal(original.episode,q.episode);
+  assert.match(q.question,/Фрая|Куна/);
+  assert(!ctx.availableStory(q,q.book==='k'?'m':'k',q.chapters,false));
+  assert(!ctx.availableStory(q,q.book,[],true));
+}
+for(const q of lists){
+  assert.equal(q.answers.length,3);
+  assert(q.answers.every(x=>q.choices.includes(x)));
+  assert(ctx.checkSelection(q,[...q.answers].reverse()));
+  assert(!ctx.checkSelection(q,q.answers.slice(1)));
+  assert(!ctx.checkSelection(q,[q.answers[0],q.answers[0],q.answers[2]]));
+  assert(!ctx.checkSelection(q,[...q.answers.slice(1),q.choices.at(-1)]));
+}
+for(const kind of ['order','match']){
+  const q=questions.find(q=>q.kind===kind);
+  assert(ctx.checkSelection(q,q.choices));
+  assert(!ctx.checkSelection(q,[...q.choices].reverse()));
+}
+assert.match(reverse.find(q=>q.source==='m71g').question,/стервятниками/);
+assert.match(reverse.find(q=>q.source==='k26d').question,/орёл/);
 for(const id of ['chaos','uranus','gaia','aphrodite','cronus','rhea','metis','cyclopes','hecatoncheires','hades','poseidon','hera','ares','leto','artemis','apollo','maia','hermes','prometheus','epimetheus','pandora','deucalion','pyrrha','demeter','persephone','psyche','eros2','io','argusPan','phaethon','helios','europa','cadmus','harmonia','semele','zeus','pentheus','actaeon','asclepius','ixion','tantalus','thanatos','sisyphus','niobe','marsyas','arachne','selene','hyacinthus','tiresias','echo','narcissus','pygmalion','leander','hero','midas','athena','atlas']){
   const key='old:m:'+id;
   assert.ok(facts.some(f=>f.key===key)&&questions.some(q=>q.key===key&&q.source===key));
@@ -317,7 +346,7 @@ for(const [list,field] of [[facts,'fact'],[questions,'question']]){
     if(x.choices){
       assert.ok(x.why&&x.level>=1&&x.level<=4);
       assert.equal(new Set(x.choices).size,x.choices.length);
-      if(!['order','match'].includes(x.kind))assert.equal(x.choices.length,4);
+      if(!['order','match','list'].includes(x.kind))assert.equal(x.choices.length,4);
       assert.ok(x.choices.length>=3&&x.choices.every(Boolean));
     }
   }

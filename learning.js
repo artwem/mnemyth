@@ -84,6 +84,13 @@ function arrange(items,max=Infinity){
   }
   return result;
 }
+function checkSelection(q,picked){
+  if(q.kind==='list'){
+    const selected=new Set(picked);
+    return picked.length===q.answers.length&&q.answers.every(item=>selected.has(item));
+  }
+  return picked.length===q.choices.length&&picked.every((item,i)=>item===q.choices[i]);
+}
 function chapterKey(b,file,anchor){return [b,file.replace(/^OPS\//,''),anchor||''].join(':')}
 function availableStory(item,scope,done,safe){
   return (!scope||scope===item.book)&&(!safe||item.chapters?.every(c=>done.includes(c)));

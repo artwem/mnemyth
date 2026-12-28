@@ -467,3 +467,6 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 
 #v-study .recall-answer{background:var(--soft);border-radius:12px;padding:14px;font:600 1.25rem/1.35 Georgia,serif;overflow-wrap:anywhere}
 #v-study button.control{min-height:44px}
+
+#v-study .learn-answer[aria-pressed=true]{background:var(--soft);border-color:var(--acc);box-shadow:inset 4px 0 var(--acc);font-weight:650}
+#v-study .learn-answer[aria-pressed=false]:disabled{opacity:.68}

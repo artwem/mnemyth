@@ -205,7 +205,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('#v-study .primary');
  console.log((await p.locator('#v-study').innerText()).slice(0,300));
  await reveal(p);
- while(await p.locator('.learn-answer:enabled').count())await click('.learn-answer:enabled');
+ while(await p.locator('.learn-answer:enabled:not([aria-pressed=true])').count())await click('.learn-answer:enabled:not([aria-pressed=true])');
  const submit=p.getByRole('button',{name:'Проверить',exact:true});
  if(await submit.isVisible())await submit.click();
  await p.locator('#v-study .primary:enabled').first().waitFor();
@@ -264,7 +264,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
    const next=p.locator('#v-study .primary').first();
    await reveal(p);
    if(await next.count()){await next.click();continue}
-   while(await p.locator('.learn-answer:enabled').count())await click('.learn-answer:enabled');
+   while(await p.locator('.learn-answer:enabled:not([aria-pressed=true])').count())await click('.learn-answer:enabled:not([aria-pressed=true])');
    await next.click();
  }
  assert.match(await p.locator('#v-study').innerText(),/Верно ·/);

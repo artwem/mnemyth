@@ -14,7 +14,7 @@ ${read('scope.js')}
 ${read('quiz.js')}
 ${read('learning.js')}
 `, context);
-vm.runInContext(['pilot','origins','continuation','cycles'].map(f=>read(f+'.js')).join('\n'),context);
+vm.runInContext(['pilot','origins','continuation','cycles','data/training'].map(f=>read(f+'.js')).join('\n'),context);
 const reviewedKeys=new Set(vm.runInContext('catalog.questions.map(q=>q.key)',context));
 const names = vm.runInContext('referenceNames',context);
 const text = 'Полифем, Немейский лев, зевса, Зевса и Незевса';
@@ -25,6 +25,32 @@ assert.deepEqual([...names.matches(text,id=>id==='zeus')].map(m=>m.index),[text.
 const note = names.linkNote({id:'zeus', note:'Зевса и Одиссей'},()=>true,s=>s);
 assert.match(note,/data-note-name="Одиссей"/);
 assert.doesNotMatch(note,/data-note-name="Зевса"/);
+// Stage 12 will render the missing node. Until then this fixture stays outside the bank.
+const tree=require('../data/tree-example.json');
+function missingParent(book,done,safe){
+  const version=tree.versions.find(x=>x.book===book);
+  if(!version)return null;
+  const r=DATA.sourceLocations[version.rid];
+  assert.equal(r.b,book);
+  if(safe&&!done.includes(context.chapterKey(r.b,r.f,r.anchor)))return null;
+  const people=context.peopleForBook(book);
+  const child=people.find(p=>p.id===tree.child);
+  assert(child.refs.some(x=>x.rid===version.rid));
+  assert(child.parents.includes(tree.knownParent));
+  const missing=child.parents.filter(id=>id!==tree.knownParent);
+  assert.equal(missing.length,1);
+  assert.equal(missing[0],version.answer);
+  assert(people.find(p=>p.id===version.answer).kids.includes(tree.child));
+  return missing[0];
+}
+assert.equal(missingParent('',[],false),null);
+assert.equal(missingParent('h',[],true),null);
+assert.equal(missingParent('t',[],true),null);
+for(const v of tree.versions){
+  const r=DATA.sourceLocations[v.rid];
+  assert.equal(missingParent(v.book,[context.chapterKey(r.b,r.f,r.anchor)],true),v.answer);
+}
+assert.notEqual(missingParent('h',[],false),missingParent('t',[],false));
 const original=JSON.stringify(DATA);
 for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;

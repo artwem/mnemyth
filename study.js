@@ -344,7 +344,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       if(r.wrong.length)study.append(action('Повторить ошибки · '+r.wrong.length,()=>start(r.wrong,Infinity)));
       return;
     }
-    const multi=['match','order'].includes(q.kind),done=r.result!==null;
+    const list=q.kind==='list',multi=['match','order'].includes(q.kind),done=r.result!==null;
     study.append(row(note((B[q.book]||q.topic)+' · '+levels[q.level]+' · '+(r.n+Number(!done))+' / '+(r.n+Number(!done)+r.queue.length)),exit),heading(q.question));
     if(q.retry)study.append(note('Повтор ошибки · без повышения ступени'));
     if(r.pending!==undefined){
@@ -355,7 +355,31 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       return;
     }
     if(r.saving){study.append(note('Сохраняю ответ…'));exit.disabled=true;return}
-    if(!multi){
+    if(list){
+      const size=q.answers.length;
+      const count=note('Выбери '+size+' ответа в любом порядке · '+r.picked.length+' из '+size);
+      count.setAttribute('aria-live','polite');
+      study.append(count);
+      const submit=action('Проверить',()=>answer(checkSelection(q,r.picked)));
+      submit.disabled=r.picked.length!==size;
+      for(const value of r.order){
+        const selected=r.picked.includes(value);
+        const correct=q.answers.includes(value);
+        const label=done?(correct?'✓ ':selected?'✗ ':'')+value+(correct&&!selected?' · пропущено':''):value;
+        const option=button(label,()=>{
+          if(r.saving||r.result!==null)return;
+          if(selected)r.picked=r.picked.filter(x=>x!==value);
+          else if(r.picked.length<size)r.picked.push(value);
+          render();
+          study.querySelectorAll('.learn-answer')[r.order.indexOf(value)]?.focus({preventScroll:true});
+        },'control learn-answer');
+        option.setAttribute('aria-pressed',selected);
+        option.disabled=done||!selected&&r.picked.length===size;
+        study.append(option);
+      }
+      if(!done)study.append(submit);
+    }
+    if(!multi&&!list){
       const hints=q.hints||['Первая буква ответа · '+q.choices[0].trim()[0]];
       for(const hint of hints.slice(0,r.hint))study.append(note(hint));
       if(!done&&r.view==='recall'){
@@ -390,7 +414,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     if(multi&&!done){
       if(r.picked.length)study.append(button('Отменить шаг',()=>{r.picked.pop();render()}));
-      if(r.picked.length===q.choices.length)study.append(action('Проверить',()=>answer(r.picked.every((v,i)=>q.choices[i]===v))));
+      if(r.picked.length===q.choices.length)study.append(action('Проверить',()=>answer(checkSelection(q,r.picked))));
     }
     if(done){
       study.append(heading(r.result?'Верно':'Стоит повторить'));
@@ -433,7 +457,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       }
       return;
     }
-    const modes={'Все':()=>true,'Одиссей и Тесей':q=>pilot.questions.includes(q),'Только новые':q=>!state.reviews[q.key],'Ошибки':q=>state.reviews[q.key]?.failed,'Пора повторить':due,'Марафон':()=>true};
+    const modes={'Все':()=>true,'Одиссей и Тесей':q=>pilot.questions.includes(q),'Только новые':q=>!state.reviews[q.key],'Ошибки':q=>state.reviews[q.key]?.failed,'Обратные вопросы':q=>q.kind==='reverse','Перечни':q=>q.kind==='list','Пора повторить':due,'Марафон':()=>true};
     const list=all.filter(q=>modes[mode](q)&&subset(q,focus)&&(!level||q.level===+level)&&(!topic||topic===q.topic));
     const waiting=list.filter(due);
     if(waiting.length)study.append(button('Пора повторить · '+waiting.length,()=>start(waiting)));

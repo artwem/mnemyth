@@ -1,0 +1,11 @@
+{
+  "key": "tree:ajax:mother",
+  "child": "ajax",
+  "knownParent": "telamon",
+  "missing": "mother",
+  "question": "Кто вместе с Теламоном назван родителем Аякса Великого?",
+  "versions": [
+    {"book": "h", "rid": "h-id117-99", "answer": "periboeaT"},
+    {"book": "t", "rid": "t-id79-49", "answer": "glauce"}
+  ]
+}
