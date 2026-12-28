@@ -35,8 +35,9 @@ async function check(browser,width,colorScheme){
   assert.equal(await page.innerText('#v-study h2'),question);
   await tab('home');
   await page.fill('#homeSearch','Аид');
-  assert.equal(await page.inputValue('#q'),'Аид');
-  await click('#clear');
+  await page.waitForSelector('#globalResults [data-key=hades]');
+  await click('#clearGlobal');
+  await tab('cards');
   await page.check('#pictured');
   assert.equal(await page.locator('#out [data-art]').count(),48);
   await fit();

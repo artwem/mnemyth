@@ -449,3 +449,12 @@ html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 #studySettings label{display:block;margin-top:12px}
 #studySettings select{display:block;width:100%;margin-top:6px;min-height:44px}
+
+#globalSearch .home-line{gap:12px;color:var(--mut)}
+#globalResults section{margin-bottom:20px}
+#globalResults h2{font-size:1.35rem;margin:10px 0}
+#globalResults .search-hit{width:100%;min-height:48px;display:grid;gap:4px;padding:12px 0;overflow-wrap:anywhere;white-space:normal}
+#globalResults strong{font:600 1.12rem/1.3 Georgia,serif;color:var(--acc)}
+#globalResults .control{margin-top:8px;min-height:44px;width:100%}
+#globalResults .search-hit span{font:normal .94rem/1.45 system-ui}
+#globalResults mark{background:var(--soft);color:var(--acc);font-weight:650}

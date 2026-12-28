@@ -123,13 +123,6 @@ function renderPersonal(){
   $('personaltree').hidden=profileTab!=='tree';
   if(profileTab==='tree')renderDiagram();
 }
-$('homeSearch').oninput=e=>{
-  const q=e.target.value;
-  if(!q)return;
-  e.target.value='';
-  resetFilters();$('q').value=q;
-  switchSection('cards');$('q').focus();
-};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&tab==='personal')previousScreen();
 });

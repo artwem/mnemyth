@@ -712,6 +712,7 @@ profile.changed=data=>{
   bookmarks=data.bookmarks;
   refreshButtons();
   applyTheme();
+  if(searchIndex)searchIndex=null;
   learning.sync(data.learning);
 };
 
@@ -795,7 +796,51 @@ attachZoom($('branchcontent'));
 attachZoom($('overviewcontent'));
 
 window.savePlace=rememberPosition;
+let searchIndex=null;
+const homeInput=$('homeSearch');
+function searchGroup(title,hits){
+  if(!hits.length)return;
+  const section=el('section');
+  section.append(el('h2',title+' · '+hits.length));
+  let shown=0;
+  const more=button('Показать ещё',page);
+  function page(){
+    more.remove();
+    for(const hit of hits.slice(shown,shown+4)){
+      const link=button('',()=>{
+        if(hit.type==='person')preview(hit.key,link);
+        else learning.story(hit.key);
+      },'search-hit');
+      link.dataset.key=hit.key;
+      const label=hit.book?B[hit.book]+' · '+hit.title:hit.title;
+      link.append(el('strong',label),el('span',hit.detail));
+      for(const field of link.children)atlasSearch.emphasize(field,homeInput.value);
+      section.append(link);
+      shown++;
+    }
+    if(shown<hits.length)section.append(more);
+  }
+  page();
+  $('globalResults').append(section);
+}
+function globalSearch(){
+  const query=homeInput.value.trim();
+  $('globalSearch').hidden=!query;
+  $('homeContent').hidden=!!query;
+  $('globalResults').replaceChildren();
+  if(!query)return;
+  const {done=[],safe=false}=load('learning',{});
+  searchIndex??=atlasSearch.build({people:L,facts:catalog.facts,book:bookScope,safe,done});
+  const hits=searchIndex.find(query);
+  $('globalCount').textContent=hits.length?'Найдено · '+hits.length:'Совпадений нет';
+  if(!hits.length)$('globalResults').append(el('p','Попробуй другое имя или меньше деталей.','muted'));
+  searchGroup('Персонажи',hits.filter(x=>x.type==='person'));
+  searchGroup('Факты',hits.filter(x=>x.type==='fact'));
+}
+homeInput.oninput=globalSearch;
+$('clearGlobal').onclick=()=>{homeInput.value='';globalSearch();homeInput.focus()};
 function renderHome(){
+  globalSearch();
   const keys=Object.keys(books).filter(k=>!bookScope||bookScope===k);
   const last=load('lastBook','');
   const k=keys.includes(last)?last:keys.find(i=>positions[i])||keys[0];
@@ -854,6 +899,7 @@ window.mnemTab=t=>{
   refreshButtons();
 };
 function selectBook(value){
+  searchIndex=null;
   rememberPosition();
   returnPoint=null;pending=null;reading=null;readingHistory=[];resetSearch();
   if($('reader')){
