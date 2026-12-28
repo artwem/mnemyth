@@ -1,0 +1,40 @@
+"""Синтетический EPUB 2 для проверки импорта. Вывод только в stdout."""
+import sys
+from io import BytesIO
+from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
+
+data = BytesIO()
+with ZipFile(data, "w", ZIP_DEFLATED) as book:
+    book.writestr("mimetype", "application/epub+zip", ZIP_STORED)
+    book.writestr("META-INF/container.xml", """<container version="1.0"
+      xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+      <rootfiles><rootfile full-path="OPS/book.opf"
+        media-type="application/oebps-package+xml"/></rootfiles>
+    </container>""")
+    # Импортёр распознаёт книгу по заголовку и автору. Текст придуман для теста.
+    book.writestr("OPS/book.opf", """<package xmlns="http://www.idpf.org/2007/opf"
+      version="2.0" unique-identifier="id">
+      <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+        <dc:identifier id="id">urn:mnemyth:test</dc:identifier>
+        <dc:title>Мифы (тест)</dc:title><dc:creator>Стивен Фрай</dc:creator>
+        <dc:language>ru</dc:language>
+      </metadata>
+      <manifest>
+        <item id="toc" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+        <item id="page" href="page.xhtml" media-type="application/xhtml+xml"/>
+      </manifest>
+      <spine toc="toc"><itemref idref="page"/></spine>
+    </package>""")
+    book.writestr("OPS/toc.ncx", """<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+      <head><meta name="dtb:uid" content="urn:mnemyth:test"/></head>
+      <docTitle><text>Мифы (тест)</text></docTitle>
+      <navMap><navPoint id="one" playOrder="1">
+        <navLabel><text>Маяк</text></navLabel><content src="page.xhtml"/>
+      </navPoint></navMap>
+    </ncx>""")
+    book.writestr("OPS/page.xhtml", """<html xmlns="http://www.w3.org/1999/xhtml">
+      <head><title>Маяк</title></head>
+      <body><p class="p1">На маяке зажгли зелёный фонарь.</p></body>
+    </html>""")
+
+sys.stdout.buffer.write(data.getvalue())
