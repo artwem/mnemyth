@@ -1,7 +1,16 @@
 'use strict';
-function createStudy({el,button,load,save,openRef}){
-  const state=load('learning',{done:[],stars:[],seen:[],reviews:{},safe:false});
-  const persist=()=>save('learning',state);
+function createStudy({el,button,load,read,save,openRef}){
+  const empty=()=>({done:[],stars:[],seen:[],reviews:{},safe:false});
+  let state=load('learning',empty());
+  // Apply only this action to the latest snapshot, including other tabs' reviews.
+  function persist(change){
+    let next;
+    try{next=read('learning',null)??empty()}catch(e){console.warn(e);return false}
+    change(next);
+    if(!save('learning',next))return false;
+    state=next;
+    return true;
+  }
   const study=$('v-study'),feed=$('v-facts');
   let scope=null,bank=[],facts=[],filters={},round=null,stats=false,mode='Все',limit=5,level='',topic='',focus=null,readerOrigin=null;
   const visible=x=>availableStory(x,bookScope,state.done,state.safe);
@@ -29,7 +38,8 @@ function createStudy({el,button,load,save,openRef}){
   }
   function safety(){
     const b=button('Без спойлеров · '+(state.safe?'вкл':'выкл'),()=>{
-      state.safe=!state.safe;persist();filters={};round=null;focus=null;topic='';show(tab);
+      if(!persist(next=>{next.safe=!state.safe}))return;
+      filters={};round=null;focus=null;topic='';show(tab);
     });b.setAttribute('aria-pressed',state.safe);return b;
   }
   function links(x){
@@ -79,8 +89,11 @@ function createStudy({el,button,load,save,openRef}){
   function card(x){
     const article=el('article',null,'mnem-panel learn-card');
     const star=button('',()=>{
-      state.stars=state.stars.includes(x.key)?state.stars.filter(k=>k!==x.key):[...state.stars,x.key];
-      persist();update();
+      persist(next=>{
+        const others=next.stars.filter(k=>k!==x.key);
+        next.stars=state.stars.includes(x.key)?others:[...others,x.key];
+      });
+      update();
     });
     function update(){
       star.textContent=state.stars.includes(x.key)?'★':'☆';star.setAttribute('aria-label','В избранное · '+x.title);
@@ -147,7 +160,9 @@ function createStudy({el,button,load,save,openRef}){
       observer=new IntersectionObserver(events=>{
         for(const event of events)if(event.isIntersecting){
           const key=event.target.dataset.fact;
-          if(!state.seen.includes(key)){state.seen.push(key);persist()}
+          if(!state.seen.includes(key))persist(next=>{
+            if(!next.seen.includes(key))next.seen.push(key);
+          });
           observer.unobserve(event.target);
         }
       },{threshold:.35});
@@ -180,8 +195,15 @@ function createStudy({el,button,load,save,openRef}){
   function answer(ok){
     const r=round,q=r.q;
     if(r.result!==null)return;
+    if(!persist(next=>{
+      next.reviews[q.key]=recordReview(next.reviews[q.key],ok,r.hint>0);
+    })){
+      r.pending=ok;
+      render();
+      return;
+    }
+    delete r.pending;
     r.result=ok;r.n++;if(ok)r.score++;
-    state.reviews[q.key]=recordReview(state.reviews[q.key],ok,r.hint>0);persist();
     if(!ok){
       r.wrong.push(q);
       if(r.marathon)r.queue=[];
@@ -197,6 +219,13 @@ function createStudy({el,button,load,save,openRef}){
     }
     const multi=['match','order'].includes(q.kind),done=r.result!==null;
     study.append(row(note((B[q.book]||q.topic)+' · '+levels[q.level]+' · '+(r.n+Number(!done))+' / '+(r.n+Number(!done)+r.queue.length)),exit),heading(q.question));
+    if(r.pending!==undefined){
+      const error=note('Ответ не сохранён. Проверьте свободное место и доступ к хранилищу.');
+      error.role='alert';
+      study.append(error,action('Повторить запись',()=>answer(r.pending)));
+      error.scrollIntoView({block:'center'});
+      return;
+    }
     if(q.hints){
       study.append(note(q.hints[0]));
       if(r.hint||done)study.append(note(q.hints[1]));
@@ -324,8 +353,8 @@ function createStudy({el,button,load,save,openRef}){
       }
       const before=keys.filter(k=>state.done.includes(k));
       const undo=button('Отменить изменения',()=>{
-        state.done=state.done.filter(k=>!keys.includes(k)).concat(before);
-        persist();update();sync();undo.hidden=true;
+        if(!persist(next=>{next.done=next.done.filter(k=>!keys.includes(k)).concat(before)}))return;
+        update();sync();undo.hidden=true;
       });
       undo.hidden=true;
       function bulk(items){mark(items);sync();undo.hidden=false}
@@ -344,7 +373,10 @@ function createStudy({el,button,load,save,openRef}){
     if(index>=first){if(boundary)boundary.before(end);else content.append(end)}
     function mark(keysToAdd,remove=false){
       if(keysToAdd.includes(key))track=null;
-      state.done=remove?state.done.filter(k=>!keysToAdd.includes(k)):[...new Set([...state.done,...keysToAdd])];persist();update();
+      persist(next=>{
+        next.done=remove?next.done.filter(k=>!keysToAdd.includes(k)):[...new Set([...next.done,...keysToAdd])];
+      });
+      update();
     }
     function update(){
       for(const [i,k] of keys.entries()){
@@ -371,7 +403,7 @@ function createStudy({el,button,load,save,openRef}){
     }
   }
   window.addEventListener('scroll',()=>{if(tab==='library'&&!$('reader')?.hidden)track?.()},{passive:true});
-  return {render,showFeed,profile,reader,refresh,stars(box){
+  return {render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
     refresh();for(const x of facts.filter(x=>visible(x)&&state.stars.includes(x.key)))box.append(button('★ '+x.title,()=>openFacts({single:x.key})));
   },daily(){refresh();return facts.filter(visible)}};
 }

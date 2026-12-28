@@ -1,8 +1,29 @@
 'use strict';
 (() => {
-const load=(key,def)=>{try{return JSON.parse(localStorage.getItem('mnem-'+key))??def}catch{return def}};
+function read(key,def){
+  const raw=localStorage.getItem('mnem-'+key);
+  return raw===null?def:JSON.parse(raw);
+}
+const load=(key,def)=>{try{return read(key,def)??def}catch{return def}};
+// A restored copy invalidates every cached value, including delayed pagehide writes.
+let generation;
+try{generation=read('generation',0)}catch(e){console.warn(e)}
+function canWrite(){
+  if(read('generation',0)===generation)return true;
+  if(!$('reloadRequired')){
+    const dialog=el('dialog');
+    dialog.id='reloadRequired';
+    dialog.append(el('p','Данные изменились после восстановления копии. Обновите вкладку, чтобы продолжить.'),
+      button('Обновить вкладку',()=>location.reload()));
+    dialog.onclose=()=>dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+  return false;
+}
 function save(key,val){
   try{
+    if(!canWrite())return false;
     localStorage.setItem('mnem-'+key,JSON.stringify(val));
     return true;
   }catch(e){
@@ -483,8 +504,10 @@ new MutationObserver(refreshButtons).observe($('out'),{childList:true,subtree:tr
 function renderFavorites(){let box=$('v-favorites');box.innerHTML='<div class="mnem-panel"><button class="control" id="favoritesBack" type="button">← Назад</button><h2>Избранное</h2><p class="sub">Сохраненные персонажи для быстрого доступа.</p><div id="favList"></div></div>';let l=$('favList');if(![...favorites].some(id=>D[id]))l.append(el('p',bookScope?'В выбранной книге нет избранных персонажей.':'Пока пусто. Открой карточку и нажми «Избранное».','muted'));for(let id of [...favorites].filter(id=>D[id]).sort((a,b)=>sort(D[a],D[b]))){let r=el('div',null,'mnem-book');let a=el('div');a.append(button(D[id].name,()=>go(id,'card')),el('div',D[id].role,'muted'));r.append(a,button('Древо',()=>go(id,'tree')),button('×',()=>{favorites.delete(id);save('favorites',[...favorites]);renderFavorites()}));l.append(r)}$('favoritesBack').onclick=previousScreen;
   learning.stars(l);
   const backup=el('div',null,'backup');
-  backup.append(el('h3','Сохранить данные'),el('p','Избранное, закладки, чтение, тренировки и настройки. Файлы EPUB не включаются.','muted'),button('Скачать JSON',exportData));
-  backup.append(importControl());box.firstChild.append(backup)}
+  const exportStatus=el('p');exportStatus.role='status';
+  backup.append(el('h3','Сохранить данные'),el('p','Копия содержит избранное, закладки, позиции чтения, результаты тренировок и настройки. Файлы EPUB не включаются.','muted'),
+    button('Скачать JSON',()=>exportData(exportStatus)),exportStatus,importControl());
+  box.firstChild.append(backup)}
 document.addEventListener('click',event=>{
   const id=event.target.closest('[data-fav]')?.dataset.fav;
   if(!id)return;
@@ -504,13 +527,16 @@ function importControl(){
       const data=JSON.parse(await file.text());
       const changes=backupChanges(data),old=new Map();
       if(!confirm('Заменить данные из резервной копии на этом устройстве? Текущий прогресс лучше сначала скачать.'))return;
+      if(!canWrite())return;
+      changes.generation=generation+1;
       try{
         for(const [key,value] of Object.entries(changes)){
-          const k='mnem-'+key;old.set(k,localStorage.getItem(k));
+          const k='mnem-'+key,previous=localStorage.getItem(k);
           localStorage.setItem(k,JSON.stringify(value));
+          old.set(k,previous);
         }
       }catch(err){
-        for(const [k,v] of old)v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
+        for(const [k,v] of [...old].reverse())v===null?localStorage.removeItem(k):localStorage.setItem(k,v);
         throw err;
       }
       window.removeEventListener('pagehide',rememberPosition);location.reload();
@@ -518,8 +544,18 @@ function importControl(){
   };
   return panel;
 }
-function exportData(){
-  const data={version:2,favorites:[...favorites],bookmarks,positions,learning:load('learning',null),font,links:linkNames,theme:load('theme',null),bookScope};
+function exportData(status){
+  status.textContent=learning.hasPendingAnswer()
+    ?'Последний ответ не вошёл в копию. Вернитесь в тренировку, повторите запись и скачайте копию ещё раз.':'';
+  const data={version:2};
+  try{
+    const defaults={favorites:[],bookmarks:[],positions:{},learning:null,font:19,links:true,theme:null,bookScope:''};
+    for(const [key,value] of Object.entries(defaults))data[key]=read(key,value);
+    backupChanges(data);
+  }catch{
+    status.textContent='Не удалось прочитать сохранённые данные. Проверьте доступ к хранилищу и повторите скачивание.';
+    return;
+  }
   const link=el('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   link.download='mnemyth-'+new Date().toISOString().slice(0,10)+'.json';
@@ -610,7 +646,7 @@ sheet.addEventListener('click',e=>{
   if(['tree','family'].includes(link.dataset.act))leaveSheet(link.dataset.person,link.dataset.act);
   else preview(link.dataset.person);
 });
-const learning=createStudy({button,el,load,save,openRef});
+const learning=createStudy({button,el,load,read,save,openRef});
 
 const focusBar=el('div',null,'focus-bar');
 focusBar.append(button('←',()=>step(-1)),button('А−',()=>setFont(font-1)),button('А+',()=>setFont(font+1)),
