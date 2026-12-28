@@ -4,6 +4,7 @@ const data=JSON.parse(html.match(/<script id="data"[^>]*>(.*?)<\/script>/s)[1]);
 const ctx=vm.createContext({B:{m:'Мифы',h:'Герои',k:'Кун',t:'Троя'}});
 vm.runInContext(['learning','pilot','origins','continuation','cycles'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=catalog;this.sample=pilot;',ctx);
 const {facts,questions}=ctx.result;
+require('./episodes.cjs')(ctx.result,data.people,ctx.availableStory,ctx.chapterKey);
 assert.equal(ctx.sample.facts.length,50);
 assert.equal(ctx.sample.questions.length,80);
 assert.equal(facts.length,2104);

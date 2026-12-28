@@ -4,7 +4,7 @@
 
 | Команда | Когда запускать |
 |---|---|
-| `node tests/check_learning.js` | Банк заданий, интервалы, фильтры |
+| `node tests/check_learning.js` | Банк заданий, интервалы, фильтры, контракты эпизодов и доступность сравнения по двум главам |
 | `node tests/check_scope.js` | Книги, родство, варианты ответов |
 | `python -X utf8 tests/check_links.py` | Идентификаторы, ссылки и обратные связи |
 | `python -X utf8 tests/check_links.py --books` | Дополнительно контрольные суммы и координаты в четырёх EPUB из books/ |

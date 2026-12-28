@@ -1,0 +1,26 @@
+[
+  {
+    "id": "escape-polyphemus",
+    "cycles": ["odyssey"],
+    "versions": [
+      {"id":"escape-polyphemus-k", "book":"k", "people":["odysseus","polyphemus"], "facts":["o1","k122name"]}
+    ],
+    "questions": [
+      {"key":"q-o1", "sources":["o1"]},
+      {"key":"q-k122name", "sources":["k122name"]}
+    ]
+  },
+  {
+    "id": "achilles-armor",
+    "cycles": ["trojan-war"],
+    "versions": [
+      {"id":"achilles-armor-k", "book":"k", "people":["odysseus","ajax"], "facts":["k110a"]},
+      {"id":"achilles-armor-t", "book":"t", "people":["odysseus","ajax"], "facts":["old:t:odysseus:armor"]}
+    ],
+    "questions": [
+      {"key":"q-k110a", "sources":["k110a"]},
+      {"key":"old:t:odysseus:armor", "sources":["old:t:odysseus:armor"]},
+      {"key":"xZ14", "sources":["old:t:odysseus:armor","k110a"]}
+    ]
+  }
+]
