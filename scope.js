@@ -42,8 +42,8 @@ function peopleForBook(book){
     const note=notes[book]?.[o.id]??o.note.split(/(?<=[.!?])\s+/).filter(sentence=>{
       if(book==='k'&&/Фра[яйею]/.test(sentence))return false;
       if(/«(?:Миф|Геро|Тро)/.test(sentence)&&!sentence.includes('«'+B[book].slice(0,3)))return false;
-      for(const [word] of sentence.matchAll(namePattern)){
-        if(/^[А-ЯЁ]/.test(word)&&!DATA.readerForms[norm(word)].some(inside))return false;
+      for(const {ids} of referenceNames.matches(sentence)){
+        if(!ids.some(inside))return false;
       }
       return true;
     }).join(' ');

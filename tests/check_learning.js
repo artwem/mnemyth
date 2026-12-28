@@ -1,6 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const html=fs.readFileSync('index.html','utf8');
-const data=JSON.parse(html.match(/<script id="data"[^>]*>(.*?)<\/script>/s)[1]);
+const data = require('../tools/reference.cjs')();
 const ctx=vm.createContext({B:{m:'Мифы',h:'Герои',k:'Кун',t:'Троя'}});
 vm.runInContext(['learning','pilot','origins','continuation','cycles'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=catalog;this.sample=pilot;',ctx);
 const {facts,questions}=ctx.result;

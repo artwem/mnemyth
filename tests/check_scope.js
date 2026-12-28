@@ -4,19 +4,27 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
-const html = read('index.html');
-const DATA = JSON.parse(html.match(/<script id="data"[^>]*>(.*?)<\/script>/s)[1]);
+const DATA = require('../tools/reference.cjs')();
 const context = vm.createContext({ DATA, B:{ m:'Мифы', h:'Герои', t:'Троя', k:'Кун' } });
 vm.runInContext(`
 const norm=s=>s.toLowerCase().replace(/ё/g,'е');
 const names=ids=>ids.map(id=>D[id].name).join(' и ');
-${html.slice(html.indexOf('const namePattern='), html.indexOf('function linkedNote'))}
+${read('src/reference.js')}
 ${read('scope.js')}
 ${read('quiz.js')}
 ${read('learning.js')}
 `, context);
 vm.runInContext(['pilot','origins','continuation','cycles'].map(f=>read(f+'.js')).join('\n'),context);
 const reviewedKeys=new Set(vm.runInContext('catalog.questions.map(q=>q.key)',context));
+const names = vm.runInContext('referenceNames',context);
+const text = 'Полифем, Немейский лев, зевса, Зевса и Незевса';
+const matches = [...names.matches(text)];
+assert.deepEqual(matches.map(m=>m.word),['Полифем','Немейский лев','Зевса']);
+assert.deepEqual([...matches[0].ids],['polyphemusLap','polyphemus']);
+assert.deepEqual([...names.matches(text,id=>id==='zeus')].map(m=>m.index),[text.indexOf('Зевса')]);
+const note = names.linkNote({id:'zeus', note:'Зевса и Одиссей'},()=>true,s=>s);
+assert.match(note,/data-note-name="Одиссей"/);
+assert.doesNotMatch(note,/data-note-name="Зевса"/);
 const original=JSON.stringify(DATA);
 for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;

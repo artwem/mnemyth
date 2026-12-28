@@ -1,9 +1,9 @@
-const CACHE = 'mnem-01b180aaa7d1ca9e09a70bdbdacf72661c03830bae3ff4f623ffbea589cfe1d2';
+const CACHE = 'mnem-3411089da1665d1a4ddf17f35b4064b0f30055dec86e1a95fce4b178665c0033';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 // Keep this list in JSON format for tools/cache.cjs.
 const paths = [
-  "index.html", "src/storage.js", "mnem.js", "ui.js", "icons/temple.svg", "quiz.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "study.js", "cycles.js", "scope.js", "mnem.css",
+  "index.html", "data/reference.js", "src/reference.js", "src/storage.js", "mnem.js", "ui.js", "icons/temple.svg", "quiz.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "study.js", "cycles.js", "scope.js", "mnem.css",
   "manifest.webmanifest", "icons/m-48.png", "icons/m-180.png", "icons/m-192.png", "icons/m-512.png", "icons/m-maskable.png"
 ];
 const assets = paths.map(path => new URL(path, scope).href);

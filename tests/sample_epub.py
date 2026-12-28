@@ -34,7 +34,8 @@ with ZipFile(data, "w", ZIP_DEFLATED) as book:
     </ncx>""")
     book.writestr("OPS/page.xhtml", """<html xmlns="http://www.w3.org/1999/xhtml">
       <head><title>Маяк</title></head>
-      <body><p class="p1">На маяке зажгли зелёный фонарь.</p></body>
+      <body><p class="p1">На маяке зажгли зелёный фонарь.</p>
+      <p class="p1">Полифем и Одиссей смотрят на маяк.</p></body>
     </html>""")
 
 sys.stdout.buffer.write(data.getvalue())

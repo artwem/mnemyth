@@ -25,6 +25,10 @@ async function main() {
     await row.getByText('Читать').click();
     await page.locator('#readerContent').getByText('На маяке зажгли зелёный фонарь.').waitFor();
     assert.match(await page.locator('#chapterSelect option:checked').innerText(), /Маяк/);
+    const names = page.locator('#readerContent .name-link');
+    assert.deepEqual(await names.allTextContents(), ['Полифем','Одиссей']);
+    await names.first().click();
+    assert.equal(await page.locator('dialog[open] .name-choice').count(),2);
     console.log('Synthetic EPUB import, persistence and reading OK');
   } finally {
     await browser.close();

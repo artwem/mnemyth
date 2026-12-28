@@ -21,6 +21,7 @@ function buildWorker(read = fs.readFileSync) {
 
 module.exports = buildWorker;
 if (require.main === module) {
+  require('./reference.cjs')();
   const {source, cache} = buildWorker();
   if (source !== fs.readFileSync('sw.js', 'utf8')) {
     if (process.argv.includes('--check')) throw Error('Run node tools/cache.cjs to update sw.js');

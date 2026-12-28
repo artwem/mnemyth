@@ -233,6 +233,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  assert.deepEqual((await profile(p)).learning,data.learning);
  await click('.primary-nav [data-tab=facts]');
  await click('#v-facts button:has-text("Без спойлеров")');
+ await p.locator('#v-facts button:has-text("Без спойлеров · выкл")').waitFor();
  for(const b of ['h','m','k','t','']){
    await p.selectOption('#book',b);
    assert.ok(await p.locator('.learn-card').count());
@@ -284,10 +285,12 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.locator('#learnTools').getByText('Главы · 1/184').waitFor();
  await click('#studyReturn');
  await click('#v-facts button:has-text("Без спойлеров")');
+ await p.locator('#v-facts button:has-text("Без спойлеров · вкл")').waitFor();
  await click('.primary-nav [data-tab=study]');
  await p.locator('#v-study').getByText(/Доступно вопросов · 2\b/).first().waitFor();
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 2\b/);
  await click('#v-study button:has-text("Без спойлеров")');
+ await p.locator('#v-study button:has-text("Без спойлеров · выкл")').waitFor();
  await click('.primary-nav [data-tab=facts]');
  await p.locator('#v-facts input').fill('Серп, который нельзя');
  await click('[data-fact="m19d"] button:has-text("Книга")');

@@ -9,8 +9,8 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-html = (ROOT / 'index.html').read_text(encoding='utf-8')
-data = json.loads(re.search(r'<script id="data"[^>]*>(.*?)</script>', html, re.S)[1])
+script = (ROOT / 'data/reference.js').read_text(encoding='utf-8')
+data = json.loads(script.strip().removeprefix('const DATA = ').removesuffix(';'))
 people = {o['id']: o for o in data['people']}
 locations = data['sourceLocations']
 assert len(people) == len(data['people'])
@@ -44,6 +44,7 @@ for r in data['index']:
     assert any(x['rid'] == r['rid'] for x in people[r['match']]['refs']), r
     assert all(r[k] == v for k, v in locations[r['rid']].items()), r
 assert used == set(locations)
+assert data['stats']['locations'] == len(used)
 for word, ids in data['readerForms'].items():
     assert word and ids and len(ids) == len(set(ids)) and set(ids) <= people.keys(), word
 assert set(data['readerForms']['феникс']) == {'phoenix', 'phoenixA'}

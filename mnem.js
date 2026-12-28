@@ -138,7 +138,7 @@ function followName(source,ids,fromBook){
 }
 document.addEventListener('click',event=>{
   const note=event.target.closest('[data-note-name]');
-  if(note)followName(note,DATA.readerForms[norm(note.dataset.noteName)],false);
+  if(note)followName(note,referenceNames.lookup(note.dataset.noteName),false);
   const search=event.target.closest('[data-mentions]');
   if(search)findMentions(search);
 });
@@ -179,10 +179,9 @@ async function findMentions(control){
           if(!node.classList.contains('p1'))continue;
           p++;
           const text=cleanText(node);
-          for(const match of text.matchAll(namePattern)){
-            const word=match[0], ids=DATA.readerForms[norm(word)];
-            if(!/^[А-ЯЁ]/.test(word)||!ids.includes(id))continue;
-            const start=Math.max(0,match.index-36),end=match.index+word.length+48;
+          for(const {word,ids,index} of referenceNames.matches(text)){
+            if(!ids.includes(id))continue;
+            const start=Math.max(0,index-36),end=index+word.length+48;
             const excerpt=(start?'…':'')+text.slice(start,end)+(end<text.length?'…':'');
             const label=B[book]+' · '+chapter+(ids.length>1?' · возможны тёзки':'')+' — '+excerpt;
             results.push({book,file,p,label});
@@ -201,16 +200,12 @@ async function findMentions(control){
 function appendText(parent,text){
   if(!linkNames){parent.append(document.createTextNode(text));return}
   let last=0;
-  for(const match of text.matchAll(namePattern)){
-    const word=match[0];
-    if(!/^[А-ЯЁ]/.test(word))continue;
-    const ids=DATA.readerForms[norm(word)].filter(id=>D[id]);
-    if(!ids.length)continue;
-    parent.append(document.createTextNode(text.slice(last,match.index)));
+  for(const {word,ids,index} of referenceNames.matches(text,id=>D[id])){
+    parent.append(document.createTextNode(text.slice(last,index)));
     const link=button(word,()=>followName(link,ids,true),'name-link');
     if(ids.length>1)link.setAttribute('aria-haspopup','dialog');
     parent.append(link);
-    last=match.index+word.length;
+    last=index+word.length;
   }
   parent.append(document.createTextNode(text.slice(last)));
 }
