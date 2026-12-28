@@ -500,3 +500,22 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 .directory-card details>.control{display:block;text-align:left;margin-block:6px}
 .directory-card summary{min-height:44px;padding-block:10px;cursor:pointer}
 .pair-values>strong,.pair-values>span{white-space:pre-line}
+
+.tree-lookup,.kinship{overflow-wrap:anywhere}
+.tree-lookup{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.tree-lookup summary,.kinship .control{min-height:44px;padding-block:10px;cursor:pointer}
+.tree-lookup select{display:block;width:100%;min-height:44px;margin-block:8px}
+.kinship ol{list-style:none;padding:0;border-left:2px solid var(--line)}
+.kinship li{padding:4px 0 4px 12px}
+.kinship button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.tree-lookup{margin-block:8px}
+.tree-lookup button{min-height:44px;max-width:100%;overflow-wrap:anywhere;white-space:normal;margin-block:3px}
+.tree-question{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 10px;text-align:center;margin:14px 0}
+.tree-question figcaption,.tree-question b{grid-column:1/-1}
+.tree-question :is(span,strong,b){padding:12px;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere;background:var(--card)}
+.tree-question .missing{border:2px dashed var(--acc)}
+.tree-question .restored{border-color:var(--acc)}
+.tree-question b{position:relative;justify-self:center;max-width:100%}
+.tree-question b:before{content:"";position:absolute;bottom:100%;left:50%;height:17px;border-left:2px solid var(--acc)}
+.tree-question b:after{content:"";position:absolute;bottom:calc(100% + 15px);left:50%;width:45vw;max-width:320px;transform:translateX(-50%);border-top:2px solid var(--acc)}
+#personaltree .expand{min-height:44px}

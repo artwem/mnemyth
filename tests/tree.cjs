@@ -1,0 +1,116 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
+const {profile}=require('./profile.cjs');
+
+async function check(browser,width,colorScheme){
+  const page=await browser.newPage({viewport:{width,height:720},colorScheme,reducedMotion:'reduce'});
+  page.setDefaultTimeout(6000);
+  const errors=[];
+  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+  await page.goto(pathToFileURL('index.html').href);
+  await page.waitForFunction(()=>window.mnemTab);
+  await page.addStyleTag({content:'html {font-size:125% !important}'});
+  const fit=async()=>assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+  const click=s=>page.click(s);
+  const parts=()=>click('.primary-nav [data-tab=parts]');
+  await parts();
+  await click('#kinLookup summary');
+  const pair=async(a,b)=>{
+    await page.selectOption('#kinLookup select:first-of-type',a);
+    await page.selectOption('#kinLookup select:last-of-type',b);
+    return page.innerText('#kinLookup .kinship');
+  };
+  assert.match(await pair('ajax','achilles'),/Двоюродные братья/);
+  assert.deepEqual(await page.locator('#kinLookup ol button').allTextContents(),
+    ['Аякс Великий','Теламон','Эак','Пелей','Ахилл']);
+  await fit();
+  assert.match(await pair('glauce','periboeaT'),/найти не удалось/);
+  const text=await pair('polyphemus','poseidon');
+  assert.match(text,/Родитель и ребёнок/);
+  assert.match(text,/Общие события[\s\S]*просит покарать/);
+  await pair('ajax','achilles');
+  await click('#kinLookup [data-person=ajax]');
+  await click('#personaltree [data-mode=parents]');
+  const tree=page.locator('#personaltree');
+  await tree.locator('[data-expand=telamon]').click();
+  await tree.locator('[data-expand=aeacus]').first().click();
+  await tree.getByLabel('Увеличить древо').click();
+  await tree.locator('[data-person=aeacus]').first().click();
+  await tree.locator('.focus[data-person=aeacus]').waitFor();
+  await click('#goBack');
+  await tree.locator('.focus[data-person=ajax]').waitFor();
+  assert.equal(await tree.locator('[aria-expanded=true][data-expand]').count(),2);
+  assert(await tree.locator('[data-person=zeus]').first().isVisible());
+  assert.equal(await tree.getByLabel('Исходный масштаб').innerText(),'115%');
+  await fit();
+  await click('#personaltree [data-tab=parts]');
+  assert.equal(await page.inputValue('#branchmenu'),'aeacus');
+  await click('#treeTools button:has-text("Назад")');
+  await tree.locator('.focus[data-person=ajax]').waitFor();
+  assert.equal(await tree.locator('[aria-expanded=true][data-expand]').count(),2);
+  await click('#goBack');
+  await page.waitForSelector('#kinLookup[open] .kinship');
+  assert.equal(await page.inputValue('#kinLookup select:last-of-type'),'achilles');
+  await page.selectOption('#branchmenu','aeacus');
+  await click('#groupHistory summary');
+  assert.match(await page.innerText('#groupHistory'),/Поколение 2/);
+  assert.match(await page.innerText('#groupHistory'),/Спор за доспехи/);
+  await page.locator('#groupHistory').getByText('Теламон',{exact:true}).click();
+  await click('#goBack');
+  await page.waitForSelector('#groupHistory details[open]');
+  assert.equal(await page.inputValue('#branchmenu'),'aeacus');
+  await click('#treeTabs [data-tab=overview]');
+  await page.selectOption('#jump','aeacus');
+  await click('#ov-aeacus [data-person=ajax]');
+  await click('#goBack');
+  await page.waitForSelector('#ov-aeacus[open] [data-person=ajax]');
+  await parts();
+  for(const [book,name,answer] of [['h','Герои','Перибея'],['t','Троя','Главка']]){
+    await page.selectOption('#book',book);
+    const tools=page.locator('#treeTools');
+    await tools.getByText('Восстановить древо').press('Enter');
+    await tools.getByText(name+' · Аякс Великий').press('Enter');
+    const study=page.locator('#v-study');
+    await study.locator('.tree-question .missing').waitFor();
+    assert(!(await study.innerText()).includes(answer));
+    await study.getByText('Показать варианты').press('Enter');
+    await study.getByRole('button',{name:answer,exact:true}).press('Enter');
+    await study.locator('.tree-question .restored').waitFor();
+    assert.equal(await study.locator('.restored').innerText(),answer);
+    assert.match(await study.innerText(),/Верно/);
+    await fit();
+    assert((await profile(page)).learning.reviews['tree:ajax:mother:'+book]);
+    await study.getByText('Завершить',{exact:true}).click();
+    await parts();
+  }
+  await click('#settings');
+  await click('#studySettings button');
+  await page.waitForSelector('#studySettings [aria-pressed=true]');
+  await click('#closeOptions');
+  assert(!await page.locator('#branchmenu').isVisible());
+  assert(!await page.locator('#treeTools summary').count());
+  await click('#settings');
+  await click('#readingSettings [data-book=t]');
+  await page.locator('.chapter-checklist input').nth(78).check();
+  await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');
+  await click('#chapterProgress button:has-text("Готово")');
+  await click('#closeOptions');
+  await page.waitForSelector('#treeTools summary');
+  assert.equal(await page.locator('#treeTools summary').count(),1);
+  await click('.primary-nav [data-tab=home]');
+  await page.fill('#homeSearch','назван родителем Аякса');
+  await page.selectOption('#resultKind','question');
+  await page.waitForSelector('[data-key="tree:ajax:mother:t"]');
+  assert(!await page.locator('[data-key="tree:ajax:mother:h"]').count());
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('Tree OK',width,colorScheme);
+}
+(async()=>{
+  const browser=await chromium.launch();
+  try{
+    for(const width of [320,375,430])for(const theme of ['light','dark'])await check(browser,width,theme);
+  }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});

@@ -2,6 +2,7 @@
   "key": "tree:ajax:mother",
   "child": "ajax",
   "knownParent": "telamon",
+  "distractors": ["thetis", "leda", "helen"],
   "missing": "mother",
   "question": "Кто вместе с Теламоном назван родителем Аякса Великого?",
   "versions": [

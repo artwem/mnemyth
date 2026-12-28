@@ -787,6 +787,7 @@ function attachZoom(content){
     content.style.width=scale>1?frame.clientWidth+'px':'100%';
     reset.textContent=Math.round(100*scale)+'%';
   }
+  frame.restoreZoom=zoom;
   controls.append(button('−',()=>zoom(scale-.15)),reset,button('+',()=>zoom(scale+.15)));
   ['Уменьшить древо','Исходный масштаб','Увеличить древо'].forEach((name,i)=>controls.children[i].setAttribute('aria-label',name));
   addTreeLegend(controls,frame);
@@ -806,6 +807,13 @@ function prepareDiagram(){
   const diagram=$('personaltree').querySelector('.familydiagram');
   if(diagram)attachZoom(diagram);
 }
+window.restoreDiagram=(root,state)=>{
+  prepareDiagram();
+  const frame=root.querySelector('.zoom-window');
+  if(!frame)return;
+  frame.restoreZoom(Number(state.scale)||1);
+  frame.scrollLeft=state.left||0;
+};
 new MutationObserver(prepareDiagram).observe($('personaltree'),{childList:true});
 attachZoom($('branchcontent'));
 attachZoom($('overviewcontent'));

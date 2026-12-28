@@ -43,6 +43,12 @@ function buildReference() {
   for(const item of [...directoryData.places,...directoryData.objects]){
     assert(item.name&&item.label&&item.value&&item.facts.length&&item.facts.every(k=>facts.has(k)),item.name);
   }
+  const tree=read('tree-example');
+  for(const v of tree.versions){
+    assert(sourceLocations[v.rid]?.b===v.book&&byId.get(tree.child).refs.some(r=>r.rid===v.rid));
+    const ids=[tree.child,tree.knownParent,v.answer,...tree.distractors];
+    assert(new Set(ids).size===ids.length&&ids.every(id=>byId.get(id)?.fryBooks.includes(v.book)));
+  }
   const names = read('names');
   for (const [word,ids] of names) {
     assert(word && ids.length && ids.every(id=>byId.has(id)) && new Set(ids).size===ids.length,word);
@@ -62,7 +68,7 @@ function buildReference() {
     nameReviewed:people.filter(p=>p.nameCheck==='reviewed').length,
     index:index.length, matched:index.filter(r=>r.match).length, locations:locations.length
   };
-  return {people,groups,index,stats,sourceLocations,readerForms,episodes,directory:directoryData};
+  return {people,groups,index,stats,sourceLocations,readerForms,episodes,tree,directory:directoryData};
 }
 
 // A classic script works directly on file:// as well as in the offline PWA.

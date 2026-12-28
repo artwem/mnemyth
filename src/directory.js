@@ -106,6 +106,62 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     }
     box.append(section);
   }
+  function historyOfGroup(){
+    const root=$('groupHistory');
+    root.replaceChildren();
+    if(restricted())return;
+    const rows=kinship.generations(bygroup[branch]);
+    if(rows.length<2)return;
+    const index=episodes(),panel=el('details',null,'tree-lookup');
+    panel.append(el('summary','Поколения · '+G[branch]),
+      el('p','Отсчёт от старших известных в этом роду. Для каждого поколения показаны связанные эпизоды.','muted'));
+    rows.forEach((people,i)=>{
+      const events=new Set(),row=el('div',null,'learn-row');
+      panel.append(el('h4','Поколение '+(i+1)),row);
+      for(const person of people){
+        row.append(button(person.name,()=>go(person.id,'tree')));
+        for(const e of index.person.get(person.id)||[])events.add(e);
+      }
+      for(const e of events)panel.append(eventButton(e));
+    });
+    root.append(panel);
+  }
+  function treeTools(){
+    const root=$('treeTools');
+    root.replaceChildren();
+    if(depth>0)root.append(button('← Назад',previousScreen));
+    if(mode()!=='names')learning.treeExercises(root);
+    $('branchmenu').hidden=restricted();
+    $('branchArea').hidden=restricted();
+    $('treeTabs').hidden=restricted();
+    if(restricted()){
+      root.append(el('p',settings().safe?'Родство скрыто защитой от спойлеров.':'Чтобы увидеть родство, выбери «Всё».','muted'),policy(renderParts));
+      return;
+    }
+    const panel=el('details',null,'tree-lookup'),result=el('div');
+    panel.append(el('summary','Найти родство и общие события'));
+    panel.id='kinLookup';
+    const people=[...L].sort(sort);
+    function picker(label,value){
+      const select=el('select');
+      select.setAttribute('aria-label',label);
+      select.add(new Option(label,''));
+      for(const p of people)select.add(new Option(p.name,p.id));
+      select.value=value;
+      panel.append(select);
+      return select;
+    }
+    const first=picker('Первый персонаж',selected),second=picker('Второй персонаж','');
+    function update(){
+      result.replaceChildren();
+      if(!first.value||!second.value)return;
+      if(first.value===second.value)result.append(el('p','Выбери двух разных персонажей.'));
+      else result.append(kinship.render(first.value,second.value,episodes(),eventButton));
+    }
+    first.onchange=second.onchange=update;
+    panel.append(result);
+    root.append(panel);
+  }
   function comparison(a,b){
     const box=el('section',null,'comparison');
     const people=[a,b];
@@ -149,6 +205,15 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
         row.append(el('span',people[i].name+' · '+values[i]));
       }
       box.append(row);
+    }
+    if(!restricted()){
+      const connections=el('details');
+      connections.append(el('summary','Родство и общие события'));
+      connections.ontoggle=()=>{
+        if(connections.open&&!connections.querySelector('.kinship'))
+          connections.append(kinship.render(a.id,b.id,index,eventButton));
+      };
+      box.append(connections);
     }
     if(!labels.size)box.append(el('p','В выбранном режиме нет сведений для сравнения.','muted'));
     return box;
@@ -243,5 +308,5 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     }
     draw();
   }
-  return {mount,restricted,renderEntries,matchNames,comparison};
+  return {mount,restricted,renderEntries,matchNames,comparison,treeTools,historyOfGroup};
 }

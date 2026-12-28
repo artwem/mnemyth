@@ -11,6 +11,7 @@ const norm=s=>s.toLowerCase().replace(/ё/g,'е');
 const names=ids=>ids.map(id=>D[id].name).join(' и ');
 ${read('src/reference.js')}
 ${read('scope.js')}
+${read('src/kinship.js')}
 ${read('quiz.js')}
 ${read('learning.js')}
 `, context);
@@ -25,8 +26,38 @@ assert.deepEqual([...names.matches(text,id=>id==='zeus')].map(m=>m.index),[text.
 const note = names.linkNote({id:'zeus', note:'Зевса и Одиссей'},()=>true,s=>s);
 assert.match(note,/data-note-name="Одиссей"/);
 assert.doesNotMatch(note,/data-note-name="Зевса"/);
-// Stage 12 will render the missing node. Until then this fixture stays outside the bank.
-const tree=require('../data/tree-example.json');
+const kinship=vm.runInContext('kinship',context);
+const route=(book,a,b)=>kinship.path(kinship.graph(book),a,b);
+for(const book of ['t','h','k']){
+  const cousins=route(book,'ajax','achilles');
+  assert.equal(cousins.up,2);
+  assert.equal(cousins.down,2);
+  assert.deepEqual([...cousins.ids],['ajax','telamon','aeacus','peleus','achilles']);
+}
+assert.equal(route('h','ajax','glauce'),null);
+assert.equal(route('t','ajax','periboeaT'),null);
+assert.equal(route('t','ajax','glauce').up,1);
+assert.equal(route('h','periboeaT','ajax').down,1);
+const cyclic=new Map([['a',{parents:['b']}],['b',{parents:['a']}],
+  ['c',{parents:[]}],['child',{parents:['b','c']}]]);
+assert.equal(kinship.path(cyclic,'a','c'),null);
+assert.equal(kinship.path(cyclic,'a','b').ids.length,2);
+assert.equal(kinship.path(cyclic,'a','a'),null);
+
+const tree=DATA.tree,treeBank=kinship.questions();
+assert.equal(treeBank.length,2);
+assert.equal(new Set(treeBank.map(q=>q.key)).size,2);
+for(const q of treeBank){
+  assert(!reviewedKeys.has(q.key));
+  assert.equal(new Set(q.choices).size,4);
+  assert(!context.availableStory(q,q.book,[],true));
+  assert(context.availableStory(q,q.book,q.chapters,true));
+  assert(!context.availableStory(q,'k',q.chapters,false));
+}
+assert.deepEqual(Array.from(kinship.generations([{id:'a',parents:['b']},{id:'b',parents:['a']}])),[]);
+const dynasty=kinship.generations(DATA.people.filter(p=>p.group==='aeacus'));
+const level=id=>dynasty.findIndex(row=>row.some(o=>o.id===id));
+assert(level('aeacus')>=0&&level('aeacus')<level('telamon')&&level('telamon')<level('ajax'));
 function missingParent(book,done,safe){
   const version=tree.versions.find(x=>x.book===book);
   if(!version)return null;
@@ -48,7 +79,12 @@ assert.equal(missingParent('h',[],true),null);
 assert.equal(missingParent('t',[],true),null);
 for(const v of tree.versions){
   const r=DATA.sourceLocations[v.rid];
-  assert.equal(missingParent(v.book,[context.chapterKey(r.b,r.f,r.anchor)],true),v.answer);
+  const key=context.chapterKey(r.b,r.f,r.anchor);
+  const answer=missingParent(v.book,[key],true);
+  assert.equal(answer,v.answer);
+  const q=treeBank.find(q=>q.book===v.book);
+  assert.equal(q.chapters[0],key);
+  assert.equal(q.choices[0],kinship.graph(v.book).get(answer).name.split(' (')[0]);
 }
 assert.notEqual(missingParent('h',[],false),missingParent('t',[],false));
 const original=JSON.stringify(DATA);

@@ -96,7 +96,7 @@ const atlasSearch=(()=>{
       if(!allowed(q)||q.source&&!sources.has(q.source))continue;
       if(safe){
         const refs=q.refs||[q.ref];
-        if(!q.source||refs.some(r=>!r?.f||!read.has(chapterKey(r.b,r.f,r.anchor))))continue;
+        if((!q.source&&q.kind!=='tree')||refs.some(r=>!r?.f||!read.has(chapterKey(r.b,r.f,r.anchor))))continue;
       }
       const detail=q.topic+' · Открыть вопрос';
       add({type:'question',key:q.key,title:q.question,detail,book:q.book},

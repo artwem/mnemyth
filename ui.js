@@ -75,8 +75,37 @@ function detail(o){
 let profileTab='card', depth=0;
 const session=Date.now();
 history.scrollRestoration='manual';
+function treeState(){
+  if(!['parts','overview'].includes(tab)&&!(tab==='personal'&&profileTab==='tree'))return;
+  const root=$('v-'+tab),frame=root.querySelector('.zoom-window');
+  return {
+    branch,scale:frame?.firstElementChild.style.zoom,left:frame?.scrollLeft,
+    paths:[...root.querySelectorAll('[data-expand][aria-expanded=true]')].map(b=>b.dataset.path),
+    opened:[...root.querySelectorAll('details')].map(d=>d.open),
+    pair:tab==='parts'?[...root.querySelectorAll('#kinLookup select')].map(s=>s.value):[]
+  };
+}
+function restoreTree(state){
+  if(!state||directory.restricted())return;
+  const root=$('v-'+tab);
+  if(tab==='parts'&&state.pair.length){
+    const picks=root.querySelectorAll('#kinLookup select');
+    picks.forEach((s,i)=>s.value=state.pair[i]);
+    picks[1].onchange();
+  }
+  if(tab==='personal'&&profileTab==='tree'){
+    for(const path of state.paths){
+      const toggle=[...root.querySelectorAll('[data-path]')].find(b=>b.dataset.path===path);
+      if(toggle?.getAttribute('aria-expanded')==='false')toggle.click();
+    }
+  }
+  if(tab!=='personal'||profileTab==='tree'){
+    root.querySelectorAll('details').forEach((d,i)=>d.open=!!state.opened[i]);
+    window.restoreDiagram(root,state);
+  }
+}
 function saveScreen(push=false){
-  const state={session,depth,tab,selected,mode,profileTab,y:window.scrollY,bookScope,
+  const state={session,depth,tab,selected,mode,profileTab,tree:treeState(),y:window.scrollY,bookScope,
     reader:tab==='library'&&!!$('reader')&&!$('reader').hidden};
   const url=location.pathname+location.search+(tab==='personal'?'#'+encodeURIComponent(selected):'');
   history[push?'pushState':'replaceState'](state,'',url);
@@ -84,8 +113,10 @@ function saveScreen(push=false){
 function switchSection(t){
   if(t==='personal')return go(selected,'tree');
   if(tab==='library')window.savePlace?.();
-  const push=t==='favorites'&&tab!=='favorites';
+  const fromTree=tab==='personal'&&profileTab==='tree';
+  const push=(t==='favorites'&&tab!=='favorites')||(fromTree&&['parts','overview'].includes(t));
   if(push){saveScreen();depth++}else depth=0;
+  if(fromTree&&t==='parts')branch=D[selected].group;
   if(t==='library'&&$('reader'))$('reader').hidden=true;
   show(t);
   window.scrollTo(0,0);
@@ -100,12 +131,15 @@ window.addEventListener('popstate',event=>{
   if(prev?.session!==session||prev.bookScope!==bookScope)return switchSection('home');
   depth=prev.depth;mode=prev.mode;profileTab=prev.profileTab;selected=prev.selected;
   if(prev.tab==='personal')record(selected);
+  if(prev.tree)branch=prev.tree.branch;
   show(prev.tab);
+  restoreTree(prev.tree);
   if(prev.tab==='library')$('reader').hidden=!prev.reader;
   window.scrollTo(0,prev.y);
 });
 function go(id,act='card'){
   if(!D[id])return;
+  if(tab==='personal'&&selected===id&&act==='tree'&&profileTab==='tree')return;
   const push=tab!=='personal'||id!==selected;
   if(push){saveScreen();depth++}
   profileTab=act;
