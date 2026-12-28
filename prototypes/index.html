@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MNEMYTH · Сравнение прототипов</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e6e8e1;color:#173b3b;font:15px system-ui}
+header,.switch,main{display:flex;align-items:center;justify-content:center;gap:12px}
+header{margin:0 auto;padding:16px 24px;flex-wrap:wrap}
+h1{font:normal 24px Georgia,serif;margin:0 15px 0 0}
+button,select{background:#f8f8f2;color:inherit;font:inherit;border:1px solid #bac8c0;border-radius:8px;min-height:44px;padding:0 13px;cursor:pointer}
+button[aria-pressed=true]{background:#143f3d;color:#fff}
+:focus-visible{outline:3px solid #bd5a28;outline-offset:1px}
+main{align-items:flex-start;gap:clamp(10px,2vw,34px);padding:0 18px 18px}
+article{width:min(100%,390px);min-width:0}
+article>button{display:block;width:100%;border:0;background:none;font-weight:600;letter-spacing:.02em}
+iframe{display:block;width:100%;height:clamp(630px,calc(100dvh - 144px),868px);border:1px solid #bac6bb;border-radius:22px;box-shadow:0 7px 24px #172f2e12;background:#faf7ed}
+#mobile{display:none}
+@media(max-width:1150px){
+  header{padding:4px;gap:4px;flex-wrap:nowrap}
+  h1,.switch,article>button,article:not(.active){display:none}
+  #mobile{display:block;min-width:0;flex:1}
+  header button,select{font-size:13px;padding:0 7px}
+  main{padding:0}
+  article{width:min(100%,460px)}
+  iframe{height:calc(100dvh - 52px);border-radius:0;border:0}
+}
+</style>
+<header>
+<h1>Три варианта</h1>
+<select id="mobile" aria-label="Вариант"></select>
+<div class="switch"></div>
+<button id="logo">MneMyth</button>
+<button id="tone">Тёмная тема</button>
+<button id="size">А+</button>
+</header>
+<main></main>
+<script>
+const modes=['А · Список','Б · Энциклопедия','В · Галерея'];
+const screens=['Главная','Справочник','Персонаж','Истории','Тренировка','Иллюстрации'];
+const mobile=document.querySelector('#mobile');
+const settings={mixed:false,dark:matchMedia('(prefers-color-scheme:dark)').matches,large:false};
+const frames=modes.map((label,i)=>{
+  mobile.add(new Option(label,i));
+  const box=document.createElement('article');
+  const open=document.createElement('button');
+  open.textContent=label+' ↗';
+  if(i===2)open.title='Выбран для этапа 06';
+  const frame=document.createElement('iframe');
+  frame.title=label;
+  frame.src='phone.html?v='+i;
+  open.onclick=()=>window.open(frame.src,'_blank','noopener');
+  box.append(open,frame);
+  document.querySelector('main').append(box);
+  return frame;
+});
+mobile.onchange=()=>frames.forEach((f,i)=>f.parentElement.classList.toggle('active',i===+mobile.value));
+mobile.value='2';
+mobile.onchange();
+function send(message){for(const frame of frames)frame.contentWindow.postMessage(message,'*')}
+screens.forEach((label,i)=>{
+  const button=document.createElement('button');
+  button.textContent=label;
+  button.onclick=()=>send({screen:i});
+  document.querySelector('.switch').append(button);
+});
+for(const [id,key,on,off] of [['logo','mixed','MNEMYTH','MneMyth'],['tone','dark','Светлая тема','Тёмная тема'],['size','large','А−','А+']]){
+  const button=document.getElementById(id);
+  button.textContent=settings[key]?on:off;
+  button.onclick=()=>{
+    settings[key]=!settings[key];
+    button.textContent=settings[key]?on:off;
+    send({settings});
+  };
+}
+</script>
+</html>
