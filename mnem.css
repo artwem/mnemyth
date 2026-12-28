@@ -435,3 +435,17 @@ html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   #featured .portrait{width:40%}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+#options{width:min(420px,94vw);max-height:90dvh;padding:0 16px 16px;overscroll-behavior:contain}
+#options>.home-line:first-child{position:sticky;top:0;background:var(--card);z-index:1;border-bottom:1px solid var(--line)}
+#options h3{margin:18px 0 6px}
+#options p{margin:6px 0}
+#options .control:not(#theme){width:100%;min-height:44px;white-space:normal;margin-top:4px}
+#options #auditToggle{min-height:44px}
+#chapterProgress select{width:100%;min-width:0;text-overflow:ellipsis}
+#chapterProgress .control{white-space:normal;line-height:1.35}
+#chapterProgress .chapter-checklist{flex:auto}
+#chapterProgress .chapter-checklist label{min-height:44px}
+body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
+#studySettings label{display:block;margin-top:12px}
+#studySettings select{display:block;width:100%;margin-top:6px;min-height:44px}

@@ -351,5 +351,11 @@ for(const version of [1,2]){
   }
 }
 assert.throws(()=>ctx.backupChanges({...backup,bookScope:['k']}));
-if(process.argv.includes('--json'))console.log(JSON.stringify(ctx.result));
+ctx.DATA=data;
+vm.runInContext(fs.readFileSync('src/chapters.js','utf8'),ctx);
+const contents=Object.fromEntries(Object.keys(ctx.B).map(b=>[b,ctx.chapterList(b).map(c=>ctx.chapterKey(b,c.file,c.anchor))]));
+const keys=new Set(Object.values(contents).flat());
+assert.equal(keys.size,534);
+for(const q of [...facts,...questions])for(const key of q.chapters)assert(keys.has(key),key);
+if(process.argv.includes('--json'))console.log(JSON.stringify({...ctx.result,contents}));
 else console.log(facts.length,'facts,',questions.length,'questions, filters and intervals OK');

@@ -33,6 +33,8 @@ for book,prefix in [('m','Mif'),('h','Gieroi'),('t','Troia'),('k','Kun')]:
         if book=='k':
             # Как в parseBook, выделяем начало следующего файла до «Гераклидов».
             points.insert(39, ('ch1-14.xhtml#','Геракл (продолжение)'))
+        manual = bank['contents'][book]
+        assert manual == [book + ':' + address.replace('#', ':') for address, _ in points], book
         for address,title in points:
             file,_,anchor = address.partition('#')
             key = ':'.join([book,file,anchor])

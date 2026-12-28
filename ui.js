@@ -134,7 +134,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&tab==='personal')previousScreen();
 });
 
-$('settings').onclick=()=>$('options').showModal();
 $('closeOptions').onclick=()=>$('options').close();
 function familyList(o){
   const siblings=unique(o.parents.flatMap(id=>D[id].kids)).filter(id=>id!==o.id&&D[id].k!=='g');

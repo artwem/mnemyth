@@ -310,6 +310,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  const question=await p.locator('#v-study h2').first().textContent();
  await click('.learn-answer');
  await click('#v-study .learn-row:last-of-type button');
+ await click('#fullCard');
  await click('#goBack');
  await p.locator('#v-study').waitFor();
  assert.equal(await p.locator('#v-study h2').first().textContent(),question);

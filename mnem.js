@@ -32,7 +32,7 @@ async function update(change,quiet=false){
       const warning=$('writeError')||el('p');
       warning.id='writeError';warning.role='alert';
       warning.textContent='Изменения не сохранены. Проверьте доступ к хранилищу и свободное место.';
-      (document.querySelector('dialog[open]')||document.body).prepend(warning);
+      ($('chapterProgress')||document.querySelector('dialog[open]')||document.body).prepend(warning);
     }
     return false;
   }
@@ -123,7 +123,7 @@ function followName(source,ids,fromBook){
     if(chooseName.open)chooseName.close();
     if(fromBook){rememberPosition();preview(id,source);return}
     if(sheet.open){preview(id);return}
-    go(id,'card');
+    preview(id,source);
   }
   if(ids.length===1)return visit(ids[0]);
   const heading=el('h3',source.textContent+' — кого открыть?');
@@ -552,11 +552,15 @@ new MutationObserver(refreshButtons).observe($('out'),{childList:true,subtree:tr
 // Avoid mutation observer loops by updating labels only on actual changes.
 function renderFavorites(){let box=$('v-favorites');box.innerHTML='<div class="mnem-panel"><button class="control" id="favoritesBack" type="button">← Назад</button><h2>Избранное</h2><p class="sub">Сохраненные персонажи для быстрого доступа.</p><div id="favList"></div></div>';let l=$('favList');if(![...favorites].some(id=>D[id]))l.append(el('p',bookScope?'В выбранной книге нет избранных персонажей.':'Пока пусто. Открой карточку и нажми «Избранное».','muted'));for(let id of [...favorites].filter(id=>D[id]).sort((a,b)=>sort(D[a],D[b]))){let r=el('div',null,'mnem-book');let a=el('div');a.append(button(D[id].name,()=>go(id,'card')),el('div',D[id].role,'muted'));r.append(a,button('Древо',()=>go(id,'tree')),button('×',async()=>{if(await setFavorite(id,false))renderFavorites()}));l.append(r)}$('favoritesBack').onclick=previousScreen;
   learning.stars(l);
-  const backup=el('div',null,'backup');
+  box.firstChild.append(backupPanel('backup'));
+}
+function backupPanel(className){
+  const backup=el('div',null,className);
   const exportStatus=el('p');exportStatus.role='status';
   backup.append(el('h3','Сохранить данные'),el('p','Копия содержит избранное, закладки, позиции чтения, личные коллекции, результаты тренировок и настройки. Файлы EPUB не включаются.','muted'),
     button('Скачать JSON',()=>exportData(exportStatus)),exportStatus,importControl());
-  box.firstChild.append(backup)}
+  return backup;
+}
 function setFavorite(id,enabled){
   return update(data=>{
     const ids=new Set(data.favorites);
@@ -635,15 +639,23 @@ if(initial&&D[initial])window.trackRecent(initial);
 const sheet=el('dialog',null,'person-sheet');
 sheet.setAttribute('aria-labelledby','sheetTitle');
 document.body.append(sheet);
-let trail=[],origin=null;
+let trail=[],origin=null,originY=0;
+sheet.addEventListener('close',()=>{
+  if(sheet.open)return;
+  if(origin?.isConnected&&origin.getClientRects().length){
+    origin.focus({preventScroll:true});
+    window.scrollTo(0,originY);
+  }
+  origin=null;
+});
 function preview(id,source=null,back=false){
   if(!D[id])return;
-  if(!sheet.open){trail=[];origin=source}
+  if(!sheet.open){trail=[];origin=source;originY=scrollY}
   if(!back&&trail.at(-1)!==id)trail.push(id);
   window.trackRecent(id);
   const o=D[id];
   sheet.innerHTML=`<div class="sheet-bar"><button class="control" id="sheetBack" ${trail.length<2?'hidden':''}>←</button><h2 id="sheetTitle">${esc(o.name)}</h2><button class="control" id="sheetClose" aria-label="Закрыть карточку">×</button></div>
-    <div class="sheet-content"><p class="sheet-role">${esc(o.role)}</p>
+    <div class="sheet-content"><div class="identity">${artwork(o)}<span>${esc(o.role)}</span></div>
     <div class="mnem-row"><button class="control" data-fav="${id}"></button><button class="control" id="fullCard">В справочник →</button></div>
     ${detail(o)}</div>`;
   sheet.querySelector('.toolbar [data-fav]')?.remove();
@@ -668,7 +680,7 @@ function preview(id,source=null,back=false){
   bar.onpointercancel=()=>{start=null};
 }
 function leaveSheet(id,act){
-  returnPoint=origin;
+  returnPoint=tab==='library'?origin:null;
   sheet.close();
   go(id,act);
 }
@@ -683,7 +695,17 @@ sheet.addEventListener('click',e=>{
   if(['tree','family'].includes(link.dataset.act))leaveSheet(link.dataset.person,link.dataset.act);
   else preview(link.dataset.person);
 });
-const learning=createStudy({button,el,load,updateProfile:update,openRef});
+const learning=createStudy({button,el,load,updateProfile:update,openRef,preview});
+$('copySettings').append(backupPanel('settings-copy'));
+$('settings').onclick=()=>{
+  learning.renderSettings();
+  $('options').showModal();
+  $('options').scrollTop=0;
+};
+$('openLibrary').onclick=()=>{
+  $('options').close();
+  switchSection('library');
+};
 profile.changed=data=>{
   favorites=new Set(data.favorites);
   positions=data.positions;
@@ -804,13 +826,19 @@ function renderHome(){
   $('knowledge').textContent=practice.progress;
   const facts=learning.daily();
   $('daily').hidden=!facts.length;
-  if(!facts.length)return;
+  if(!facts.length){
+    $('dailyPerson').replaceChildren();
+    $('dailyTitle').textContent=$('dailyText').textContent='';
+    return;
+  }
   const item=facts[day%facts.length];
   $('daily').open=false;
   $('dailyTitle').textContent=item.title||item.question;
   $('dailyText').textContent=item.fact;
   const person=D[item.people[0]];
   $('dailyPerson').innerHTML=person?personRow(person):'';
+  const link=$('dailyPerson').querySelector('[data-person]');
+  if(link)link.onclick=e=>{e.stopPropagation();preview(person.id,link)};
   $('dailyPerson').append(button('К истории →',()=>learning.story(item.key)));
 }
 window.mnemTab=t=>{
