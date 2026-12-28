@@ -1,6 +1,15 @@
 'use strict';
 (() => {
-const load=(key,def)=>{try{return JSON.parse(localStorage.getItem('mnem-'+key))??def}catch{return def}},save=(key,val)=>{try{localStorage.setItem('mnem-'+key,JSON.stringify(val))}catch(e){console.warn(e)}};
+const load=(key,def)=>{try{return JSON.parse(localStorage.getItem('mnem-'+key))??def}catch{return def}};
+function save(key,val){
+  try{
+    localStorage.setItem('mnem-'+key,JSON.stringify(val));
+    return true;
+  }catch(e){
+    console.warn(e);
+    return false;
+  }
+}
 let favorites=new Set(load('favorites',[])),positions=load('positions',{}),bookmarks=load('bookmarks',[]),font=load('font',19),linkNames=load('links',true),reading=null,pending=null,opened=new Map(),books={},bookBusy=false,readingHistory=[];
 const expected={k:'399a715655d59eec89aa022b5d934b19e65284b67ec88fedafcf0326d61be322',m:'65dba45d66024da1a3b67d02e09679b5a3e3a9be54c34aef6426748dbb321086',h:'857865bc5ee3ec668465dd21ba3036a1d77278b50ea12c8394223934d20a7226',t:'8cac71a419b3f80cd98efbbf8cb17cb921ed62e174e3155aab86000a8d63eda1'};
 const dbPromise=new Promise((res,rej)=>{const r=indexedDB.open('MNEMYTH-local',1);r.onupgradeneeded=()=>r.result.createObjectStore('books');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});dbPromise.catch(()=>{});
@@ -49,7 +58,18 @@ $('readerMenu').onclick=()=>{
   else scrollReaderTo($('readerContent').querySelector('[data-para="'+tools.para+'"]'));
 };
 $('fontLess').onclick=()=>setFont(font-1);$('fontMore').onclick=()=>setFont(font+1);$('linkNames').checked=linkNames;$('linkNames').onchange=()=>{linkNames=$('linkNames').checked;save('links',linkNames);if(reading)navigate(reading.b,reading.file,reading.anchor,$('readerTools').para||currentPara(),false)};
-$('markPlace').onclick=()=>{if(!reading)return;bookmarks.unshift({...reading,p:$('readerTools').para||currentPara(),label:$('readerPath').textContent});save('bookmarks',bookmarks);renderMarks();message('Закладка сохранена')};
+$('markPlace').onclick=()=>{
+  if(!reading)return;
+  const mark={...reading,p:$('readerTools').para||currentPara(),label:$('readerPath').textContent};
+  const next=[mark,...bookmarks];
+  if(!save('bookmarks',next)){
+    message('Не удалось сохранить закладку. Проверьте свободное место и разрешения браузера, затем повторите попытку.');
+    return;
+  }
+  bookmarks=next;
+  renderMarks();
+  message('Закладка сохранена');
+};
 enableChapterSwipe($('readerContent'));
 $('librarySearch').onclick=()=>openSearch('');
 $('readerSearch').onclick=()=>openSearch(reading.b);

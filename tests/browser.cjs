@@ -41,6 +41,36 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await click('.primary-nav [data-tab=library]');
  await p.locator('#importEPUB').setInputFiles(['K','G','M','T'].map(k=>'books/'+fs.readdirSync('books').find(x=>x.startsWith(k))));
  await p.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===5,null,{timeout:15000});
+ await click('#bookList button:has-text("Читать")');
+ await click('#readerMenu');
+ // Reject only the next bookmark write in this isolated browser context.
+ await p.evaluate(()=>{
+   const setItem=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(key,value){
+     if(key==='mnem-bookmarks'){
+       Storage.prototype.setItem=setItem;
+       throw new DOMException('Storage full','QuotaExceededError');
+     }
+     return setItem.call(this,key,value);
+   };
+ });
+ const marks=p.locator('#marks .mnem-row');
+ const status=p.locator('#readerStatus');
+ await click('#markPlace');
+ assert.match(await status.textContent(),/Не удалось сохранить закладку.*повторите/i);
+ assert.doesNotMatch(await status.textContent(),/Закладка сохранена/i);
+ assert.equal(await marks.count(),0);
+ assert.equal(await p.evaluate(()=>localStorage.getItem('mnem-bookmarks')),null);
+ await click('#markPlace');
+ assert.equal(await status.textContent(),'Закладка сохранена');
+ assert.equal(await marks.count(),1);
+ const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('mnem-bookmarks')));
+ assert.equal(saved.length,1);
+ await p.reload();
+ await click('.primary-nav [data-tab=library]');
+ await click('#v-library details:has(#marks) summary');
+ assert.deepEqual(await marks.locator('button:first-child').allTextContents(),[saved[0].label]);
+ console.log('Bookmark failure, retry and reload OK');
  await click('.primary-nav [data-tab=facts]');
  await click('.learn-card button:has-text("Книга")');
  await p.locator('#learnTools').waitFor({state:'attached'});
