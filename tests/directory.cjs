@@ -30,8 +30,9 @@ async function check(browser,width,colorScheme){
   await click('#out [data-person=odysseus]');
   assert.match(await profile.innerText(),/Царь Итаки/);
   const path=await profile.locator('.biography button').allTextContents();
-  assert.match(path[0],/Спор/);
-  assert.match(path[1],/Побег/);
+  assert.equal(path[0],'Эпизод · Клятва женихов Елены');
+  assert.match(path[1],/Спор/);
+  assert.match(path[2],/Побег/);
   await profile.locator('.attributes button').first().click();
   assert.match(await page.innerText('#refDialog'),/Троя/);
   await click('#closeRef');
@@ -53,7 +54,7 @@ async function check(browser,width,colorScheme){
   await click('#closeOptions');
   assert.match(await profile.innerText(),/Побег/);
   assert.match(await profile.innerText(),/Организует побег/);
-  assert(!/Спор|Лаэрт/.test(await profile.innerText()));
+  assert(!/Клятва женихов|Спор|Лаэрт/.test(await profile.innerText()));
   assert.deepEqual(await profile.locator('.biography button').allTextContents(),[
     'Эпизод · Побег из пещеры Полифема','Эпизод · Подарок повелителя ветров','Эпизод · Возвращение к Эолу',
     'Эпизод · Пленники Кирки','Эпизод · Приказ у мачты','Эпизод · Нарушенный запрет Гелиоса',

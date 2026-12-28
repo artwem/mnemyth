@@ -68,6 +68,23 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
     }
   }
   const chapter=byKey.get('o1').chapters[0];
+  const [firstPart]=byKey.get('k39t').chapters;
+  const [continuation]=byKey.get('k39za').chapters;
+  assert.equal(continuation,'k:ch1-14.xhtml:');
+  const firstOnly=model.select('k',[firstPart],true);
+  assert(firstOnly.fact.has('k39t')&&!firstOnly.fact.has('k39za'));
+  assert(!firstOnly.transitions.get('cerberus-terms-k').some(e=>e.to.version.id==='antaeus-earth-k'));
+  const continued=model.select('k',[firstPart,continuation],true);
+  assert(continued.transitions.get('cerberus-terms-k').some(e=>e.to.version.id==='antaeus-earth-k'));
+  assert.equal(continued.byId.get('atlas-burden').versions[0].relations[0].ref.p,19);
+  assert.equal(continued.byId.get('atlas-burden').versions[0].items[0].ref.p,17);
+  for(const key of ['xZ01','xZ02','xZ03','xZ04','xZ05','xZ06','xZ07']){
+    const {chapters}=tasks.get(key);
+    assert.equal(chapters.length,2,key);
+    assert.equal(model.select('',chapters,true).question.get(key).length,1,key);
+    for(const c of chapters)assert(!model.select('',[c],true).question.has(key),key);
+    assert(!model.select('k',chapters,true).question.has(key),key);
+  }
   const view=model.select('k',[chapter],true);
   const cave=view.byId.get('escape-polyphemus');
   assert.equal(view.byId.size,7);

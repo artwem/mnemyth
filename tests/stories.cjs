@@ -24,7 +24,15 @@ async function check(browser,width,colorScheme){
   await cards.last().evaluate(e=>e.scrollIntoView());
   await press('Сюжеты');
   await fit();
-  assert.equal(await feed.locator('[data-plot]').count(),53);
+  assert.equal(await feed.locator('[data-plot]').count(),129);
+  await click('[data-plot=cerberus-terms-k]');
+  await click('[data-next=antaeus-earth-k]');
+  await click('[data-next=atlas-burden-k]');
+  assert.match(await dialog.innerText(),/подушку для плеч/);
+  assert.equal(await dialog.locator('[data-version]').count(),1);
+  assert.equal(await dialog.locator('[data-task=xZ05]').count(),0);
+  await fit();
+  await close();
   await click('[data-plot=areopagus-k]');
   await click('[data-next=taurian-prisoners-k]');
   assert.match(await dialog.innerText(),/изображением Артемиды/);

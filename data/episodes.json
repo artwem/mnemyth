@@ -2253,14 +2253,2514 @@
         "id": "pandora-jar-k",
         "book": "k",
         "people": ["pandora","zeus","epimetheus","hermes","prometheus"],
-        "facts": ["k27a","k27b","k27c"],
-        "summary": "Боги наделяют Пандору дарами. Эпиметей забывает предупреждение брата и принимает её в свой дом. Когда Пандора поднимает крышку сосуда, бедствия вырываются наружу. На дне остаётся Надежда."
+        "facts": ["k27a","k27b","k27c","k27d"],
+        "summary": "Боги наделяют Пандору дарами. Эпиметей забывает предупреждение брата и принимает её в свой дом. Когда Пандора поднимает крышку сосуда, бедствия вырываются наружу. На дне остаётся Надежда. Зевс лишает болезни дара речи, и теперь они приходят к людям без предупреждения."
       }
     ],
     "questions": [
       {"key":"q-k27a","sources":["k27a"]},
       {"key":"q-k27b","sources":["k27b"]},
-      {"key":"q-k27c","sources":["k27c"]}
+      {"key":"q-k27c","sources":["k27c"]},
+      {"key":"q-k27d","sources":["k27d"]}
+    ]
+  },
+  {
+    "id": "aeacus-ants",
+    "title": "Новый народ Эгины",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "aeacus-ants-k",
+        "book": "k",
+        "people": ["aeacus","zeus","hera","telamon"],
+        "facts": ["k28a","k28b","k28c","k28d"],
+        "summary": "После мора Эак просит Зевса дать острову столько жителей, сколько муравьёв у дуба. Ночью он видит, как муравьи становятся людьми. Утром Теламон зовёт его к новым подданным.",
+        "links": [{"kind":"cause","basis":"direct","source":"k28b","target":"k28c","text":"После мора Эак просит Зевса вновь заселить остров."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k28a","sources":["k28a"]},
+      {"key":"q-k28b","sources":["k28b"]},
+      {"key":"q-k28c","sources":["k28c"]},
+      {"key":"q-k28d","sources":["k28d"]},
+      {"key":"kx41a","sources":["k28b","k28c","k28d"]}
+    ]
+  },
+  {
+    "id": "danaus-flight",
+    "title": "Бегство от женихов",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "danaus-flight-k",
+        "book": "k",
+        "people": ["danaus","danaids"],
+        "facts": ["k29a","k29b","k29c"],
+        "summary": "Данай увозит дочерей от их двоюродных братьев в Арголиду. Пеласг пытается защитить беглянок, но терпит поражение. Став царём Аргоса, Данай вынужден согласиться на браки ради мира."
+      }
+    ],
+    "questions": [
+      {"key":"q-k29a","sources":["k29a"]},
+      {"key":"q-k29b","sources":["k29b"]},
+      {"key":"q-k29c","sources":["k29c"]}
+    ]
+  },
+  {
+    "id": "lynceus-escape",
+    "title": "Единственный спасённый жених",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "lynceus-escape-k",
+        "book": "k",
+        "people": ["hypermnestra","lynceusD","danaus","aphrodite"],
+        "facts": ["k29d","k29e","k29f"],
+        "summary": "Гипермнестра нарушает приказ отца и выводит Линкея из дворца. На суде за неё вступается Афродита. Сестёр, убивших своих мужей, в царстве Аида ждёт работа без конца.",
+        "links": [{"kind":"cause","basis":"direct","source":"k29d","target":"k29e","text":"Ослушавшись отца ради Линкея, Гипермнестра оказывается перед судом."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k29d","sources":["k29d"]},
+      {"key":"q-k29e","sources":["k29e"]},
+      {"key":"q-k29f","sources":["k29f"]}
+    ]
+  },
+  {
+    "id": "danae-box",
+    "title": "Смех под землёй",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "danae-box-k",
+        "book": "k",
+        "people": ["acrisius","danae","perseus","dictys"],
+        "facts": ["k30a","k30b","k30c"],
+        "summary": "Опасаясь гибели от руки внука, Акрисий заточает дочь. Детский смех выдаёт рождение Персея. Царь бросает мать с младенцем в море в ящике, который попадает в сети Диктиса.",
+        "links": [{"kind":"cause","basis":"direct","source":"k30a","target":"k30b","text":"Акрисий боится предсказания, поэтому велит избавиться от дочери и внука."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k30a","sources":["k30a"]},
+      {"key":"q-k30b","sources":["k30b"]},
+      {"key":"q-k30c","sources":["k30c"]}
+    ]
+  },
+  {
+    "id": "polydectes-demand",
+    "title": "Зачем царю понадобилась голова Медузы",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "polydectes-demand-k",
+        "book": "k",
+        "people": ["perseus","polydectes","danae","zeus"],
+        "facts": ["k30d"],
+        "summary": "Персей защищает мать от Полидекта. Царь решает избавиться от юноши и требует от него доказать своё происхождение, добыв голову Медузы."
+      },
+      {
+        "id": "polydectes-demand-h",
+        "book": "h",
+        "people": ["polydectes","perseus","danae"],
+        "facts": ["old:h:polydectes"],
+        "summary": "Полидект поддевает Персея сомнениями в его силах. Обиженный юноша сам просит назвать желаемый подарок и только потом узнаёт от матери, кто такая Медуза."
+      }
+    ],
+    "difference": "У Куна царь требует доказать родство с Зевсом. У Фрая он провоцирует Персея вызваться самому.",
+    "questions": [
+      {"key":"q-k30d","sources":["k30d"]},
+      {"key":"old:h:polydectes","sources":["old:h:polydectes"]}
+    ]
+  },
+  {
+    "id": "graeae-eye",
+    "title": "Путь к горгонам",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "graeae-eye-k",
+        "book": "k",
+        "people": ["perseus","hermes","athena"],
+        "facts": ["k30e","k30f","k30g"],
+        "summary": "Боги вооружают Персея, но дорогу ещё надо узнать. Персей перехватывает общий глаз грай и получает нужные сведения. У нимф он берёт сандалии, шлем и сумку, которая меняет размер."
+      }
+    ],
+    "questions": [
+      {"key":"q-k30e","sources":["k30e"]},
+      {"key":"q-k30f","sources":["k30f"]},
+      {"key":"q-k30g","sources":["k30g"]}
+    ]
+  },
+  {
+    "id": "medusa-shield",
+    "title": "Как Персей узнал Медузу",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "medusa-shield-k",
+        "book": "k",
+        "people": ["perseus","medusa","hermes","gorgons"],
+        "facts": ["k30h","k30i"],
+        "summary": "В отражении щита три горгоны кажутся Персею одинаковыми. Гермес подсказывает, где спит смертная сестра. Персей отсекает ей голову. Над Ливией из сумки на песок падают капли крови, дающие жизнь змеям."
+      },
+      {
+        "id": "medusa-shield-h",
+        "book": "h",
+        "people": ["medusa","perseus"],
+        "facts": ["h9b"],
+        "summary": "Среди спящих горгон Персей замечает самую маленькую. Только у неё вместо волос извиваются змеи."
+      }
+    ],
+    "difference": "У Куна сестру у моря указывает Гермес. У Фрая Персей узнаёт её по змеям.",
+    "questions": [
+      {"key":"q-k30h","sources":["k30h"]},
+      {"key":"q-k30i","sources":["k30i"]},
+      {"key":"q-h9b","sources":["h9b"]}
+    ]
+  },
+  {
+    "id": "atlas-mountain",
+    "title": "Как Атлас стал горой",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "atlas-mountain-k",
+        "book": "k",
+        "people": ["atlas","perseus","themis"],
+        "facts": ["k30j","k30k"],
+        "summary": "Атлас ждёт, что сын Зевса похитит его яблоки, и отказывает путнику в ночлеге. Персей показывает ему голову Медузы. Великан становится горой, а его волосы и борода превращаются в лес.",
+        "links": [{"kind":"cause","basis":"direct","source":"k30j","target":"k30k","text":"Пророчество о яблоках заставляет Атласа отказать сыну Зевса в приюте."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k30j","sources":["k30j"]},
+      {"key":"q-k30k","sources":["k30k"]}
+    ]
+  },
+  {
+    "id": "andromeda-rock",
+    "title": "Андромеда на скале",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "andromeda-rock-k",
+        "book": "k",
+        "people": ["cassiopeia","andromeda","poseidon","perseus","cepheus"],
+        "facts": ["k30l","k30m"],
+        "summary": "Похвальба Кассиопеи навлекает на страну гнев морских нимф. Спасая Андромеду, Персей взлетает над морем. Пока чудовище атакует его тень, герой наносит удар сверху."
+      },
+      {
+        "id": "andromeda-rock-h",
+        "book": "h",
+        "people": ["cassiopeia","andromeda","poseidon"],
+        "facts": ["old:h:cassiopeia"],
+        "summary": "Андромеда рассказывает Персею, как мать поставила её красоту выше красоты морских богинь. Услышав это, Посейдон послал чудовище."
+      }
+    ],
+    "difference": "У Куна Кассиопея хвалится собственной красотой, у Фрая красотой дочери.",
+    "questions": [
+      {"key":"q-k30l","sources":["k30l"]},
+      {"key":"q-k30m","sources":["k30m"]},
+      {"key":"old:h:cassiopeia","sources":["old:h:cassiopeia"]}
+    ]
+  },
+  {
+    "id": "phineus-feast",
+    "title": "Битва на свадьбе",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "phineus-feast-k",
+        "book": "k",
+        "people": ["phineusEgypt","cepheus","andromeda","perseus"],
+        "facts": ["k30n","k30o"],
+        "summary": "Финей требует вернуть ему Андромеду. Кефей напоминает, кто оставил её умирать. Окружённый врагами Персей велит друзьям отвернуться и поднимает голову Медузы.",
+        "relations": [{"id":"phineus-feast-detail","subject":"perseus","object":"phineusEgypt","text":"обращает воинов Финея в камень","source":"k30o","p":54}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k30n","sources":["k30n"]},
+      {"key":"q-k30o","sources":["k30o"]}
+    ]
+  },
+  {
+    "id": "serifos-return",
+    "title": "Доказательство для Полидекта",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "serifos-return-k",
+        "book": "k",
+        "people": ["polydectes","perseus","dictys","athena"],
+        "facts": ["k30p","k30q"],
+        "summary": "Полидект смеётся над рассказом Персея. В ответ герой показывает голову Медузы, и царь с друзьями каменеет. Власть получает Диктис, а голова горгоны оказывается на панцире Афины.",
+        "relations": [{"id":"serifos-return-detail","subject":"perseus","object":"polydectes","text":"обращает царя в камень","source":"k30p","p":63}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k30p","sources":["k30p"]},
+      {"key":"q-k30q","sources":["k30q"]}
+    ]
+  },
+  {
+    "id": "acrisius-disc",
+    "title": "Роковой бросок диска",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "acrisius-disc-k",
+        "book": "k",
+        "people": ["acrisius","perseus"],
+        "facts": ["k30r"],
+        "summary": "Брошенный Персеем диск попадает в Акрисия среди зрителей. Невольно исполнив предсказание оракула, Персей отказывается править в городе погибшего деда и уходит в Тиринф."
+      }
+    ],
+    "questions": [
+      {"key":"q-k30r","sources":["k30r"]}
+    ]
+  },
+  {
+    "id": "ephyra",
+    "title": "Основание Эфиры",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "ephyra-k",
+        "book": "k",
+        "people": ["sisyphus","aeolusWind"],
+        "facts": ["k31a"],
+        "summary": "Сын повелителя ветров Эола основывает город Эфиру. Позднее город Сизифа становится известен под именем Коринфа."
+      }
+    ],
+    "questions": [
+      {"key":"q-k31a","sources":["k31a"]}
+    ]
+  },
+  {
+    "id": "thanatos-chains",
+    "title": "Кто освободил бога смерти",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "thanatos-chains-k",
+        "book": "k",
+        "people": ["sisyphus","thanatos","ares","zeus"],
+        "facts": ["k31b"],
+        "summary": "Сизиф заковывает Таната. Пока бог в плену, люди перестают умирать. По приказу Зевса Арес снимает оковы, и первой добычей Таната становится сам Сизиф."
+      },
+      {
+        "id": "thanatos-chains-m",
+        "book": "m",
+        "people": ["thanatos","hermes","hades"],
+        "facts": ["m126f"],
+        "summary": "Гермес находит пленника в шкафу и отводит в подземный мир. Там Аид размыкает кандалы."
+      }
+    ],
+    "difference": "У Куна цепи снимает Арес, у Фрая Гермес доставляет пленника к Аиду, который и освобождает его.",
+    "questions": [
+      {"key":"q-k31b","sources":["k31b"]},
+      {"key":"q-m126f","sources":["m126f"]}
+    ]
+  },
+  {
+    "id": "sisyphus-bargain",
+    "title": "Как Сизиф вернулся к живым",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "sisyphus-bargain-k",
+        "book": "k",
+        "people": ["sisyphus","hades","persephone"],
+        "facts": ["k31c"],
+        "summary": "Сизиф заранее просит жену оставить его без погребения. Он убеждает Аида, что на земле добьётся от неё жертвоприношений, и получает разрешение вернуться."
+      },
+      {
+        "id": "sisyphus-bargain-m",
+        "book": "m",
+        "people": ["sisyphus","persephone"],
+        "facts": ["m127g"],
+        "summary": "Сизиф обещает Персефоне, что сумеет наказать вдову, если вернётся живым. Она соглашается, и супруги снова вместе."
+      }
+    ],
+    "difference": "У Куна Сизиф просит разрешения у Аида под предлогом жертвоприношений. У Фрая он договаривается с Персефоной о наказании жены.",
+    "questions": [
+      {"key":"q-k31c","sources":["k31c"]},
+      {"key":"q-m127g","sources":["m127g"]}
+    ]
+  },
+  {
+    "id": "sisyphus-stone",
+    "title": "Последний шаг Сизифа",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "sisyphus-stone-k",
+        "book": "k",
+        "people": ["sisyphus","thanatos"],
+        "facts": ["k31d"],
+        "summary": "Танат снова забирает Сизифа. Теперь каждый раз, когда царь почти докатывает камень до вершины, тот выскальзывает и устремляется к подножию."
+      }
+    ],
+    "questions": [
+      {"key":"q-k31d","sources":["k31d"]}
+    ]
+  },
+  {
+    "id": "corinth-exile",
+    "title": "Изгнание из Коринфа",
+    "cycles": ["bellerophon"],
+    "versions": [
+      {
+        "id": "corinth-exile-k",
+        "book": "k",
+        "people": ["bellerophon","sisyphus","glaucusS","proetus"],
+        "facts": ["k32a"],
+        "summary": "Внук Сизифа Беллерофонт нечаянно убивает жителя Коринфа. Беглеца принимает Пройт и очищает его от пролитой крови."
+      },
+      {
+        "id": "corinth-exile-h",
+        "book": "h",
+        "people": ["proetus","bellerophon","deliad","aethra"],
+        "facts": ["h36b"],
+        "summary": "На охоте Беллерофонт нечаянно убивает брата Делиада. Помолвка с Эфрой расстроена, а сам он выслан в Тиринф к Прету."
+      }
+    ],
+    "difference": "Кун называет погибшего гражданином Коринфа. Фрай уточняет, что погиб брат героя.",
+    "questions": [
+      {"key":"q-k32a","sources":["k32a"]},
+      {"key":"q-h36b","sources":["h36b"]}
+    ]
+  },
+  {
+    "id": "proetus-letter",
+    "title": "Письмо против подателя",
+    "cycles": ["bellerophon"],
+    "versions": [
+      {
+        "id": "proetus-letter-k",
+        "book": "k",
+        "people": ["bellerophon","proetus","iobates"],
+        "facts": ["k32b","k32c","k32d"],
+        "summary": "Отвергнутая Антейя обвиняет гостя перед мужем. Пройт боится убить человека под своей кровлей и посылает Беллерофонта с тайным поручением к Иобату. Тот успевает принять юношу как гостя, прежде чем вскрывает письмо.",
+        "relations": [{"id":"proetus-letter-detail","subject":"proetus","object":"bellerophon","text":"слышит от жены обвинение против гостя","source":"k32b","p":78}]
+      },
+      {
+        "id": "proetus-letter-h",
+        "book": "h",
+        "people": ["stheneboea","proetus","bellerophon"],
+        "facts": ["old:h:stheneboea"],
+        "summary": "Сфенебея не добивается взаимности. Она натирает глаза луком и с притворными слезами жалуется Прету на гостя."
+      }
+    ],
+    "difference": "У Куна жену царя зовут Антейей, у Фрая Сфенебеей.",
+    "questions": [
+      {"key":"q-k32b","sources":["k32b"]},
+      {"key":"q-k32c","sources":["k32c"]},
+      {"key":"q-k32d","sources":["k32d"]},
+      {"key":"old:h:stheneboea","sources":["old:h:stheneboea"]}
+    ]
+  },
+  {
+    "id": "pegasus-bridle",
+    "title": "Когда появился Пегас",
+    "cycles": ["bellerophon"],
+    "versions": [
+      {
+        "id": "pegasus-bridle-k",
+        "book": "k",
+        "people": ["bellerophon","pegasus","athena","poseidon"],
+        "facts": ["k32e","k32f"],
+        "summary": "Для охоты на Химеру Беллерофонту нужен крылатый конь. Афина во сне даёт ему уздечку. У источника герой вскакивает на Пегаса и успевает взнуздать его."
+      },
+      {
+        "id": "pegasus-bridle-h",
+        "book": "h",
+        "people": ["pegasus","bellerophon","iobates"],
+        "facts": ["h37a"],
+        "summary": "Перед встречей с Иобатом Беллерофонт оставляет Пегаса пастись и идёт в город пешком, чтобы не привлекать толпу."
+      }
+    ],
+    "difference": "У Куна за Пегасом отправляются после поручения Иобата. У Фрая герой уже прибыл на нём в Ликию.",
+    "questions": [
+      {"key":"q-k32e","sources":["k32e"]},
+      {"key":"q-k32f","sources":["k32f"]},
+      {"key":"q-h37a","sources":["h37a"]}
+    ]
+  },
+  {
+    "id": "chimera-flight",
+    "title": "Чем побеждена Химера",
+    "cycles": ["bellerophon"],
+    "versions": [
+      {
+        "id": "chimera-flight-k",
+        "book": "k",
+        "people": ["bellerophon","pegasus","chimera"],
+        "facts": ["k32g"],
+        "summary": "Пегас несёт Беллерофонта над горами. Химера пытается укрыться среди скал, но всадник поражает её стрелами с высоты."
+      },
+      {
+        "id": "chimera-flight-h",
+        "book": "h",
+        "people": ["bellerophon","pegasus","chimera"],
+        "facts": ["old:h:bellerophon"],
+        "summary": "Стрелы не останавливают Химеру. Беллерофонт направляет Пегаса со стороны солнца и бросает в пасть чудовища копьё. Огонь расплавляет свинец."
+      }
+    ],
+    "difference": "У Куна Химеру убивают стрелы, у Фрая решающим становится расплавленный свинец.",
+    "questions": [
+      {"key":"q-k32g","sources":["k32g"]},
+      {"key":"old:h:bellerophon","sources":["old:h:bellerophon"]}
+    ]
+  },
+  {
+    "id": "lycian-gift",
+    "title": "Награда от ликийцев",
+    "cycles": ["bellerophon"],
+    "versions": [
+      {
+        "id": "lycian-gift-k",
+        "book": "k",
+        "people": ["iobates","bellerophon"],
+        "facts": ["k32h"],
+        "summary": "Иобат посылает против Беллерофонта лучших воинов. Когда засада терпит неудачу, царь отдаёт герою дочь и полцарства. Сами ликийцы добавляют к приданому лучшую землю."
+      }
+    ],
+    "questions": [
+      {"key":"q-k32h","sources":["k32h"]}
+    ]
+  },
+  {
+    "id": "pegasus-fall",
+    "title": "Попытка взлететь на Олимп",
+    "cycles": ["bellerophon"],
+    "versions": [
+      {
+        "id": "pegasus-fall-k",
+        "book": "k",
+        "people": ["bellerophon","pegasus","zeus"],
+        "facts": ["k32i"],
+        "summary": "Беллерофонт хочет попасть к богам верхом на Пегасе. Зевс приводит коня в ярость. Сброшенный всадник теряет рассудок и остаток жизни проводит в скитаниях."
+      },
+      {
+        "id": "pegasus-fall-h",
+        "book": "h",
+        "people": ["zeus","pegasus","bellerophon"],
+        "facts": ["h39g"],
+        "summary": "Зевс посылает слепня. Пегас сбрасывает Беллерофонта и долетает до Олимпа один. Герой ломает бедро и остаётся изгнанником."
+      }
+    ],
+    "difference": "У Куна последствием падения становится безумие, у Фрая перелом бедра и изгнание.",
+    "questions": [
+      {"key":"q-k32i","sources":["k32i"]},
+      {"key":"q-h39g","sources":["h39g"]}
+    ]
+  },
+  {
+    "id": "tantalus-council",
+    "title": "Гость за столом богов",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "tantalus-council-k",
+        "book": "k",
+        "people": ["tantalus","zeus"],
+        "facts": ["k33a","k33b"],
+        "summary": "Олимпийцы допускают Тантала на свой совет, а он разглашает их решения. Когда Зевс предлагает ему любой дар, Тантал объявляет свою долю лучше участи богов."
+      }
+    ],
+    "questions": [
+      {"key":"q-k33a","sources":["k33a"]},
+      {"key":"q-k33b","sources":["k33b"]}
+    ]
+  },
+  {
+    "id": "golden-dog",
+    "title": "Клятва о золотой собаке",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "golden-dog-k",
+        "book": "k",
+        "people": ["tantalus","hermes","zeus"],
+        "facts": ["k33c","k33d"],
+        "summary": "Пандарей передаёт Танталу похищенную на Крите собаку. Гермес знает, как она оказалась у царя, но Тантал клянётся, что даже не видел её.",
+        "links": [{"kind":"cause","basis":"direct","source":"k33c","target":"k33d","text":"Скрывая похищенную собаку, Тантал подкрепляет ложь клятвой."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k33c","sources":["k33c"]},
+      {"key":"q-k33d","sources":["k33d"]}
+    ]
+  },
+  {
+    "id": "pelops-shoulder",
+    "title": "Плечо из слоновой кости",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pelops-shoulder-k",
+        "book": "k",
+        "people": ["tantalus","pelops","demeter","hermes","hephaestus"],
+        "facts": ["k33e"],
+        "summary": "Тантал подаёт богам собственного сына. Лишь Деметра, погружённая в горе, успевает съесть плечо. Гермес возвращает Пелопса к жизни, а Гефест делает новое плечо."
+      },
+      {
+        "id": "pelops-shoulder-m",
+        "book": "m",
+        "people": ["pelops","clotho","demeter","hephaestus","zeus"],
+        "facts": ["m120e"],
+        "summary": "Клото собирает тело Пелопа и прилаживает плечо работы Гефеста. Жизнь юноше возвращает Зевс."
+      }
+    ],
+    "difference": "У Куна мальчика оживляет Гермес. У Фрая Клото восстанавливает тело, а Зевс оживляет его.",
+    "questions": [
+      {"key":"q-k33e","sources":["k33e"]},
+      {"key":"q-m120e","sources":["m120e"]}
+    ]
+  },
+  {
+    "id": "tantalus-rock",
+    "title": "Угроза над головой Тантала",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "tantalus-rock-k",
+        "book": "k",
+        "people": ["tantalus","hades"],
+        "facts": ["k33f"],
+        "summary": "Вода и плоды отступают от Тантала, едва он тянется к ним. К голоду и жажде прибавляется страх перед нависшей скалой."
+      }
+    ],
+    "questions": [
+      {"key":"q-k33f","sources":["k33f"]}
+    ]
+  },
+  {
+    "id": "pisa-race",
+    "title": "Условия гонки за Гипподамию",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pisa-race-k",
+        "book": "k",
+        "people": ["pelops","oenomaus","hippodamia"],
+        "facts": ["k34a","k34b","k34c"],
+        "summary": "Потеряв Сипил, Пелопс прибывает в Грецию. Эномай боится погибнуть от руки зятя и предлагает женихам дочери состязание. У них есть фора, пока царь приносит жертву Зевсу."
+      }
+    ],
+    "questions": [
+      {"key":"q-k34a","sources":["k34a"]},
+      {"key":"q-k34b","sources":["k34b"]},
+      {"key":"q-k34c","sources":["k34c"]}
+    ]
+  },
+  {
+    "id": "myrtilus-axle",
+    "title": "Гибель Эномая в погоне",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "myrtilus-axle-k",
+        "book": "k",
+        "people": ["myrtilus","pelops","oenomaus","poseidon"],
+        "facts": ["k34d","k34e"],
+        "summary": "Пелопс договаривается с Миртилом, чтобы тот не закреплял колёса. Когда Эномай заносит копьё, Пелопс взывает к Посейдону. Колёса слетают, и царь гибнет."
+      },
+      {
+        "id": "myrtilus-axle-t",
+        "book": "t",
+        "people": ["pelops"],
+        "facts": ["t7a"],
+        "summary": "Когда Эномай почти настигает Пелопа, восковые втулки не выдерживают. Колёса отлетают, и царь гибнет под копытами коней."
+      }
+    ],
+    "difference": "У Куна Миртил оставляет оси без чек. В «Трое» Фрая ломаются восковые втулки.",
+    "questions": [
+      {"key":"q-k34d","sources":["k34d"]},
+      {"key":"q-k34e","sources":["k34e"]},
+      {"key":"q-t7a","sources":["t7a"]}
+    ]
+  },
+  {
+    "id": "myrtilus-curse",
+    "title": "Плата возничему",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "myrtilus-curse-k",
+        "book": "k",
+        "people": ["myrtilus","pelops"],
+        "facts": ["k34f"],
+        "summary": "Получив руку Гипподамии и власть, Пелопс отказывается делиться с Миртилом. Он сталкивает возничего в море. Миртил успевает проклясть Пелопса и его потомков."
+      }
+    ],
+    "questions": [
+      {"key":"q-k34f","sources":["k34f"]}
+    ]
+  },
+  {
+    "id": "europa-dream",
+    "title": "Сон Европы и переправа на Крит",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "europa-dream-k",
+        "book": "k",
+        "people": ["europa","zeus","poseidon"],
+        "facts": ["k35a","k35b","k35c"],
+        "summary": "Во сне за Европу спорят два материка. Вскоре Зевс в облике быка увозит её через море. Посейдон усмиряет волны. На Крите Европа становится матерью трёх сыновей."
+      }
+    ],
+    "questions": [
+      {"key":"q-k35a","sources":["k35a"]},
+      {"key":"q-k35b","sources":["k35b"]},
+      {"key":"q-k35c","sources":["k35c"]}
+    ]
+  },
+  {
+    "id": "cadmus-teeth",
+    "title": "Помощники из зубов змея",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "cadmus-teeth-k",
+        "book": "k",
+        "people": ["cadmus","athena","europa"],
+        "facts": ["k36a","k36b","k36c"],
+        "summary": "Вместо поисков Европы оракул велит Кадму основать город. Убив змея, Кадм сеет его зубы. Выросшие из них воины сражаются между собой, пока пятеро уцелевших не заключают мир и не помогают строить Кадмею."
+      }
+    ],
+    "questions": [
+      {"key":"q-k36a","sources":["k36a"]},
+      {"key":"q-k36b","sources":["k36b"]},
+      {"key":"q-k36c","sources":["k36c"]}
+    ]
+  },
+  {
+    "id": "harmonia-parents",
+    "title": "Свадьба основателя Фив",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "harmonia-parents-k",
+        "book": "k",
+        "people": ["cadmus","harmonia","ares","aphrodite"],
+        "facts": ["k36d"],
+        "summary": "Боги дают Кадму в жёны Гармонию. В пересказе Куна его тестем становится Арес, а тёщей Афродита."
+      },
+      {
+        "id": "harmonia-parents-m",
+        "book": "m",
+        "people": ["harmonia","cadmus","electraP","zeus"],
+        "facts": ["m99d"],
+        "summary": "На Самофракии Кадм встречает Гармонию. Фрай называет её сестрой Дардана и дочерью Зевса и плеяды Электры."
+      }
+    ],
+    "difference": "У Куна родители Гармонии — Арес и Афродита, в «Мифах» Фрая — Зевс и Электра.",
+    "questions": [
+      {"key":"q-k36d","sources":["k36d"]},
+      {"key":"q-m99d","sources":["m99d"]}
+    ]
+  },
+  {
+    "id": "cadmus-serpent",
+    "title": "Общая судьба Кадма и Гармонии",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "cadmus-serpent-k",
+        "book": "k",
+        "people": ["cadmus","harmonia"],
+        "facts": ["k36e"],
+        "summary": "В Иллирии Кадм обращается в змея. Гармония просит богов дать ей разделить участь мужа. Вскоре рядом с ним ползёт вторая змея.",
+        "relations": [{"id":"cadmus-serpent-detail","subject":"harmonia","object":"cadmus","text":"вслед за мужем превращается в змею","source":"k36e","p":151}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k36e","sources":["k36e"]}
+    ]
+  },
+  {
+    "id": "twins-thebes",
+    "title": "Близнецы и стены Фив",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "twins-thebes-k",
+        "book": "k",
+        "people": ["zethus","amphion","antiopeT"],
+        "facts": ["k37a","k37b"],
+        "summary": "Пастух не даёт Зету и Амфиону погубить собственную мать. Позже братья вместе укрепляют Фивы. Зет двигает камни руками, а Амфион заставляет их двигаться музыкой.",
+        "relations": [{"id":"twins-thebes-detail","subject":"antiopeT","object":"amphion","text":"оказывается матерью Амфиона","source":"k37a","p":156}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k37a","sources":["k37a"]},
+      {"key":"q-k37b","sources":["k37b"]}
+    ]
+  },
+  {
+    "id": "niobe-tears",
+    "title": "Слёзы окаменевшей Ниобы",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "niobe-tears-k",
+        "book": "k",
+        "people": ["niobe","leto","apollo","artemis"],
+        "facts": ["k38a","k38b","k38c"],
+        "summary": "Ниоба ставит себя выше Латоны, но фиванки всё же приносят богине жертвы. От стрел Аполлона и Артемиды гибнут дети Ниобы. Сама она становится камнем, из которого продолжают течь слёзы."
+      }
+    ],
+    "questions": [
+      {"key":"q-k38a","sources":["k38a"]},
+      {"key":"q-k38b","sources":["k38b"]},
+      {"key":"q-k38c","sources":["k38c"]}
+    ]
+  },
+  {
+    "id": "hera-oath",
+    "title": "Первенство Эврисфея",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "hera-oath-k",
+        "book": "k",
+        "people": ["hera","zeus","eurystheus","sthenelusP"],
+        "facts": ["k39a"],
+        "summary": "Зевс клянётся отдать власть первому потомку Персея, который родится в этот день. Гера ускоряет появление на свет Эврисфея и тем решает, кто будет повелевать сыном Зевса."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39a","sources":["k39a"]}
+    ]
+  },
+  {
+    "id": "alcides-name",
+    "title": "Как Алкид стал Гераклом",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "alcides-name-k",
+        "book": "k",
+        "people": ["heracles","alcmene","iphicles","pythia"],
+        "facts": ["k39b"],
+        "summary": "У Алкмены рождаются близнецы. Старшего называют Алкидом, младшего Ификлом. В рассказе Куна новое имя старшему позднее даёт пифия."
+      },
+      {
+        "id": "alcides-name-h",
+        "book": "h",
+        "people": ["tiresias","heracles","hera"],
+        "facts": ["h14d"],
+        "summary": "Тиресий предлагает назвать Алкида в честь Геры. Так каждое упоминание подвигов мальчика будет прославлять и его гонительницу."
+      }
+    ],
+    "difference": "У Куна имя даёт пифия, у Фрая его предлагает Тиресий.",
+    "questions": [
+      {"key":"q-k39b","sources":["k39b"]},
+      {"key":"q-h14d","sources":["h14d"]}
+    ]
+  },
+  {
+    "id": "linus-lesson",
+    "title": "Урок музыки у Лина",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "linus-lesson-k",
+        "book": "k",
+        "people": ["heracles","linus"],
+        "facts": ["k39c"],
+        "summary": "Учитель ударяет Геракла. Ученик отвечает ударом кифары и, не рассчитав силы, убивает Лина."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39c","sources":["k39c"]}
+    ]
+  },
+  {
+    "id": "eurystheus-service",
+    "title": "Условия службы у Эврисфея",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "eurystheus-service-k",
+        "book": "k",
+        "people": ["heracles","apollo","eurystheus","hera"],
+        "facts": ["k39d"],
+        "summary": "После гибели детей Геракл ищет ответа в Дельфах. Аполлон велит ему поселиться в Тиринфе и служить Эврисфею. За исполнение подвигов герою обещано бессмертие."
+      },
+      {
+        "id": "eurystheus-service-h",
+        "book": "h",
+        "people": ["eurystheus","heracles"],
+        "facts": ["h16c"],
+        "summary": "Эврисфей назначает Гераклу десять задач на десять лет. Помощь со стороны и плата за работу запрещены."
+      }
+    ],
+    "difference": "Кун сразу называет двенадцать лет и двенадцать подвигов. Фрай начинает с десяти задач за десять лет.",
+    "questions": [
+      {"key":"q-k39d","sources":["k39d"]},
+      {"key":"q-h16c","sources":["h16c"]}
+    ]
+  },
+  {
+    "id": "nemean-cave",
+    "title": "Два выхода из логова",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "nemean-cave-k",
+        "book": "k",
+        "people": ["heracles","eurystheus"],
+        "facts": ["k39e"],
+        "summary": "Увидев, что лев может ускользнуть через другой выход, Геракл заваливает один проход камнями. В память о победе он учреждает Немейские игры."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39e","sources":["k39e"]}
+    ]
+  },
+  {
+    "id": "hydra-fire",
+    "title": "Огонь против гидры",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "hydra-fire-k",
+        "book": "k",
+        "people": ["heracles","iolaus"],
+        "facts": ["k39f","k39g"],
+        "summary": "На месте сбитой головы вырастают две. Иолай прижигает шеи, пока Геракл сражается с гидрой. После победы герой окунает стрелы в её ядовитую желчь.",
+        "links": [{"kind":"order","basis":"direct","source":"k39f","target":"k39g","text":"Одолев гидру при помощи Иолая, Геракл использует её яд."}]
+      },
+      {
+        "id": "hydra-fire-h",
+        "book": "h",
+        "people": ["heracles","hydra"],
+        "facts": ["h19g"],
+        "summary": "После победы над Гидрой Геракл склоняется над чудовищем. Он смазывает стрелы густеющей кровью."
+      }
+    ],
+    "difference": "У Куна Геракл использует желчь гидры, у Фрая кровь.",
+    "questions": [
+      {"key":"q-k39f","sources":["k39f"]},
+      {"key":"q-k39g","sources":["k39g"]},
+      {"key":"q-h19g","sources":["h19g"]},
+      {"key":"xZ04","sources":["h19g","k39g"]}
+    ]
+  },
+  {
+    "id": "stymphalus-noise",
+    "title": "Грохот над Стимфалом",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "stymphalus-noise-k",
+        "book": "k",
+        "people": ["heracles","athena","hephaestus"],
+        "facts": ["k39h"],
+        "summary": "Афина даёт Гераклу два медных тимпана. От грохота птицы взлетают над деревьями и становятся мишенью для лучника."
+      },
+      {
+        "id": "stymphalus-noise-h",
+        "book": "h",
+        "people": ["stymphalian","athena","hephaestus","heracles"],
+        "facts": ["old:h:stymphalian"],
+        "summary": "В трясине Геракл не может подобраться к птицам. Афина вручает ему бронзовую трещотку. Птицы взлетают, и герой берётся за лук."
+      }
+    ],
+    "difference": "У Куна Афина даёт два тимпана, у Фрая одну трещотку. В обеих версиях инструмент сделал Гефест.",
+    "questions": [
+      {"key":"q-k39h","sources":["k39h"]},
+      {"key":"old:h:stymphalian","sources":["old:h:stymphalian"]}
+    ]
+  },
+  {
+    "id": "ceryneian-hunt",
+    "title": "Погоня за золотой ланью",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "ceryneian-hunt-k",
+        "book": "k",
+        "people": ["heracles","artemis","eurystheus"],
+        "facts": ["k39i"],
+        "summary": "Геракл должен привести лань живой. После долгой погони он ранит её в ногу и навлекает на себя гнев Артемиды."
+      },
+      {
+        "id": "ceryneian-hunt-h",
+        "book": "h",
+        "people": ["ceryn","heracles"],
+        "facts": ["h20b"],
+        "summary": "Почти год Геракл преследует лань. Наконец ему удаётся накрыть её сетью."
+      }
+    ],
+    "difference": "У Куна Геракл ранит лань стрелой, у Фрая ловит сетью.",
+    "questions": [
+      {"key":"q-k39i","sources":["k39i"]},
+      {"key":"q-h20b","sources":["h20b"]}
+    ]
+  },
+  {
+    "id": "erymanthus-boar",
+    "title": "По дороге за кабаном",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "erymanthus-boar-k",
+        "book": "k",
+        "people": ["heracles","chiron","eurystheus"],
+        "facts": ["k39j","k39k"],
+        "summary": "Во время схватки с кентаврами Геракл случайно ранит Хирона отравленной стрелой. Самого кабана герой берёт живым, загнав его в глубокий снег."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39j","sources":["k39j"]},
+      {"key":"q-k39k","sources":["k39k"]}
+    ]
+  },
+  {
+    "id": "augeas-rivers",
+    "title": "Две реки за один день",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "augeas-rivers-k",
+        "book": "k",
+        "people": ["heracles","augeas"],
+        "facts": ["k39l"],
+        "summary": "Геракл разбирает стену скотного двора с двух сторон и направляет туда речную воду. Обещанный срок выдержан, но Авгий отказывается отдать герою десятую часть стад."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39l","sources":["k39l"]}
+    ]
+  },
+  {
+    "id": "cretan-bull",
+    "title": "Переправа на спине быка",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "cretan-bull-k",
+        "book": "k",
+        "people": ["heracles","minos","poseidon","eurystheus"],
+        "facts": ["k39m"],
+        "summary": "Геракл укрощает быка Посейдона и переплывает на нём море. Эврисфей боится оставлять зверя в стаде и выпускает его."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39m","sources":["k39m"]}
+    ]
+  },
+  {
+    "id": "abder-city",
+    "title": "Город в память об Абдере",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "abder-city-k",
+        "book": "k",
+        "people": ["heracles","abder","diomedesT"],
+        "facts": ["k39n"],
+        "summary": "Пока Геракл сражается с Диомедом, кони растерзывают Абдера. Рядом с могилой друга герой основывает город, который получает имя погибшего."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39n","sources":["k39n"]}
+    ]
+  },
+  {
+    "id": "alcestis-return",
+    "title": "Почему молчит Алкестида",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "alcestis-return-k",
+        "book": "k",
+        "people": ["admetus","alcestis","apollo","heracles","thanatos"],
+        "facts": ["k39o","k39p"],
+        "summary": "Алкестида добровольно умирает вместо мужа. Геракл отвоёвывает её у Таната, но Адмет принимает молчаливую жену за тень. Ей предстоит ещё три ночи молчания."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39o","sources":["k39o"]},
+      {"key":"q-k39p","sources":["k39p"]}
+    ]
+  },
+  {
+    "id": "hippolyta-belt",
+    "title": "Цена пояса Ипполиты",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "hippolyta-belt-k",
+        "book": "k",
+        "people": ["heracles","hippolyta","antiopeA","theseus"],
+        "facts": ["k39q"],
+        "summary": "После боя у Геракла в плену две амазонки. Ипполита выкупает Меланиппу своим поясом. Антиопу Геракл отдаёт Тесею."
+      },
+      {
+        "id": "hippolyta-belt-h",
+        "book": "h",
+        "people": ["hippolyta","ares","heracles"],
+        "facts": ["old:h:hippolyta"],
+        "summary": "Геракл объясняет цель путешествия, и Ипполита сама дарит ему пояс, полученный от Ареса."
+      }
+    ],
+    "difference": "У Куна пояс служит выкупом за Меланиппу. У Фрая это добровольный подарок.",
+    "questions": [
+      {"key":"q-k39q","sources":["k39q"]},
+      {"key":"old:h:hippolyta","sources":["old:h:hippolyta"]}
+    ]
+  },
+  {
+    "id": "helios-boat",
+    "title": "Челн бога солнца",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "helios-boat-k",
+        "book": "k",
+        "people": ["heracles","helios","geryon"],
+        "facts": ["k39r"],
+        "summary": "Страдая от жары, Геракл готов выстрелить в самого Гелиоса. Богу нравится смелость героя, и он одалживает ему золотой челн для переправы к стадам Гериона."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39r","sources":["k39r"]}
+    ]
+  },
+  {
+    "id": "cerberus-terms",
+    "title": "Условие Аида",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "cerberus-terms-k",
+        "book": "k",
+        "people": ["heracles","theseus","pirithous","hades","cerberus"],
+        "facts": ["k39s","k39t"],
+        "summary": "В царстве мёртвых Геракл освобождает Тесея, но содрогание земли мешает ему помочь второму пленнику. Аид разрешает забрать Кербера при условии, что герой укротит его голыми руками."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39s","sources":["k39s"]},
+      {"key":"q-k39t","sources":["k39t"]}
+    ]
+  },
+  {
+    "id": "antaeus-earth",
+    "title": "Как лишить Антея силы",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "antaeus-earth-k",
+        "book": "k",
+        "people": ["heracles","antaeus","gaia"],
+        "facts": ["k39za"],
+        "summary": "Каждое падение возвращает Антею силу через прикосновение к матери Гее. Геракл поднимает противника над землёй и удерживает в воздухе."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39za","sources":["k39za"]}
+    ]
+  },
+  {
+    "id": "atlas-burden",
+    "title": "Как вернуть небо Атласу",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "atlas-burden-k",
+        "book": "k",
+        "people": ["heracles","atlas","hesperides"],
+        "facts": ["k39zb"],
+        "summary": "Геракл держит небо, пока Атлас добывает яблоки. Когда титан предлагает сам доставить их Эврисфею, герой просит его принять тяжесть обратно на время, пока он сделает подушку для плеч.",
+        "relations": [{"id":"atlas-burden-detail","subject":"heracles","object":"atlas","text":"просит ненадолго принять небо обратно","source":"k39zb","p":19}]
+      },
+      {
+        "id": "atlas-burden-h",
+        "book": "h",
+        "people": ["atlas","heracles"],
+        "facts": ["h28g"],
+        "summary": "Атлант предлагает доставить корзину яблок царю. Геракл просит его подержать небо, пока он сложит плащ на плечах. Освободившись, герой уходит с яблоками."
+      }
+    ],
+    "difference": "Предлог у Куна — сделать подушку для плеч, у Фрая — сложить плащ.",
+    "questions": [
+      {"key":"q-k39zb","sources":["k39zb"]},
+      {"key":"q-h28g","sources":["h28g"]},
+      {"key":"xZ05","sources":["h28g","k39zb"]}
+    ]
+  },
+  {
+    "id": "last-labour",
+    "title": "Последнее поручение Эврисфея",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "last-labour-k",
+        "book": "k",
+        "people": ["heracles","eurystheus","athena","hesperides"],
+        "facts": ["k39zc"],
+        "summary": "Геракл доставляет яблоки в Микены. Царь дарит их герою, тот передаёт их Афине, а богиня возвращает плоды в сад Гесперид."
+      },
+      {
+        "id": "last-labour-h",
+        "book": "h",
+        "people": ["cerberus","hades","heracles","hermes"],
+        "facts": ["old:h:cerberus"],
+        "summary": "Геракл должен привести Кербера. Аид требует укротить стража без оружия и затем вернуть его в подземный мир."
+      }
+    ],
+    "difference": "Двенадцатый подвиг у Куна связан с яблоками Гесперид, у Фрая с Кербером.",
+    "questions": [
+      {"key":"q-k39zc","sources":["k39zc"]},
+      {"key":"old:h:cerberus","sources":["old:h:cerberus"]},
+      {"key":"xZ06","sources":["k39zc","old:h:cerberus"]}
+    ]
+  },
+  {
+    "id": "achelous-horn",
+    "title": "Рог Ахелоя",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "achelous-horn-k",
+        "book": "k",
+        "people": ["heracles","achelous","deianira","oeneus"],
+        "facts": ["k39zd"],
+        "summary": "В борьбе за руку Деяниры речной бог становится змеёй, затем быком. Геракл ломает ему рог, и Ойней выдаёт дочь за победителя."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39zd","sources":["k39zd"]}
+    ]
+  },
+  {
+    "id": "omphale-wool",
+    "title": "Геракл за прялкой",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "omphale-wool-k",
+        "book": "k",
+        "people": ["heracles","iphitus"],
+        "facts": ["k39ze"],
+        "summary": "За убийство Ифита Геракл служит Омфале. Пока герой прядёт шерсть, царица примеряет львиную шкуру и берётся за его палицу."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39ze","sources":["k39ze"]}
+    ]
+  },
+  {
+    "id": "priam-ransom",
+    "title": "Выкуп за Подарка",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "priam-ransom-k",
+        "book": "k",
+        "people": ["heracles","hesione","priam"],
+        "facts": ["k39zf"],
+        "summary": "После взятия Трои Гесиона отдаёт Гераклу покрывало за свободу брата. С выкупом связано новое имя Подарка, Приам."
+      },
+      {
+        "id": "priam-ransom-t",
+        "book": "t",
+        "people": ["priam","hesione"],
+        "facts": ["old:t:priam"],
+        "summary": "Подарк руководит восстановлением Трои. Прозвище, напоминающее о выкупе, со временем становится его именем."
+      }
+    ],
+    "difference": "Оба автора связывают имя Приама с выкупом. Кун уточняет, чем Гесиона заплатила за брата.",
+    "questions": [
+      {"key":"q-k39zf","sources":["k39zf"]},
+      {"key":"old:t:priam","sources":["old:t:priam"]},
+      {"key":"xZ07","sources":["k39zf","old:t:priam"]}
+    ]
+  },
+  {
+    "id": "giants-heracles",
+    "title": "Зачем богам смертный союзник",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "giants-heracles-k",
+        "book": "k",
+        "people": ["heracles","gaia","zeus"],
+        "facts": ["k39zg"],
+        "summary": "Гея защищает гигантов от оружия богов. Зевс успевает сорвать траву, которая защитила бы их и от смертных. Теперь исход боя зависит от Геракла."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39zg","sources":["k39zg"]}
+    ]
+  },
+  {
+    "id": "nessus-cloak",
+    "title": "Месть мёртвого кентавра",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "nessus-cloak-k",
+        "book": "k",
+        "people": ["heracles","deianira","hyllus","zeus"],
+        "facts": ["k39zh","k39zi"],
+        "summary": "Отправив Гераклу плащ, Деянира видит, как шерсть со следами крови Несса рассыпается в пепел. Геракл понимает смысл пророчества о гибели от руки мертвеца."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39zh","sources":["k39zh"]},
+      {"key":"q-k39zi","sources":["k39zi"]}
+    ]
+  },
+  {
+    "id": "oeta-chariot",
+    "title": "Колесница над горой Этой",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "oeta-chariot-k",
+        "book": "k",
+        "people": ["heracles","philoctetes","athena","hermes","hebe"],
+        "facts": ["k39zj"],
+        "summary": "Филоктет зажигает костёр. Сквозь молнии к Гераклу спускаются Афина и Гермес. На золотой колеснице они увозят его на Олимп."
+      }
+    ],
+    "questions": [
+      {"key":"q-k39zj","sources":["k39zj"]}
+    ]
+  },
+  {
+    "id": "heraclids",
+    "title": "Защита детей Геракла",
+    "cycles": ["heracles"],
+    "versions": [
+      {
+        "id": "heraclids-k",
+        "book": "k",
+        "people": ["iolaus","hyllus","eurystheus"],
+        "facts": ["k40a","k40b"],
+        "summary": "Макария жертвует собой ради спасения братьев и сестёр. Во время погони за Эврисфеем Иолай просит вернуть ему юность на один день и берёт врага в плен."
+      }
+    ],
+    "questions": [
+      {"key":"q-k40a","sources":["k40a"]},
+      {"key":"q-k40b","sources":["k40b"]}
+    ]
+  },
+  {
+    "id": "athens-olive",
+    "title": "Выбор Кекропа",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "athens-olive-k",
+        "book": "k",
+        "people": ["cecropsI","athena","poseidon"],
+        "facts": ["k41a"],
+        "summary": "Посейдон открывает солёный источник, а Афина дарит оливу. Кекроп напоминает, сколько вокруг морской воды и как редки деревья с такими плодами."
+      }
+    ],
+    "questions": [
+      {"key":"q-k41a","sources":["k41a"]}
+    ]
+  },
+  {
+    "id": "athena-crow",
+    "title": "Весть вороны",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "athena-crow-k",
+        "book": "k",
+        "people": ["athena","cecropsI","erichthoniusA"],
+        "facts": ["k41b"],
+        "summary": "Узнав от вороны о проступке дочерей Кекропа, Афина выпускает из рук гору, которую несла к Акрополю. Там, где она упала, остался Ликабет."
+      }
+    ],
+    "questions": [
+      {"key":"q-k41b","sources":["k41b"]}
+    ]
+  },
+  {
+    "id": "erechtheus-revenge",
+    "title": "Просьба Эвмолпа",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "erechtheus-revenge-k",
+        "book": "k",
+        "people": ["erechtheus","poseidon"],
+        "facts": ["k41c"],
+        "summary": "Эрехтей убивает в бою Иммарада. По просьбе отца погибшего Посейдон поражает Эрехтея трезубцем."
+      }
+    ],
+    "questions": [
+      {"key":"q-k41c","sources":["k41c"]}
+    ]
+  },
+  {
+    "id": "procris-spear",
+    "title": "Дар Прокриды",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "procris-spear-k",
+        "book": "k",
+        "people": ["cephalus","procris","eos"],
+        "facts": ["k42a","k42b","old:k:procris"],
+        "summary": "Эос меняет облик Кефала, чтобы он мог испытать жену. После примирения Прокрида дарит ему собаку и безошибочное копьё. Позже Кефал слышит шорох в кустах и по ошибке поражает жену её же оружием.",
+        "links": [{"kind":"order","basis":"direct","source":"k42b","target":"old:k:procris","text":"Подарок Прокриды оказывается тем самым копьём, от которого она погибает."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k42a","sources":["k42a"]},
+      {"key":"q-k42b","sources":["k42b"]},
+      {"key":"old:k:procris","sources":["old:k:procris"]}
+    ]
+  },
+  {
+    "id": "woven-message",
+    "title": "Рассказ на ткани",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "woven-message-k",
+        "book": "k",
+        "people": ["philomela","procne","tereus","dionysus"],
+        "facts": ["old:k:philomela","k43b"],
+        "summary": "Лишённая речи Филомела выткала рассказ о своей беде и передала его сестре. Под прикрытием праздника Диониса Прокна разыскала её и вывела из заточения.",
+        "links": [{"kind":"cause","basis":"direct","source":"old:k:philomela","target":"k43b","text":"Получив ткань с рассказом сестры, Прокна отправляется на её поиски."}]
+      }
+    ],
+    "questions": [
+      {"key":"old:k:philomela","sources":["old:k:philomela"]},
+      {"key":"q-k43b","sources":["k43b"]}
+    ]
+  },
+  {
+    "id": "sisters-birds",
+    "title": "Три птицы после погони",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "sisters-birds-k",
+        "book": "k",
+        "people": ["procne","philomela","tereus"],
+        "facts": ["k43c"],
+        "summary": "Терей гонится за сёстрами. У Куна Прокна обращается в соловья, Филомела в ласточку, а их преследователь в удода."
+      },
+      {
+        "id": "sisters-birds-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m141e"],
+        "summary": "Во время погони боги превращают Прокну в ласточку, Филомелу в соловья и Терея в удода. Хохолок сохраняет память о царском венце."
+      }
+    ],
+    "difference": "Оба автора превращают Терея в удода. Прокна у Куна становится соловьём, а у Фрая ласточкой.",
+    "questions": [
+      {"key":"q-k43c","sources":["k43c"]},
+      {"key":"q-m141e","sources":["m141e"]}
+    ]
+  },
+  {
+    "id": "boreads",
+    "title": "Крылатые сыновья Борея",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "boreads-k",
+        "book": "k",
+        "people": ["boreas","oreithyia","erechtheus","zetes","calais"],
+        "facts": ["k44a","k44b"],
+        "summary": "Получив отказ от Орифии и её отца, Борей уносит девушку на север. У их сыновей Зета и Калаида вырастают крылья, как у отца."
+      }
+    ],
+    "questions": [
+      {"key":"q-k44a","sources":["k44a"]},
+      {"key":"q-k44b","sources":["k44b"]}
+    ]
+  },
+  {
+    "id": "daedalus-nephew",
+    "title": "Ученик, которого боялся Дедал",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "daedalus-nephew-k",
+        "book": "k",
+        "people": ["daedalus"],
+        "facts": ["k45a"],
+        "summary": "Дедал завидует таланту Тала и сталкивает племянника с Акрополя. Афиняне застают мастера за рытьём могилы. Ареопаг выносит смертный приговор."
+      },
+      {
+        "id": "daedalus-nephew-h",
+        "book": "h",
+        "people": ["perdix","daedalus","athena"],
+        "facts": ["h90c"],
+        "summary": "Дедал сталкивает Пердика с Акрополя. Афина превращает погибшего в куропатку. Сам мастер отправляется в изгнание."
+      }
+    ],
+    "difference": "У Куна племянника зовут Тал, а Дедала приговаривают к смерти. У Фрая это Пердик, и мастер изгнан.",
+    "questions": [
+      {"key":"q-k45a","sources":["k45a"]},
+      {"key":"q-h90c","sources":["h90c"]}
+    ]
+  },
+  {
+    "id": "icarus-flight",
+    "title": "Падение Икара",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "icarus-flight-k",
+        "book": "k",
+        "people": ["daedalus","icarus","heracles"],
+        "facts": ["k45b","k45c"],
+        "summary": "Дедал предупреждает сына об опасности солнца и морских брызг. Увидев на воде перья, он понимает, что Икар погиб. Тело, вынесенное на берег, находит Геракл."
+      },
+      {
+        "id": "icarus-flight-h",
+        "book": "h",
+        "people": ["perdix","daedalus","icarus","cocalus"],
+        "facts": ["h95b"],
+        "summary": "Дедал хоронит сына, а над ним хлопает крыльями куропатка. Пердик видит в этой гибели возмездие мастеру."
+      }
+    ],
+    "difference": "У Куна Икара хоронит Геракл, у Фрая сам Дедал.",
+    "questions": [
+      {"key":"q-k45b","sources":["k45b"]},
+      {"key":"q-k45c","sources":["k45c"]},
+      {"key":"q-h95b","sources":["h95b"]}
+    ]
+  },
+  {
+    "id": "minos-bath",
+    "title": "Последняя погоня Миноса",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "minos-bath-k",
+        "book": "k",
+        "people": ["daedalus","minos","cocalus"],
+        "facts": ["k45d"],
+        "summary": "Минос добирается до Сицилии в поисках Дедала. Дочери Кокала хотят сохранить у себя мастера. Они устраивают царю приём и губят его в купальне."
+      }
+    ],
+    "questions": [
+      {"key":"q-k45d","sources":["k45d"]}
+    ]
+  },
+  {
+    "id": "theseus-road",
+    "title": "Дорога Тесея в Афины",
+    "cycles": ["theseus"],
+    "versions": [
+      {
+        "id": "theseus-road-k",
+        "book": "k",
+        "people": ["theseus","periphetes","sinis","sciron","procrustes"],
+        "facts": ["k46a","k46b","k46c","k46d"],
+        "summary": "У Перифета Тесей забирает железную палицу. Синид, Скирон и Прокруст сами попадают в ловушки, которые готовили путникам. В память о победе над Синидом Тесей учреждает игры."
+      }
+    ],
+    "questions": [
+      {"key":"q-k46a","sources":["k46a"]},
+      {"key":"q-k46b","sources":["k46b"]},
+      {"key":"q-k46c","sources":["k46c"]},
+      {"key":"q-k46d","sources":["k46d"]},
+      {"key":"xK1k","sources":["k46a","k46b","k46c","k46d"]}
+    ]
+  },
+  {
+    "id": "aegeus-cup",
+    "title": "Кубок, который опрокинул Эгей",
+    "cycles": ["theseus"],
+    "versions": [
+      {
+        "id": "aegeus-cup-k",
+        "book": "k",
+        "people": ["theseus","aegeus","medea"],
+        "facts": ["k46e"],
+        "summary": "Медея подаёт гостю отравленное вино. Эгей замечает знакомый меч, затем сандалии. Узнав сына, он выбивает у него кубок."
+      }
+    ],
+    "questions": [
+      {"key":"q-k46e","sources":["k46e"]}
+    ]
+  },
+  {
+    "id": "marathon-bull",
+    "title": "Бык с Марафонского поля",
+    "cycles": ["theseus"],
+    "versions": [
+      {
+        "id": "marathon-bull-k",
+        "book": "k",
+        "people": ["theseus","apollo"],
+        "facts": ["k46f"],
+        "summary": "Тесей пригибает голову быка к земле и связывает его. В главе о Тесее укрощённый бык становится жертвой Аполлону в Афинах."
+      }
+    ],
+    "questions": [
+      {"key":"q-k46f","sources":["k46f"]}
+    ]
+  },
+  {
+    "id": "crete-tribute",
+    "title": "Дань за гибель Андрогея",
+    "cycles": ["theseus"],
+    "versions": [
+      {
+        "id": "crete-tribute-k",
+        "book": "k",
+        "people": ["theseus","minos","androgeus","minotaur"],
+        "facts": ["k46g"],
+        "summary": "За смерть сына Минос требует от Афин по семь девушек и юношей каждые девять лет. Тесей застаёт третий сбор дани."
+      },
+      {
+        "id": "crete-tribute-h",
+        "book": "h",
+        "people": ["aegeus","minosII","theseus"],
+        "facts": ["h89b"],
+        "summary": "Эгей объясняет Тесею причину уныния афинян. Каждый год на Крит уходит корабль с семью девушками и семью юношами."
+      }
+    ],
+    "difference": "У Куна дань собирают раз в девять лет, в «Героях» Фрая ежегодно.",
+    "questions": [
+      {"key":"q-k46g","sources":["k46g"]},
+      {"key":"q-h89b","sources":["h89b"]}
+    ]
+  },
+  {
+    "id": "minos-ring",
+    "title": "Кольцо со дна моря",
+    "cycles": ["theseus"],
+    "versions": [
+      {
+        "id": "minos-ring-k",
+        "book": "k",
+        "people": ["theseus","minos","poseidon","triton","amphitrite"],
+        "facts": ["k46h"],
+        "summary": "Тесей ныряет за кольцом Миноса. Тритон доставляет его к Посейдону, который возвращает кольцо. Амфитрита добавляет к нему золотой венок."
+      }
+    ],
+    "questions": [
+      {"key":"q-k46h","sources":["k46h"]}
+    ]
+  },
+  {
+    "id": "labyrinth-thread",
+    "title": "Два дара Ариадны",
+    "cycles": ["theseus"],
+    "versions": [
+      {
+        "id": "labyrinth-thread-k",
+        "book": "k",
+        "people": ["theseus","ariadne","minotaur"],
+        "facts": ["k46i"],
+        "summary": "Ариадна тайком передаёт Тесею меч и клубок. Меч помогает убить Минотавра, а нить от входа позволяет вывести афинян из Лабиринта."
+      }
+    ],
+    "questions": [
+      {"key":"q-k46i","sources":["k46i"]}
+    ]
+  },
+  {
+    "id": "black-sails",
+    "title": "Почему паруса остались чёрными",
+    "cycles": ["theseus"],
+    "versions": [
+      {
+        "id": "black-sails-k",
+        "book": "k",
+        "people": ["theseus","ariadne","minos","dionysus","aegeus"],
+        "facts": ["k46j","k46k","k46l"],
+        "summary": "Тесей повреждает корабли Миноса и увозит Ариадну. Во сне Дионис требует оставить её. В горе Тесей забывает о белых парусах, и Эгей принимает чёрные за весть о гибели сына."
+      }
+    ],
+    "questions": [
+      {"key":"q-k46j","sources":["k46j"]},
+      {"key":"q-k46k","sources":["k46k"]},
+      {"key":"q-k46l","sources":["k46l"]}
+    ]
+  },
+  {
+    "id": "antiope-battle",
+    "title": "Царица между двумя войсками",
+    "cycles": ["theseus"],
+    "versions": [
+      {
+        "id": "antiope-battle-k",
+        "book": "k",
+        "people": ["theseus","antiopeA"],
+        "facts": ["k46m"],
+        "summary": "Амазонки приходят за Антиопой, а она сражается рядом с Тесеем. Гибель царицы останавливает битву. Оба войска участвуют в её погребении."
+      }
+    ],
+    "questions": [
+      {"key":"q-k46m","sources":["k46m"]}
+    ]
+  },
+  {
+    "id": "stone-seat",
+    "title": "Друзья на каменном троне",
+    "cycles": ["theseus"],
+    "versions": [
+      {
+        "id": "stone-seat-k",
+        "book": "k",
+        "people": ["theseus","pirithous","hades","persephone"],
+        "facts": ["k46n","k46o"],
+        "summary": "Угнав скот Тесея, Пейрифой ищет поединка, но находит друга. Позднее друзья спускаются за Персефоной в царство мёртвых. Аид предлагает им сесть, и оба прирастают к камню."
+      }
+    ],
+    "questions": [
+      {"key":"q-k46n","sources":["k46n"]},
+      {"key":"q-k46o","sources":["k46o"]}
+    ]
+  },
+  {
+    "id": "scyros-cliff",
+    "title": "Гибель Тесея на Скиросе",
+    "cycles": ["theseus"],
+    "versions": [
+      {
+        "id": "scyros-cliff-k",
+        "book": "k",
+        "people": ["theseus","lycomedes"],
+        "facts": ["k46p"],
+        "summary": "Ликомед не хочет отдавать Тесею владения. Он заманивает гостя на скалу и сталкивает в море."
+      },
+      {
+        "id": "scyros-cliff-h",
+        "book": "h",
+        "people": ["theseus","lycomedes"],
+        "facts": ["h96e"],
+        "summary": "Конец Тесея Фрай связывает с визитом к Ликомеду. Хозяин сталкивает гостя со скалы. Причина ссоры остаётся неизвестной."
+      }
+    ],
+    "difference": "У Куна Ликомед не хочет возвращать владения. Фрай не называет причины.",
+    "questions": [
+      {"key":"q-k46p","sources":["k46p"]},
+      {"key":"q-h96e","sources":["h96e"]}
+    ]
+  },
+  {
+    "id": "calydon-hunt",
+    "title": "Забытая жертва Артемиде",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "calydon-hunt-k",
+        "book": "k",
+        "people": ["oeneus","artemis","meleager","althaea"],
+        "facts": ["k47a","k47b"],
+        "summary": "Ойней обходит Артемиду при раздаче жертв. Богиня насылает кабана. В последующей борьбе Мелеагр убивает брата Алфеи и после её проклятий отказывается защищать город.",
+        "links": [{"kind":"cause","basis":"direct","source":"k47a","target":"k47b","text":"За забытую жертву Артемида насылает кабана. Спор из-за добычи приводит к битве."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k47a","sources":["k47a"]},
+      {"key":"q-k47b","sources":["k47b"]}
+    ]
+  },
+  {
+    "id": "meleager-end",
+    "title": "Что погубило Мелеагра",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "meleager-end-k",
+        "book": "k",
+        "people": ["meleager","apollo"],
+        "facts": ["k47c"],
+        "summary": "Уговоры жены возвращают Мелеагра в бой. Он спасает Калидон, но погибает от стрелы Аполлона. В примечании Кун передаёт и другой рассказ, в котором Алфея сжигает головню."
+      },
+      {
+        "id": "meleager-end-h",
+        "book": "h",
+        "people": ["meleager","althaea"],
+        "facts": ["h68e"],
+        "summary": "Алфея бросает в очаг полено, которое хранила с рождения сына. Мелеагр чувствует, что горит, хотя никто вокруг не видит пламени.",
+        "relations": [{"id":"althaea-fire","subject":"althaea","object":"meleager","text":"бросает в огонь полено, с которым связана жизнь сына","source":"h68e","p":52}]
+      }
+    ],
+    "difference": "Фрай выбирает рассказ о полене. Кун приводит его в примечании 164, а в основном тексте Мелеагра поражает Аполлон.",
+    "questions": [
+      {"key":"q-k47c","sources":["k47c"]},
+      {"key":"q-h68e","sources":["h68e"]},
+      {"key":"xZ01","sources":["h68e","k47c"]}
+    ]
+  },
+  {
+    "id": "cypress-branch",
+    "title": "Ветвь у двери",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "cypress-branch-k",
+        "book": "k",
+        "people": ["cyparissus","apollo"],
+        "facts": ["old:k:cyparissus","k48b"],
+        "summary": "Кипарис случайно убивает любимого оленя и просит Аполлона о вечной скорби. Юноша становится деревом. Его ветвь у двери дома служит знаком траура.",
+        "links": [{"kind":"cause","basis":"direct","source":"old:k:cyparissus","target":"k48b","text":"Скорбь Кипариса объясняет появление траурного обычая."}]
+      }
+    ],
+    "questions": [
+      {"key":"old:k:cyparissus","sources":["old:k:cyparissus"]},
+      {"key":"q-k48b","sources":["k48b"]}
+    ]
+  },
+  {
+    "id": "orpheus-parents",
+    "title": "Родители певца Орфея",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "orpheus-parents-k",
+        "book": "k",
+        "people": ["orpheus","oeagrus","calliope"],
+        "facts": ["old:k:oeagrus"],
+        "summary": "Кун начинает рассказ о фракийском певце с его происхождения. Орфей родился у музы Каллиопы и речного бога Эагра."
+      },
+      {
+        "id": "orpheus-parents-h",
+        "book": "h",
+        "people": ["calliope","oeagrus","apollo","orpheus"],
+        "facts": ["h41b"],
+        "summary": "Матерью Орфея Фрай называет Каллиопу. Среди возможных отцов певца он упоминает царя Эагра и самого Аполлона."
+      }
+    ],
+    "difference": "У Куна Эагр — речной бог. У Фрая Эагр — царь Фракии, а другая версия называет отцом Аполлона.",
+    "questions": [
+      {"key":"old:k:oeagrus","sources":["old:k:oeagrus"]},
+      {"key":"q-h41b","sources":["h41b"]}
+    ]
+  },
+  {
+    "id": "charon-lyre",
+    "title": "Музыка на переправе",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "charon-lyre-k",
+        "book": "k",
+        "people": ["orpheus","charon"],
+        "facts": ["k49b"],
+        "summary": "Харон замирает, опершись на весло. Пока звучит кифара, Орфей входит в ладью. Перевозчик теней доставляет живого певца на другой берег."
+      }
+    ],
+    "questions": [
+      {"key":"q-k49b","sources":["k49b"]}
+    ]
+  },
+  {
+    "id": "eurydice-steps",
+    "title": "Что слышал Орфей на обратном пути",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "eurydice-steps-k",
+        "book": "k",
+        "people": ["orpheus","eurydice","hermes"],
+        "facts": ["k49c"],
+        "summary": "Впереди идёт Гермес, за ним Орфей. Эвридика должна следовать последней. Орфей останавливается и прислушивается, но тень идёт бесшумно."
+      },
+      {
+        "id": "eurydice-steps-h",
+        "book": "h",
+        "people": ["orpheus","eurydice"],
+        "facts": ["h43i"],
+        "summary": "На пути к выходу Орфей окликает жену. Эвридика отвечает, что по-прежнему идёт позади него на расстоянии десяти шагов."
+      }
+    ],
+    "difference": "У Куна беззвучные шаги тревожат Орфея. Фрай даёт певцу возможность слышать ответы жены.",
+    "questions": [
+      {"key":"q-k49c","sources":["k49c"]},
+      {"key":"q-h43i","sources":["h43i"]},
+      {"key":"xZ02","sources":["h43i","k49c"]}
+    ]
+  },
+  {
+    "id": "orpheus-reunion",
+    "title": "Когда Орфей смог оглянуться",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "orpheus-reunion-k",
+        "book": "k",
+        "people": ["orpheus","eurydice"],
+        "facts": ["k49d"],
+        "summary": "После смерти Орфей вновь находит Эвридику. Теперь они оба тени и могут идти рядом. Орфею больше не страшно оглядываться."
+      },
+      {
+        "id": "orpheus-reunion-h",
+        "book": "h",
+        "people": ["orpheus","eurydice"],
+        "facts": ["h44e"],
+        "summary": "Умерев, Орфей снова спускается в подземный мир и встречает жену. Фрай заканчивает их историю шуткой о канкане Оффенбаха."
+      }
+    ],
+    "difference": "У Куна супруги гуляют по полям асфоделей, у Фрая танцуют. В обоих пересказах они наконец вместе.",
+    "questions": [
+      {"key":"q-k49d","sources":["k49d"]},
+      {"key":"q-h44e","sources":["h44e"]},
+      {"key":"xZ03","sources":["h44e","k49d"]}
+    ]
+  },
+  {
+    "id": "hyacinth-disc",
+    "title": "Диск Аполлона",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hyacinth-disc-k",
+        "book": "k",
+        "people": ["apollo","hyacinthus"],
+        "facts": ["k50a","k50b"],
+        "summary": "Гиацинт бежит за диском, чтобы показать своё искусство. Диск отскакивает от земли и попадает ему в голову. Память о скорби Аполлона сохраняют лепестки цветка."
+      },
+      {
+        "id": "hyacinth-disc-m",
+        "book": "m",
+        "people": ["hyacinthus","apollo","zephyrus"],
+        "facts": ["old:m:hyacinthus"],
+        "summary": "Зефир ревнует Гиацинта к Аполлону. Во время состязания порыв ветра отклоняет летящий диск, и тот поражает юношу."
+      }
+    ],
+    "difference": "Кун объясняет удар отскоком диска от земли, Фрай вмешательством Зефира.",
+    "questions": [
+      {"key":"q-k50a","sources":["k50a"]},
+      {"key":"q-k50b","sources":["k50b"]},
+      {"key":"old:m:hyacinthus","sources":["old:m:hyacinthus"]}
+    ]
+  },
+  {
+    "id": "galatea-acis",
+    "title": "Полифем и соперник у моря",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "galatea-acis-k",
+        "book": "k",
+        "people": ["polyphemus","galatea","acis"],
+        "facts": ["k51a","k51b"],
+        "summary": "Полифем смеётся над предсказанием об утрате глаза, ведь он видит только Галатею. Застав её с Акидом, циклоп бросает скалу. Из-под камня вытекает ручей, и Акид поднимается из воды речным богом."
+      }
+    ],
+    "questions": [
+      {"key":"q-k51a","sources":["k51a"]},
+      {"key":"q-k51b","sources":["k51b"]}
+    ]
+  },
+  {
+    "id": "dioscuri-choice",
+    "title": "Общая доля Диоскуров",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "dioscuri-choice-k",
+        "book": "k",
+        "people": ["leda","zeus","tyndareus","castor","pollux","dioscuri"],
+        "facts": ["k52a","k52b","k52c"],
+        "summary": "У братьев разные отцы и разные дарования. Когда смертный Кастор погибает, Полидевк выбирает общую судьбу. Теперь они вместе проводят день у Аида и день на Олимпе."
+      }
+    ],
+    "questions": [
+      {"key":"q-k52a","sources":["k52a"]},
+      {"key":"q-k52b","sources":["k52b"]},
+      {"key":"q-k52c","sources":["k52c"]}
+    ]
+  },
+  {
+    "id": "thyestes-prison",
+    "title": "Меч для убийства отца",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "thyestes-prison-k",
+        "book": "k",
+        "people": ["atreus","thyestes","aegisthus","menelaus","agamemnon","tyndareus"],
+        "facts": ["k52d","k52e"],
+        "summary": "Атрей посылает Эгисфа убить пленника. Фиест узнаёт своего сына и открывает ему правду. Они договариваются погубить Атрея. Его сыновья находят приют в Спарте."
+      }
+    ],
+    "questions": [
+      {"key":"q-k52d","sources":["k52d"]},
+      {"key":"q-k52e","sources":["k52e"]}
+    ]
+  },
+  {
+    "id": "asacus-dive",
+    "title": "Падение Эсака",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "asacus-dive-k",
+        "book": "k",
+        "people": ["asacus","thetis"],
+        "facts": ["k53a"],
+        "summary": "После гибели Гесперии Эсак бросается в море. Фетида покрывает его перьями. Попытки снова броситься в воду превращаются в нырки морской птицы."
+      }
+    ],
+    "questions": [
+      {"key":"q-k53a","sources":["k53a"]}
+    ]
+  },
+  {
+    "id": "golden-ram",
+    "title": "Бегство на золотом овне",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "golden-ram-k",
+        "book": "k",
+        "people": ["phrixus","ino","athamas","nephele","helle","hermes"],
+        "facts": ["k56a","k56b","k56c"],
+        "summary": "Подкупленные Ино послы требуют принести Фрикса в жертву. Нефела присылает детям овна. В полёте над морем Гелла срывается с его спины. Её имя получает пролив."
+      }
+    ],
+    "questions": [
+      {"key":"q-k56a","sources":["k56a"]},
+      {"key":"q-k56b","sources":["k56b"]},
+      {"key":"q-k56c","sources":["k56c"]}
+    ]
+  },
+  {
+    "id": "ares-grove",
+    "title": "Почему руно оказалось в Колхиде",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "ares-grove-k",
+        "book": "k",
+        "people": ["phrixus","aeetes","chalciope","ares"],
+        "facts": ["k56d","k56e"],
+        "summary": "Эет принимает Фрикса и впоследствии женит его на Халкиопе. Шкуру принесённого в жертву овна царь вешает в роще Ареса под охраной дракона."
+      }
+    ],
+    "questions": [
+      {"key":"q-k56d","sources":["k56d"]},
+      {"key":"q-k56e","sources":["k56e"]}
+    ]
+  },
+  {
+    "id": "jason-childhood",
+    "title": "Поминки по живому наследнику",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "jason-childhood-k",
+        "book": "k",
+        "people": ["aeson","jason","pelias","chiron"],
+        "facts": ["k57a","k57b"],
+        "summary": "Эсон объявляет младенца умершим, чтобы спасти от Пелия. Сына он относит к Хирону. В пещере кентавра мальчик получает имя Ясон.",
+        "links": [{"kind":"cause","basis":"direct","source":"k57a","target":"k57b","text":"Спасая сына от Пелия, Эсон доверяет его Хирону."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k57a","sources":["k57a"]},
+      {"key":"q-k57b","sources":["k57b"]}
+    ]
+  },
+  {
+    "id": "one-sandal",
+    "title": "Юноша в одной сандалии",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "one-sandal-k",
+        "book": "k",
+        "people": ["jason","pelias","aeson","phrixus"],
+        "facts": ["k58a","k58b"],
+        "summary": "В незнакомце с одной босой ногой Пелий видит предсказанную угрозу. Он обещает уступить власть, если Ясон доставит руно, и ссылается на просьбу тени Фрикса."
+      }
+    ],
+    "questions": [
+      {"key":"q-k58a","sources":["k58a"]},
+      {"key":"q-k58b","sources":["k58b"]}
+    ]
+  },
+  {
+    "id": "dodona-oak",
+    "title": "Священный дуб на «Арго»",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "dodona-oak-k",
+        "book": "k",
+        "people": ["athena","zeus"],
+        "facts": ["k59a"],
+        "summary": "Арг строит корабль при помощи Афины. Богиня берёт часть священного дуба из Додоны и вделывает её в корму."
+      },
+      {
+        "id": "dodona-oak-h",
+        "book": "h",
+        "people": ["athena","idmon"],
+        "facts": ["h49b"],
+        "summary": "Из доставленного Афиной дуба мастера делают нос корабля. Вырезанная на нём женская голова умеет предсказывать будущее."
+      }
+    ],
+    "difference": "У Куна додонский дуб находится на корме, в «Героях» Фрая на носу корабля.",
+    "questions": [
+      {"key":"q-k59a","sources":["k59a"]},
+      {"key":"q-h49b","sources":["h49b"]}
+    ]
+  },
+  {
+    "id": "argo-captain",
+    "title": "Кому вести «Арго»",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "argo-captain-k",
+        "book": "k",
+        "people": ["jason","heracles","hera","pelias","tiphys"],
+        "facts": ["k59b","k59c"],
+        "summary": "Гера поддерживает Ясона, помня пренебрежение Пелия. Аргонавты предлагают командование Гераклу. Он уступает первенство Ясону, а кормчим становится Тифий."
+      }
+    ],
+    "questions": [
+      {"key":"q-k59b","sources":["k59b"]},
+      {"key":"q-k59c","sources":["k59c"]}
+    ]
+  },
+  {
+    "id": "lemnos-council",
+    "title": "Долгая остановка на Лемносе",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "lemnos-council-k",
+        "book": "k",
+        "people": ["hypsipyle","heracles","jason"],
+        "facts": ["k60a","k60b"],
+        "summary": "Полуксо убеждает лемниянок принять гостей ради будущего острова. Аргонавты так увлекаются пирами, что Гераклу приходится созвать их на берег и напомнить о руне."
+      }
+    ],
+    "questions": [
+      {"key":"q-k60a","sources":["k60a"]},
+      {"key":"q-k60b","sources":["k60b"]}
+    ]
+  },
+  {
+    "id": "cyzicus-night",
+    "title": "Второй приход к Кизику",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "cyzicus-night-k",
+        "book": "k",
+        "people": ["heracles","cyzicus","jason"],
+        "facts": ["k61a","k61b"],
+        "summary": "Великаны пытаются перекрыть выход из залива. Герои отбиваются и уходят, но ветер возвращает корабль ночью. Принятый за разбойника Ясон в бою убивает недавнего хозяина."
+      }
+    ],
+    "questions": [
+      {"key":"q-k61a","sources":["k61a"]},
+      {"key":"q-k61b","sources":["k61b"]}
+    ]
+  },
+  {
+    "id": "hylas-search",
+    "title": "Почему «Арго» не вернулся за Гераклом",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "hylas-search-k",
+        "book": "k",
+        "people": ["heracles","hylas","polyphemusLap","glaucusSea","eurystheus"],
+        "facts": ["k62a","k62b"],
+        "summary": "За новым веслом Геракл уходит на берег. Вместе с Полифемом он бросается искать Гиласа. Главк останавливает корабль и объясняет, почему оставшиеся в Мизии должны идти каждый своим путём.",
+        "relations": [{"id":"hylas-search-detail","subject":"glaucusSea","object":"heracles","text":"предсказывает Гераклу службу у Эврисфея","source":"k62b","p":49}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k62a","sources":["k62a"]},
+      {"key":"q-k62b","sources":["k62b"]},
+      {"key":"xK6d","sources":["k62a","k62b"]}
+    ]
+  },
+  {
+    "id": "amycus-fight",
+    "title": "Вызов Амика",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "amycus-fight-k",
+        "book": "k",
+        "people": ["pollux"],
+        "facts": ["k63a"],
+        "summary": "Амик навязывает чужеземцам кулачный бой. Полидевк уклоняется от удара и поражает царя ответным ударом в ухо."
+      }
+    ],
+    "questions": [
+      {"key":"q-k63a","sources":["k63a"]}
+    ]
+  },
+  {
+    "id": "phineus-table",
+    "title": "Трапеза Финея",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "phineus-table-k",
+        "book": "k",
+        "people": ["phineus","zetes","calais","iris","jason","aphrodite"],
+        "facts": ["k64a","k64b","k64c"],
+        "summary": "Зет и Калаид отгоняют гарпий от стола Финея. Ирида обещает, что те не вернутся. Наконец насытившись, прорицатель объясняет путь и советует искать помощи Афродиты."
+      }
+    ],
+    "questions": [
+      {"key":"q-k64a","sources":["k64a"]},
+      {"key":"q-k64b","sources":["k64b"]},
+      {"key":"q-k64c","sources":["k64c"]}
+    ]
+  },
+  {
+    "id": "clashing-rocks",
+    "title": "Птица между Симплегадами",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "clashing-rocks-k",
+        "book": "k",
+        "people": ["euphemus","phineus","athena"],
+        "facts": ["k65a","k65b"],
+        "summary": "Эвфем выпускает голубя. Скалы задевают лишь хвост птицы. Аргонавты решаются плыть следом, и после прохода корабля скалы навсегда замирают.",
+        "links": [{"kind":"cause","basis":"direct","source":"k65a","target":"k65b","text":"Уцелевший голубь даёт аргонавтам знак идти между скалами."}]
+      },
+      {
+        "id": "clashing-rocks-h",
+        "book": "h",
+        "people": ["phineus","orpheus","jason"],
+        "facts": ["h54a"],
+        "summary": "По сигналу Ясона Орфей выпускает голубицу. Финей выбрал птицу потому, что гребцы могут разогнать корабль примерно до скорости её полёта.",
+        "relations": [{"id":"argo-signal","subject":"jason","object":"orpheus","text":"подаёт знак выпустить голубицу","source":"h54a","p":268}]
+      }
+    ],
+    "difference": "У Куна птицу выпускает Эвфем, у Фрая Орфей.",
+    "questions": [
+      {"key":"q-k65a","sources":["k65a"]},
+      {"key":"q-k65b","sources":["k65b"]},
+      {"key":"q-h54a","sources":["h54a"]}
+    ]
+  },
+  {
+    "id": "aretias-birds",
+    "title": "Медные перья над Аретиадой",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "aretias-birds-k",
+        "book": "k",
+        "people": ["phrixus","aeetes"],
+        "facts": ["k66a","k66b"],
+        "summary": "Аргонавты укрываются щитами от острых перьев. На острове их ждёт встреча с сыновьями Фрикса, которые потерпели крушение и могут рассказать о царе Колхиды."
+      }
+    ],
+    "questions": [
+      {"key":"q-k66a","sources":["k66a"]},
+      {"key":"q-k66b","sources":["k66b"]}
+    ]
+  },
+  {
+    "id": "eagle-caucasus",
+    "title": "Крылья над Кавказом",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "eagle-caucasus-k",
+        "book": "k",
+        "people": ["prometheus"],
+        "facts": ["k66c"],
+        "summary": "Мощные взмахи крыльев слышны с палубы. Мимо «Арго» к скале Прометея летит орёл."
+      }
+    ],
+    "questions": [
+      {"key":"q-k66c","sources":["k66c"]}
+    ]
+  },
+  {
+    "id": "eros-reward",
+    "title": "Награда за стрелу Эрота",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "eros-reward-k",
+        "book": "k",
+        "people": ["aphrodite","eros2","medea","zeus"],
+        "facts": ["k67a","k67b"],
+        "summary": "Афродита обещает сыну игрушку маленького Зевса, если он поразит сердце Медеи. Получить награду заранее Эроту не удаётся."
+      }
+    ],
+    "questions": [
+      {"key":"q-k67a","sources":["k67a"]},
+      {"key":"q-k67b","sources":["k67b"]}
+    ]
+  },
+  {
+    "id": "aeetes-terms",
+    "title": "Посев царя Эета",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "aeetes-terms-k",
+        "book": "k",
+        "people": ["jason","aeetes","hera"],
+        "facts": ["k68a","old:k:aeetes"],
+        "summary": "Под защитой облака Геры Ясон добирается до дворца. Эет требует вспахать землю на огнедышащих быках, посеять драконьи зубы и победить выросших воинов."
+      }
+    ],
+    "questions": [
+      {"key":"q-k68a","sources":["k68a"]},
+      {"key":"old:k:aeetes","sources":["old:k:aeetes"]}
+    ]
+  },
+  {
+    "id": "medea-ointment",
+    "title": "Мазь и камень Медеи",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "medea-ointment-k",
+        "book": "k",
+        "people": ["medea","jason","aphrodite","prometheus"],
+        "facts": ["k69a","k69b","k69c"],
+        "summary": "Мопс видит в спасении птицы знак обратиться к Медее. Она даёт Ясону защитную мазь и объясняет, как одним камнем заставить воинов сражаться друг с другом."
+      }
+    ],
+    "questions": [
+      {"key":"q-k69a","sources":["k69a"]},
+      {"key":"q-k69b","sources":["k69b"]},
+      {"key":"q-k69c","sources":["k69c"]}
+    ]
+  },
+  {
+    "id": "hecate-rite",
+    "title": "Подготовка к испытанию",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "hecate-rite-k",
+        "book": "k",
+        "people": ["jason","medea","hecate"],
+        "facts": ["k70a","k70b"],
+        "summary": "После жертвы Гекате Ясон идёт к кораблю, не оборачиваясь на шум. Перед боем он натирает волшебной мазью сначала оружие и щит, затем себя."
+      }
+    ],
+    "questions": [
+      {"key":"q-k70a","sources":["k70a"]},
+      {"key":"q-k70b","sources":["k70b"]}
+    ]
+  },
+  {
+    "id": "fleece-dragon",
+    "title": "Сон стража золотого руна",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "fleece-dragon-k",
+        "book": "k",
+        "people": ["medea","jason","hypnos","aeetes","absyrtus"],
+        "facts": ["k71a","k71b"],
+        "summary": "Медея взывает к Гипносу и усыпляет дракона. Ясон снимает руно. Эет отправляет в погоню корабли под началом сына Абсирта.",
+        "links": [{"kind":"cause","basis":"direct","source":"k71a","target":"k71b","text":"Узнав о пропаже руна, Эет посылает за кораблём сына."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k71a","sources":["k71a"]},
+      {"key":"q-k71b","sources":["k71b"]}
+    ]
+  },
+  {
+    "id": "absyrtus-temple",
+    "title": "Гибель брата Медеи",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "absyrtus-temple-k",
+        "book": "k",
+        "people": ["jason","absyrtus"],
+        "facts": ["k72a"],
+        "summary": "Ясон зовёт Абсирта в храм от имени сестры. Предводитель погони приходит без оружия и погибает от меча Ясона."
+      },
+      {
+        "id": "absyrtus-temple-h",
+        "book": "h",
+        "people": ["medea","absyrtus","aeetes","jason"],
+        "facts": ["h61c"],
+        "summary": "Медея убивает младшего брата. Она рассчитывает, что Ээт остановит преследование ради погребения сына."
+      }
+    ],
+    "difference": "У Куна Абсирта убивает Ясон в храме. У Фрая Апсирта убивает Медея во время бегства.",
+    "questions": [
+      {"key":"q-k72a","sources":["k72a"]},
+      {"key":"q-h61c","sources":["h61c"]}
+    ]
+  },
+  {
+    "id": "alcinous-rule",
+    "title": "Суд Алкиноя о судьбе Медеи",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "alcinous-rule-k",
+        "book": "k",
+        "people": ["medea","jason"],
+        "facts": ["k72b"],
+        "summary": "Узнав об условии Алкиноя, Медея и Ясон ночью совершают свадебные обряды. Утром Ясон клянётся, что Медея его жена. Царь оставляет её с мужем."
+      },
+      {
+        "id": "alcinous-rule-h",
+        "book": "h",
+        "people": ["alcinous","arete","medea","jason"],
+        "facts": ["h62f"],
+        "summary": "Арета предупреждает Медею о предстоящей проверке. Если девушка сохранила девственность, Алкиной отдаст её колхам."
+      }
+    ],
+    "difference": "У Куна решает брак с Ясоном. У Фрая условием выдачи становится девственность Медеи.",
+    "questions": [
+      {"key":"q-k72b","sources":["k72b"]},
+      {"key":"q-h62f","sources":["h62f"]}
+    ]
+  },
+  {
+    "id": "triton-earth",
+    "title": "Остров из комка земли",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "triton-earth-k",
+        "book": "k",
+        "people": ["euphemus","triton"],
+        "facts": ["k72c"],
+        "summary": "Эвфем роняет в море подарок Тритона. На этом месте возникает Каллиста. Когда на острове поселяются потомки Эвфема, он получает имя Фера."
+      }
+    ],
+    "questions": [
+      {"key":"q-k72c","sources":["k72c"]}
+    ]
+  },
+  {
+    "id": "pelias-cauldron",
+    "title": "Котёл для Пелия",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "pelias-cauldron-k",
+        "book": "k",
+        "people": ["medea","pelias"],
+        "facts": ["k73a","k73b"],
+        "summary": "Увидев, как баран выходит из котла ягнёнком, дочери Пелия доверяются Медее. Для их отца она готовит другое зелье, лишённое волшебной силы.",
+        "links": [{"kind":"cause","basis":"direct","source":"k73a","target":"k73b","text":"После опыта с бараном дочери Пелия верят, что смогут вернуть отцу молодость."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-k73a","sources":["k73a"]},
+      {"key":"q-k73b","sources":["k73b"]}
+    ]
+  },
+  {
+    "id": "poisoned-crown",
+    "title": "Подарки новой невесте Ясона",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "poisoned-crown-k",
+        "book": "k",
+        "people": ["medea","jason"],
+        "facts": ["k74a"],
+        "summary": "Под предлогом заботы о детях Медея посылает Главке одежду и венец. Оба дара пропитаны ядом."
+      },
+      {
+        "id": "poisoned-crown-h",
+        "book": "h",
+        "people": ["medea","creusaC","creonC"],
+        "facts": ["h64c"],
+        "summary": "Креуса примеряет подарки Медеи. Креонт пытается спасти дочь и погибает вместе с ней."
+      }
+    ],
+    "difference": "Невесту Ясона у Куна зовут Главкой, у Фрая Креусой.",
+    "questions": [
+      {"key":"q-k74a","sources":["k74a"]},
+      {"key":"q-h64c","sources":["h64c"]}
+    ]
+  },
+  {
+    "id": "argo-stern",
+    "title": "Последняя тень «Арго»",
+    "cycles": ["argonauts"],
+    "versions": [
+      {
+        "id": "argo-stern-k",
+        "book": "k",
+        "people": ["jason"],
+        "facts": ["k74b"],
+        "summary": "Ясон засыпает на берегу у ветхого корабля. Корма обрушивается и погребает под собой героя, которого когда-то привезла домой."
+      }
+    ],
+    "questions": [
+      {"key":"q-k74b","sources":["k74b"]}
+    ]
+  },
+  {
+    "id": "helen-oath",
+    "title": "Клятва женихов Елены",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "helen-oath-k",
+        "book": "k",
+        "people": ["odysseus","helen"],
+        "facts": ["k76a"],
+        "summary": "Одиссей предлагает предоставить выбор Елене. Женихи заранее обязуются прийти на помощь тому, кого она выберет."
+      }
+    ],
+    "questions": [
+      {"key":"q-k76a","sources":["k76a"]}
+    ]
+  },
+  {
+    "id": "thetis-wedding",
+    "title": "Свадьба Пелея и Фетиды",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "thetis-wedding-k",
+        "book": "k",
+        "people": ["peleus","thetis","chiron"],
+        "facts": ["k77a","k77b"],
+        "summary": "Пелей удерживает Фетиду, пока она меняет обличья. На свадьбе Хирон дарит ему копьё из ясеня, а Посейдон даёт коней."
+      }
+    ],
+    "questions": [
+      {"key":"q-k77a","sources":["k77a"]},
+      {"key":"q-k77b","sources":["k77b"]}
+    ]
+  },
+  {
+    "id": "hecuba-dream",
+    "title": "Предостережение перед рождением Париса",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hecuba-dream-k",
+        "book": "k",
+        "people": ["paris","priam","hecuba"],
+        "facts": ["k78a"],
+        "summary": "Гекабе снится пожар, угрожающий Трое. Приам узнаёт от прорицателя, что причиной гибели города станет его сын. Новорождённого Париса велено оставить на Иде."
+      }
+    ],
+    "questions": [
+      {"key":"q-k78a","sources":["k78a"]}
     ]
   }
 ]
