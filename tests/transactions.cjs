@@ -1,6 +1,7 @@
 const {chromium} = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
+const {execFileSync} = require('node:child_process');
 
 (async () => {
   const browser = await chromium.launch();
@@ -15,10 +16,25 @@ const fs = require('node:fs/promises');
       return page;
     }
     const a = await tab(), b = await tab();
-    await a.evaluate(() => {
+    const epub = execFileSync('python',['-X','utf8','tests/sample_epub.py']).toString('base64');
+    await a.evaluate(async bytes => {
+      const books = await new Promise((resolve,reject) => {
+        const request = indexedDB.open('MNEMYTH-local',1);
+        request.onupgradeneeded = () => request.result.createObjectStore('books');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const blob = new Blob([Uint8Array.from(atob(bytes),c=>c.charCodeAt(0))]);
+      await new Promise((resolve,reject) => {
+        const tx = books.transaction('books','readwrite');
+        tx.objectStore('books').put({blob},'m');
+        tx.oncomplete = resolve;
+        tx.onabort = reject;
+      });
+      books.close();
       localStorage.setItem('mnem-favorites','["zeus"]');
       window.ready = userStorage.open();
-    });
+    },epub);
     await a.locator('#storageUpgrade').waitFor();
     const [file] = await Promise.all([a.waitForEvent('download'),
       a.getByRole('button',{name:'Скачать прежнюю копию'}).click()]);
@@ -31,6 +47,16 @@ const fs = require('node:fs/promises');
       window.store = await window.ready;
       return [store.data.favorites, localStorage.getItem('mnem-favorites')];
     }), [[], '["zeus"]']);
+    const retained = await a.evaluate(() => new Promise((resolve,reject) => {
+      const request = indexedDB.open('MNEMYTH-local',1);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const get = request.result.transaction('books').objectStore('books').get('m');
+        get.onsuccess = async () => resolve(btoa(String.fromCharCode(...new Uint8Array(await get.result.blob.arrayBuffer()))));
+        get.onerror = () => reject(get.error);
+      };
+    }));
+    assert.equal(retained,epub);
     await b.evaluate(async () => { window.store = await userStorage.open(); });
     await Promise.all([a,b].map((page,i) => page.evaluate(async id => {
       await store.update(data => data.favorites.push(id));
@@ -48,6 +74,10 @@ const fs = require('node:fs/promises');
       await userStorage.open();
     }), /Denied/);
     assert.deepEqual(await read(), ['athena','zeus']);
+    await a.evaluate(() => store.restore({favorites:['athena']}));
+    await assert.rejects(b.evaluate(() => store.update(data => data.favorites.push('zeus'))), /восстановлены/);
+    await assert.rejects(b.evaluate(() => store.restore({favorites:[]})), /восстановлены/);
+    assert.deepEqual(await a.evaluate(async () => (await userStorage.open()).data.favorites), ['athena']);
     console.log('Legacy export, clean start, concurrent tabs, rollback and denied access OK');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

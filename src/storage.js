@@ -11,7 +11,8 @@ const userStorage = (() => {
     for (const [key, fallback] of Object.entries(legacyDefaults)) {
       const raw = localStorage.getItem('mnem-' + key);
       if (raw !== null) found = true;
-      data[key] = raw === null ? fallback : JSON.parse(raw);
+      try { data[key] = raw === null ? fallback : JSON.parse(raw); }
+      catch { data[key] = raw; } // Preserve malformed values for export and validation.
     }
     return found ? data : null;
   }
@@ -51,7 +52,8 @@ const userStorage = (() => {
       action('Скачать прежнюю копию', () => download(legacy));
       action('Перенести данные', () => {
         try {
-          const lastBook = JSON.parse(localStorage.getItem('mnem-lastBook') || '""');
+          let lastBook;
+          try { lastBook = JSON.parse(localStorage.getItem('mnem-lastBook')); } catch {}
           const data = {...empty(), ...backupChanges(legacy)};
           if (typeof lastBook === 'string' && Object.hasOwn(data.positions,lastBook)) data.lastBook = lastBook;
           finish(data);
@@ -87,7 +89,7 @@ const userStorage = (() => {
           if (!change) return;
           try {
             row = change(row);
-            store.put(row, 'current');
+            if (row) store.put(row, 'current');
           } catch (error) {
             failure = error;
             tx.abort();
@@ -117,11 +119,11 @@ const userStorage = (() => {
       return row.data;
     }
     async function write(change, replace) {
-      let stale = false;
+      let stale;
       const row = await transaction(row => {
-        if (row.generation !== generation) { stale = true; return row; }
+        if (row.generation !== generation) { stale = row; return; }
         if (replace) {
-          row.data = replace;
+          Object.assign(row.data, replace);
           row.generation++;
         } else {
           change(row.data);
@@ -129,7 +131,7 @@ const userStorage = (() => {
         row.revision++;
         return row;
       });
-      if (stale) return accept(row);
+      if (stale) return accept(stale);
       channel.postMessage(row.revision);
       if (!replace) return accept(row);
     }

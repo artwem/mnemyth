@@ -1,3 +1,4 @@
+const {profile,failOnce}=require('./profile.cjs');
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -15,7 +16,7 @@ async function download(page){
   await page.click('.backup button');
   return JSON.parse(fs.readFileSync(await (await file).path(),'utf8'));
 }
-const progress=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('mnem-learning')));
+const progress=async page=>(await profile(page)).learning;
 const attempts=data=>Object.values(data?.reviews||{}).reduce((n,r)=>n+r.history.length,0);
 const answer=page=>page.locator('.learn-answer:enabled').first().click();
 
@@ -28,17 +29,7 @@ const answer=page=>page.locator('.learn-answer:enabled').first().click();
     const a=await context.newPage(),b=await context.newPage();
     await start(a);
     await start(b);
-    const failOnce=(method,target)=>a.evaluate(([method,target])=>{
-      const original=Storage.prototype[method];
-      Storage.prototype[method]=function(key,value){
-        if(key===target){
-          Storage.prototype[method]=original;
-          throw new DOMException('Full','QuotaExceededError');
-        }
-        return original.call(this,key,value);
-      };
-    },[method,target]);
-    await failOnce('setItem','mnem-learning');
+    await failOnce(a,'put');
     await answer(a);
     assert.equal(attempts(await progress(a)),0);
     assert.match(await a.locator('#v-study [role=alert]').innerText(),/Ответ не сохранён/);
@@ -61,9 +52,9 @@ const answer=page=>page.locator('.learn-answer:enabled').first().click();
     assert.equal(data.theme,await b.evaluate(()=>document.documentElement.dataset.theme));
     const unexpected=[];
     a.on('download',file=>unexpected.push(file.suggestedFilename()));
-    await failOnce('getItem','mnem-learning');
+    await failOnce(a,'get');
     await a.click('.backup button');
-    assert.match(await a.locator('.backup').innerText(),/Не удалось прочитать/);
+    await a.getByText(/Не удалось прочитать/).waitFor();
     data.learning=first;
     data.bookScope='m';
     const restore=()=>{
@@ -72,17 +63,17 @@ const answer=page=>page.locator('.learn-answer:enabled').first().click();
         name:'copy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))
       });
     };
-    await failOnce('setItem','mnem-generation');
+    await failOnce(a,'put','generation');
     await restore();
     await a.getByText(/Не удалось восстановить/).waitFor();
     assert.deepEqual(await progress(b),both);
-    assert.equal(await b.evaluate(()=>localStorage.getItem('mnem-bookScope')),null);
+    assert.equal((await profile(b)).bookScope,'');
     await Promise.all([a.waitForEvent('load'),restore()]);
     assert.deepEqual(await progress(b),first);
-    await answer(b);
     await b.locator('#reloadRequired').waitFor();
     assert.deepEqual(await progress(a),first);
     await Promise.all([b.waitForEvent('load'),b.click('#reloadRequired button')]);
+    await b.waitForFunction(()=>window.mnemTab);
     assert.equal(await b.inputValue('#book'),'m');
     assert.deepEqual((await download(b)).learning,first);
     assert.deepEqual(unexpected,[]);

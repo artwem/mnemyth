@@ -1,3 +1,4 @@
+const {profile,failOnce}=require('./profile.cjs');
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 async function checkEdition(p){
  await p.click('header [data-tab=favorites]');
@@ -7,7 +8,7 @@ async function checkEdition(p){
  const importCopy=()=>p.locator('.backup input').setInputFiles({
    name:'copy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(copy))
  });
- const snapshot=()=>p.evaluate(()=>({...localStorage}));
+ const snapshot=()=>profile(p);
  const before=await snapshot();
  let prompted=false;
  const reject=dialog=>{prompted=true;return dialog.dismiss()};
@@ -27,7 +28,7 @@ async function checkEdition(p){
  const status=p.locator('#readerStatus');
  assert.match(await status.textContent(),/нет нужной главы.*Открыто начало книги/);
  assert.equal(await p.inputValue('#chapterSelect'),'0');
- const saved=JSON.parse((await snapshot())['mnem-positions']).k;
+ const saved=(await snapshot()).positions.k;
  assert.notEqual(saved.file,position.file);
  assert.notEqual(saved.anchor,position.anchor);
  assert.equal(saved.p,1);
@@ -39,7 +40,7 @@ async function checkEdition(p){
  await p.getByText('Старая закладка',{exact:true}).click();
  await p.waitForFunction(()=>document.querySelector('#chapterSelect').value==='0');
  assert.match(await status.textContent(),/Открыто начало книги/);
- assert.deepEqual(JSON.parse((await snapshot())['mnem-bookmarks']),copy.bookmarks);
+ assert.deepEqual((await snapshot()).bookmarks,copy.bookmarks);
  console.log('Invalid backup, missing chapter and bookmark OK');
 }
 async function checkStudy(browser,width=375,colorScheme='light'){
@@ -50,13 +51,16 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  const study=()=>click('.primary-nav [data-tab=study]');
  const topic='#v-study select[aria-label="Тематика"]';
  await p.goto(require('node:url').pathToFileURL(process.cwd()+'/index.html').href);
- const roman=await p.evaluate(()=>{
+ await p.waitForFunction(()=>window.mnemTab);
+ const roman=await p.evaluate(async()=>{
    const bank=legacyBank();
    const q=bank.find(x=>x.category==='roman'),other=bank.find(x=>x.category==='family');
    let review=null;
    for(let i=0;i<7;i++)review=recordReview(review,true,false,review?.due||0);
    const reviews={[q.key]:review,[other.key]:recordReview(null,false,false,0)};
-   localStorage.setItem('mnem-learning',JSON.stringify({done:[],stars:[],seen:[],safe:false,reviews}));
+   const store=await userStorage.open();
+   await store.update(data=>{data.learning={done:[],stars:[],seen:[],safe:false,reviews}});
+   store.close();
    return {key:q.key,question:q.question,answer:q.answer};
  });
  await p.reload();
@@ -71,7 +75,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  const answers=p.locator('.learn-answer:enabled');
  await answers.nth((await answers.allTextContents()).findIndex(x=>x!==roman.answer)).click();
  await click('#v-study button:has-text("Завершить")');
- const failed=await p.evaluate(key=>JSON.parse(localStorage.getItem('mnem-learning')).reviews[key],roman.key);
+ const failed=(await profile(p)).learning.reviews[roman.key];
  assert.equal(failed.stage,5);
  assert.equal(failed.failed,true);
  assert.match(await p.locator('#v-study').innerText(),/Освоено 0 из/);
@@ -87,6 +91,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.check('#chapterRead');
  await study();
  await click('#v-study button:has-text("Без спойлеров")');
+ await p.locator('#v-study').getByText(/Доступно вопросов · 2\b/).first().waitFor();
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 2\b/);
  await click('#v-study .primary');
  await click('.primary-nav [data-tab=library]');
@@ -154,7 +159,8 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  while(await p.locator('.learn-answer:enabled').count())await click('.learn-answer:enabled');
  const submit=p.getByRole('button',{name:'Проверить',exact:true});
  if(await submit.isVisible())await submit.click();
- const firstReview=await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('mnem-learning')).reviews)[0]);
+ await p.locator('#v-study .primary:enabled').first().waitFor();
+ const firstReview=Object.keys((await profile(p)).learning.reviews)[0];
  assert.ok(firstReview);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),375);
  await click('.primary-nav [data-tab=library]');
@@ -163,27 +169,20 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('#bookList button:has-text("Читать")');
  await click('#readerMenu');
  // Reject only the next bookmark write in this isolated browser context.
- await p.evaluate(()=>{
-   const setItem=Storage.prototype.setItem;
-   Storage.prototype.setItem=function(key,value){
-     if(key==='mnem-bookmarks'){
-       Storage.prototype.setItem=setItem;
-       throw new DOMException('Storage full','QuotaExceededError');
-     }
-     return setItem.call(this,key,value);
-   };
- });
+ await failOnce(p,'put','bookmarks');
  const marks=p.locator('#marks .mnem-row');
  const status=p.locator('#readerStatus');
  await click('#markPlace');
+ await status.getByText(/Не удалось сохранить/).waitFor();
  assert.match(await status.textContent(),/Не удалось сохранить закладку.*повторите/i);
  assert.doesNotMatch(await status.textContent(),/Закладка сохранена/i);
  assert.equal(await marks.count(),0);
- assert.equal(await p.evaluate(()=>localStorage.getItem('mnem-bookmarks')),null);
+ assert.deepEqual((await profile(p)).bookmarks,[]);
  await click('#markPlace');
+ await status.getByText('Закладка сохранена').waitFor();
  assert.equal(await status.textContent(),'Закладка сохранена');
  assert.equal(await marks.count(),1);
- const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('mnem-bookmarks')));
+ const saved=(await profile(p)).bookmarks;
  assert.equal(saved.length,1);
  await p.reload();
  await click('.primary-nav [data-tab=library]');
@@ -197,16 +196,16 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('#learnTools button');
  assert.equal(await p.locator('.chapter-checklist input:checked').count(),1);
  await click('.chapter-checklist label[aria-current]');
- assert.equal(await p.isChecked('#chapterRead'),false);
+ await p.waitForFunction(()=>!document.querySelector('#chapterRead').checked);
  await click('.chapter-checklist label[aria-current]');
  await click('#chapterProgress button:has-text("Вся книга")');
- assert.equal(await p.locator('.chapter-checklist input:not(:checked)').count(),0);
+ await p.locator('.chapter-checklist input:not(:checked)').first().waitFor({state:'detached'});
  await click('#chapterProgress button:has-text("Отменить изменения")');
  await click('#chapterProgress button:has-text("Готово")');
  assert.ok(await p.isChecked('#chapterRead'));
  await click('#studyReturn');
  await click('#v-facts button:has-text("Без спойлеров")');
- console.log(await p.locator('#v-facts .learn-card').count());
+ await p.locator('#v-facts button:has-text("Без спойлеров · вкл")').waitFor();
  assert.equal(await p.locator('#v-facts .learn-card').count(),8);
  await click('.primary-nav [data-tab=study]');
  await p.selectOption('#v-study select[aria-label="Длина раунда"]','Infinity');
@@ -224,14 +223,14 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('.backup button');
  const path=await (await download).path();
  const data=JSON.parse(fs.readFileSync(path,'utf8'));
- assert.equal(data.version,2);
+ assert.equal(data.version,3);
  // The opening question can also occur in the spoiler-safe round.
  const chapterKeys=['q-n1','q-n2','q-n3','q-n4','q-n5','q-n6','q-n7','old:k:nausicaa','x1','x8','x14','x21'];
  for(const key of chapterKeys)assert.ok(data.learning.reviews[key]?.history.length,key);
  assert.ok(data.learning.reviews[firstReview].history.length>=(chapterKeys.includes(firstReview)?2:1));
  p.once('dialog',d=>d.accept());
  await Promise.all([p.waitForEvent('load'),p.locator('.backup input').setInputFiles(path)]);
- assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('mnem-learning'))),data.learning);
+ assert.deepEqual((await profile(p)).learning,data.learning);
  await click('.primary-nav [data-tab=facts]');
  await click('#v-facts button:has-text("Без спойлеров")');
  for(const b of ['h','m','k','t','']){
@@ -282,10 +281,11 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.locator('#v-facts input').fill('Пена у Китиры');
  await click('[data-fact="old:m:aphrodite"] button:has-text("Книга")');
  await p.check('#chapterRead');
- assert.equal(await p.locator('#learnTools button').innerText(),'Главы · 1/184');
+ await p.locator('#learnTools').getByText('Главы · 1/184').waitFor();
  await click('#studyReturn');
  await click('#v-facts button:has-text("Без спойлеров")');
  await click('.primary-nav [data-tab=study]');
+ await p.locator('#v-study').getByText(/Доступно вопросов · 2\b/).first().waitFor();
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 2\b/);
  await click('#v-study button:has-text("Без спойлеров")');
  await click('.primary-nav [data-tab=facts]');

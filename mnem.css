@@ -390,3 +390,11 @@ dialog.book-search{width:min(640px,96vw);max-width:96vw;padding:0 16px 14px;max-
 #v-study button:disabled{opacity:.8}
 #v-facts .control,#v-study .control{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:360px){.bottom-tab{font-size:10px}}
+
+#storageUpgrade[open],#editCollections[open],#editCollections>div:first-of-type{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:var(--control-gap)
+}
+#storageUpgrade,#editCollections{width:min(92vw,420px);max-height:90dvh;overflow:auto}
+#storageUpgrade p:empty{display:none}
+#editCollections button,.collection-list button,.fact-list>p{overflow-wrap:anywhere;white-space:normal}
+#editCollections [aria-pressed=true]{font-weight:bold}

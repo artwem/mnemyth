@@ -1,15 +1,10 @@
 'use strict';
-function createStudy({el,button,load,read,save,openRef}){
+function createStudy({el,button,load,updateProfile,openRef}){
   const empty=()=>({done:[],stars:[],seen:[],reviews:{},safe:false});
   let state=load('learning',empty());
   // Apply only this action to the latest snapshot, including other tabs' reviews.
-  function persist(change){
-    let next;
-    try{next=read('learning',null)??empty()}catch(e){console.warn(e);return false}
-    change(next);
-    if(!save('learning',next))return false;
-    state=next;
-    return true;
+  function persist(change,quiet=false){
+    return updateProfile(data=>change(data.learning??=empty()),quiet);
   }
   const study=$('v-study'),feed=$('v-facts');
   let scope=null,bank=[],facts=[],filters={},round=null,stats=false,mode='Все',limit=5,level='',topic='',focus=null,readerOrigin=null;
@@ -37,8 +32,8 @@ function createStudy({el,button,load,read,save,openRef}){
     facts.sort((a,b)=>Number(state.seen.includes(a.key))-Number(state.seen.includes(b.key)));
   }
   function safety(){
-    const b=button('Без спойлеров · '+(state.safe?'вкл':'выкл'),()=>{
-      if(!persist(next=>{next.safe=!state.safe}))return;
+    const b=button('Без спойлеров · '+(state.safe?'вкл':'выкл'),async()=>{
+      if(!await persist(next=>{next.safe=!state.safe}))return;
       filters={};round=null;focus=null;topic='';show(tab);
     });b.setAttribute('aria-pressed',state.safe);return b;
   }
@@ -86,10 +81,48 @@ function createStudy({el,button,load,read,save,openRef}){
     parallels.set(fry,{key:kun,subject});
   }
   const edition=book=>book==='k'?'Кун':'Фрай · «'+B[book]+'»';
+  function editCollections(key){
+    const dialog=el('dialog');
+    dialog.id='editCollections';
+    const name=el('input');
+    name.placeholder='Новая коллекция';name.maxLength=80;
+    const list=el('div');
+    function draw(){
+      list.replaceChildren();
+      for(const group of load('collections',[])){
+        const active=group.facts.includes(key);
+        const toggle=button(group.name,()=>change(group.name,!active));
+        toggle.setAttribute('aria-pressed',active);
+        toggle.prepend(active?'✓ ':'＋ ');
+        list.append(toggle);
+      }
+    }
+    async function change(title,add){
+      if(!title)return;
+      if(await updateProfile(data=>{
+        let group=data.collections.find(c=>c.name===title);
+        if(!group&&add){
+          group={name:title,facts:[]};
+          data.collections.push(group);
+        }
+        if(!group)return;
+        if(add&&!group.facts.includes(key))group.facts.push(key);
+        if(!add)group.facts=group.facts.filter(id=>id!==key);
+        if(!group.facts.length)data.collections=data.collections.filter(c=>c!==group);
+      })){
+        name.value='';
+        draw();
+      }
+    }
+    dialog.append(heading('Мои коллекции'),list,row(name,button('Добавить',()=>change(name.value.trim(),true))),
+      button('Готово',()=>{dialog.close();if(filters.personal)showFeed()}));
+    dialog.onclose=()=>dialog.remove();
+    document.body.append(dialog);draw();dialog.showModal();
+  }
   function card(x){
     const article=el('article',null,'mnem-panel learn-card');
-    const star=button('',()=>{
-      persist(next=>{
+    const star=button('',async()=>{
+      await persist(next=>{
         const others=next.stars.filter(k=>k!==x.key);
         next.stars=state.stars.includes(x.key)?others:[...others,x.key];
       });
@@ -100,7 +133,7 @@ function createStudy({el,button,load,read,save,openRef}){
       star.setAttribute('aria-pressed',state.stars.includes(x.key));
     }
     update();
-    article.append(row(el('small',edition(x.book)+' · '+x.topic),star),heading(x.title));
+    article.append(row(el('small',edition(x.book)+' · '+x.topic),star,button('В коллекцию',()=>editCollections(x.key))),heading(x.title));
     if(x.fact.split(/\s+/).length>120){
       const more=el('details');more.append(el('summary','Читать разбор'),el('p',x.fact));article.append(more);
     }else article.append(el('p',x.fact));
@@ -134,7 +167,13 @@ function createStudy({el,button,load,read,save,openRef}){
     function draw(advance=false){
       observer?.disconnect();out.replaceChildren();
       let list=facts.filter(visible).filter(x=>(!filters.pilotOnly||pilot.facts.includes(x))&&subset(x,filters.focus)&&(!filters.topic||x.topic===filters.topic)&&(!filters.star||state.stars.includes(x.key))&&(!filters.fresh||!state.seen.includes(x.key))&&(!filters.single||x.key===filters.single)&&norm([x.title,x.fact,...x.people.map(i=>D[i]?.name)].join(' ')).includes(norm(search.value)));
+      const personal=load('collections',[]);
+      if(filters.personal)list=list.filter(x=>personal.find(c=>c.name===filters.personal)?.facts.includes(x.key));
       if(filters.collections){
+        for(const group of personal){
+          const n=list.filter(x=>group.facts.includes(x.key)).length;
+          if(n)out.append(button('Моя · '+group.name+' · '+n,()=>openFacts({personal:group.name})));
+        }
         const nPilot=list.filter(x=>pilot.facts.includes(x)).length;
         if(nPilot)out.append(button('Одиссей и Тесей · '+nPilot,()=>openFacts({pilotOnly:true})));
         for(const [value,title] of Object.entries(collections)){
@@ -145,7 +184,7 @@ function createStudy({el,button,load,read,save,openRef}){
         return;
       }
       if(filters.back)out.append(button('← Вернуться',()=>openFacts(filters.back)));
-      out.append(note((filters.focus?.label||collections[filters.topic]||'Историй')+' · '+list.length));
+      out.append(note((filters.personal||filters.focus?.label||collections[filters.topic]||'Историй')+' · '+list.length));
       if(!list.length){out.append(note(state.safe?'Отметь прочитанные главы в читалке или измени фильтры.':'Попробуй другую тему или книгу.'));return}
       if(filters.random){
         const next=()=>draw(true);
@@ -202,20 +241,25 @@ function createStudy({el,button,load,read,save,openRef}){
     if(round.q&&!visible(round.q))nextQuestion();
     if(!round.q&&!round.n)round=null;
   }
-  window.addEventListener('storage',event=>{
-    if(event.key!=='mnem-learning')return;
-    const latest=load('learning',state);
+  function sync(latest){
+    latest??=empty();
     const changed=latest.safe!==state.safe||latest.done.length!==state.done.length||
       latest.done.some((key,i)=>key!==state.done[i]);
     state=latest;
     if(changed&&tab==='study')render();
-  });
-  function answer(ok){
+  }
+  async function answer(ok){
     const r=round,q=r.q;
-    if(r.result!==null)return;
-    if(!persist(next=>{
+    if(r.result!==null||r.saving)return;
+    r.saving=true;
+    for(const button of study.querySelectorAll('button'))button.disabled=true;
+    const saved=await persist(next=>{
+      if(!availableStory(q,bookScope,next.done,next.safe))throw Error('Глава недоступна');
       next.reviews[q.key]=recordReview(next.reviews[q.key],ok,r.hint>0);
-    })){
+    },true);
+    r.saving=false;
+    if(round!==r||q!==r.q)return;
+    if(!saved){
       r.pending=ok;
       render();
       return;
@@ -257,6 +301,7 @@ function createStudy({el,button,load,read,save,openRef}){
     for(const v of r.order){
       if(multi&&r.picked.includes(v))continue;
       const b=button((done?(q.choices[0]===v?'✓ ':r.picked.includes(v)?'✗ ':''):'')+v,()=>{
+        if(r.saving)return;
         r.picked.push(v);if(multi)render();else answer(v===q.choices[0]);
       },'control learn-answer');
       b.disabled=done;study.append(b);
@@ -363,7 +408,7 @@ function createStudy({el,button,load,read,save,openRef}){
         const check=el('input');check.type='checkbox';
         const line=el('label');line.append(check,el('span',book.toc[first+i].name));
         if(first+i===index){line.setAttribute('aria-current','location');line.append(el('small','Сейчас'))}
-        check.onchange=()=>{mark([k],!check.checked);sync();undo.hidden=false};
+        check.onchange=async()=>{await mark([k],!check.checked);sync();undo.hidden=false};
         list.append(line);return check;
       });
       function sync(){
@@ -371,12 +416,12 @@ function createStudy({el,button,load,read,save,openRef}){
         total.textContent='Прочитано '+boxes.filter(b=>b.checked).length+' из '+chapters.length;
       }
       const before=keys.filter(k=>state.done.includes(k));
-      const undo=button('Отменить изменения',()=>{
-        if(!persist(next=>{next.done=next.done.filter(k=>!keys.includes(k)).concat(before)}))return;
+      const undo=button('Отменить изменения',async()=>{
+        if(!await persist(next=>{next.done=next.done.filter(k=>!keys.includes(k)).concat(before)}))return;
         update();sync();undo.hidden=true;
       });
       undo.hidden=true;
-      function bulk(items){mark(items);sync();undo.hidden=false}
+      async function bulk(items){await mark(items);sync();undo.hidden=false}
       const through=button('До текущей включительно',()=>bulk(keys.slice(first,index+1)));
       through.hidden=index<first;
       dialog.append(row(title,close),total,note('Нажми на название главы, чтобы поставить или снять отметку о прочтении.'),list,
@@ -390,9 +435,9 @@ function createStudy({el,button,load,read,save,openRef}){
     const next=book.toc[index+1];
     const boundary=next?.file===chapter.file&&next.anchor?[...content.querySelectorAll('[data-anchor]')].find(x=>x.dataset.anchor===next.anchor):null;
     if(index>=first){if(boundary)boundary.before(end);else content.append(end)}
-    function mark(keysToAdd,remove=false){
+    async function mark(keysToAdd,remove=false){
       if(keysToAdd.includes(key))track=null;
-      persist(next=>{
+      await persist(next=>{
         next.done=remove?next.done.filter(k=>!keysToAdd.includes(k)):[...new Set([...next.done,...keysToAdd])];
       });
       update();
@@ -422,7 +467,7 @@ function createStudy({el,button,load,read,save,openRef}){
     }
   }
   window.addEventListener('scroll',()=>{if(tab==='library'&&!$('reader')?.hidden)track?.()},{passive:true});
-  return {render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
+  return {sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
     refresh();for(const x of facts.filter(x=>visible(x)&&state.stars.includes(x.key)))box.append(button('★ '+x.title,()=>openFacts({single:x.key})));
   },daily(){refresh();return facts.filter(visible)}};
 }

@@ -96,7 +96,7 @@ function backupChanges(data){
     &&typeof p.anchor==='string'&&Number.isSafeInteger(p.p)&&p.p>0
     &&(!Object.hasOwn(p,'chapter')||typeof p.chapter==='string');
   const {version,favorites,positions,bookmarks,learning,font,links,theme,bookScope}=data;
-  check([1,2].includes(version)&&strings(favorites)&&obj(positions)&&Object.entries(positions).every(([k,p])=>position(p)&&p.b===k));
+  check([1,2,3].includes(version)&&strings(favorites)&&obj(positions)&&Object.entries(positions).every(([k,p])=>position(p)&&p.b===k));
   check(Array.isArray(bookmarks)&&bookmarks.every(p=>position(p)&&typeof p.label==='string'));
   if(version===1)return {favorites,positions,bookmarks};
   check(Number.isFinite(font)&&font>=15&&font<=30&&typeof links==='boolean'&&[null,'light','dark'].includes(theme));
@@ -108,5 +108,15 @@ function backupChanges(data){
       check(Array.isArray(r.history)&&r.history.every(h=>Array.isArray(h)&&Number.isFinite(h[0])&&typeof h[1]==='boolean'&&typeof h[2]==='boolean'));
     }
   }
-  return {favorites,positions,bookmarks,learning,font,links,theme,bookScope};
+  const result={favorites,positions,bookmarks,learning,font,links,theme,bookScope};
+  if(version===3){
+    const {collections,lastBook}=data;
+    check(lastBook===''||book(lastBook));
+    check(Array.isArray(collections)&&collections.every(c=>obj(c)&&typeof c.name==='string'&&
+      c.name.trim()===c.name&&c.name.length>0&&c.name.length<=80&&strings(c.facts)&&
+      new Set(c.facts).size===c.facts.length));
+    check(new Set(collections.map(c=>c.name)).size===collections.length);
+    Object.assign(result,{collections,lastBook});
+  }
+  return result;
 }

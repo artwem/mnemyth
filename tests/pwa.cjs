@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const {extname} = require('node:path');
 const {chromium} = require('playwright');
+const {profile} = require('./profile.cjs');
 const buildWorker = require('../tools/cache.cjs');
 
 const types = {'.js':'text/javascript', '.html':'text/html', '.css':'text/css',
@@ -58,7 +59,17 @@ async function main() {
       assert.deepEqual(paths.sort(), [...expected.paths].sort());
       await tab.close();
       await context.setOffline(false);
+      // Finish the automatic online check before switching the server to another build.
+      await page.waitForFunction(() => navigator.onLine);
+      await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); });
     }
+    await page.click('.primary-nav [data-tab=study]');
+    await page.selectOption('#v-study select[aria-label="Тематика"]','Римские имена');
+    await page.click('#v-study .primary');
+    await page.locator('.learn-answer').first().click();
+    await page.locator('#v-study .primary:enabled').first().waitFor();
+    const before = await profile(page);
+    assert.equal(Object.keys(before.learning.reviews).length, 1);
     await offline(current, '');
     console.log('Clean install and offline launch OK');
 
@@ -69,17 +80,23 @@ async function main() {
     await page.waitForFunction(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--test-release').trim() === 'second');
     await offline(good, 'second');
+    assert.deepEqual(await profile(page), before);
     console.log('CSS update and offline relaunch OK');
 
     current = release('third');
     current.broken = 'quiz.js';
     await page.evaluate(async () => {
       const registration = await navigator.serviceWorker.ready;
+      registration.addEventListener('updatefound', () => {
+        const worker = registration.installing;
+        worker.addEventListener('statechange', () => { window.updateState = worker.state; });
+      }, {once:true});
       await registration.update();
     });
-    await page.waitForFunction(async () => !(await navigator.serviceWorker.ready).installing);
+    await page.waitForFunction(() => window.updateState === 'redundant');
     assert(failed, 'Missing simulated HTTP 503');
     await offline(good, 'second');
+    assert.deepEqual(await profile(page), before);
     console.log('Failed update preserved working offline release');
   } finally {
     await browser.close();
