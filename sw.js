@@ -1,22 +1,24 @@
-const CACHE = 'mnem-v47';
+const CACHE = 'mnem-7a474238056be0b0ad9e8bf794b03e7ced29337765fccea0de383ae3ae1aa521';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
-const assets = [
-  'index.html', 'mnem.js', 'ui.js', 'icons/temple.svg', 'quiz.js', 'learning.js', 'pilot.js', 'origins.js', 'continuation.js', 'study.js', 'cycles.js', 'scope.js', 'mnem.css',
-  'manifest.webmanifest', 'icons/m-48.png', 'icons/m-180.png', 'icons/m-192.png', 'icons/m-512.png', 'icons/m-maskable.png'
-].map(path => new URL(path, scope).href);
+// Keep this list in JSON format for tools/cache.cjs.
+const paths = [
+  "index.html", "mnem.js", "ui.js", "icons/temple.svg", "quiz.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "study.js", "cycles.js", "scope.js", "mnem.css",
+  "manifest.webmanifest", "icons/m-48.png", "icons/m-180.png", "icons/m-192.png", "icons/m-512.png", "icons/m-maskable.png"
+];
+const assets = paths.map(path => new URL(path, scope).href);
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    const exists = await caches.has(CACHE);
     const cache = await caches.open(CACHE);
-    // Fetch a single release, bypassing cached responses from the previous deployment.
-    await Promise.all(assets.map(async url => {
-      const fresh = new URL(url);
-      fresh.searchParams.set('release', CACHE);
-      const response = await fetch(fresh, {cache: 'reload'});
-      if (!response.ok) throw new Error('Не удалось обновить ' + url);
-      await cache.put(url, response);
-    }));
+    try {
+      // addAll commits the batch only if every resource loads.
+      await cache.addAll(assets.map(url => new Request(url, {cache: 'reload'})));
+    } catch (error) {
+      if (!exists) await caches.delete(CACHE);
+      throw error;
+    }
     await self.skipWaiting();
   })());
 });

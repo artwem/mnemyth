@@ -1,0 +1,90 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const {extname} = require('node:path');
+const {chromium} = require('playwright');
+const buildWorker = require('../tools/cache.cjs');
+
+const types = {'.js':'text/javascript', '.html':'text/html', '.css':'text/css',
+  '.webmanifest':'application/manifest+json', '.png':'image/png', '.svg':'image/svg+xml'};
+
+function release(marker) {
+  const files = new Map();
+  const worker = buildWorker(path => {
+    let data = fs.readFileSync(path);
+    if (marker && path === 'mnem.css') data = data + '\n:root { --test-release: ' + marker + '; }';
+    files.set(path, data);
+    return data;
+  });
+  if (!marker) assert.equal(worker.source, files.get('sw.js').toString(), 'Run node tools/cache.cjs');
+  files.set('sw.js', worker.source);
+  return {...worker, files};
+}
+
+async function main() {
+  let current = release('');
+  let failed = false;
+  const server = http.createServer((req, res) => {
+    const path = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
+    if (!current.files.has(path)) return res.writeHead(404).end();
+    if (current.broken === path) {
+      failed = true;
+      return res.writeHead(503).end();
+    }
+    res.writeHead(200, {'Content-Type': types[extname(path)], 'Cache-Control':'no-store'});
+    res.end(current.files.get(path));
+  });
+  const browser = await chromium.launch();
+  try {
+    await new Promise(resolve => server.listen(0, 'localhost', resolve));
+    const url = 'http://localhost:' + server.address().port + '/';
+    const context = await browser.newContext();
+    context.setDefaultTimeout(10000);
+    const page = await context.newPage();
+    await page.goto(url);
+    await page.waitForFunction(() => navigator.serviceWorker.controller);
+    async function offline(expected, marker) {
+      await context.setOffline(true);
+      const tab = await context.newPage();
+      const response = await tab.goto(url);
+      assert(response.fromServiceWorker());
+      await tab.click('.primary-nav [data-tab=library]');
+      await tab.locator('#importEPUB').waitFor({state:'attached'});
+      assert.equal(await tab.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--test-release').trim()), marker);
+      assert.deepEqual(await tab.evaluate(() => caches.keys()), [expected.cache]);
+      const paths = await tab.evaluate(async key =>
+        (await (await caches.open(key)).keys()).map(r => new URL(r.url).pathname.slice(1)), expected.cache);
+      assert.deepEqual(paths.sort(), [...expected.paths].sort());
+      await tab.close();
+      await context.setOffline(false);
+    }
+    await offline(current, '');
+    console.log('Clean install and offline launch OK');
+
+    const good = release('second');
+    assert.notEqual(current.cache, good.cache);
+    current = good;
+    await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); });
+    await page.waitForFunction(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--test-release').trim() === 'second');
+    await offline(good, 'second');
+    console.log('CSS update and offline relaunch OK');
+
+    current = release('third');
+    current.broken = 'quiz.js';
+    await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.ready;
+      await registration.update();
+    });
+    await page.waitForFunction(async () => !(await navigator.serviceWorker.ready).installing);
+    assert(failed, 'Missing simulated HTTP 503');
+    await offline(good, 'second');
+    console.log('Failed update preserved working offline release');
+  } finally {
+    await browser.close();
+    server.close();
+  }
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });
