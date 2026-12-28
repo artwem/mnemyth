@@ -15,7 +15,7 @@ function createStudy({el,button,load,read,save,openRef}){
   let scope=null,bank=[],facts=[],filters={},round=null,stats=false,mode='Все',limit=5,level='',topic='',focus=null,readerOrigin=null;
   const visible=x=>availableStory(x,bookScope,state.done,state.safe);
   const has=(q,k)=>q.chapters?.includes(k);
-  const mastered=q=>state.reviews[q.key]?.stage>=5;
+  const mastered=q=>learningStatus(state.reviews[q.key])==='Освоен';
   const count=qs=>qs.filter(mastered).length+' из '+qs.length;
   const levels=['Все уровни','Лёгкий','Средний','Сложный','Эксперт'];
   const heading=t=>el('h2',t);
@@ -187,11 +187,29 @@ function createStudy({el,button,load,read,save,openRef}){
     round={queue,marathon,score:0,n:0,wrong:[]};
     advance();
   }
-  function advance(){
+  function nextQuestion(){
     const q=round.queue.shift();
+    delete round.pending;
     Object.assign(round,{q,order:q?mix(q.choices):[],picked:[],hint:0,result:null});
+  }
+  function advance(){
+    nextQuestion();
     render();scrollTo(0,0);
   }
+  function recheckRound(){
+    round.queue=round.queue.filter(visible);
+    round.wrong=round.wrong.filter(visible);
+    if(round.q&&!visible(round.q))nextQuestion();
+    if(!round.q&&!round.n)round=null;
+  }
+  window.addEventListener('storage',event=>{
+    if(event.key!=='mnem-learning')return;
+    const latest=load('learning',state);
+    const changed=latest.safe!==state.safe||latest.done.length!==state.done.length||
+      latest.done.some((key,i)=>key!==state.done[i]);
+    state=latest;
+    if(changed&&tab==='study')render();
+  });
   function answer(ok){
     const r=round,q=r.q;
     if(r.result!==null)return;
@@ -257,9 +275,9 @@ function createStudy({el,button,load,read,save,openRef}){
   }
   function render(){
     refresh();study.replaceChildren();
+    if(round)recheckRound();
     if(round){play();returnToReader(study);return}
     const all=bank.filter(visible),due=q=>state.reviews[q.key]?.due<=Date.now();
-    const waiting=all.filter(due);
     study.append(row(heading(stats?'Мои знания':'Викторина'),safety(),button(stats?'Назад':'Статистика',()=>{stats=!stats;render()})));
     returnToReader(study);
     if(stats){
@@ -283,6 +301,7 @@ function createStudy({el,button,load,read,save,openRef}){
     }
     const modes={'Все':()=>true,'Одиссей и Тесей':q=>pilot.questions.includes(q),'Только новые':q=>!state.reviews[q.key],'Ошибки':q=>state.reviews[q.key]?.failed,'Пора повторить':due,'Марафон':()=>true};
     const list=all.filter(q=>modes[mode](q)&&subset(q,focus)&&(!level||q.level===+level)&&(!topic||topic===q.topic));
+    const waiting=list.filter(due);
     if(waiting.length)study.append(button('Пора повторить · '+waiting.length,()=>start(waiting)));
     if(focus)study.append(button(focus.label+' ×',()=>{focus=null;render()}));
     const launch=action('Начать · '+(mode==='Марафон'?list.length:Math.min(limit,list.length)),()=>start(list,mode==='Марафон'?Infinity:limit,mode==='Марафон'));

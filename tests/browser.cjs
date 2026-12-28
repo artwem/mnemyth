@@ -42,6 +42,82 @@ async function checkEdition(p){
  assert.deepEqual(JSON.parse((await snapshot())['mnem-bookmarks']),copy.bookmarks);
  console.log('Invalid backup, missing chapter and bookmark OK');
 }
+async function checkStudy(browser,width=375,colorScheme='light'){
+ const context=await browser.newContext({viewport:{width,height:810},colorScheme});
+ context.setDefaultTimeout(4000);
+ const p=await context.newPage();
+ const click=selector=>p.locator(selector).first().click();
+ const study=()=>click('.primary-nav [data-tab=study]');
+ const topic='#v-study select[aria-label="Тематика"]';
+ await p.goto(require('node:url').pathToFileURL(process.cwd()+'/index.html').href);
+ const roman=await p.evaluate(()=>{
+   const bank=legacyBank();
+   const q=bank.find(x=>x.category==='roman'),other=bank.find(x=>x.category==='family');
+   let review=null;
+   for(let i=0;i<7;i++)review=recordReview(review,true,false,review?.due||0);
+   const reviews={[q.key]:review,[other.key]:recordReview(null,false,false,0)};
+   localStorage.setItem('mnem-learning',JSON.stringify({done:[],stars:[],seen:[],safe:false,reviews}));
+   return {key:q.key,question:q.question,answer:q.answer};
+ });
+ await p.reload();
+ await study();
+ await p.selectOption(topic,'Римские имена');
+ const due=p.locator('#v-study button:has-text("Пора повторить")');
+ assert.equal(await due.innerText(),'Пора повторить · 1');
+ assert.match(await p.locator('#v-study').innerText(),/Освоено 1 из/);
+ await due.click();
+ assert.match(await p.locator('#v-study .learn-row p').first().innerText(),/1 \/ 1$/);
+ assert.equal(await p.locator('#v-study h2').first().innerText(),roman.question);
+ const answers=p.locator('.learn-answer:enabled');
+ await answers.nth((await answers.allTextContents()).findIndex(x=>x!==roman.answer)).click();
+ await click('#v-study button:has-text("Завершить")');
+ const failed=await p.evaluate(key=>JSON.parse(localStorage.getItem('mnem-learning')).reviews[key],roman.key);
+ assert.equal(failed.stage,5);
+ assert.equal(failed.failed,true);
+ assert.match(await p.locator('#v-study').innerText(),/Освоено 0 из/);
+ await p.selectOption('#v-study select[aria-label="Режим"]','Только новые');
+ assert.equal(await due.count(),0);
+ await p.selectOption('#book','m');
+ await click('.primary-nav [data-tab=library]');
+ await p.locator('#importEPUB').setInputFiles('books/'+fs.readdirSync('books').find(x=>x.startsWith('M')));
+ await p.getByText('Точные ссылки',{exact:true}).waitFor();
+ await click('.primary-nav [data-tab=facts]');
+ await p.locator('#v-facts input').fill('Пена у Китиры');
+ await click('[data-fact="old:m:aphrodite"] button:has-text("Книга")');
+ await p.check('#chapterRead');
+ await study();
+ await click('#v-study button:has-text("Без спойлеров")');
+ assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 2\b/);
+ await click('#v-study .primary');
+ await click('.primary-nav [data-tab=library]');
+ await click('#resumeReading');
+ await p.uncheck('#chapterRead');
+ await study();
+ assert.equal(await p.locator('#v-study .learn-answer').count(),0);
+ assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 0\b/);
+ assert.ok(await p.locator('#v-study .primary').isDisabled());
+
+ // A chapter removed in another tab must disappear from the feedback and retry list too.
+ await click('.primary-nav [data-tab=library]');
+ await click('#resumeReading');
+ await p.check('#chapterRead');
+ const other=await context.newPage();
+ await other.goto(p.url());
+ await other.click('.primary-nav [data-tab=study]');
+ await other.click('#v-study .primary');
+ const question=await other.locator('#v-study h2').first().innerText();
+ const correct=await other.evaluate(title=>catalog.questions.find(q=>q.question===title).choices[0],question);
+ const choices=other.locator('.learn-answer:enabled');
+ await choices.nth((await choices.allTextContents()).findIndex(x=>x!==correct)).click();
+ await other.getByText('Стоит повторить',{exact:true}).waitFor();
+ await p.uncheck('#chapterRead');
+ await other.getByText('Верно · 0 из 1',{exact:true}).waitFor();
+ assert.equal(await other.locator('#v-study .learn-answer').count(),0);
+ assert.equal(await other.getByText(/Повторить ошибки/).count(),0);
+ assert.equal(await other.evaluate(()=>document.documentElement.scrollWidth),width);
+ console.log('Filtered review, stage 7 mistake and chapter removal OK',width,colorScheme);
+ await context.close();
+}
 (async()=>{
  const browser=await chromium.launch();
  try{
@@ -263,6 +339,7 @@ async function checkEdition(p){
  assert.deepEqual(await missFive(),missed);
  console.log('Round, restore and book filters OK');
  await checkEdition(p);
+ await checkStudy(browser);
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
