@@ -6,7 +6,51 @@ function recordReview(previous,correct,help,now=Date.now(),hard=false){
   const stage=!correct?Math.max(0,old-2):help||early?old:Math.min(7,old+1);
   const delay=86400000*intervals[Math.max(1,stage)];
   const due=!correct?now:early?previous.due:now+(hard?delay/2:delay);
-  return {stage,due,failed:!correct,history:[...(previous?.history||[]),[now,correct,help]]};
+  return {...(previous?.confusion?{confusion:previous.confusion}:{}),stage,due,failed:!correct,history:[...(previous?.history||[]),[now,correct,help]]};
+}
+// A correction is another attempt, not a second scheduled review.
+function correction(previous,correct,now){
+  const review=recordReview(previous,correct,true,now);
+  if(previous){
+    review.stage=previous.stage;
+    if(!correct||!previous.failed)review.due=previous.due;
+  }
+  return review;
+}
+function dailyQueue(items,reviews,limit=10,now=Date.now()){
+  const groups={due:[],wrong:[],fresh:[],link:[],early:[]};
+  const seen=new Set();
+  for(const q of mix(items)){
+    if(seen.has(q.key))continue;
+    seen.add(q.key);
+    const r=reviews[q.key];
+    const group=r?.failed?'wrong':r?r.due<=now?'due':'early':q.kind==='link'||q.category==='family'?'link':'fresh';
+    groups[group].push(q);
+  }
+  for(const group of [groups.due,groups.wrong,groups.early])group.sort((a,b)=>reviews[a.key].due-reviews[b.key].due);
+  const motive=q=>Number(/почему|зачем|к чему|причин|последств|для чего/i.test(q.question));
+  groups.fresh.sort((a,b)=>motive(b)-motive(a));
+  const slots=['due','wrong','fresh','due','link','fresh','due','wrong','fresh','due'];
+  const selected=[],used=new Set();
+  const next=group=>{
+    const pool=groups[group];
+    if(!pool.length)return;
+    const i=pool.findIndex(q=>!(q.episodes||[q.episode]).some(id=>used.has(id)));
+    const [q]=pool.splice(Math.max(0,i),1);
+    for(const id of q.episodes||[q.episode])used.add(id);
+    return q;
+  };
+  const n=Math.min(seen.size,limit);
+  for(let i=0;i<n;i++){
+    const slot=slots[i%slots.length];
+    const q=next(slot)||next('due')||next('wrong')||next('fresh')||next('link')||next('early');
+    selected.push(q);
+  }
+  return selected;
+}
+function returnMistake(queue,q){
+  if(q.retry)return;
+  queue.splice(Math.min(4,queue.length),0,{...q,retry:true});
 }
 function learningStatus(r){
   return !r?'Новый':r.failed?'Повторить':r.stage>=5?'Освоен':r.stage>=2?'Знаком':'Изучаю';
@@ -106,6 +150,7 @@ function backupChanges(data){
     check(obj(learning)&&strings(learning.done)&&strings(learning.seen)&&strings(learning.stars)&&typeof learning.safe==='boolean'&&obj(learning.reviews));
     for(const r of Object.values(learning.reviews)){
       check(obj(r)&&Number.isInteger(r.stage)&&r.stage>=0&&r.stage<=7&&Number.isFinite(r.due)&&typeof r.failed==='boolean');
+      if(r.confusion!==undefined)check(strings(r.confusion)&&r.confusion.length===2);
       check(Array.isArray(r.history)&&r.history.every(h=>Array.isArray(h)&&Number.isFinite(h[0])&&typeof h[1]==='boolean'&&typeof h[2]==='boolean'));
     }
   }

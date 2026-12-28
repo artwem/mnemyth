@@ -354,6 +354,28 @@ for(const [i,days] of [1,3,7,14,30,60,120,120].entries()){
   assert.equal(early.due,review.due);
   clock=review.due;
 }
+const sampleReviews={},sampleItems=[];
+for(const group of ['due','wrong','fresh','link']){
+  for(let i=0;i<8;i++){
+    const key=group+i;
+    sampleItems.push({key,episode:key,kind:group});
+    if(['wrong','due'].includes(group))sampleReviews[key]={due:10,failed:group==='wrong'};
+  }
+}
+const plan=ctx.dailyQueue(sampleItems,sampleReviews,10,20);
+assert.deepEqual(Array.from(plan,q=>q.kind).sort(),['due','due','due','due','fresh','fresh','fresh','link','wrong','wrong']);
+assert.equal(new Set(plan.map(q=>q.key)).size,10);
+assert.equal(ctx.dailyQueue([],{}).length,0);
+assert.equal(ctx.dailyQueue([...sampleItems.slice(0,3),sampleItems[0]],{}).length,3);
+assert.equal(ctx.dailyQueue(sampleItems.filter(q=>q.kind==='fresh'),{},5).length,5);
+const pending=sampleItems.slice(1,8);
+ctx.returnMistake(pending,sampleItems[0]);
+assert.equal(pending[4].key,sampleItems[0].key);
+ctx.returnMistake(pending,pending[4]);
+assert.equal(pending.length,8);
+const failed=ctx.recordReview(review,false,false,clock);
+assert.equal(ctx.correction(failed,true,clock+1).stage,failed.stage);
+assert.equal(ctx.correction(failed,false,clock+1).stage,failed.stage);
 assert.throws(()=>ctx.backupChanges({version:2}));
 const position={b:'k',file:'chapter.xhtml',anchor:'',p:1};
 const backup={version:2,favorites:[],positions:{k:position},bookmarks:[{...position,label:'Начало'}],

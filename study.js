@@ -8,6 +8,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   }
   const study=$('v-study'),feed=$('v-facts');
   let scope=null,bank=[],facts=[],filters={},round=null,stats=false,mode='Все',limit=5,level='',topic='',focus=null,readerOrigin=null;
+  let free=false;
   const visible=x=>availableStory(x,bookScope,state.done,state.safe);
   const has=(q,k)=>q.chapters?.includes(k);
   const mastered=q=>learningStatus(state.reviews[q.key])==='Освоен';
@@ -73,6 +74,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   }
   function subset(q,f){
     if(!f)return true;
+    if(f.key==='collection')return load('collections',[]).find(c=>c.name===f.value)?.facts.includes(q.source);
     if(f.key==='person')return q.people.includes(f.value);
     if(f.key==='chapter')return has(q,f.value);
     return q[f.key]===f.value;
@@ -192,6 +194,10 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       if(filters.back)out.append(button('← Вернуться',()=>openFacts(filters.back)));
       out.append(note((filters.personal||filters.focus?.label||collections[filters.topic]||'Историй')+' · '+list.length));
       if(!list.length){out.append(note(state.safe?'Отметь прочитанные главы в настройках или измени фильтры.':'Попробуй другую тему или книгу.'));return}
+      if(filters.personal&&bank.some(q=>visible(q)&&list.some(f=>f.key===q.source))){
+        const name=filters.personal;
+        out.append(action('Тренироваться по коллекции',()=>startSubset('collection',name,name)));
+      }
       if(filters.random){
         const next=()=>draw(true);
         const pool=advance&&list.length>1?list.filter(x=>x.key!==filters.current):list;
@@ -224,12 +230,12 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(filters.question)feed.prepend(button('← К вопросу',()=>switchSection('study')));
     search.oninput=()=>{filters.search=search.value;draw()};draw();
   }
-  function start(list,max=limit,marathon=false){
+  function start(list,max=limit,marathon=false,daily=false){
     if(!list.length)return;
     const attempts=q=>state.reviews[q.key]?.history.length||0;
-    const ordered=mode==='Все'?mix(list).sort((a,b)=>attempts(a)-attempts(b)):mix(list);
-    const queue=arrange(ordered,max);
-    round={queue,marathon,score:0,n:0,wrong:[]};
+    const ordered=daily?list:mode==='Все'?mix(list).sort((a,b)=>attempts(a)-attempts(b)):mix(list);
+    const queue=daily?dailyQueue(ordered,state.reviews,max):arrange(ordered,max);
+    round={queue,marathon,daily,free,score:0,n:0,wrong:[]};
     advance();
   }
   function nextQuestion(){
@@ -289,10 +295,19 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     r.saving=true;
     r.hard=hard;r.at??=Date.now();
     for(const button of study.querySelectorAll('button'))button.disabled=true;
-    const saved=await persist(next=>{
+    const saved=r.free||await persist(next=>{
       if(!availableStory(q,bookScope,next.done,next.safe))throw Error('Глава недоступна');
       r.previous=next.reviews[q.key];
-      next.reviews[q.key]=recordReview(r.previous,ok,r.hint>0||r.view==='choices',r.at,r.hard);
+      const review=q.retry?correction(r.previous,ok,r.at):
+        recordReview(r.previous,ok,r.hint>0||r.view==='choices',r.at,r.hard);
+      if(!ok&&r.view==='choices'){
+        const pair=[q.choices[0],r.picked[0]].map(name=>{
+          const matches=L.filter(p=>p.name===name);
+          return matches.length===1?matches[0].id:null;
+        });
+        if(pair.every(Boolean))review.confusion=pair;
+      }
+      next.reviews[q.key]=review;
     },true);
     r.saving=false;
     if(round!==r||q!==r.q)return;
@@ -304,13 +319,26 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     delete r.pending;
     r.result=ok;r.n++;if(ok)r.score++;
     if(!ok){
-      r.wrong.push(q);
+      if(r.daily)returnMistake(r.queue,q);
+      else if(!q.retry)r.wrong.push({...q,retry:true});
       if(r.marathon)r.queue=[];
     }
     render();
   }
+  function comparePair(pair){
+    if(state.safe||!pair?.every(id=>D[id]))return;
+    const [a,b]=pair.map(id=>D[id]);
+    const box=el('details');
+    box.append(el('summary','Сравнить · '+a.name+' и '+b.name));
+    for(const p of [a,b]){
+      const link=button(p.name,e=>preview(p.id,e.currentTarget));
+      box.append(link,note([p.role,p.roman].filter(Boolean).join(' · ')));
+    }
+    study.append(box);
+  }
   function play(){
     const r=round,q=r.q,exit=button('Завершить',()=>{round=null;render()});
+    if(r.free)study.append(note('Свободный режим · без записи'));
     if(!q){
       study.append(heading('Верно · '+r.score+' из '+r.n),exit);
       if(r.wrong.length)study.append(action('Повторить ошибки · '+r.wrong.length,()=>start(r.wrong,Infinity)));
@@ -318,6 +346,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     const multi=['match','order'].includes(q.kind),done=r.result!==null;
     study.append(row(note((B[q.book]||q.topic)+' · '+levels[q.level]+' · '+(r.n+Number(!done))+' / '+(r.n+Number(!done)+r.queue.length)),exit),heading(q.question));
+    if(q.retry)study.append(note('Повтор ошибки · без повышения ступени'));
     if(r.pending!==undefined){
       const error=note('Ответ не сохранён. Проверьте свободное место и доступ к хранилищу.');
       error.role='alert';
@@ -365,7 +394,8 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     if(done){
       study.append(heading(r.result?'Верно':'Стоит повторить'));
-      if(r.result){
+      if(!r.free)comparePair(state.reviews[q.key]?.confusion);
+      if(r.result&&!r.free&&!q.retry){
         if(!r.guessed)study.append(button('Я угадал',guessed));
         if(r.guessed||r.hint||r.view==='choices')study.append(note('Ступень не повышена.'));
         else if(r.previous?.due>r.at)study.append(note('Досрочный ответ. Срок повторения сохранён.'));
@@ -410,6 +440,15 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(focus)study.append(button(focus.label+' ×',()=>{focus=null;render()}));
     const launch=action('Начать · '+(mode==='Марафон'?list.length:Math.min(limit,list.length)),()=>start(list,mode==='Марафон'?Infinity:limit,mode==='Марафон'));
     launch.disabled=!list.length;study.append(launch);
+    if(list.length&&mode!=='Марафон')study.append(button('На сегодня · '+Math.min(10,list.length),()=>start(list,10,false,true)));
+    const toggle=button(free?'Свободный режим · без записи':'Свободный режим · выкл',()=>{free=!free;render()});
+    toggle.setAttribute('aria-pressed',String(free));toggle.id='freeMode';
+    study.append(toggle);
+    if(!focus){
+      for(const group of load('collections',[])){
+        if(all.some(q=>group.facts.includes(q.source)))study.append(button('Моя · '+group.name,()=>startSubset('collection',group.name,group.name)));
+      }
+    }
     if(!focus&&mode==='Все'&&all.some(q=>q.source))study.append(button('Подборка · Одиссей и Тесей',()=>{
       mode='Одиссей и Тесей';level=topic='';render();
     }));
@@ -570,14 +609,14 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     refresh();
     if(round)recheckRound();
     const all=bank.filter(visible);
-    const due=all.filter(q=>state.reviews[q.key]?.due<=Date.now());
+
     const history=all.flatMap(q=>state.reviews[q.key]?.history||[]);
-    const label=round?'Продолжить тренировку':due.length?'Пора повторить':'Начать тренировку';
+    const label=round?'Продолжить тренировку':!all.length?'Нет доступных вопросов':free?'Свободная тренировка':'На сегодня · '+Math.min(10,all.length);
     const progress=history.length?`Освоено ${count(all)}. Верных ответов · ${history.filter(h=>h[1]).length} из ${history.length}.`:
-      all.length?`Начни с первого раунда · ${Math.min(limit,all.length)} вопр.`:'Отметь прочитанные главы для тренировки.';
+      all.length?`Начни с первого раунда · ${Math.min(10,all.length)} вопр.`:'Отметь прочитанные главы для тренировки.';
     return {progress,label,enabled:!!(round||all.length),launch(){
       switchSection('study');
-      if(!round){mode='Все';stats=false;focus=null;topic=level='';start(due.length?due:all,limit)}
+      if(!round){mode='Все';stats=false;focus=null;topic=level='';start(all,10,false,true)}
     }};
   }
   function launchQuestion(key){
