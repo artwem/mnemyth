@@ -31,6 +31,20 @@ function buildReference() {
     for (const id of new Set(person.alt.flatMap(a=>a.parents))) byId.get(id).altKids.push(person.id);
   }
   const episodes=read('episodes');
+  const stories=read('stories');
+  for(const cycle of stories.cycles){
+    for(const branch of cycle.branches){
+      const ids=new Set(),books=new Set();
+      branch.forEach((step,i)=>{
+        const e=episodes.find(e=>e.versions.some(v=>v.id===step.version));
+        assert(e?.cycles.includes(cycle.id)&&!ids.has(e.id)&&step.period,step.version);
+        ids.add(e.id);
+        books.add(e.versions.find(v=>v.id===step.version).book);
+        if(i)assert(['cause','order','influence'].includes(step.kind)&&step.reason,step.version);
+      });
+      assert.equal(books.size,1,'Смешаны версии '+cycle.id);
+    }
+  }
   const directoryData=read('directory');
   for(const [id,attributes] of Object.entries(directoryData.attributes)){
     for(const a of attributes){
@@ -40,6 +54,9 @@ function buildReference() {
     }
   }
   const facts=new Set(episodes.flatMap(e=>e.versions.flatMap(v=>v.facts)));
+  for(const set of stories.sets){
+    assert(set.title&&set.keys.length&&new Set(set.keys).size===set.keys.length&&set.keys.every(key=>facts.has(key)),set.title);
+  }
   for(const item of [...directoryData.places,...directoryData.objects]){
     assert(item.name&&item.label&&item.value&&item.facts.length&&item.facts.every(k=>facts.has(k)),item.name);
   }
@@ -68,7 +85,7 @@ function buildReference() {
     nameReviewed:people.filter(p=>p.nameCheck==='reviewed').length,
     index:index.length, matched:index.filter(r=>r.match).length, locations:locations.length
   };
-  return {people,groups,index,stats,sourceLocations,readerForms,episodes,tree,directory:directoryData};
+  return {people,groups,index,stats,sourceLocations,readerForms,episodes,stories,tree,directory:directoryData};
 }
 
 // A classic script works directly on file:// as well as in the offline PWA.

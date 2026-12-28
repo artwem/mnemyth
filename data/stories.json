@@ -1,0 +1,27 @@
+{
+  "cycles": [
+    {"id":"trojan-war","title":"Троянская война","era":"После гибели Ахилла","branches":[
+      [
+        {"version":"achilles-armor-k","period":"Спор о награде"},
+        {"version":"ajax-night-k","period":"Следующей ночью","kind":"cause","reason":"Аякс считает решение несправедливым и выходит мстить Атридам."},
+        {"version":"ajax-burial-k","period":"После гибели Аякса","kind":"order","reason":"Тевкр просит отдать брату последние почести."}
+      ],
+      [
+        {"version":"achilles-armor-t","period":"После погребальных игр"},
+        {"version":"ajax-night-t","period":"После решения троянцев","kind":"influence","reason":"Обида на соперника и вождей подталкивает Аякса к мести."},
+        {"version":"ajax-burial-t","period":"После гибели Аякса","kind":"cause","reason":"Атриды отказывают Аяксу в почестях из-за обстоятельств его смерти."}
+      ]
+    ]},
+    {"id":"odyssey","title":"Странствия Одиссея","era":"На пути домой после падения Трои","branches":[
+      [
+        {"version":"escape-polyphemus-k","period":"На земле киклопов"},
+        {"version":"winds-k","period":"После отплытия от киклопов","kind":"order","reason":"Следующую остановку Одиссей делает на острове Эола."},
+        {"version":"return-aeolus-k","period":"После бури","kind":"cause","reason":"Спутники открыли мех, и вырвавшиеся ветры отнесли корабли назад."}
+      ]
+    ]}
+  ],
+  "sets": [
+    {"title":"Когда видимость обманывает","keys":["old:k:polyphemus","o4","k110b","t61c"]},
+    {"title":"Решения с неожиданным исходом","keys":["o1","k122name","old:t:odysseus:armor","k110d"]}
+  ]
+}

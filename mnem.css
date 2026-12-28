@@ -519,3 +519,14 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 .tree-question b:before{content:"";position:absolute;bottom:100%;left:50%;height:17px;border-left:2px solid var(--acc)}
 .tree-question b:after{content:"";position:absolute;bottom:calc(100% + 15px);left:50%;width:45vw;max-width:320px;transform:translateX(-50%);border-top:2px solid var(--acc)}
 #personaltree .expand{min-height:44px}
+.plot ol{list-style:none;padding-inline-start:12px;border-left:2px solid var(--line)}
+.plot li{margin-block:14px}
+.plot .muted{margin:0 0 4px}
+.plot button,.episode [data-next],.story-navigation button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.plot button,.episode [data-next]{width:100%;text-align:left}
+.story-navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.story-navigation .control{padding-inline:3px}
+.story-navigation [aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.story-status{color:var(--acc);font-weight:600}
+.mark-view{min-height:44px}
+.collection-list>.control{display:block;width:100%;margin-block:8px;white-space:normal;overflow-wrap:anywhere;min-height:44px}

@@ -458,6 +458,24 @@ const withReview=r=>({...backup,version:3,lastBook:'',collections:[],learning:{d
 assert.doesNotThrow(()=>ctx.backupChanges(withReview(oldPair)));
 assert.doesNotThrow(()=>ctx.backupChanges(withReview(savedPair)));
 assert.throws(()=>ctx.backupChanges(withReview({...savedPair,confusions:[['zeus']]})));
+vm.runInContext(fs.readFileSync('src/stories.js','utf8'),ctx);
+const testState={
+  seen:['old','favorite','often','recent','legacy'],stars:['favorite'],
+  factViews:{old:{at:day,count:1},favorite:{at:day,count:1},often:{at:day,count:5},recent:{at:19*day,count:1}},
+  reviews:{wrong:ctx.recordReview(null,false,false,day),passed:{stage:5,history:[[day,true,false]]}}
+};
+const stats=ctx.storyProgress([{key:'wrong',source:'error'},{key:'passed',source:'master'}],testState);
+assert.equal(stats.info('new').status,'Новый');
+assert.equal(stats.info('old').status,'Просмотрен');
+assert.equal(stats.info('error').status,'Проверен');
+assert.equal(stats.info('master').status,'Освоен');
+const ranked=stats.forgotten(['new','old','often','favorite','error','recent','legacy'].map(key=>({key})),20*day);
+assert.deepEqual(Array.from(ranked,f=>f.key),['error','favorite','old','often','legacy']);
+const copyWithViews=withReview(oldPair);
+copyWithViews.learning.factViews=testState.factViews;
+assert.deepEqual(ctx.backupChanges(copyWithViews).learning.factViews,testState.factViews);
+copyWithViews.learning.factViews={bad:{at:day,count:-1}};
+assert.throws(()=>ctx.backupChanges(copyWithViews));
 ctx.DATA=data;
 vm.runInContext(fs.readFileSync('src/chapters.js','utf8'),ctx);
 const contents=Object.fromEntries(Object.keys(ctx.B).map(b=>[b,ctx.chapterList(b).map(c=>ctx.chapterKey(b,c.file,c.anchor))]));

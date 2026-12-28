@@ -54,7 +54,10 @@ async function check(browser,width,colorScheme){
   assert.match(await profile.innerText(),/Побег/);
   assert.match(await profile.innerText(),/Организует побег/);
   assert(!/Спор|Лаэрт/.test(await profile.innerText()));
-  await profile.locator('.biography button').click();
+  assert.deepEqual(await profile.locator('.biography button').allTextContents(),[
+    'Эпизод · Побег из пещеры Полифема','Эпизод · Подарок повелителя ветров','Эпизод · Возвращение к Эолу'
+  ]);
+  await profile.getByText('Эпизод · Побег из пещеры Полифема').click();
   await page.locator('.episode').getByText('Полифем (киклоп)',{exact:true}).click();
   const sheet=page.locator('.person-sheet[open]:not(.episode)');
   assert.match(await sheet.innerText(),/охраняет выход/);

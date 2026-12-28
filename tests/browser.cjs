@@ -95,7 +95,22 @@ async function checkBookSearch(p){
  await p.locator('.episode').getByLabel(/абзац 31/).first().click();
  await p.waitForSelector('#readerContent .target[data-para="31"]');
  assert.match(await p.innerText('#readerContent .target'),/Посейдона/);
- console.log('Episode to exact EPUB paragraph OK');
+ await p.click('#studyReturn');
+ await p.waitForSelector('.episode[open][data-episode=escape-polyphemus]');
+ await p.getByLabel('Закрыть эпизод').click();
+ await p.click('.primary-nav [data-tab=facts]');
+ await p.fill('#v-facts input','Сокровища, которые сдули надежду');
+ await p.click('[data-fact=o4] button:has-text("Эпизод")');
+ await p.click('[data-next=return-aeolus-k]');
+ await p.click('.episode[open] summary');
+ await p.getByLabel(/абзац 34/).click();
+ await p.waitForSelector('#readerContent .target[data-para="34"]');
+ await p.click('#studyReturn');
+ await p.waitForSelector('.episode[open] details[open]');
+ await p.getByLabel('Назад к эпизоду').click();
+ await p.getByLabel('Закрыть эпизод').click();
+ await p.waitForSelector('#v-facts [data-fact=o4]');
+ console.log('Fact, consequence, exact EPUB paragraph and back OK');
 }
 async function checkStudy(browser,width=375,colorScheme='light'){
  const context=await browser.newContext({viewport:{width,height:810},colorScheme});

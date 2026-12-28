@@ -1,7 +1,7 @@
 'use strict';
 
 // Resolve the editorial keys once. A version is the boundary for all story links.
-function createEpisodes(records,catalog){
+function createEpisodes(records,catalog,stories={cycles:[]}){
   const facts=new Map(catalog.facts.map(f=>[f.key,f]));
   const questions=new Map(catalog.questions.map(q=>[q.key,q]));
   const episodes=records.map(record=>{
@@ -46,7 +46,36 @@ function createEpisodes(records,catalog){
       for(const id of people)index(person,id,episode);
       for(const id of record.cycles)index(cycle,id,episode);
     }
-    return {byId,fact,question,person,cycle};
+    const timelines=[],transitions=new Map();
+    for(const story of stories.cycles){
+      const nodes=new Map();
+      for(const episode of cycle.get(story.id)||[]){
+        for(const version of episode.versions)nodes.set(version.id,{episode,version});
+      }
+      const branches=[];
+      for(const steps of story.branches){
+        const branch=[];
+        let previous;
+        for(const step of steps){
+          const current=nodes.get(step.version);
+          // Never bridge a gap left by a hidden chapter.
+          if(!current){previous=null;continue}
+          if(previous){
+            const edge={from:previous,to:current,kind:step.kind,reason:step.reason};
+            for(const node of [previous,current]){
+              const id=node.version.id;
+              if(!transitions.has(id))transitions.set(id,[]);
+              transitions.get(id).push(edge);
+            }
+          }
+          branch.push({...current,period:previous||step===steps[0]?step.period:''});
+          previous=current;
+        }
+        if(branch.length)branches.push(branch);
+      }
+      if(branches.length)timelines.push({title:story.title,era:story.era,branches});
+    }
+    return {byId,fact,question,person,cycle,timelines,transitions};
   }
   return {select};
 }

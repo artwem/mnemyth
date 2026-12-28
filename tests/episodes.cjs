@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const episodes = require('../data/episodes.json');
 
-// Executable contract for the first two episodes. No second copy of the bank.
+// Executable contract for the episode bank. No second copy of the bank.
 module.exports = function checkEpisodes({facts,questions}, people, availableStory, chapterKey) {
   const ids = new Set();
   const byKey = new Map(facts.map(f => [f.key,f]));
@@ -44,19 +44,22 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   }
 
   const createEpisodes=require('../src/episodes.js');
-  const model=createEpisodes(episodes,{facts,questions});
+  const stories=require('../data/stories.json');
+  const model=createEpisodes(episodes,{facts,questions},stories);
   const chapter=byKey.get('o1').chapters[0];
   const view=model.select('k',[chapter],true);
   const cave=view.byId.get('escape-polyphemus');
-  assert.equal(view.byId.size,1);
+  assert.equal(view.byId.size,3);
   assert.equal(cave.versions.length,1);
   const [v]=cave.versions;
   assert.deepEqual(v.items.map(f=>f.key),['old:k:polyphemus','o1','o2','k122name']);
   for(const item of v.items)assert.deepEqual(view.fact.get(item.key),[cave]);
   for(const id of ['polyphemus','odysseus','poseidon'])assert(view.person.get(id).includes(cave));
   assert(!view.person.has('polyphemusLap'));
-  assert(!view.fact.has('o3'));
-  assert.deepEqual(view.cycle.get('odyssey'),[cave]);
+  assert(!view.fact.get('o3').includes(cave));
+  assert.deepEqual(view.timelines[0].branches[0].map(n=>n.episode.id),['escape-polyphemus','winds','return-aeolus']);
+  assert.equal(view.transitions.get('winds-k')[1].kind,'cause');
+  assert.equal(view.cycle.get('odyssey').length,3);
   assert.deepEqual(cave.tasks.map(q=>q.key),['old:k:polyphemus','q-o1','q-o2','x24','q-k122name']);
   for(const q of cave.tasks)assert.deepEqual(view.question.get(q.key),[cave]);
   assert.deepEqual(v.links.map(l=>l.kind),['cause','order','influence']);
@@ -66,7 +69,7 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert(!model.select('t',[chapter],true).byId.size);
   assert(!model.select('',[],true).person.size);
   const unknown=createEpisodes(episodes,{facts:facts.map(f=>f.key==='o1'?{...f,chapters:[]}:f),questions});
-  assert(!unknown.select('',[chapter],true).fact.size);
+  assert(!unknown.select('',[chapter],true).fact.has('o1'));
   const invalid=structuredClone(episodes);
   invalid[1].versions[0].links=[{kind:'cause',source:'k110a',target:'old:t:odysseus:armor'}];
   assert.throws(()=>createEpisodes(invalid,{facts,questions}),/вне версии/);
@@ -85,6 +88,15 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   const armor = episodes.find(e=>e.id==='achilles-armor');
   const [kun] = byKey.get('k110a').chapters;
   const [fry] = byKey.get('old:t:odysseus:armor').chapters;
+  const branches=model.select('',[kun,fry],true).timelines[0].branches;
+  assert.deepEqual(branches.map(branch=>branch.map(n=>n.version.id)),[
+    ['achilles-armor-k','ajax-night-k','ajax-burial-k'],
+    ['achilles-armor-t','ajax-night-t','ajax-burial-t']
+  ]);
+  assert.equal(model.select('',[kun],true).timelines[0].branches.length,1);
+  const gap=createEpisodes(episodes,{facts:facts.map(f=>f.key==='o3'?{...f,chapters:[]}:f),questions},stories).select('',[chapter],true);
+  assert(!gap.transitions.size);
+  assert.equal(gap.timelines[0].branches[0][1].period,'');
   const find = (done,bookScope='',safe=true,query='') =>
     search(armor,{bookScope,learning:{done,safe}},query);
   assert.deepEqual(find([]),{hits:[],total:0});

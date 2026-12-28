@@ -183,6 +183,12 @@ function backupChanges(data){
   check(bookScope===''||book(bookScope));
   if(learning!==null){
     check(obj(learning)&&strings(learning.done)&&strings(learning.seen)&&strings(learning.stars)&&typeof learning.safe==='boolean'&&obj(learning.reviews));
+    if(learning.factViews!==undefined){
+      check(obj(learning.factViews));
+      for(const view of Object.values(learning.factViews)){
+        check(obj(view)&&Number.isSafeInteger(view.at)&&view.at>=0&&Number.isSafeInteger(view.count)&&view.count>0);
+      }
+    }
     for(const r of Object.values(learning.reviews)){
       check(obj(r)&&Number.isInteger(r.stage)&&r.stage>=0&&r.stage<=7&&Number.isFinite(r.due)&&typeof r.failed==='boolean');
       const pair=p=>strings(p)&&p.length===2;
