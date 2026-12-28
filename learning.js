@@ -1,10 +1,11 @@
 'use strict';
 const intervals=[0,1,3,7,14,30,60,120];
-function recordReview(previous,correct,help,now=Date.now()){
+function recordReview(previous,correct,help,now=Date.now(),hard=false){
   const old=previous?.stage||0;
-  const early=previous?.due>now && old>0;
+  const early=previous?.due>now&&!previous.failed;
   const stage=!correct?Math.max(0,old-2):help||early?old:Math.min(7,old+1);
-  const due=!correct?now:early&&!previous.failed?previous.due:now+86400000*intervals[Math.max(1,stage)];
+  const delay=86400000*intervals[Math.max(1,stage)];
+  const due=!correct?now:early?previous.due:now+(hard?delay/2:delay);
   return {stage,due,failed:!correct,history:[...(previous?.history||[]),[now,correct,help]]};
 }
 function learningStatus(r){

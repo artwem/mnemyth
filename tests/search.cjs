@@ -88,7 +88,7 @@ async function check(browser,width,colorScheme){
   await page.selectOption('#resultKind','question');
   await query('прилёта орла');
   await results.locator('[data-key=q-k26d]').click();
-  await page.waitForSelector('#v-study .learn-answer');
+  await page.waitForSelector('#v-study h2');
   assert.match(await page.innerText('#v-study h2'),/прилёта орла/);
   await page.click('.primary-nav [data-tab=home]');
   await page.click('#clearGlobal');

@@ -235,7 +235,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   function nextQuestion(){
     const q=round.queue.shift();
     delete round.pending;
-    Object.assign(round,{q,order:q?mix(q.choices):[],picked:[],hint:0,result:null});
+    Object.assign(round,{q,order:q?mix(q.choices):[],picked:[],hint:0,result:null,view:"recall",guessed:false,hard:false,previous:null,at:null});
   }
   function advance(){
     nextQuestion();
@@ -262,14 +262,37 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       progressUpdate?.();
     }
   }
-  async function answer(ok){
+  async function guessed(){
+    const r=round,q=r.q;
+    if(r.saving||r.guessed||!r.result)return;
+    r.saving=true;
+    render();
+    let stale=false;
+    const saved=await persist(next=>{
+      const current=next.reviews[q.key];
+      // A newer answer in another tab must never be replaced.
+      if(current?.history.length!==(r.previous?.history.length||0)+1||current.history.at(-1)[0]!==r.at){
+        stale=true;
+        return;
+      }
+      next.reviews[q.key]=recordReview(r.previous,true,true,r.at,r.hard);
+    });
+    r.saving=false;
+    if(r!==round||q!==r.q)return;
+    r.guessed=saved&&!stale;
+    render();
+    if(stale)study.append(note('Уже сохранён более новый ответ. Оценка не изменена.'));
+  }
+  async function answer(ok,hard=false){
     const r=round,q=r.q;
     if(r.result!==null||r.saving)return;
     r.saving=true;
+    r.hard=hard;r.at??=Date.now();
     for(const button of study.querySelectorAll('button'))button.disabled=true;
     const saved=await persist(next=>{
       if(!availableStory(q,bookScope,next.done,next.safe))throw Error('Глава недоступна');
-      next.reviews[q.key]=recordReview(next.reviews[q.key],ok,r.hint>0);
+      r.previous=next.reviews[q.key];
+      next.reviews[q.key]=recordReview(r.previous,ok,r.hint>0||r.view==='choices',r.at,r.hard);
     },true);
     r.saving=false;
     if(round!==r||q!==r.q)return;
@@ -298,21 +321,37 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(r.pending!==undefined){
       const error=note('Ответ не сохранён. Проверьте свободное место и доступ к хранилищу.');
       error.role='alert';
-      study.append(error,action('Повторить запись',()=>answer(r.pending)));
+      study.append(error,action('Повторить запись',()=>answer(r.pending,r.hard)));
       error.scrollIntoView({block:'center'});
       return;
     }
-    if(q.hints){
-      study.append(note(q.hints[0]));
-      if(r.hint||done)study.append(note(q.hints[1]));
-      else study.append(button('Ещё подсказка',()=>{r.hint++;render()}));
+    if(r.saving){study.append(note('Сохраняю ответ…'));exit.disabled=true;return}
+    if(!multi){
+      const hints=q.hints||['Первая буква ответа · '+q.choices[0].trim()[0]];
+      for(const hint of hints.slice(0,r.hint))study.append(note(hint));
+      if(!done&&r.view==='recall'){
+        study.append(note('Вспомни ответ, затем сверь себя.'),
+          action('Показать ответ',()=>{r.view='self';render()}));
+        if(r.hint<hints.length)study.append(button(r.hint?'Ещё подсказка':'Подсказка',()=>{r.hint++;render()}));
+        study.append(button('Показать варианты',()=>{r.view='choices';render()}),
+          note('После подсказки или показа вариантов ступень не растёт.'));
+        return;
+      }
+      if(r.view==='self'){
+        study.append(el('strong',q.choices[0],'recall-answer'));
+        if(!done){
+          study.append(action('Вспомнил',()=>answer(true)),button('С трудом',()=>answer(true,true)),
+            button('Не вспомнил',()=>answer(false)));
+          return;
+        }
+      }
     }
     if(multi){
       study.append(note(q.labels?'Подбери пары по порядку':'Выбери события от первого к последнему'));
       r.picked.forEach((v,i)=>study.append(el('p',(q.labels?.[i]||i+1)+' · '+v)));
       if(q.labels&&!done&&q.labels[r.picked.length])study.append(heading(q.labels[r.picked.length]));
     }
-    for(const v of r.order){
+    if(multi||r.view==='choices')for(const v of r.order){
       if(multi&&r.picked.includes(v))continue;
       const b=button((done?(q.choices[0]===v?'✓ ':r.picked.includes(v)?'✗ ':''):'')+v,()=>{
         if(r.saving)return;
@@ -326,6 +365,12 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     if(done){
       study.append(heading(r.result?'Верно':'Стоит повторить'));
+      if(r.result){
+        if(!r.guessed)study.append(button('Я угадал',guessed));
+        if(r.guessed||r.hint||r.view==='choices')study.append(note('Ступень не повышена.'));
+        else if(r.previous?.due>r.at)study.append(note('Досрочный ответ. Срок повторения сохранён.'));
+        else if(r.hard)study.append(note('До повторения — половина обычного интервала.'));
+      }
       if(multi&&!r.result)q.choices.forEach((v,i)=>study.append(el('p',(q.labels?.[i]||i+1)+' · '+v)));
       study.append(el('p',q.why),links(q));
       if(q.source)study.append(button('Связанный факт',()=>openFacts({single:q.source,question:true})));

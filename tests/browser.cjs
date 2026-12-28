@@ -1,3 +1,7 @@
+async function reveal(page){
+ const button=page.getByRole('button',{name:'Показать варианты',exact:true});
+ if(await button.isVisible())await button.click();
+}
 const {profile,failOnce}=require('./profile.cjs');
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 async function checkEdition(p){
@@ -114,6 +118,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await due.click();
  assert.match(await p.locator('#v-study .learn-row p').first().innerText(),/1 \/ 1$/);
  assert.equal(await p.locator('#v-study h2').first().innerText(),roman.question);
+ await reveal(p);
  const answers=p.locator('.learn-answer:enabled');
  await answers.nth((await answers.allTextContents()).findIndex(x=>x!==roman.answer)).click();
  await click('#v-study button:has-text("Завершить")');
@@ -154,6 +159,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await other.click('#v-study .primary');
  const question=await other.locator('#v-study h2').first().innerText();
  const correct=await other.evaluate(title=>catalog.questions.find(q=>q.question===title).choices[0],question);
+ await reveal(other);
  const choices=other.locator('.learn-answer:enabled');
  await choices.nth((await choices.allTextContents()).findIndex(x=>x!==correct)).click();
  await other.getByText('Стоит повторить',{exact:true}).waitFor();
@@ -198,6 +204,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('.primary-nav [data-tab=study]');
  await click('#v-study .primary');
  console.log((await p.locator('#v-study').innerText()).slice(0,300));
+ await reveal(p);
  while(await p.locator('.learn-answer:enabled').count())await click('.learn-answer:enabled');
  const submit=p.getByRole('button',{name:'Проверить',exact:true});
  if(await submit.isVisible())await submit.click();
@@ -255,6 +262,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  for(let i=0;i<30;i++){
    if(await p.locator('#v-study h2').first().innerText().then(s=>s.includes('из ' )&&s.startsWith('Верно ·')))break;
    const next=p.locator('#v-study .primary').first();
+   await reveal(p);
    if(await next.count()){await next.click();continue}
    while(await p.locator('.learn-answer:enabled').count())await click('.learn-answer:enabled');
    await next.click();
@@ -350,6 +358,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 3/);
  await click('#v-study .primary');
  const question=await p.locator('#v-study h2').first().textContent();
+ await reveal(p);
  await click('.learn-answer');
  await click('#v-study .learn-row:last-of-type button');
  await click('#fullCard');
@@ -371,6 +380,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
      const title=await p.locator('#v-study h2').first().innerText();
      assert.ok(answers[title],title);
      questions.push(title);
+     await reveal(p);
      const options=p.locator('.learn-answer:enabled');
      await options.nth((await options.allTextContents()).findIndex(v=>v!==answers[title])).click();
      assert.match(await p.locator('#v-study .learn-row p').first().innerText(),new RegExp(i+' / 5$'));

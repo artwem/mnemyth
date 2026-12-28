@@ -338,6 +338,22 @@ for(let i=0;i<4;i++)r=ctx.recordReview(r,true,false,r.due);
 assert.equal(ctx.learningStatus(r),'Освоен');
 assert.equal(ctx.learningStatus(ctx.recordReview(r,false,false)),'Повторить');
 assert.equal(ctx.recordReview(null,true,true).stage,0);
+const day=86400000;
+let clock=100,review=null;
+for(const [i,days] of [1,3,7,14,30,60,120,120].entries()){
+  const hard=ctx.recordReview(review,true,false,clock,true);
+  assert.equal(hard.due,clock+days*day/2);
+  const assisted=ctx.recordReview(review,true,true,clock);
+  assert.equal(assisted.stage,review?.stage||0);
+  assert.equal(ctx.recordReview(assisted,true,false,clock+1).due,assisted.due);
+  review=ctx.recordReview(review,true,false,clock);
+  assert.equal(review.stage,Math.min(7,i+1));
+  assert.equal(review.due,clock+days*day);
+  const early=ctx.recordReview(review,true,false,clock+1,true);
+  assert.equal(early.stage,review.stage);
+  assert.equal(early.due,review.due);
+  clock=review.due;
+}
 assert.throws(()=>ctx.backupChanges({version:2}));
 const position={b:'k',file:'chapter.xhtml',anchor:'',p:1};
 const backup={version:2,favorites:[],positions:{k:position},bookmarks:[{...position,label:'Начало'}],

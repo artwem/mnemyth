@@ -9,6 +9,7 @@ async function start(page){
   await page.click('.primary-nav [data-tab=study]');
   await page.selectOption('#v-study select[aria-label="Тематика"]','Римские имена');
   await page.click('#v-study .primary');
+  await page.getByRole('button',{name:'Показать варианты',exact:true}).click();
 }
 async function download(page){
   await page.click('header [data-tab=favorites]');

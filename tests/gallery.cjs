@@ -28,7 +28,7 @@ async function check(browser,width,colorScheme){
     }
   }
   await click('#practice');
-  await page.waitForSelector('.learn-answer');
+  await page.waitForSelector('#v-study h2');
   const question=await page.innerText('#v-study h2');
   await tab('home');
   await click('#practice');

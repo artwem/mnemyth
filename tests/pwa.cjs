@@ -68,6 +68,7 @@ async function main() {
     await page.click('.primary-nav [data-tab=study]');
     await page.selectOption('#v-study select[aria-label="Тематика"]','Римские имена');
     await page.click('#v-study .primary');
+    await page.getByRole('button',{name:'Показать варианты',exact:true}).click();
     await page.locator('.learn-answer').first().click();
     await page.locator('#v-study .primary:enabled').first().waitFor();
     const before = await profile(page);
