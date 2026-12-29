@@ -124,6 +124,13 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       feed.append(section);
     }
   }
+  let currentEpisode;
+  function episodeState(){
+    return episodeDialog.open?currentEpisode():null;
+  }
+  function restoreEpisode(saved){
+    if(saved)openEpisode(saved.id,saved.readChaptersOnly,saved.versionId,saved.trail,saved);
+  }
   function openEpisode(id,readChaptersOnly=false,versionId='',trail=[],position=null){
     refresh();
     const index=readChaptersOnly?episodes.select(bookScope,state.done,true):episodeIndex();
@@ -151,6 +158,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     bar.append(title,close);
     episodeDialog.replaceChildren(bar,body);
     episodeDialog.dataset.episode=id;
+    currentEpisode=()=>({...snapshot(),readChaptersOnly,trail});
     function leave(fn){
       return ()=>{episodeDialog.close();fn()};
     }
@@ -932,7 +940,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     box.append(panel);
   }
   return {collections:()=>openFacts({collections:true}),
-    treeExercises,episodes,openEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
+    treeExercises,episodes,openEpisode,episodeState,restoreEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
     refresh();for(const x of facts.filter(x=>visible(x)&&state.stars.includes(x.key)))box.append(button('★ '+x.title,()=>openFacts({single:x.key})));
   },daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
 }

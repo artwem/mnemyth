@@ -122,6 +122,9 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <div class="learn-row"><select id="entryKind" aria-label="Тип записи">
 <option value="">Персонажи</option><option value="places">Места</option><option value="objects">Предметы</option><option value="m">Существа и великаны</option><option value="events">События</option><option value="g">Группы</option>
 </select><span id="directoryPolicy"></span></div>
+<div id="directoryViews" role="group" aria-label="Вид справочника">
+<button data-view="gallery">Галерея</button><button data-view="cards">Карточки</button><button data-view="list">Список</button>
+</div>
 <div id="otherEntries" hidden></div><div id="personEntries"><div class="tools"><div class="searchrow"><input aria-label="Поиск по именам и сфере влияния" autocomplete="off" id="q" placeholder="Имя или роль" type="search"/><button class="control" id="clear">Сбросить</button><div class="suggest" hidden="" id="suggest"></div></div></div>
 <div id="cardfilters">
   <div id="leg" role="group" aria-label="Категории персонажей"></div>
@@ -190,12 +193,11 @@ function alternateChildren(o,act='card'){
 const partnerLabel=g=>g.other.length?'Другой родитель: '+g.other.map(id=>chip(id,'tree')).join(''):'Другой родитель не указан / особое происхождение';
 const box=(title,body,wide=false)=>`<div class="relbox${wide?' wide':''}"><h4>${title}</h4>${body}</div>`;
 function match(useFilters=true){if(window.directory?.restricted())return directory.matchNames();const t=norm($('q').value),terms=t.split(/\s+/).filter(Boolean);let a=L.filter(o=>(!useFilters||(on.has(o.k)&&(!$('verify').value||($('verify').value==='parents'&&o.fryCheck==='parents')||($('verify').value==='refs'&&o.refs.length)||($('verify').value==='previous'&&o.fryCheck==='previous')||($('verify').value==='none'&&!o.refs.length))&&(!$('book').value||o.fryBooks.includes($('book').value))&&(!$('group').value||o.group===$('group').value)))&&terms.every(w=>DATA.readerForms[w]?.includes(o.id)||norm([o.name,o.roman,o.alias,o.role,K[o.k],...(o.nameForms||[]).map(x=>x.name)].join(' ')).includes(w)));if(t||alpha||!useFilters){const rank=o=>norm(o.name)===t||norm(o.roman)===t||DATA.readerForms[t]?.includes(o.id)?0:norm(o.name).startsWith(t)?1:norm(o.roman).startsWith(t)?2:3;a.sort((a,b)=>(t?rank(a)-rank(b):0)||sort(a,b))}return a}
-function card(o){return tile(o)}
 function filteredCards(){
   const people=match();
   return $('pictured').checked?people.filter(o=>art.includes(o.id)):people;
 }
-function renderCards(){if(window.directory?.renderEntries())return;const a=filteredCards();$('count').textContent=`Найдено: ${a.length} из ${L.length}`;let flat=alpha||norm($('q').value);$('out').innerHTML=!a.length?'<p class="noresults">Ничего не найдено. Попробуйте другое имя или сбросьте фильтры.</p>':flat?`<div class="grid">${a.map(card).join('')}</div>`:groups.map(([id,title])=>{let b=a.filter(o=>o.group===id);return b.length?`<section><h2>${esc(title)} <small>· ${b.length}</small></h2><div class="grid">${b.map(card).join('')}</div></section>`:''}).join('')}
+function renderCards(){window.directory?.renderEntries()}
 const kindLabels={p:'Первобоги',t:'Титаны',o:'Олимпийцы',n:'Божества',m:'Существа',h:'Смертные',r:'Герои',g:'Группы'};
 function renderLegend(){
   const legend=$('leg');

@@ -46,7 +46,11 @@ async function check(browser,width,colorScheme){
   await click('#findAtlas');
   await page.fill('#homeSearch','Афина');
   await click('#atlasSearchPanel [data-key=athena]');
-  await click('#sheetClose');
+  await click('#fullCard');
+  await click('#goBack');
+  await page.waitForSelector('#atlasSearchPanel[open]');
+  assert.equal(await page.inputValue('#homeSearch'),'Афина');
+  await page.waitForSelector('#atlasSearchPanel [data-key=athena]:focus');
   await click('#closeAtlasSearch');
   assert.equal(await page.innerText('#v-study h2'),question);
   await openMenu(page,'openStats');
@@ -112,6 +116,7 @@ async function check(browser,width,colorScheme){
   await page.locator('#v-facts').getByRole('button',{name:'Все',exact:true}).click();
   await tab('cards');
   await click('#clear');
+  await click('#directoryViews [data-view=gallery]');
   const initial=page.locator('#out .tile:has(.initial)').first();
   assert.equal(await initial.locator('.initial').innerText(),(await initial.locator('b').innerText())[0]);
   await page.check('#pictured');
@@ -150,6 +155,12 @@ async function check(browser,width,colorScheme){
   await fit();
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>!document.querySelector('.person-sheet[open]'));
+  assert(await source.evaluate(e=>document.activeElement===e));
+  assert.equal(await page.evaluate(()=>scrollY),y);
+  await source.click();
+  await click('#fullCard');
+  await click('#goBack');
+  await source.waitFor();
   assert(await source.evaluate(e=>document.activeElement===e));
   assert.equal(await page.evaluate(()=>scrollY),y);
   await openMenu(page,'library');

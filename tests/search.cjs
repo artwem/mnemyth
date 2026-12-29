@@ -150,6 +150,7 @@ async function check(browser,width,colorScheme){
     assert((await dialog.innerText()).includes(label));
   await dialog.getByText('Полифем (киклоп)',{exact:true}).click();
   await page.click('#fullCard');
+  await page.click('#profile [data-act=books]');
   await page.click('#profile '+episodeButton);
   assert.equal(await dialog.getAttribute('data-episode'),'escape-polyphemus');
   await dialog.locator('summary').click();

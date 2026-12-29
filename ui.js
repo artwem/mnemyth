@@ -94,14 +94,13 @@ function detail(o){
     ${o.alt.map(a=>`<p class="muted">Другая версия · ${esc(a.note)}</p>`).join('')}
     ${o.alt.length||o.altKids.length?`<button class="control" data-person="${o.id}" data-act="family">Другие версии родства →</button>`:''}
     <p class="muted">${esc(K[o.k])} · ${esc(G[o.group])}</p>
-    <p class="muted">Справочная сводка · общая традиция. Отсылка к имени подтверждает только упоминание.</p>
-    ${proof(o)}`;
+    <p class="muted">Справочная сводка · общая традиция. Отсылка к имени подтверждает только упоминание.</p>`;
 }
 let profileTab='card', depth=0;
 const session=Date.now();
 history.scrollRestoration='manual';
 function treeState(){
-  if(!['parts','overview'].includes(tab)&&!(tab==='personal'&&profileTab==='tree'))return;
+  if(!['parts','overview'].includes(tab)&&!(tab==='personal'&&personalDiagram()))return;
   const root=$('v-'+tab),frame=root.querySelector('.zoom-window');
   return {
     branch,scale:frame?.firstElementChild.style.zoom,left:frame?.scrollLeft,
@@ -118,13 +117,13 @@ function restoreTree(state){
     picks.forEach((s,i)=>s.value=state.pair[i]);
     picks[1].onchange();
   }
-  if(tab==='personal'&&profileTab==='tree'){
+  if(tab==='personal'&&personalDiagram()){
     for(const path of state.paths){
       const toggle=[...root.querySelectorAll('[data-path]')].find(b=>b.dataset.path===path);
       if(toggle?.getAttribute('aria-expanded')==='false')toggle.click();
     }
   }
-  if(tab!=='personal'||profileTab==='tree'){
+  if(tab!=='personal'||personalDiagram()){
     root.querySelectorAll('details').forEach((d,i)=>d.open=!!state.opened[i]);
     window.restoreDiagram(root,state);
   }
@@ -145,8 +144,30 @@ function restoreFilters(filters){
   $('pictured').checked=filters.pictured;
   renderLegend();
 }
-function saveScreen(push=false){
+function returnLink(link){
+  if(!link||!link.closest('#v-'+tab))return;
+  const top=link.getBoundingClientRect().top;
+  if(tab==='cards'&&link.matches('.tile'))return {top,person:link.dataset.person};
+  if(link.matches('.name-link'))return {top,name:[...$('readerContent').querySelectorAll('.name-link')].indexOf(link)};
+  const fact=link.closest('[data-fact]');
+  if(fact&&link.matches('.quick-person'))return {top,fact:fact.dataset.fact,index:[...fact.querySelectorAll('.quick-person')].indexOf(link)};
+}
+function restoreLink(saved){
+  if(!saved)return;
+  let link;
+  if(saved.person)link=$('v-cards').querySelector(`.tile[data-person="${CSS.escape(saved.person)}"]`);
+  if(saved.name!=null)link=$('readerContent')?.querySelectorAll('.name-link')[saved.name];
+  if(saved.fact)link=$('v-facts').querySelector(`[data-fact="${CSS.escape(saved.fact)}"]`)?.querySelectorAll('.quick-person')[saved.index];
+  if(link?.getClientRects().length){
+    window.scrollBy(0,link.getBoundingClientRect().top-saved.top);
+    link.focus({preventScroll:true});
+  }
+}
+function saveScreen(push=false,link=document.activeElement){
   const state={session,depth,tab,selected,mode,profileTab,tree:treeState(),y:window.scrollY,bookScope,
+    link:returnLink(link),episode:window.episodeNavigation?.snapshot(),
+    comparison:tab==='personal'?directory.comparisonState():null,
+    expanded:tab==='personal'&&!personalDiagram()?[...$('profile').querySelectorAll('details')].map(d=>d.open):null,
     filters:tab==='cards'?cardFilters():null,
     search:tab==='home'?window.atlasPanel.homeQuery():null,
     overlay:window.atlasPanel.snapshot(),
@@ -157,7 +178,7 @@ function saveScreen(push=false){
 function switchSection(t){
   if(t==='personal')return go(selected,'tree');
   if(tab==='library')window.savePlace?.();
-  const fromTree=tab==='personal'&&profileTab==='tree';
+  const fromTree=tab==='personal'&&personalDiagram();
   const push=t!==tab;
   if(push){saveScreen();depth++}
   if(fromTree&&t==='parts')branch=D[selected].group;
@@ -186,21 +207,27 @@ window.addEventListener('popstate',event=>{
   }
   show(prev.tab);
   restoreTree(prev.tree);
+  if(prev.comparison)directory.restoreComparison(prev.comparison);
+  if(prev.expanded)$('profile').querySelectorAll('details').forEach((d,i)=>d.open=!!prev.expanded[i]);
   if(prev.tab==='library')$('reader').hidden=!prev.reader;
   window.scrollTo(0,prev.y);
+  restoreLink(prev.link);
   if(prev.overlay)window.atlasPanel.open(prev.overlay);
+  window.episodeNavigation.restore(prev.episode);
 });
-function go(id,act='card'){
+function go(id,act='card',origin){
   if(!D[id])return;
   if(tab==='personal'&&selected===id&&act==='tree'&&profileTab==='tree')return;
-  const push=tab!=='personal'||id!==selected;
-  if(push){saveScreen();depth++}
+  const push=tab!=='personal'||id!==selected||!!origin||$('atlasSearchPanel').open||
+    (act==='tree'&&profileTab==='pedigree');
+  if(push){saveScreen(false,origin);depth++}
   profileTab=act;
   mode='family';
   record(id);
   show('personal');
   window.scrollTo(0,0);
   saveScreen(push);
+  if(!push)$('profile').querySelector('.profile-tabs [aria-pressed=true]')?.focus({preventScroll:true});
 }
 function treePerson(o){
   $('profile').innerHTML=`
@@ -225,19 +252,23 @@ function treePerson(o){
     if(e.key==='Enter')results.querySelector('button')?.click();
   };
 }
+function personalDiagram(){
+  return profileTab==='tree'||profileTab==='pedigree';
+}
 function renderPersonal(){
   const o=D[selected];
-  if(directory.restricted())profileTab='card';
+  if(directory.restricted()&&profileTab!=='books')profileTab='card';
   if(profileTab==='tree')treePerson(o);
-  else $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
-    <div class="identity">${artwork(o)}<div><h2>${esc(o.name)}</h2>${profileTab==='card'?'':esc(o.role)}</div></div>
-    <div class="profile-tabs" ${directory.restricted()?'hidden':''}>${[['card','Кратко'],['family','Семья'],['tree','Древо']].map(([key,title])=>
-    `<button aria-pressed="${profileTab===key}" data-person="${o.id}" data-act="${key}">${title}</button>`).join('')}</div>
-    ${profileTab==='card'?'<div class="directory-card"></div>':profileTab==='family'?familyList(o):''}`;
-  if(profileTab==='card')directory.mount(o,$('profile').querySelector('.directory-card'));
+  else{
+    $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
+      <div class="identity">${artwork(o)}<div><h2>${esc(o.name)}</h2>${esc(K[o.k])}</div></div>
+      <div class="directory-card"></div>`;
+    directory.mount(o,$('profile').querySelector('.directory-card'));
+  }
   $('goBack').onclick=previousScreen;
-  $('personaltree').hidden=profileTab!=='tree';
-  if(profileTab==='tree')renderDiagram();
+  $('personaltree').hidden=!personalDiagram();
+  if(personalDiagram())renderDiagram();
+  else $('personaltree').replaceChildren();
 }
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;

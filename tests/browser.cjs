@@ -128,6 +128,19 @@ async function checkBookSearch(p){
  await p.getByLabel('Закрыть эпизод').click();
  await p.waitForSelector('#v-facts [data-fact=o4]');
  console.log('Fact, consequence, exact EPUB paragraph and back OK');
+ await p.click('.primary-nav [data-tab=cards]');
+ await p.fill('#q','Одиссей');
+ await p.click('#out [data-person=odysseus]');
+ await p.click('#profile [data-act=books]');
+ await p.locator('#profile .attributes button').first().click();
+ await p.click('#readRef');
+ await p.waitForSelector('#readerContent .target');
+ await p.goBack();
+ await p.waitForSelector('#profile [data-act=books][aria-pressed=true]');
+ await p.click('#goBack');
+ await p.waitForSelector('#v-cards');
+ assert.equal(await p.inputValue('#q'),'Одиссей');
+ console.log('Directory, book source and back OK');
 }
 async function checkStudy(browser,width=375,colorScheme='light'){
  const context=await browser.newContext({viewport:{width,height:810},colorScheme});

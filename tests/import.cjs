@@ -42,6 +42,13 @@ async function main() {
     assert.deepEqual(await names.allTextContents(), ['Полифем','Одиссей']);
     await names.first().click();
     assert.equal(await page.locator('dialog[open] .name-choice').count(),2);
+    await page.keyboard.press('Escape');
+    await names.last().click();
+    await page.waitForSelector('#sheetClose');
+    await page.click('#fullCard');
+    await page.click('#goBack');
+    await names.last().waitFor();
+    assert(await names.last().evaluate(e=>e===document.activeElement));
     console.log('Synthetic EPUB import, persistence and reading OK');
   } finally {
     await browser.close();

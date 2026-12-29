@@ -654,11 +654,10 @@ function preview(id,source=null,back=false){
   window.trackRecent(id);
   const o=D[id];
   sheet.innerHTML=`<div class="sheet-bar"><button class="control" id="sheetBack" ${trail.length<2?'hidden':''}>←</button><h2 id="sheetTitle">${esc(o.name)}</h2><button class="control" id="sheetClose" aria-label="Закрыть карточку">×</button></div>
-    <div class="sheet-content"><div class="identity">${artwork(o)}</div>
-    <div class="mnem-row"><button class="control" data-fav="${id}"></button><button class="control" id="fullCard">В справочник →</button></div>
+    <div class="sheet-content"><div class="identity">${artwork(o)}<span>${esc(K[o.k])}</span></div>
+    <div class="mnem-row"><button class="control" data-fav="${id}"></button><button class="control" id="fullCard">Полная карточка →</button></div>
     <div class="directory-card"></div></div>`;
   directory.mount(o,sheet.querySelector('.directory-card'),true);
-  sheet.querySelector('.toolbar [data-fav]')?.remove();
   $('sheetClose').onclick=()=>sheet.close();
   $('sheetBack').setAttribute('aria-label','Предыдущий персонаж');
   $('sheetBack').onclick=()=>{trail.pop();preview(trail.at(-1),null,true)};
@@ -682,7 +681,7 @@ function preview(id,source=null,back=false){
 function leaveSheet(id,act){
   returnPoint=tab==='library'&&!$('atlasSearchPanel').open?origin:null;
   sheet.close();
-  go(id,act);
+  go(id,act,origin);
 }
 sheet.addEventListener('click',e=>{
   if(e.target===sheet){
@@ -1175,6 +1174,14 @@ function selectBook(value){
   if(profile.data.bookScope!==bookScope)save('bookScope',bookScope);
 }
 $('book').onchange=()=>selectBook($('book').value);
+window.episodeNavigation={
+  snapshot:learning.episodeState,
+  restore(saved){
+    if(!saved)return;
+    const {safe,namesOnly}=restrictions();
+    if(!namesOnly)learning.restoreEpisode({...saved,readChaptersOnly:safe||saved.readChaptersOnly});
+  }
+};
 window.directory=createDirectory({learning,load,el,button,openRef,previewPerson:preview,resetSearch(){
   searchIndex=null;
   resetTemporary();

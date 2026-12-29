@@ -12,6 +12,38 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
   const episodes=()=>learning.episodes.select(bookScope,done(),readOnly());
   const kind=$('entryKind');
   kind.onchange=renderCards;
+  const views=$('directoryViews'),preference='mnem-directory-view';
+  let view='cards';
+  try{
+    const saved=localStorage.getItem(preference);
+    if([...views.children].some(b=>b.dataset.view===saved))view=saved;
+  }catch{}
+  for(const b of views.children)b.onclick=()=>{
+    view=b.dataset.view;
+    try{localStorage.setItem(preference,view)}catch{}
+    renderCards();
+  };
+  function entries(people){
+    const describe=view==='cards'&&!restricted();
+    const items=people.map(o=>{
+      if(view==='gallery')return tile(o);
+      const role=describe&&o.role?`<span class="entry-role">${esc(o.role)}</span>`:'';
+      return `<button class="tile" data-person="${o.id}">${view==='cards'?portrait(o):''}
+        <b>${esc(o.name)}</b><small class="k-${o.k}">${esc(K[o.k])}</small>${role}${glyph(6)}</button>`;
+    });
+    return `<div class="entries-${view}">${items.join('')}</div>`;
+  }
+  function renderPeople(){
+    const people=filteredCards();
+    $('count').textContent=`Найдено: ${people.length} из ${L.length}`;
+    if(!people.length){
+      $('out').replaceChildren(el('p','Ничего не найдено. Попробуйте другое имя или сбросьте фильтры.','noresults'));
+    }else if(alpha||norm($('q').value))$('out').innerHTML=entries(people);
+    else $('out').innerHTML=groups.map(([id,title])=>{
+      const members=people.filter(o=>o.group===id);
+      return members.length?`<section><h2>${esc(title)} <small>· ${members.length}</small></h2>${entries(members)}</section>`:'';
+    }).join('');
+  }
 
   function policy(redraw){
     const select=visibility.cloneNode(true);
@@ -45,10 +77,12 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     $('q').placeholder=restricted()?'Имя':'Имя или роль';
     box.hidden=!type;
     box.replaceChildren();
-    if(!type)return false;
+    views.hidden=!!type&&!['g','m'].includes(type);
+    for(const b of views.children)b.setAttribute('aria-pressed',String(b.dataset.view===view));
+    if(!type)return renderPeople();
     if(type==='g'||type==='m'){
       const people=candidates().filter(o=>o.k===type).sort(sort);
-      if(people.length)box.innerHTML='<div class="grid">'+people.map(tile).join('')+'</div>';
+      if(people.length)box.innerHTML=entries(people);
     }else if(mode()!=='names'){
       const index=episodes();
       if(type==='events'){
@@ -69,7 +103,6 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       }
     }
     if(!box.children.length)box.append(el('p','В этом режиме и выбранных книгах нет доступных записей.','muted'));
-    return true;
   }
   function attributes(o,full=false){
     return (source.attributes[o.id]||[]).filter(a=>{
@@ -83,8 +116,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       learning.openEpisode(e.id,readOnly());
     });
   }
-  function biography(o,box){
-    const events=episodes().person.get(o.id)||[];
+  function biography(o,box,events){
     const rows=events.flatMap(e=>e.versions.filter(v=>v.people.includes(o.id))
       .map(v=>({e,v,ref:v.items[0].ref})));
     rows.sort((a,b)=>a.v.book.localeCompare(b.v.book)||a.ref.f.localeCompare(b.ref.f,'en',{numeric:true})||a.ref.p-b.ref.p);
@@ -219,6 +251,19 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     if(!labels.size)box.append(el('p','В выбранном режиме нет сведений для сравнения.','muted'));
     return box;
   }
+  function comparisonState(){
+    const box=$('profile').querySelector('.manual-compare[open]');
+    if(box)return {query:box.querySelector('input').value,id:box.querySelector('select').value};
+  }
+  function restoreComparison(saved){
+    const box=$('profile').querySelector('.manual-compare');
+    if(!box||!saved)return;
+    const input=box.querySelector('input'),options=box.querySelector('select');
+    input.value=saved.query;
+    input.oninput();
+    options.value=saved.id;
+    options.onchange();
+  }
   function manual(o){
     const box=el('details',null,'manual-compare');
     const query=el('input'),options=el('select'),result=el('div');
@@ -250,10 +295,37 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     box.append(el('summary','Сравнить с другим персонажем'),query,options,result);
     return box;
   }
+  function profileTabs(o,box,hasBooks){
+    const tabs=[['card','Кратко']];
+    if(!restricted()){
+      if(o.parents.length||o.kids.length||o.alt.length||o.altKids.length||o.partners.length||o.related.length)
+        tabs.push(['family','Связи']);
+      if(o.parents.length||o.kids.length)tabs.push(['pedigree','Древо']);
+    }
+    if(mode()!=='names'&&(hasBooks||(!restricted()&&auditOn)))
+      tabs.push(['books','В книгах']);
+    if(!tabs.some(([key])=>key===profileTab))profileTab='card';
+    if(tabs.length>1){
+      const bar=el('div',null,'profile-tabs');
+      for(const [key,title] of tabs){
+        const tab=el('button',title);
+        tab.dataset.person=o.id;
+        tab.dataset.act=key;
+        tab.setAttribute('aria-pressed',String(profileTab===key));
+        bar.append(tab);
+      }
+      box.append(bar);
+    }
+  }
   function mount(o,box,quick=false){
     let revealed=false;
+    const events=mode()==='names'?[]:episodes().person.get(o.id)||[];
+    const refs=readOnly()?o.refs.filter(readable):o.refs;
+    const visibleAttrs=attributes(o);
     function draw(){
       const full=!restricted()||revealed;
+      const attrs=revealed?attributes(o,true):visibleAttrs;
+      const role=attrs.find(a=>a.label==='Роль');
       const controls=el('div',null,'learn-row');
       if(!quick)controls.append(policy(()=>show('personal')));
       else if(restricted())controls.append(el('span',visibility.querySelector('[value="'+mode()+'"]').textContent,'muted'));
@@ -262,13 +334,22 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
         draw();
         box.querySelector('.learn-row button').focus({preventScroll:true});
       }));
-      box.replaceChildren(controls);
-      const attrs=attributes(o,full);
+      box.replaceChildren();
+      if(!quick)profileTabs(o,box,events.length||refs.length||visibleAttrs.length);
+      if(controls.childElementCount)box.append(controls);
+      if(!quick&&profileTab==='family'){
+        box.insertAdjacentHTML('beforeend',familyList(o));
+        return;
+      }
+      if(!quick&&profileTab==='pedigree')return;
       if(!full&&mode()==='names'){
         box.append(el('p','Показано только имя.','muted'));
         return;
       }
-      const role=attrs.find(a=>a.label==='Роль');
+      if(!quick&&profileTab==='books'){
+        bookDetails(o,box,attrs,events,full?o.refs:refs,full);
+        return;
+      }
       if(full||role){
         const line=el('p',role?.value||o.role,'card-role');
         if(role){
@@ -278,36 +359,38 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
         box.append(line);
       }
       if(!quick&&mode()!=='names')box.append(manual(o));
-      biography(o,box);
-      if(attrs.some(a=>a!==role)){
-        const list=el('dl',null,'attributes');
-        for(const a of attrs){
-          if(a===role)continue;
-          const r=DATA.sourceLocations[a.rid];
-          const value=el('dd',a.value);
-          value.append(button('По тексту · '+B[r.b]+' · § '+r.p,()=>showRef(a.rid)));
-          list.append(el('dt',a.label),value);
-        }
-        box.append(list);
-      }
-      if(!full){
-        box.append(el('p','Сведения без подтверждения в прочитанных главах скрыты.','muted'));
-        return;
-      }
-      if(o.refs.length&&!auditOn){
-        const references=el('details');
-        references.append(el('summary','Упоминания в книгах · '+o.refs.length));
-        o.refs.forEach((r,i)=>{
-          const label=B[r.b]+' · '+r.c+' · § '+r.p;
-          references.append(button(label,()=>showRef(r.rid,o.id,i)));
-        });
-        box.append(references);
-      }
-      const extra=el('div');
-      extra.innerHTML=detail(o);
-      box.append(extra);
+      if(full){
+        if(!quick)box.insertAdjacentHTML('beforeend',detail(o));
+        else if(o.note)box.insertAdjacentHTML('beforeend',`<p class="note">${linkedNote(o)}</p>`);
+      }else box.append(el('p','Сведения без подтверждения в прочитанных главах скрыты.','muted'));
+      if(events.length&&(quick||(!role&&!full)))box.append(eventButton(events[0]));
+      if(!quick&&revealed)bookDetails(o,box,attrs,events,o.refs,true);
     }
     draw();
   }
-  return {mount,restricted,candidates,renderEntries,matchNames,comparison,treeTools,historyOfGroup};
+  function bookDetails(o,box,attrs,events,refs,full){
+    if(attrs.length){
+      const list=el('dl',null,'attributes');
+      for(const a of attrs){
+        const r=DATA.sourceLocations[a.rid];
+        const value=el('dd',a.value);
+        value.append(button('По тексту · '+B[r.b]+' · § '+r.p,()=>showRef(a.rid)));
+        list.append(el('dt',a.label),value);
+      }
+      box.append(list);
+    }
+    if(full)box.insertAdjacentHTML('beforeend',proof(o));
+    if(refs.length&&(!full||!auditOn)){
+      const references=el('details');
+      references.append(el('summary','Упоминания в книгах · '+refs.length));
+      o.refs.forEach((r,i)=>{
+        if(!full&&!readable(r))return;
+        const label=B[r.b]+' · '+r.c+' · § '+r.p;
+        references.append(button(label,()=>showRef(r.rid,o.id,i)));
+      });
+      box.append(references);
+    }
+    biography(o,box,events);
+  }
+  return {mount,comparisonState,restoreComparison,restricted,candidates,renderEntries,matchNames,comparison,treeTools,historyOfGroup};
 }
