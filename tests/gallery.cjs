@@ -23,14 +23,32 @@ async function check(browser,width,colorScheme){
     await page.evaluate(n=>document.documentElement.style.fontSize=n+'px',size);
     await fit();
     const nav=await page.locator('.primary-nav').boundingBox();
-    for(const id of ['homeSearch','practice']){
+    for(const id of ['homeSearch','practice','resume']){
       const box=await page.locator('#'+id).boundingBox();
       assert(box.y>=0&&box.y+box.height<nav.y);
     }
   }
+  const counts=()=>page.locator('#homeKinds button span').evaluateAll(nodes=>nodes.reduce((n,el)=>n+Number(el.textContent),0));
+  assert.equal(await counts(),739);
+  await page.selectOption('#book','k');
+  const selectedCount=await counts();
+  assert(selectedCount>0&&selectedCount<739);
+  const olympians=page.locator('#homeKinds [data-category=o]');
+  const count=Number(await olympians.locator('span').innerText());
+  await olympians.click();
+  assert.equal(await page.locator('#out .tile').count(),count);
+  assert.equal(await page.locator('#out .k-o').count(),count);
+  await page.goBack();
+  await page.selectOption('#book','');
   await click('#practice');
   await page.waitForSelector('#v-study h2');
   const question=await page.innerText('#v-study h2');
+  await click('#findAtlas');
+  await page.fill('#homeSearch','Афина');
+  await click('#atlasSearchPanel [data-key=athena]');
+  await click('#sheetClose');
+  await click('#closeAtlasSearch');
+  assert.equal(await page.innerText('#v-study h2'),question);
   await openMenu(page,'openStats');
   await page.waitForSelector('#v-study .knowledge');
   await fit();
@@ -47,11 +65,39 @@ async function check(browser,width,colorScheme){
   await page.fill('#homeSearch','Аид');
   await page.waitForSelector('#globalResults [data-key=hades]');
   await tab('cards');
+  await click('#clear');
   await page.check('#pictured');
   await page.fill('#q','Гера');
   await click('#findAtlas');
   assert(await page.locator('#homeSearch').evaluate(e=>e===document.activeElement));
-  await click('#clearGlobal');
+  await page.fill('#homeSearch','Зевс');
+  await page.waitForSelector('#atlasSearchPanel [data-key=zeus]');
+  await fit();
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#atlasSearchPanel',{state:'hidden'});
+  assert.equal(await page.inputValue('#q'),'Гера');
+  await click('#clear');
+  await page.evaluate(()=>window.scrollTo(0,480));
+  const before=await page.evaluate(()=>scrollY);
+  await page.keyboard.press('/');
+  await click('#closeAtlasSearch');
+  assert.equal(await page.evaluate(()=>scrollY),before);
+  await page.keyboard.press('/');
+  await page.fill('#homeSearch','Прометей');
+  await page.selectOption('#resultKind','fact');
+  const hit=page.locator('#atlasSearchPanel .search-hit').first();
+  const key=await hit.getAttribute('data-key');
+  await hit.click();
+  await page.waitForSelector('#v-facts [data-fact="'+key+'"]');
+  await page.goBack();
+  await page.waitForSelector('#atlasSearchPanel[open]');
+  assert.equal(await page.inputValue('#homeSearch'),'Прометей');
+  assert(await hit.evaluate(e=>document.activeElement===e));
+  await click('#closeAtlasSearch');
+  assert.equal(await page.evaluate(()=>scrollY),before);
+  await page.check('#pictured');
+  await page.fill('#q','Гера');
+  await tab('parts');
   await tab('cards');
   await click('#clear');
   await page.goBack();
@@ -148,6 +194,19 @@ async function check(browser,width,colorScheme){
   await page.reload();
   await page.waitForFunction(()=>window.mnemTab);
   assert.deepEqual((await profile(page)).learning.done,data.learning.done);
+  assert(await counts()<739);
+  const allowed=page.locator('#homeKinds button').first();
+  if(await allowed.count()){
+    const n=Number(await allowed.locator('span').innerText());
+    await allowed.click();
+    assert.equal(await page.locator('#out .tile').count(),n);
+    await page.goBack();
+  }
+  await click('#findAtlas');
+  await page.fill('#homeSearch','Прометей');
+  assert.equal(await page.inputValue('#visibility'),'read');
+  assert(await page.locator('#visibility option[value=all]').isDisabled());
+  await click('#closeAtlasSearch');
   await openMenu(page,'settings');
   await click('#openLibrary');
   await page.waitForSelector('#v-library');

@@ -322,7 +322,8 @@ async function navigate(k,file,anchor='',p=null,push=true,hit=null){try{
   if(bookScope&&k!==bookScope)return false;
   reading={b:k,file,anchor};
 
-  show('library');
+  if(searchOrigin?.overlay&&tab!=='library')switchSection('library');
+  else show('library');
   $('reader').hidden=false;
   $('resumeReading').hidden=false;
   const sel=$('chapterSelect');
@@ -679,7 +680,7 @@ function preview(id,source=null,back=false){
   bar.onpointercancel=()=>{start=null};
 }
 function leaveSheet(id,act){
-  returnPoint=tab==='library'?origin:null;
+  returnPoint=tab==='library'&&!$('atlasSearchPanel').open?origin:null;
   sheet.close();
   go(id,act);
 }
@@ -822,8 +823,85 @@ attachZoom($('overviewcontent'));
 window.savePlace=rememberPosition;
 let searchIndex=null,searchVersion=0,searchTimer,searchOrigin=null,temporary=false;
 const homeInput=$('homeSearch'),visibility=$('visibility'),kind=$('resultKind');
+// The home page and the dialog share one index, one set of controls and one visibility policy.
+const panel=$('atlasSearchPanel'),slot=$('homeSearchSlot'),fields=$('atlasFields');
+let underlying=null,restoreHit=null;
+function currentQuery(){return {query:homeInput.value,kind:kind.value}}
+function panelSnapshot(){
+  if(!underlying)return null;
+  const active=underlying.hit||panel.querySelector('.search-hit:focus');
+  return {...currentQuery(),top:panel.scrollTop,key:active?.dataset.key,type:active?.parentElement.dataset.type};
+}
+function openAtlasPanel(saved){
+  if(underlying)return;
+  underlying={search:currentQuery(),y:scrollY,policy:visibility.value,origin:searchOrigin};
+  slot.style.height=slot.offsetHeight+'px';
+  panel.insertBefore(fields,$('atlasHint'));
+  const initial=saved||(tab==='home'?underlying.search:{query:'',kind:''});
+  homeInput.value=initial.query;
+  kind.value=initial.kind;
+  panel.showModal();
+  panel.scrollTop=0;
+  homeInput.focus({preventScroll:true});
+  restoreHit=saved||null;
+  resetTemporary();
+}
+function dismissAtlasPanel(navigating=false){
+  if(!underlying)return;
+  const {search,y,policy,origin}=underlying;
+  underlying=restoreHit=null;
+  if(panel.open)panel.close();
+  slot.append(fields);
+  slot.style.height='';
+  homeInput.value=search.query;
+  kind.value=search.kind;
+  searchVersion++;
+  clearTimeout(searchTimer);
+  if(temporary){temporary=false;searchIndex=null}
+  if(navigating)return;
+  if(tab==='home'){
+    globalSearch();
+    if(policy!==visibility.value)renderHomeIndex();
+  }
+  else if(tab==='library'){
+    searchOrigin=policy===visibility.value?origin:null;
+    backToSearch.hidden=!searchOrigin;
+  }else if(policy!==visibility.value&&['cards','personal','parts','overview'].includes(tab))show(tab);
+  $('findAtlas').focus({preventScroll:true});
+  scrollTo(0,y);
+}
+window.atlasPanel={homeQuery:()=>underlying?.search||currentQuery(),snapshot:panelSnapshot,
+  open:openAtlasPanel,dismiss:()=>dismissAtlasPanel(true)};
+$('findAtlas').onclick=()=>openAtlasPanel();
+$('findAtlas').setAttribute('aria-haspopup','dialog');
+document.addEventListener('keydown',e=>{
+  if(e.key!=='/'||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable]')||
+    document.querySelector('dialog[open]'))return;
+  e.preventDefault();
+  openAtlasPanel();
+});
+$('closeAtlasSearch').onclick=()=>dismissAtlasPanel();
+panel.oncancel=e=>{e.preventDefault();dismissAtlasPanel()};
+panel.onkeydown=e=>{
+  if(e.key==='Escape'){
+    e.preventDefault();
+    e.stopPropagation();
+    dismissAtlasPanel();
+  }
+};
+panel.onclick=e=>{
+  if(e.target!==panel)return;
+  const r=panel.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismissAtlasPanel();
+};
 const backToSearch=button('← К результатам поиска',()=>{
-  switchSection('home');
+  if(searchOrigin?.overlay){
+    if(searchOrigin.tab==='library'){
+      backToSearch.hidden=true;
+      openAtlasPanel(searchOrigin.overlay);
+    }
+    else history.back();
+  }else switchSection('home');
 });
 backToSearch.id='backToSearch';
 backToSearch.hidden=true;
@@ -832,6 +910,7 @@ function restrictions(){
   return {done,safe:safe||visibility.value==='read',namesOnly:visibility.value==='names'&&!temporary};
 }
 function openHit(hit,link){
+  if(underlying)underlying.hit=link;
   if(hit.type==='person'){
     preview(hit.key,link);
   }else if(hit.type==='relation')go(hit.person,'family');
@@ -839,10 +918,10 @@ function openHit(hit,link){
   else if(hit.type==='fact')learning.story(hit.key);
   else if(hit.type==='question')learning.launchQuestion(hit.key);
   else{
-    searchOrigin={link,y:scrollY};
+    searchOrigin={link,y:scrollY,tab,overlay:panelSnapshot()};
     const {row,terms}=hit;
     navigate(hit.book,row.file,row.chapter?.anchor||'',row.p,false,{index:row.index,terms}).then(ok=>{
-      if(!ok&&tab==='home'&&link.isConnected){
+      if(!ok&&(tab==='home'||panel.open)&&link.isConnected){
         searchOrigin=null;
         $('globalCount').textContent='Не удалось открыть раздел';
       }
@@ -871,6 +950,13 @@ function searchGroup(title,hits){
   }
   page();
   $('globalResults').append(section);
+  if(restoreHit?.type===section.dataset.type){
+    const index=hits.findIndex(hit=>hit.key===restoreHit.key);
+    while(shown<=index)page();
+    section.querySelectorAll('.search-hit')[index]?.focus({preventScroll:true});
+    panel.scrollTop=restoreHit.top;
+    restoreHit=null;
+  }
 }
 function readLimit(){
   const state=load('learning',{});
@@ -911,12 +997,14 @@ function searchCount(total){
   if(!total)$('globalResults').append(el('p','Попробуй другое имя или меньше деталей.','muted'));
 }
 function globalSearch(){
+  if(underlying)underlying.hit=null;
   const version=++searchVersion;
   clearTimeout(searchTimer);
   searchOrigin=null;
   const query=homeInput.value.trim();
   $('globalSearch').hidden=!query;
-  $('homeContent').hidden=!!query;
+  if(!panel.open)$('homeContent').hidden=!!query;
+  $('atlasHint').hidden=!!query;
   $('globalResults').replaceChildren();
   $('globalCount').textContent='';
   const locked=!!load('learning',{}).safe;
@@ -949,13 +1037,72 @@ function resetTemporary(){
   if(temporary){temporary=false;searchIndex=null}
   globalSearch();
 }
-homeInput.oninput=resetTemporary;
-visibility.onchange=()=>{searchIndex=null;resetTemporary()};
+homeInput.oninput=()=>{restoreHit=null;resetTemporary()};
+visibility.onchange=()=>{
+  searchIndex=null;
+  resetTemporary();
+  if(tab==='home'&&!panel.open)renderHomeIndex();
+};
 kind.onchange=globalSearch;
 $('revealSearch').onclick=()=>{temporary=!temporary;searchIndex=null;globalSearch()};
 $('clearGlobal').onclick=()=>{homeInput.value='';kind.value='';resetTemporary();homeInput.focus()};
+function renderHomeIndex(){
+  const people=directory.candidates();
+  const counts=new Map();
+  for(const p of people)counts.set(p.k,(counts.get(p.k)||0)+1);
+  const index=$('homeKinds');
+  index.replaceChildren();
+  for(const [key,label] of Object.entries(kindLabels)){
+    if(!counts.has(key))continue;
+    const item=button(label,()=>{
+      resetFilters();
+      on=new Set([key]);
+      renderLegend();
+      switchSection('cards');
+    },'index-kind');
+    item.dataset.category=key;
+    item.append(el('span',String(counts.get(key))));
+    index.append(item);
+  }
+  if(!people.length)index.append(el('p','Отметь прочитанные главы в настройках, чтобы увидеть персонажей.','muted'));
+  const allowed=new Set(people.map(p=>p.id));
+  const ids=recent.filter(id=>allowed.has(id));
+  const portraits=art.filter(id=>allowed.has(id));
+  const list=(ids.length?ids:portraits).slice(0,3);
+  $('recentTitle').parentElement.hidden=!list.length;
+  $('recentTitle').textContent=ids.length?'Недавние':'Персонажи';
+  $('homeList').innerHTML=list.map(id=>tile(D[id])).join('');
+  const now=new Date();
+  const day=Math.floor((now.getTime()-now.getTimezoneOffset()*60000)/86400000);
+  const featured=portraits.length?D[portraits[day%portraits.length]]:people[0];
+  $('featured').hidden=!featured;
+  $('featured').replaceChildren();
+  if(featured){
+    $('featured').dataset.person=featured.id;
+    const role=directory.restricted()?'':esc(featured.role);
+    $('featured').innerHTML=`${portrait(featured)}<span><small>Персонаж дня</small><strong>${esc(featured.name)}</strong>${role}</span>`;
+  }
+  const {done,safe}=restrictions();
+  const facts=visibility.value==='names'?[]:learning.daily().filter(f=>availableStory(f,bookScope,done,safe));
+  $('daily').hidden=!facts.length;
+  if(!facts.length){
+    $('dailyPerson').replaceChildren();
+    $('dailyTitle').textContent=$('dailyText').textContent='';
+    return;
+  }
+  const item=facts[day%facts.length];
+  $('daily').open=false;
+  $('dailyTitle').textContent=item.title||item.question;
+  $('dailyText').textContent=item.fact;
+  const person=D[item.people[0]];
+  $('dailyPerson').innerHTML=person&&!directory.restricted()?personRow(person):'';
+  const link=$('dailyPerson').querySelector('[data-person]');
+  if(link)link.onclick=e=>{e.stopPropagation();preview(person.id,link)};
+  $('dailyPerson').append(button('К истории →',()=>learning.story(item.key)));
+}
 function renderHome(){
-  if(searchOrigin?.link.isConnected){
+  if(panel.open)return;
+  if(searchOrigin?.link.isConnected&&!searchOrigin.overlay){
     const {link,y}=searchOrigin;
     searchOrigin=null;
     requestAnimationFrame(()=>{
@@ -978,38 +1125,16 @@ function renderHome(){
       await navigate(k,p?.file||chapter.file,p?.anchor||chapter.anchor,p?.p,false);
     }catch(error){message(error.message)}
   };
-  const ids=recent.filter(id=>D[id]);
-  $('recentTitle').textContent=ids.length?'Недавние':'Персонажи';
-  const portraits=art.filter(id=>D[id]);
-  $('homeList').innerHTML=(ids.length?ids:portraits).slice(0,3).map(id=>tile(D[id])).join('');
-  const now=new Date();
-  const day=Math.floor((now.getTime()-now.getTimezoneOffset()*60000)/86400000);
-  const featured=D[portraits[day%portraits.length]]||L[0];
-  $('featured').dataset.person=featured.id;
-  $('featured').innerHTML=`${portrait(featured)}<span><small>Персонаж дня</small><strong>${esc(featured.name)}</strong>${esc(featured.role)}</span>`;
+  $('resume').classList.toggle('no-book',!k);
+  renderHomeIndex();
   const practice=learning.home();
   $('practice').innerHTML=glyph(17)+practice.label+' →';
   $('practice').disabled=!practice.enabled;
   $('practice').onclick=practice.launch;
   $('knowledge').textContent=practice.progress;
-  const facts=learning.daily();
-  $('daily').hidden=!facts.length;
-  if(!facts.length){
-    $('dailyPerson').replaceChildren();
-    $('dailyTitle').textContent=$('dailyText').textContent='';
-    return;
-  }
-  const item=facts[day%facts.length];
-  $('daily').open=false;
-  $('dailyTitle').textContent=item.title||item.question;
-  $('dailyText').textContent=item.fact;
-  const person=D[item.people[0]];
-  $('dailyPerson').innerHTML=person?personRow(person):'';
-  const link=$('dailyPerson').querySelector('[data-person]');
-  if(link)link.onclick=e=>{e.stopPropagation();preview(person.id,link)};
-  $('dailyPerson').append(button('К истории →',()=>learning.story(item.key)));
 }
 window.mnemTab=t=>{
+  dismissAtlasPanel(true);
   document.querySelector('.episode[open]')?.close();
   if(t==='home')renderHome();
   else if(t!=='library'||!searchOrigin){

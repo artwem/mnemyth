@@ -75,6 +75,8 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <button class="control icon-action" data-tab="favorites" aria-label="Избранное"></button>
 <button class="control icon-action" id="focusAtlas" aria-label="Скрыть панели"></button></div><span id="meta" hidden></span></header><main>
 <div id="v-home" hidden>
+<div id="homeSearchSlot">
+<div id="atlasFields">
 <input type="search" id="homeSearch" aria-label="Глобальный поиск" placeholder="Имя, роль или деталь" autocomplete="off">
 <div id="globalSearch" hidden>
 <div class="home-line"><span id="globalCount" role="status"></span><button id="clearGlobal">Очистить</button></div>
@@ -91,19 +93,29 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <button class="control" id="revealSearch" hidden>Раскрыть для этого запроса</button>
 <div id="globalResults"></div>
 </div>
+</div>
+</div>
 <div id="homeContent">
 <div class="hero">
 <button id="featured"></button>
 <button id="practice"></button>
 </div>
+<button id="resume"></button>
+<section aria-labelledby="indexTitle">
+  <div class="home-line"><h2 id="indexTitle">Указатель</h2><button data-tab="cards">Справочник →</button></div>
+  <div id="homeKinds"></div>
+</section>
 <div class="home-line"><h2 id="recentTitle"></h2><button data-tab="cards">Все →</button></div>
 <div class="grid" id="homeList"></div>
 <details id="daily"><summary><span>Факт дня</span><strong id="dailyTitle"></strong></summary><p id="dailyText"></p><div id="dailyPerson"></div></details>
 <h2>Мои знания</h2>
 <p id="knowledge"></p>
-<button id="resume"></button>
 </div>
 </div>
+<dialog id="atlasSearchPanel" aria-labelledby="atlasSearchTitle">
+  <div class="home-line"><h2 id="atlasSearchTitle">Поиск</h2><button id="closeAtlasSearch" aria-label="Закрыть поиск">×</button></div>
+  <p id="atlasHint">Введи имя, роль или деталь истории.</p>
+</dialog>
 <nav aria-label="Виды древа" class="tabs" id="treeTabs" hidden><button class="tab" data-tab="personal">Персонаж</button><button class="tab" data-tab="parts">Один род</button><button class="tab" data-tab="overview">Все роды</button></nav>
 <nav aria-label="Чтение" class="tabs" id="readTabs" hidden><button class="tab" data-tab="library">Библиотека</button><button class="tab fry-ui" data-tab="sources">Источники</button></nav>
 <div id="v-cards"><h2>Справочник</h2>

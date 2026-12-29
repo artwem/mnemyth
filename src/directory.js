@@ -309,5 +309,5 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     }
     draw();
   }
-  return {mount,restricted,renderEntries,matchNames,comparison,treeTools,historyOfGroup};
+  return {mount,restricted,candidates,renderEntries,matchNames,comparison,treeTools,historyOfGroup};
 }
