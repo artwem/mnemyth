@@ -23,7 +23,7 @@ const atlasSearch=(()=>{
     const base=root(word);
     return concepts.get(base)||base;
   }
-  const tokens=text=>new Set(words(text).map(token));
+  const tokens=(text,normalize=token)=>new Set(words(text).map(normalize));
   function emphasize(node,query){
     const terms=tokens(query);
     const parts=node.textContent.split(/([а-яёa-z0-9]+)/ig);
@@ -38,7 +38,17 @@ const atlasSearch=(()=>{
     const read=new Set(done);
     const allowed=x=>(!book||x.book===book)&&(!safe||x.chapters?.length&&x.chapters.every(k=>read.has(k)));
     const visible=facts.filter(allowed);
-    const known=new Set(visible.flatMap(x=>x.people));
+    const known=safe?new Set(visible.flatMap(x=>x.people)):null;
+    // Keep the vocabulary local to this build, independent of user queries.
+    const vocabulary=new Map();
+    function normalize(word){
+      let term=vocabulary.get(word);
+      if(term===undefined)vocabulary.set(word,term=token(word));
+      return term;
+    }
+    const termsFor=text=>tokens(text,normalize);
+    const factTerms=new Map();
+    if(!namesOnly)for(const f of visible)factTerms.set(f.key,termsFor(f.title+' '+f.fact));
     const persons=new Map(),index=new Map();
     function add(row,terms){
       for(const term of terms){
@@ -58,12 +68,12 @@ const atlasSearch=(()=>{
       const title=safe||namesOnly?p.name.split(' (')[0]:p.name;
       const names=[title,...(safe?[]:forms.get(p.id)||[])];
       if(!safe&&!namesOnly)names.push(p.roman,p.alias,...p.nameForms.map(f=>f.name));
-      const nameTerms=tokens(names.join(' '));
+      const nameTerms=termsFor(names.join(' '));
       const role=safe||namesOnly?'':p.role,note=safe||namesOnly?'':p.note;
       const row={type:'person',key:p.id,title,names:names.filter(Boolean).map(norm),
-        nameTerms,role,note,roleTerms:tokens(role)};
+        nameTerms,role,note,roleTerms:termsFor(role)};
       persons.set(p.id,row);
-      add(row,new Set([...nameTerms,...row.roleTerms,...tokens(note)]));
+      add(row,new Set([...nameTerms,...row.roleTerms,...termsFor(note)]));
     }
     if(!safe&&!namesOnly){
       const peopleById=new Map(people.map(p=>[p.id,p]));
@@ -73,7 +83,7 @@ const atlasSearch=(()=>{
           if(!b)return;
           const title=a.title+' и '+b.title;
           add({type:'relation',key:[p.id,id,label].join(':'),person:p.id,title,detail:label},
-            new Set([...a.nameTerms,...b.nameTerms,...tokens(label+' '+extra)]));
+            new Set([...a.nameTerms,...b.nameTerms,...termsFor(label+' '+extra)]));
         }
         for(const id of p.parents)relation(id,'Родитель · '+persons.get(id).title,'родители дети родство');
         for(const alt of p.alt)for(const id of alt.parents)relation(id,'Другой вариант происхождения · '+alt.note,'родители');
@@ -87,24 +97,26 @@ const atlasSearch=(()=>{
     if(!namesOnly)for(const e of episodes.select(book,done,safe).byId.values()){
       const participants=e.people.map(id=>persons.get(id)).filter(Boolean);
       const detail=participants.map(p=>p.title).join(' · ');
-      const text=e.versions.flatMap(v=>[v.summary,...v.links.map(l=>l.text),...v.items.map(f=>f.title+' '+f.fact)]);
-      add({type:'episode',key:e.id,title:e.title,detail},
-        new Set([...tokens([e.title,...text].join(' ')),...participants.flatMap(p=>[...p.nameTerms])]));
+      const text=e.versions.flatMap(v=>[v.summary,...v.links.map(l=>l.text)]);
+      const terms=termsFor([e.title,...text].join(' '));
+      for(const v of e.versions)for(const f of v.items)
+        for(const term of factTerms.get(f.key))terms.add(term);
+      for(const p of participants)for(const term of p.nameTerms)terms.add(term);
+      add({type:'episode',key:e.id,title:e.title,detail},terms);
     }
-    const sources=new Set(visible.map(f=>f.key));
     if(!namesOnly)for(const q of questions){
-      if(!allowed(q)||q.source&&!sources.has(q.source))continue;
+      if(!allowed(q)||q.source&&!factTerms.has(q.source))continue;
       if(safe){
         const refs=q.refs||[q.ref];
         if((!q.source&&q.kind!=='tree')||refs.some(r=>!r?.f||!read.has(chapterKey(r.b,r.f,r.anchor))))continue;
       }
       const detail=q.topic+' · Открыть вопрос';
       add({type:'question',key:q.key,title:q.question,detail,book:q.book},
-        tokens(q.question+' '+q.topic));
+        termsFor(q.question+' '+q.topic));
     }
     if(!namesOnly)for(const f of visible){
       const participants=f.people.map(id=>persons.get(id)).filter(Boolean);
-      const textTerms=tokens(f.title+' '+f.fact);
+      const textTerms=factTerms.get(f.key);
       add({type:'fact',key:f.key,title:f.title,text:f.fact,book:f.book,participants,textTerms},
         new Set([...textTerms,...participants.flatMap(p=>[...p.nameTerms,...p.roleTerms])]));
     }
