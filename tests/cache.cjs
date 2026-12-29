@@ -26,7 +26,8 @@ for(const [name,cuts,order,columns] of sheets){
 }
 const {places,objects}=require('../data/directory.json');
 const entries=[...require('../data/people.json'),...places,...objects];
-const events=require('../data/episodes.json').slice(0,200).map(e=>'episode-'+e.id);
+const events=require('../data/episodes.json').slice(0,420).map(e=>'episode-'+e.id);
+assert.deepEqual([...ids].filter(id=>id.startsWith('episode-')),events);
 assert.deepEqual([...ids].sort(),entries.map(item=>item.id).concat(events).sort());
 for(const path of binary){
   const bytes=fs.readFileSync(path);
