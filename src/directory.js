@@ -91,7 +91,9 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
         const available=item.facts.filter(key=>index.fact.has(key));
         if(!available.length)continue;
         const article=el('article',null,'mnem-panel');
-        article.append(el('h3',item.name),el('p',item.label+' · '+item.value));
+        article.append(el('h3',item.name));
+        if(portraitIndex.has(item.id))article.insertAdjacentHTML('beforeend',artwork(item));
+        article.append(el('p',item.label+' · '+item.value));
         const events=new Set();
         for(const key of available){
           const {ref}=catalog.facts.find(f=>f.key===key);

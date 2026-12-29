@@ -55,7 +55,7 @@ for(const [sheet,cuts,ids] of portraitSheets){
     portraitIndex.set(id,{sheet,x:n%4*100/3,y:100*top/(total-height),height:100*total/height});
   });
 }
-const art=[...portraitIndex.keys()];
+const art=[...portraitIndex.keys()].filter(id=>D[id]);
 function portrait(p){
   const cell=portraitIndex.get(p.id);
   if(!cell)return `<span class="portrait initial" aria-hidden="true">${esc(p.name[0])}</span>`;
@@ -72,7 +72,8 @@ function artwork(o){
 document.addEventListener('click',event=>{
   const source=event.target.closest('[data-zoom]');
   if(!source)return;
-  const o=D[source.dataset.zoom];
+  const id=source.dataset.zoom;
+  const o=D[id]||[...DATA.directory.places,...DATA.directory.objects].find(item=>item.id===id);
   const dialog=document.createElement('dialog');
   dialog.className='enlarged';
   dialog.setAttribute('aria-label',o.name);

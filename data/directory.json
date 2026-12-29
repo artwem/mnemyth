@@ -25,9 +25,9 @@
     ]
   },
   "places": [
-    {"name":"Пещера Полифема","label":"Выход","value":"Полифем сдвигает скалу, чтобы выпустить стадо.","facts":["o1"]}
+    {"id":"polyphemusCave","name":"Пещера Полифема","label":"Выход","value":"Полифем сдвигает скалу, чтобы выпустить стадо.","facts":["o1"]}
   ],
   "objects": [
-    {"name":"Доспехи Ахилла","label":"Кому достались","value":"Одиссею","facts":["k110a","old:t:odysseus:armor"]}
+    {"id":"achillesArmor","name":"Доспехи Ахилла","label":"Кому достались","value":"Одиссею","facts":["k110a","old:t:odysseus:armor"]}
   ]
 }

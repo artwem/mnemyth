@@ -14,12 +14,15 @@ for(const [name,cuts,order] of sheets){
   assert.equal(cuts.length,4);
   assert(cuts[0]===0 && cuts[1]>0 && cuts[2]>cuts[1] && cuts[3]>cuts[2],name);
   const cells=order.split(' ');
-  assert.equal(cells.length,12,name);
+  assert(cells.length<=12,name);
   for(const id of cells){
     assert(id && !ids.has(id),id);
     ids.add(id);
   }
 }
+const {places,objects}=require('../data/directory.json');
+const entries=[...require('../data/people.json'),...places,...objects];
+assert.deepEqual([...ids].sort(),entries.map(item=>item.id).sort());
 for(const path of binary){
   const bytes=fs.readFileSync(path);
   assert.deepEqual(assetContent(path,bytes),bytes,path);

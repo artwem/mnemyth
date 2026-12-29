@@ -117,11 +117,10 @@ async function check(browser,width,colorScheme){
   await tab('cards');
   await click('#clear');
   await click('#directoryViews [data-view=gallery]');
-  const initial=page.locator('#out .tile:has(.initial)').first();
-  assert.equal(await initial.locator('.initial').innerText(),(await initial.locator('b').innerText())[0]);
+  assert.equal(await page.locator('#out .initial').count(),0);
   await page.check('#pictured');
   const pictured=await page.locator('#out [data-art]').evaluateAll(nodes=>nodes.map(n=>n.dataset.art));
-  const expected=require('../data/people.json').filter(p=>p.k!=='g').map(p=>p.id);
+  const expected=require('../data/people.json').map(p=>p.id);
   assert.deepEqual(pictured.sort(),expected.sort());
   const names=['Афина','Зевс','Гера','Посейдон','Деметра','Аполлон',
     'Артемида','Гермес','Арес','Афродита','Гефест','Дионис'];

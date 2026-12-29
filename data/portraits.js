@@ -58,5 +58,8 @@ const portraitSheets = [
   ['batch-52', [0,358,723,1086], 'achaeus creusaA metope belus abas gorgophone alexiares anicetus otrera hypseus creusaN enarete'],
   ['batch-53', [0,359,721,1086], 'phylacus clymeneM chloris periboeaO argia menoeceus glaucusM naucrate cecrops pandionB dioneT oebalus'],
   ['batch-54', [0,358,725,1086], 'simoeis idaea batea capys dymas acamasT emathion actorH molossus arcesius chione periboeaN'],
-  ['batch-55', [0,358,725,1086], 'dione laothoe iasus eupalamus palamaon ladonRiver perieres cisseus everT charicloT iasion arestorShip']
+  ['batch-55', [0,358,725,1086], 'dione laothoe iasus eupalamus palamaon ladonRiver perieres cisseus everT charicloT iasion arestorShip'],
+  ['groups-1', [0,362,723,1086], 'moirai cyclopes muses nereids gorgons graeae hesperides centaurs dioscuri stymphalian achillesArmor polyphemusCave'],
+  ['groups-2', [0,360,723,1086], 'ourea hecatoncheires erinyes giants meliae oceanids horae pleiades heliades harpies charites satyrs'],
+  ['groups-3', [0,364,724,1086], 'danaids diomedesMares sirens pallantides thestiadae phrixidae meleagrids peliades hyades']
 ];

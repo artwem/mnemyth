@@ -60,8 +60,8 @@ async function main() {
       await tab.click('[data-picture=athena]');
       const frame=tab.locator('.picture-frame');
       await frame.press('ArrowLeft');
-      const last=await frame.locator('[data-art=arestorShip]').evaluate(decodeSheet);
-      assert.equal(last,url+'icons/batch-55.webp');
+      const last=await frame.locator('[data-art=hyades]').evaluate(decodeSheet);
+      assert.equal(last,url+'icons/groups-3.webp');
       await frame.press('ArrowRight');
       await frame.locator('[data-art=athena]').waitFor();
       await frame.press('ArrowRight');

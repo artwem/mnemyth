@@ -76,6 +76,12 @@ async function check(browser,width,colorScheme){
   for(const [type,part] of [['places','Пещера'],['objects','Доспехи'],['m','Полифем'],['events','Побег'],['g','Циклопы']]){
     await page.selectOption('#entryKind',type);
     assert((await page.innerText('#otherEntries')).includes(part));
+    if(type==='places'||type==='objects'){
+      const id=type==='places'?'polyphemusCave':'achillesArmor';
+      await click('#otherEntries [data-zoom='+id+']');
+      await page.waitForSelector('.enlarged [data-art='+id+']');
+      await page.keyboard.press('Escape');
+    }
     await fit();
   }
   await page.selectOption('#entryKind','');
