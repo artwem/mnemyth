@@ -1,4 +1,4 @@
-const CACHE = 'mnem-2a85c2e7258089980090f1fa9ca0c8b11dd8920cc04ded880bc1f7e774d29232';
+const CACHE = 'mnem-afd16515ae592a93f5f6df9b65883242feccf1c4af1a125853521dbd0d7b6d7c';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 // Keep this list in JSON format for tools/cache.cjs.

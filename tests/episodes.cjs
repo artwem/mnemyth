@@ -88,9 +88,22 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   const bothBoxes=model.select('',[rain,argos],true);
   assert.match(bothBoxes.byId.get('danae-box').difference,/смех.*плач/);
   assert.deepEqual(bothBoxes.transitions.get('danae-box-k').map(t=>t.to.version.id),['polydectes-demand-k']);
-  for(const key of ['hx1','hx7']){
+  const [chest]=byKey.get('old:h:dictys').chapters;
+  const island=model.select('h',[chest],true);
+  assert(!island.transitions.has('danae-box-h'));
+  assert(!island.byId.get('polydectes-demand').difference);
+  assert(!island.fact.has('h7a'));
+  assert.equal(island.fact.get('h6h')[0].versions[0].items.find(f=>f.key==='h6h').ref.p,66);
+  const journey=model.select('',[rain,chest,argos],true);
+  assert(journey.byId.get('polydectes-demand').difference);
+  const perseus=journey.timelines.find(t=>t.title==='Персей');
+  assert.deepEqual(perseus.branches.find(b=>b[0].version.book==='h').map(n=>n.version.id),[
+    'danae-rain-h','danae-box-h','dictys-catch-h','polydectes-visits-h',
+    'polydectes-demand-h','danae-gorgons-h','dictys-decision-h','dictys-farewell-h'
+  ]);
+  for(const key of ['hx1','hx7','hx4']){
     const task=tasks.get(key);
-    assert(task.chapters.includes(rain));
+    assert(task.chapters.includes(key==='hx4'?chest:rain));
     assert(availableStory(task,'h',task.chapters,true),key);
     for(const skipped of task.chapters)
       assert(!availableStory(task,'h',task.chapters.filter(c=>c!==skipped),true),key);

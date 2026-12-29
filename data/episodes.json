@@ -2675,6 +2675,41 @@
     "difference": "У Куна Акрисий слышит смех Персея из подземных покоев. У Фрая до деда двумя этажами выше доносится плач младенца."
   },
   {
+    "id": "dictys-catch",
+    "title": "Семнадцать лет между репликами",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "dictys-catch-h",
+        "book": "h",
+        "people": ["dictys","danae","perseus"],
+        "facts": ["old:h:dictys","h6b"],
+        "summary": "На второй день сундук попадает в сети Диктиса. Рыбак берёт Данаю с сыном к себе на Серифос. Мать обращается к младенцу, а отвечает ей уже юноша, которого Диктис научил рыбачить."
+      }
+    ],
+    "questions": [
+      {"key":"old:h:dictys","sources":["old:h:dictys"]},
+      {"key":"q-h6b","sources":["h6b"]}
+    ]
+  },
+  {
+    "id": "polydectes-visits",
+    "title": "Незваный гость Данаи",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "polydectes-visits-h",
+        "book": "h",
+        "people": ["polydectes","dictys","danae","perseus"],
+        "facts": ["h6c"],
+        "summary": "Полидект выбирает для визитов время, когда его брата Диктиса нет дома. Персей всякий раз находит повод позвать мать, и царь решает отослать юношу с острова."
+      }
+    ],
+    "questions": [
+      {"key":"q-h6c","sources":["h6c"]}
+    ]
+  },
+  {
     "id": "polydectes-demand",
     "title": "Зачем царю понадобилась голова Медузы",
     "cycles": ["perseus"],
@@ -2689,15 +2724,69 @@
       {
         "id": "polydectes-demand-h",
         "book": "h",
-        "people": ["polydectes","perseus","danae"],
-        "facts": ["old:h:polydectes"],
-        "summary": "Полидект поддевает Персея сомнениями в его силах. Обиженный юноша сам просит назвать желаемый подарок и только потом узнаёт от матери, кто такая Медуза."
+        "people": ["polydectes","perseus","danae","hippodamia","oenomaus","medusa"],
+        "facts": ["h6d","h6e","old:h:polydectes"],
+        "summary": "Полидект объявляет, что хочет жениться на Гипподамии. Для гонки с её отцом Эномаем царь просит коня. Уязвлённый сочувствием царя Персей готов добыть любой подарок. При всех Полидект просит голову Медузы."
       }
     ],
     "difference": "У Куна царь требует доказать родство с Зевсом. У Фрая он провоцирует Персея вызваться самому.",
     "questions": [
       {"key":"q-k30d","sources":["k30d"]},
+      {"key":"q-h6d","sources":["h6d"]},
+      {"key":"q-h6e","sources":["h6e"]},
       {"key":"old:h:polydectes","sources":["old:h:polydectes"]}
+    ]
+  },
+  {
+    "id": "danae-gorgons",
+    "title": "Что Даная слышала о Медузе",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "danae-gorgons-h",
+        "book": "h",
+        "people": ["danae","perseus","medusa","poseidon","athena","stheno","euryale","phorcys","ceto"],
+        "facts": ["h6g","h6h"],
+        "summary": "Только дома Персей спрашивает, кто такая Медуза. По рассказу Данаи, Афина превратила смертную девушку в горгону. Стено и Эвриала родились горгонами и бессмертны. Даная сомневается, что Медуза тоже будет жить вечно."
+      }
+    ],
+    "questions": [
+      {"key":"q-h6g","sources":["h6g"]},
+      {"key":"q-h6h","sources":["h6h"]}
+    ]
+  },
+  {
+    "id": "dictys-decision",
+    "title": "Почему Диктис отпустил Персея",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "dictys-decision-h",
+        "book": "h",
+        "people": ["dictys","danae","perseus"],
+        "facts": ["h6i"],
+        "summary": "Персей считает делом чести сдержать данное при всех слово. Даная просит Диктиса отговорить сына. Рыбак уверен, что Персей не найдёт Медузу, и советует отпустить его без ссоры."
+      }
+    ],
+    "questions": [
+      {"key":"q-h6i","sources":["h6i"]}
+    ]
+  },
+  {
+    "id": "dictys-farewell",
+    "title": "Советы на пути к материку",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "dictys-farewell-h",
+        "book": "h",
+        "people": ["dictys","perseus"],
+        "facts": ["h6j"],
+        "summary": "Диктис везёт Персея на материк. Он учит юношу скрывать своё любопытство в незнакомом порту и советует обращаться за наставлениями к оракулам."
+      }
+    ],
+    "questions": [
+      {"key":"q-h6j","sources":["h6j"]}
     ]
   },
   {
