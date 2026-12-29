@@ -30,11 +30,12 @@ async function check(browser,width,colorScheme){
   await click('#out [data-person=odysseus]');
   assert.match(await profile.innerText(),/Царь Итаки/);
   const path=await profile.locator('.biography button').allTextContents();
-  assert.equal(path[0],'Эпизод · Клятва женихов Елены');
-  assert.equal(path[1],'Эпизод · Телемах на борозде');
+  assert.equal(path[0],'Эпизод · Музыкант в семье Автолика');
+  assert.equal(path[1],'Эпизод · Клятва женихов Елены');
+  assert.equal(path[2],'Эпизод · Телемах на борозде');
   const armor=path.indexOf('Эпизод · Спор за доспехи Ахилла');
   const song=path.indexOf('Эпизод · Песня о коне');
-  assert(armor>1&&song>armor);
+  assert(armor>2&&song>armor);
   assert.equal(path[song+1],'Эпизод · Побег из пещеры Полифема');
   await profile.locator('.attributes button').first().click();
   assert.match(await page.innerText('#refDialog'),/Троя/);
@@ -57,7 +58,7 @@ async function check(browser,width,colorScheme){
   await click('#closeOptions');
   assert.match(await profile.innerText(),/Побег/);
   assert.match(await profile.innerText(),/Организует побег/);
-  assert(!/Клятва женихов|Спор|Лаэрт/.test(await profile.innerText()));
+  assert(!/Автолика|Клятва женихов|Спор|Лаэрт/.test(await profile.innerText()));
   assert.deepEqual(await profile.locator('.biography button').allTextContents(),[
     'Эпизод · Побег из пещеры Полифема','Эпизод · Подарок повелителя ветров','Эпизод · Возвращение к Эолу',
     'Эпизод · Пленники Кирки','Эпизод · Приказ у мачты','Эпизод · Нарушенный запрет Гелиоса',

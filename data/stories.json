@@ -59,6 +59,17 @@
         {"version":"two-shepherds-k","period":"Весть из Коринфа","kind":"order","reason":"Рассказ вестника позволяет разыскать человека, который спас младенца."},
         {"version":"colonus-grove-k","period":"После изгнания","kind":"order","reason":"Фиванцы требуют удалить из города ослепшего царя."},
         {"version":"last-journey-k","period":"Перед смертью Эдипа","kind":"order","reason":"В Колон за поддержкой отца приходит изгнанный из Фив Полиник."}
+      ],
+      [
+        {"version":"laius-curse-h","period":"До рождения Эдипа"},
+        {"version":"pierced-ankles-h","period":"На Кифероне","kind":"cause","reason":"Лай пытается предотвратить исполнение пророчества."},
+        {"version":"delphi-road-h","period":"У развилки","kind":"cause","reason":"Эдип считает Полиба и Меропу родными и боится исполнения нового пророчества."},
+        {"version":"sphinx-riddle-h","period":"На дороге в Фивы","kind":"order","reason":"Выбранная по листьям дорога приводит к Сфинксу."},
+        {"version":"thebes-guest-h","period":"Во дворце","kind":"cause","reason":"Победителя Сфинкса принимают с почётом."},
+        {"version":"laius-killer-h","period":"Бедствие в Фивах","kind":"order","reason":"Спустя годы уже сам царь Эдип ищет способ спасти город."},
+        {"version":"two-shepherds-h","period":"Развязка расследования","kind":"cause","reason":"Весть из Коринфа заставляет Эдипа заново разобраться в своём происхождении."},
+        {"version":"oedipus-exile-h","period":"После разоблачения","kind":"order","reason":"После гибели Иокасты власть переходит к Креонту."},
+        {"version":"theban-heirs-h","period":"Судьба семьи","kind":"order","reason":"В послесловии Фрай переходит к разным рассказам о детях Эдипа."}
       ]
     ]},
     {"id":"thebes","title":"Походы на Фивы","era":"Два поколения аргосских вождей","branches":[
@@ -214,7 +225,7 @@
         {"version":"heraclids-h","period":"В Арголиде","kind":"order","reason":"На земле дети Геракла продолжают борьбу с его гонителем."}
       ]
     ]},
-    {"id":"theseus","title":"Тесей","era":"От дороги в Афины до Скироса","branches":[
+    {"id":"theseus","title":"Тесей","era":"От Трезена до Скироса","branches":[
       [
         {"version":"theseus-road-k","period":"По суше в Афины"},
         {"version":"aegeus-cup-k","period":"На пиру в Афинах","kind":"order","reason":"Победив разбойников, Тесей добирается до дворца отца."},
@@ -226,6 +237,38 @@
         {"version":"antiope-battle-k","period":"У стен Афин","kind":"order","reason":"Уже в Афинах Тесею приходится защищать город от войска амазонок."},
         {"version":"stone-seat-k","period":"Поход двух друзей","kind":"order","reason":"Встреча с Пейрифоем вовлекает Тесея в поход в царство мёртвых."},
         {"version":"scyros-cliff-k","period":"В изгнании","kind":"order","reason":"Покинув Афины, Тесей ищет приюта на Скиросе."}
+      ],
+      [
+        {"version":"troezen-lion-h","period":"В Трезене"},
+        {"version":"aegeus-tokens-h","period":"Тайна Эфры","kind":"cause","reason":"Сдвинув камень, Тесей получает право узнать о своём рождении."},
+        {"version":"theseus-road-h","period":"По пути в Афины","kind":"cause","reason":"Сын Эгея отправляется заявить о своих правах."},
+        {"version":"sinis-pines-h","period":"На Истме","kind":"order","reason":"Следующий разбойник славится тем, что гнёт по две сосны сразу."},
+        {"version":"phaia-sow-h","period":"В Кроммионе","kind":"order","reason":"В следующем селении путника предупреждают о диком звере."},
+        {"version":"sciron-water-h","period":"Над Сароническим заливом","kind":"order","reason":"Дорога выводит Тесея к краю скалы."},
+        {"version":"cercyon-wrestling-h","period":"Поединок с Керкионом","kind":"order","reason":"Дальше Тесею предстоит борьба без оружия."},
+        {"version":"procrustes-rings-h","period":"Последний ночлег","kind":"order","reason":"К вечеру Тесей принимает приглашение переночевать в доме у дороги."},
+        {"version":"medus-rival-h","period":"Прибытие в Афины","kind":"order","reason":"Известия о победах Тесея дошли до города раньше него."},
+        {"version":"marathon-bull-h","period":"На Марафонской равнине","kind":"cause","reason":"Медея рассчитывает избавиться от соперника с помощью быка."},
+        {"version":"aegeus-cup-h","period":"На пиру","kind":"cause","reason":"Когда Тесей возвращается живым, Медея прибегает к яду."},
+        {"version":"pallantides-ambush-h","period":"Спор о наследстве","kind":"order","reason":"Притязаниям сына Эгея противятся и другие родственники."},
+        {"version":"crete-tribute-h","period":"Рассказ Эгея","kind":"order","reason":"Вскоре Тесей узнаёт о беде, с которой отец не справился."},
+        {"version":"daedalus-nephew-h","period":"Прошлое мастера","kind":"order","reason":"Объясняя, что ждёт афинян на Крите, Эгей начинает с истории строителя лабиринта."},
+        {"version":"minos-substitute-h","period":"Род царей Крита","kind":"order","reason":"Изгнанный из Афин мастер попадает ко двору Миноса."},
+        {"version":"asterion-labyrinth-h","period":"В Кноссе","kind":"cause","reason":"За обман Миноса Посейдон внушает Пасифае страсть к быку."},
+        {"version":"tribute-games-h","period":"Подготовка к походу","kind":"cause","reason":"Узнав судьбу жертв, Тесей решает покончить с данью."},
+        {"version":"white-sail-h","period":"В Пирее","kind":"order","reason":"После игр спутники Тесея собираются в гавани."},
+        {"version":"knossos-song-h","period":"На Крите","kind":"order","reason":"Критяне берут прибывших под стражу."},
+        {"version":"labyrinth-thread-h","period":"Накануне первого жертвоприношения","kind":"cause","reason":"Если Тесей пойдёт последним, спасти остальных уже не удастся."},
+        {"version":"bronze-reflection-h","period":"В лабиринте","kind":"cause","reason":"По просьбе Ариадны стража приводит Тесея первым."},
+        {"version":"asterion-horn-h","period":"В центре лабиринта","kind":"order","reason":"За коридорами Тесея ждёт встреча с братом Ариадны."},
+        {"version":"crete-escape-h","period":"В гавани Кносса","kind":"cause","reason":"Победа Тесея даёт пленникам шанс бежать."},
+        {"version":"naxos-crown-h","period":"На Наксосе","kind":"order","reason":"Корабль с беглецами останавливается на острове."},
+        {"version":"icarus-flight-h","period":"Побег из башни","kind":"order","reason":"Фрай возвращается на Крит, где Минос приказал заточить мастера и его сына."},
+        {"version":"minos-bath-h","period":"На Сицилии","kind":"cause","reason":"Чтобы найти беглеца, Минос предлагает задачу, с которой справится только Дедал."},
+        {"version":"black-sails-h","period":"На подходе к Пирею","kind":"order","reason":"Рассказ возвращается к кораблю, с которого видели падение Икара."},
+        {"version":"stone-seat-h","period":"Приключения двух друзей","kind":"order","reason":"Став царём, Тесей встречает человека, который хочет испытать его в бою."},
+        {"version":"hippolytus-horses-h","period":"В семье Тесея","kind":"order","reason":"Фрай переходит от похода друзей к судьбе сыновей Тесея."},
+        {"version":"scyros-cliff-h","period":"Изгнание","kind":"order","reason":"В конце жизни Тесей покидает Афины и ищет приюта на острове."}
       ]
     ]},
     {"id":"argonauts","title":"Золотое руно","era":"От бегства Фрикса до гибели Ясона","branches":[
@@ -269,7 +312,32 @@
         {"version":"lemnos-council-h","period":"На Лемносе","kind":"order","reason":"Первую долгую остановку аргонавты делают на Лемносе."},
         {"version":"cyzicus-night-h","period":"У долионов","kind":"order","reason":"После напоминания Геракла Ясон возобновляет плавание."},
         {"version":"idmon-warning-h","period":"После ночного боя","kind":"cause","reason":"Трагическая ошибка побуждает Ясона настойчивее расспрашивать прорицателей."},
-        {"version":"mysia-oar-h","period":"У берегов Мисии","kind":"order","reason":"В штиль Геракл берётся за весло из целой сосны, и древко трескается."}
+        {"version":"mysia-oar-h","period":"У берегов Мисии","kind":"order","reason":"В штиль Геракл берётся за весло из целой сосны, и древко трескается."},
+        {"version":"hylas-search-h","period":"У берегов Мисии","kind":"cause","reason":"Спор о возвращении решает поднявшийся из моря Главк."},
+        {"version":"phineus-table-h","period":"В Салмидессе","kind":"order","reason":"В следующей гавани герои знакомятся с бедами слепого царя."},
+        {"version":"clashing-rocks-h","period":"У Симплегад","kind":"cause","reason":"Финей советует проверить проход с помощью птицы, которая летит со скоростью галеры."},
+        {"version":"argo-helm-h","period":"За проливом","kind":"order","reason":"После трудной гребли команда нуждается в отдыхе."},
+        {"version":"aretias-birds-h","period":"На острове Ареса","kind":"order","reason":"Следующую опасность первыми выдают летящие на палубу перья."},
+        {"version":"argo-nets-h","period":"У столицы Колхиды","kind":"order","reason":"С внуками Ээта на борту «Арго» поднимается по реке."},
+        {"version":"aeetes-terms-h","period":"Во дворце Ээта","kind":"order","reason":"Спрятав корабль, Ясон идёт к царю."},
+        {"version":"olympian-counsel-h","period":"Совет богинь","kind":"cause","reason":"Ясон поклялся пройти испытания, и богини ищут для него помощницу."},
+        {"version":"medea-ointment-h","period":"До испытаний","kind":"cause","reason":"Эрот берётся внушить Медее любовь к Ясону."},
+        {"version":"sown-warriors-h","period":"На поле Ээта","kind":"cause","reason":"Защита Медеи позволяет Ясону подойти к быкам."},
+        {"version":"idyia-council-h","period":"На царском совете","kind":"cause","reason":"Успех Ясона заставляет царя искать того, кто ему помог."},
+        {"version":"fleece-dragon-h","period":"У дуба","kind":"order","reason":"Ясон и Медея отправляются за руном сами."},
+        {"version":"absyrtus-temple-h","period":"Во время погони","kind":"cause","reason":"За похитителями руна выходит корабль Ээта с катапультой."},
+        {"version":"circe-cleansing-h","period":"На Ээе","kind":"cause","reason":"После убийства Апсирта носовая фигура требует очищения."},
+        {"version":"orpheus-sirens-h","period":"У Скалы сирен","kind":"order","reason":"После изгнания с Ээи путешественники слышат пение с моря."},
+        {"version":"wandering-rocks-h","period":"У Планкт","kind":"order","reason":"Обходя Сциллу и Харибду, корабль попадает в бурное течение."},
+        {"version":"alcinous-rule-h","period":"На Схерии","kind":"order","reason":"На острове феаков колхи требуют выдать царевну."},
+        {"version":"talos-nail-h","period":"У Крита","kind":"order","reason":"На пути домой аргонавты пытаются пристать к Криту."},
+        {"version":"aeson-news-h","period":"Возвращение в Иолк","kind":"order","reason":"В Иолке Ясон узнаёт, что его родители и брат мертвы."},
+        {"version":"pelias-cauldron-h","period":"Гибель Пелия","kind":"cause","reason":"Медея решает отомстить Пелию руками его дочерей."},
+        {"version":"ancaeus-cup-h","period":"Судьба кормчего","kind":"order","reason":"Фрай ненадолго оставляет Ясона, чтобы рассказать о другом аргонавте."},
+        {"version":"corinth-marriage-h","period":"В Коринфе","kind":"order","reason":"Изгнанные из Иолка супруги обосновались в Коринфе."},
+        {"version":"poisoned-crown-h","period":"Свадебные дары","kind":"cause","reason":"В ответ на измену Ясона Медея посылает дары его невесте."},
+        {"version":"medea-chariot-h","period":"Финал трагедии","kind":"order","reason":"После гибели царя Медея решает судьбу своих детей."},
+        {"version":"argo-stern-h","period":"Последние годы Ясона","kind":"order","reason":"После бегства Медеи Ясон возвращается в Иолк."}
       ]
     ]},
     {"id":"to-troy","title":"Поход на Трою","era":"От возвращения Париса до суда над Паламедом","branches":[
@@ -837,6 +905,20 @@
         {"version":"orpheus-head-h","period":"После возвращения","kind":"order","reason":"Орфей возвращается к живым один."},
         {"version":"orpheus-stars-h","period":"После гибели певца","kind":"order","reason":"Пока остальные музы хоронят Орфея, его мать заботится о лире."},
         {"version":"orpheus-reunion-h","period":"За Стиксом","kind":"cause","reason":"Теперь оба супруга принадлежат миру мёртвых."}
+      ]
+    ]},
+    {"id":"atalanta","title":"Аталанта","era":"От спасения в горах до забега с Гиппоменом","branches":[
+      [
+        {"version":"atalanta-bear-h","period":"В Аркадии"},
+        {"version":"calydon-hunt-h","period":"В Калидоне","kind":"order","reason":"Слава лучницы приводит её на охоту к царю Энею."},
+        {"version":"althaea-log-h","period":"Рождение Мелеагра","kind":"order","reason":"Прежде чем вывести на охоту сына Энея, Фрай возвращается к его рождению."},
+        {"version":"aspens-h","period":"Перед охотой","kind":"order","reason":"Во дворце охотница знакомится с Мелеагром и его дядьями."},
+        {"version":"boar-first-blood-h","period":"На охоте","kind":"order","reason":"Участники выходят на след вепря."},
+        {"version":"meleager-end-h","period":"Во дворе дворца","kind":"cause","reason":"Фестиады оспаривают право Аталанты на трофеи."},
+        {"version":"meleagrides-h","period":"После гибели Мелеагра","kind":"cause","reason":"Сёстры не могут перестать оплакивать брата."},
+        {"version":"atalanta-terms-h","period":"Возвращение домой","kind":"order","reason":"Дома Аталанту ждёт разговор о наследниках."},
+        {"version":"hippomenes-apples-h","period":"На беговой дорожке","kind":"cause","reason":"Не надеясь на собственную скорость, Гиппомен обращается к Афродите."},
+        {"version":"cybele-lions-h","period":"После свадьбы","kind":"cause","reason":"Победитель забывает как следует отблагодарить Афродиту."}
       ]
     ]}
   ],

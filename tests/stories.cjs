@@ -24,7 +24,7 @@ async function check(browser,width,colorScheme){
   await cards.last().evaluate(e=>e.scrollIntoView());
   await press('Сюжеты');
   await fit();
-  assert.equal(await feed.locator('[data-plot]').count(),585);
+  assert.equal(await feed.locator('[data-plot]').count(),659);
   await click('[data-plot=danae-rain-h]');
   await click('[data-next=danae-box-h]');
   assert.match(await dialog.innerText(),/плач Персея/);
@@ -53,7 +53,11 @@ async function check(browser,width,colorScheme){
     ['extra-labours-h','antaeus-earth-h',/Антеем/],
     ['chimera-deer-h','chimera-flight-h',/свинец/],
     ['orpheus-condition-h','eurydice-steps-h',/десяти шагах/],
-    ['idmon-warning-h','mysia-oar-h',/Калаида/]
+    ['idmon-warning-h','mysia-oar-h',/Калаида/],
+    ['mysia-oar-h','hylas-search-h',/Киос/],
+    ['boar-first-blood-h','meleager-end-h',/полено/],
+    ['laius-killer-h','two-shepherds-h',/Стратон/],
+    ['bronze-reflection-h','asterion-horn-h',/Астерион/]
   ]){
     await click('[data-plot='+from+']');
     await click('[data-next='+to+']');

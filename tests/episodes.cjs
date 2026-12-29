@@ -234,7 +234,29 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert(mysia.person.get('polyphemusLap').includes(mysia.byId.get('mysia-oar')));
   assert(!mysia.person.has('polyphemus'));
   assert.deepEqual(mysia.byId.get('mysia-oar').versions[0].facts,['h52a','h52b']);
-  for(const key of ['hx39k','hx40d','hx41f','hx42a','xH1d','xH1e']){
+  assert.deepEqual(mysia.byId.get('hylas-search').versions[0].facts,['h52c','old:h:hylas']);
+  assert(mysia.transitions.get('mysia-oar-h').some(t=>t.to.version.id==='hylas-search-h'));
+  const heroes=[...facts].filter(f=>f.book==='h');
+  assert.equal(heroes.length,436);
+  // В предисловии Фрай поясняет выбор имён вне сюжета.
+  assert.deepEqual(heroes.filter(f=>!all.fact.has(f.key)).map(f=>f.key),['h1a']);
+  const arrow=model.select('h',[chapterOf('h58a')],true).byId.get('medea-ointment').versions[0];
+  assert.equal(arrow.items[0].ref.p,69);
+  assert.equal(arrow.relations[0].ref.p,74);
+  const missingHunt=model.select('h',[chapterOf('h67c'),chapterOf('h69a')],true);
+  assert(!missingHunt.byId.has('meleager-end'));
+  assert(!missingHunt.transitions.get('aspens-h')?.some(t=>t.to.version.id==='atalanta-terms-h'));
+  const road=[chapterOf('h71g'),chapterOf('h72a')];
+  assert(!model.select('h',road.slice(0,1),true).byId.has('delphi-road'));
+  assert(model.select('h',road,true).byId.has('delphi-road'));
+  const thread=chapterOf('d6');
+  const knossos=model.select('h',[thread],true);
+  assert(!knossos.byId.get('labyrinth-thread').difference);
+  assert(!knossos.fact.has('b7'));
+  assert(knossos.question.has('x26'));
+  assert(!knossos.question.has('x27'));
+  assert(model.select('',[thread,chapterOf('k46i')],true).byId.get('labyrinth-thread').difference);
+  for(const key of ['hx39k','hx40d','hx41f','hx42a','xH1d','xH1e','xH1q','xH2g','xH5g','xH5h']){
     const task=tasks.get(key);
     assert(availableStory(task,'h',task.chapters,true),key);
     for(const skipped of task.chapters)
