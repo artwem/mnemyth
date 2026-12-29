@@ -1,4 +1,4 @@
-// WebP filename stem, row boundaries in pixels, IDs in reading order.
+// WebP filename stem, row boundaries in pixels, IDs in reading order, optional column boundaries by zero-based row.
 const portraitSheets = [
   ['olympians', [0,353,708,1086], 'athena zeus hera poseidon demeter apollo artemis hermes ares aphrodite hephaestus dionysus'],
   ['primordial', [0,356,710,1086], 'chaos gaia tartarus erebus nyx eros1 uranus pontus aether hemera thalassa hades'],
@@ -70,5 +70,14 @@ const portraitSheets = [
   ['events-06', [0,360,720,1086], 'episode-triton-shell episode-proteus-shapes episode-lethe-water episode-hypnos-sleep episode-charon-crossing episode-hera-ocean episode-argus-eyes episode-io-gadfly episode-delos-pillars episode-delphi-priests episode-daphne-arrows episode-admetus-herd'],
   ['events-07', [0,358,721,1086], 'episode-marsyas-contest episode-asclepius-dead episode-actaeon-hunt episode-metis-prophecy episode-arachne-cloth episode-hermes-cattle episode-ares-complaint episode-aphrodite-limits episode-pygmalion-prayer episode-narcissus-flower episode-adonis-blood episode-eros-lionesses'],
   ['events-08', [0,362,722,1086], 'episode-sea-smith episode-golden-chair episode-bellows episode-nectar-laughter episode-persephone-witness episode-demophon-fire episode-pomegranate episode-persephone-year episode-triptolemus-seed episode-erysichthon-hunger episode-selene-sleep episode-twice-born'],
-  ['events-09', [0,362,724,1086], 'episode-pirate-dolphins episode-icarius-wine episode-pactolus episode-pan-birth']
+  ['events-09', [0,362,724,1086], 'episode-pirate-dolphins episode-icarius-wine episode-pactolus episode-pan-birth'],
+  ['events-10', [0,359,722,1086], 'episode-pan-noon episode-syrinx-reeds episode-tmolus-judge episode-five-ages episode-lycaon-feast episode-deucalion-flood episode-prometheus-chains episode-stolen-fire episode-prometheus-io episode-prometheus-release episode-pandora-jar episode-aeacus-ants'],
+  ['events-11', [0,360,723,1086], 'episode-danaus-flight episode-lynceus-escape episode-danae-rain episode-danae-box episode-dictys-catch episode-polydectes-visits episode-polydectes-demand episode-danae-gorgons episode-dictys-decision episode-dictys-farewell episode-dodona-siblings episode-graeae-eye'],
+  ['events-12', [0,360,725,1086], 'episode-dodona-oaks episode-graeae-scent episode-graeae-bargain episode-medusa-shield episode-atlas-mountain episode-andromeda-rock episode-phineus-feast episode-serifos-return episode-acrisius-disc episode-ephyra episode-thanatos-chains episode-sisyphus-bargain'],
+  ['events-13', [0,358,721,1086], 'episode-sisyphus-stone episode-corinth-exile episode-proetus-letter episode-pegasus-bridle episode-chimera-flight episode-lycian-gift episode-pegasus-fall episode-tantalus-council episode-golden-dog episode-pelops-shoulder episode-tantalus-rock episode-pisa-race', {"2":[0,362,724,1082,1448]}],
+  ['events-14', [0,360,722,1086], 'episode-myrtilus-axle episode-myrtilus-curse episode-europa-dream episode-cadmus-teeth episode-harmonia-parents episode-cadmus-serpent episode-twins-thebes episode-niobe-tears episode-hera-oath episode-alcides-name episode-linus-lesson episode-eurystheus-service', {"0":[0,362,718,1086,1448],"1":[0,362,709,1086,1448],"2":[0,362,705,1086,1448]}],
+  ['events-15', [0,347,710,1086], 'episode-nemean-cave episode-hydra-fire episode-stymphalus-noise episode-ceryneian-hunt episode-erymanthus-boar episode-augeas-rivers episode-cretan-bull episode-abder-city episode-alcestis-return episode-hippolyta-belt episode-helios-boat episode-cerberus-terms', {"0":[0,362,724,1081,1448],"1":[0,350,724,1086,1448]}],
+  ['events-16', [0,353,717,1086], 'episode-antaeus-earth episode-atlas-burden episode-last-labour episode-achelous-horn episode-omphale-wool episode-priam-ransom episode-giants-heracles episode-nessus-cloak episode-oeta-chariot episode-heraclids episode-athens-olive episode-athena-crow'],
+  ['events-17', [0,361,722,1086], 'episode-erechtheus-revenge episode-procris-spear episode-woven-message episode-sisters-birds episode-boreads episode-daedalus-nephew episode-icarus-flight episode-minos-bath episode-theseus-road episode-aegeus-cup episode-marathon-bull episode-crete-tribute'],
+  ['events-18', [0,362,724,1086], 'episode-minos-ring episode-labyrinth-thread episode-black-sails episode-antiope-battle', {"0":[0,362,724,1081,1448]}]
 ];

@@ -48,19 +48,22 @@ $('focusAtlas').onclick=()=>focusAtlas(true);
 $('exitAtlas').onclick=()=>focusAtlas(false);
 
 const portraitIndex=new Map();
-for(const [sheet,cuts,ids] of portraitSheets){
+for(const [sheet,cuts,ids,columns] of portraitSheets){
   ids.split(' ').forEach((id,n)=>{
     const row=Math.floor(n/4), top=cuts[row], height=cuts[row+1]-top;
     const total=cuts[3];
-    portraitIndex.set(id,{sheet,x:n%4*100/3,y:100*top/(total-height),height:100*total/height});
+    const edges=columns?.[row]||[0,1,2,3,4],col=n%4;
+    const left=edges[col],width=edges[col+1]-left;
+    portraitIndex.set(id,{sheet,x:100*left/(edges[4]-width),width:100*edges[4]/width,
+      y:100*top/(total-height),height:100*total/height});
   });
 }
 const art=[...portraitIndex.keys()].filter(id=>D[id]);
 function portrait(p){
   const cell=portraitIndex.get(p.id);
   if(!cell)return `<span class="portrait initial" aria-hidden="true">${esc(p.name[0])}</span>`;
-  const {sheet,x,y,height}=cell;
-  return `<span aria-hidden="true" class="portrait" data-art="${p.id}" style="--sheet:url(icons/${sheet}.webp);--x:${x}%;--height:${height}%;--y:${y}%"></span>`;
+  const {sheet,x,y,width,height}=cell;
+  return `<span aria-hidden="true" class="portrait" data-art="${p.id}" style="--sheet:url(icons/${sheet}.webp);--x:${x}%;--art-width:${width}%;--height:${height}%;--y:${y}%"></span>`;
 }
 
 function tile(o){

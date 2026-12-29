@@ -78,10 +78,13 @@ async function check(browser,width,colorScheme){
     assert((await page.innerText('#otherEntries')).includes(part));
     if(type==='events'){
       const images=page.locator('#otherEntries [data-art]');
-      const expected=require('../data/episodes.json').slice(0,100).map(e=>'episode-'+e.id);
+      const expected=require('../data/episodes.json').slice(0,200).map(e=>'episode-'+e.id);
       assert.deepEqual(await images.evaluateAll(nodes=>nodes.map(n=>n.dataset.art)),expected);
-      await images.last().click();
+      await images.nth(99).click();
       await page.waitForSelector('.episode[open] [data-zoom=episode-pan-birth]');
+      await page.getByLabel('Закрыть эпизод').click();
+      await images.last().click();
+      await page.waitForSelector('.episode[open] [data-zoom=episode-antiope-battle]');
       await page.getByLabel('Закрыть эпизод').click();
       await images.first().click();
       await click('.episode[open] [data-zoom=episode-escape-polyphemus]');
