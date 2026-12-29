@@ -170,7 +170,7 @@ function installTreeControls(el,button){
     const nav=el('div',null,'tree-nav'),jump=el('select',null,'control');
     jump.setAttribute('aria-label','Перейти к имени на схеме');
     function pageButton(symbol,label,direction){
-      const step=button(symbol,()=>frame.scrollBy(0,direction*frame.clientHeight*.85));
+      const step=button(symbol,()=>window.scrollBy(0,direction*pageHeight()*.85));
       step.setAttribute('aria-label',label);
       step.title=label;
       return step;
@@ -178,11 +178,12 @@ function installTreeControls(el,button){
     const up=pageButton('↑','На экран вверх',-1),down=pageButton('↓','На экран вниз',1);
     nav.hidden=true;
     nav.append(jump,up,down);
-    frame.before(nav);
+    const viewport=el('div',null,'tree-viewport');
+    frame.before(viewport);
+    viewport.append(nav,frame);
     let scale=1,gesture,drag,scheduled=false,targets=[];
-    function track(){
-      up.disabled=frame.scrollTop<=0;
-      down.disabled=frame.scrollTop+frame.clientHeight>=frame.scrollHeight-1;
+    function pageHeight(){
+      return Math.max(100,innerHeight-document.querySelector('.primary-nav').offsetHeight-52);
     }
     jump.onchange=()=>{
       const item=targets[jump.value];
@@ -194,7 +195,7 @@ function installTreeControls(el,button){
     function refreshNavigation(){
       scheduled=false;
       if(!frame.clientWidth)return;
-      const vertical=frame.scrollHeight>frame.clientHeight+1;
+      const vertical=frame.clientHeight>pageHeight();
       targets=[...content.querySelectorAll('.personnode')].filter(item=>!item.closest('details:not([open])')&&item.getClientRects().length);
       nav.hidden=!targets.length||(!vertical&&frame.scrollWidth<=frame.clientWidth+1);
       if(nav.hidden){jump.replaceChildren();return}
@@ -210,12 +211,10 @@ function installTreeControls(el,button){
       });
       options.sort((a,b)=>nameOrder.compare(a.text,b.text));
       jump.replaceChildren(new Option('Перейти к имени…',''),...options);
-      track();
     }
     function invalidate(){
       if(!scheduled){scheduled=true;requestAnimationFrame(refreshNavigation)}
     }
-    frame.onscroll=track;
     frame.onkeydown=e=>{
       if(e.target!==frame)return;
       if(e.key==='+'||e.key==='=')zoom(scale+.15);
@@ -225,21 +224,25 @@ function installTreeControls(el,button){
       e.preventDefault();
     };
     function anchor(x,y){
-      return {x:(frame.scrollLeft+x)/scale,y:(frame.scrollTop+y)/scale};
+      return {x:(frame.scrollLeft+x)/scale,y:(y-frame.getBoundingClientRect().top)/scale};
     }
-    function zoom(value,x=frame.clientWidth/2,y=frame.clientHeight/2,point=anchor(x,y)){
+    function zoom(value,x=frame.clientWidth/2,y=Math.max(frame.getBoundingClientRect().top,innerHeight/2),point=anchor(x,y)){
       scale=Math.max(.55,Math.min(2.5,value));
       content.style.width=frame.clientWidth+'px';
       content.style.zoom=scale;
       reset.textContent=Math.round(100*scale)+'%';
-      frame.scrollTo(point.x*scale-x,point.y*scale-y);
+      frame.scrollLeft=point.x*scale-x;
+      if(point.y>0)window.scrollBy(0,frame.getBoundingClientRect().top+point.y*scale-y);
       invalidate();
     }
     const reset=button('100%',()=>zoom(1));
     controls.append(button('−',()=>zoom(scale-.15)),reset,button('+',()=>zoom(scale+.15)));
     ['Уменьшить древо','Исходный масштаб','Увеличить древо'].forEach((name,i)=>controls.children[i].setAttribute('aria-label',name));
-    addTreeLegend(controls,frame);
-    frame.restoreZoom=zoom;
+    addTreeLegend(controls,viewport);
+    frame.restoreZoom=value=>{
+      zoom(value,0,frame.getBoundingClientRect().top);
+      refreshNavigation();
+    };
     const observer=new ResizeObserver(()=>{
       if(!frame.isConnected){observer.disconnect();return}
       if(frame.clientWidth&&content.style.width!==frame.clientWidth+'px')zoom(scale);
@@ -252,11 +255,11 @@ function installTreeControls(el,button){
       if(!e.ctrlKey)return;
       e.preventDefault();
       const r=frame.getBoundingClientRect();
-      zoom(scale*Math.exp(-e.deltaY*.003),e.clientX-r.left,e.clientY-r.top);
+      zoom(scale*Math.exp(-e.deltaY*.003),e.clientX-r.left,e.clientY);
     };
     function pinch([a,b]){
       const r=frame.getBoundingClientRect();
-      return {x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2-r.top,
+      return {x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2,
         distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
     }
     frame.addEventListener('touchstart',e=>{
@@ -272,7 +275,7 @@ function installTreeControls(el,button){
     },{passive:false});
     for(const type of ['touchend','touchcancel'])frame.addEventListener(type,()=>{gesture=null});
     frame.onpointerdown=e=>{
-      if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,y:e.clientY,left:frame.scrollLeft,top:frame.scrollTop};
+      if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,y:e.clientY,left:frame.scrollLeft,top:window.scrollY};
     };
     frame.onpointermove=e=>{
       if(!drag||!(e.buttons&1))return;
@@ -280,7 +283,8 @@ function installTreeControls(el,button){
       if(!drag.active&&Math.hypot(dx,dy)<6)return;
       drag.active=true;
       frame.setPointerCapture(e.pointerId);
-      frame.scrollTo(drag.left-dx,drag.top-dy);
+      frame.scrollLeft=drag.left-dx;
+      window.scrollTo(0,drag.top-dy);
     };
     frame.onpointercancel=frame.onpointerup=()=>{drag=null};
     if(frame.clientWidth)zoom(1);
@@ -290,7 +294,7 @@ function installTreeControls(el,button){
     const frame=root.querySelector('.zoom-window');
     if(!frame)return;
     frame.restoreZoom(Number(state.scale)||1);
-    frame.scrollTo(state.left||0,state.top||0);
+    frame.scrollLeft=state.left||0;
   };
   attachZoom($('branchcontent'));
   attachZoom($('overviewcontent'));
