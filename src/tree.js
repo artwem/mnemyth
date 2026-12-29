@@ -137,6 +137,7 @@ $('jump').onchange=()=>{
 };
 
 function installTreeControls(el,button){
+  const nameOrder=new Intl.Collator('ru',{numeric:true});
   let legendOpen=false;
   function addTreeLegend(controls,frame){
     const panel=el('div',null,'tree-legend');
@@ -159,7 +160,6 @@ function installTreeControls(el,button){
     frame.before(panel);
   }
 
-  // Keep the map in diagram coordinates. Scrolling moves only the viewport outline.
   function attachZoom(content){
     const frame=el('div',null,'zoom-window'),controls=el('div',null,'zoom-controls');
     content.before(controls,frame);
@@ -167,49 +167,53 @@ function installTreeControls(el,button){
     frame.tabIndex=0;
     frame.setAttribute('role','region');
     frame.setAttribute('aria-label','Схема родства');
-    const map=el('div',null,'tree-map'),canvas=el('canvas'),lens=el('span');
-    const marker=el('small');
-    marker.setAttribute('aria-hidden','true');
-    map.append(canvas,lens,marker);
-    map.setAttribute('aria-label','Мини-карта древа. Нажми для перехода или прокрути схему стрелками.');
-    map.setAttribute('role','group');
-    map.title='Мини-карта · нажми для перехода';
-    frame.before(map);
-    let scale=1,gesture,drag,scheduled=false,labels=[];
-    function track(){
-      const w=frame.scrollWidth,h=frame.scrollHeight;
-      if(!w||!h)return;
-      lens.style.width=100*frame.clientWidth/w+'%';
-      const height=Math.max(12,100*frame.clientHeight/h);
-      lens.style.height=height+'%';
-      lens.style.left=100*frame.scrollLeft/w+'%';
-      const first=labels.find(item=>item.bottom>frame.scrollTop);
-      const text=first?'Мини-карта · '+first.label:'Мини-карта';
-      if(marker.textContent!==text)marker.textContent=text;
-      marker.classList.toggle('below',frame.scrollTop<(h-frame.clientHeight)/2);
-      lens.style.top=(100-height)*frame.scrollTop/Math.max(1,h-frame.clientHeight)+'%';
+    const nav=el('div',null,'tree-nav'),jump=el('select',null,'control');
+    jump.setAttribute('aria-label','Перейти к имени на схеме');
+    function pageButton(symbol,label,direction){
+      const step=button(symbol,()=>frame.scrollBy(0,direction*frame.clientHeight*.85));
+      step.setAttribute('aria-label',label);
+      step.title=label;
+      return step;
     }
-    function paint(){
+    const up=pageButton('↑','На экран вверх',-1),down=pageButton('↓','На экран вниз',1);
+    nav.hidden=true;
+    nav.append(jump,up,down);
+    frame.before(nav);
+    let scale=1,gesture,drag,scheduled=false,targets=[];
+    function track(){
+      up.disabled=frame.scrollTop<=0;
+      down.disabled=frame.scrollTop+frame.clientHeight>=frame.scrollHeight-1;
+    }
+    jump.onchange=()=>{
+      const item=targets[jump.value];
+      jump.selectedIndex=0;
+      if(!item)return;
+      item.focus({preventScroll:true});
+      item.scrollIntoView({block:'center',inline:'center'});
+    };
+    function refreshNavigation(){
       scheduled=false;
       if(!frame.clientWidth)return;
-      const w=canvas.width=map.clientWidth*2,h=canvas.height=map.clientHeight*2;
-      const sx=w/frame.scrollWidth,sy=h/frame.scrollHeight;
-      const ctx=canvas.getContext('2d'),rect=frame.getBoundingClientRect();
-      labels=[];
-      for(const item of content.querySelectorAll('.personnode,summary')){
-        const r=item.getBoundingClientRect();
-        if(!r.width)continue;
-        const label=item.querySelector('b')?.textContent||item.firstChild?.textContent;
-        labels.push({bottom:r.bottom-rect.top+frame.scrollTop,label});
-        const style=getComputedStyle(item);
-        ctx.fillStyle=style.getPropertyValue('--c').trim()||style.color;
-        ctx.fillRect((r.left-rect.left+frame.scrollLeft)*sx,(r.top-rect.top+frame.scrollTop)*sy,
-          r.width*sx,Math.max(1,r.height*sy-1));
-      }
+      const vertical=frame.scrollHeight>frame.clientHeight+1;
+      targets=[...content.querySelectorAll('.personnode')].filter(item=>!item.closest('details:not([open])')&&item.getClientRects().length);
+      nav.hidden=!targets.length||(!vertical&&frame.scrollWidth<=frame.clientWidth+1);
+      if(nav.hidden){jump.replaceChildren();return}
+      up.hidden=down.hidden=!vertical;
+      const names=targets.map(item=>item.querySelector('b').textContent);
+      const counts=new Map();
+      for(const name of names)counts.set(name,(counts.get(name)||0)+1);
+      const seen=new Map();
+      const options=names.map((name,i)=>{
+        const n=(seen.get(name)||0)+1;
+        seen.set(name,n);
+        return new Option(counts.get(name)>1?name+' · '+n:name,String(i));
+      });
+      options.sort((a,b)=>nameOrder.compare(a.text,b.text));
+      jump.replaceChildren(new Option('Перейти к имени…',''),...options);
       track();
     }
     function invalidate(){
-      if(!scheduled){scheduled=true;requestAnimationFrame(paint)}
+      if(!scheduled){scheduled=true;requestAnimationFrame(refreshNavigation)}
     }
     frame.onscroll=track;
     frame.onkeydown=e=>{
@@ -220,17 +224,6 @@ function installTreeControls(el,button){
       else return;
       e.preventDefault();
     };
-    function locate(e){
-      const r=map.getBoundingClientRect();
-      frame.scrollTo((e.clientX-r.left)/r.width*frame.scrollWidth-frame.clientWidth/2,
-        (e.clientY-r.top)/r.height*frame.scrollHeight-frame.clientHeight/2);
-    }
-    map.onpointerdown=e=>{
-      if(e.button!==0)return;
-      map.setPointerCapture(e.pointerId);
-      locate(e);
-    };
-    map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))locate(e)};
     function anchor(x,y){
       return {x:(frame.scrollLeft+x)/scale,y:(frame.scrollTop+y)/scale};
     }
