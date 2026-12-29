@@ -51,6 +51,18 @@ async function main() {
       assert(response.fromServiceWorker());
       await tab.fill('#homeSearch','печень орёл');
       await tab.waitForSelector('#globalResults [data-key=prometheus]');
+      await tab.click('.primary-nav [data-tab=cards]');
+      await tab.check('#pictured');
+      await tab.click('#out [data-person=poseidon]');
+      await tab.click('[data-zoom=poseidon]');
+      const sheet = await tab.locator('.enlarged [data-art=poseidon]').evaluate(async portrait => {
+        const image = new Image();
+        image.src = getComputedStyle(portrait).backgroundImage.slice(5, -2);
+        await image.decode();
+        return image.src;
+      });
+      assert.equal(sheet, url + 'icons/olympians.webp');
+      await tab.keyboard.press('Escape');
       await tab.click('header [data-tab=library]');
       await tab.locator('#importEPUB').waitFor({state:'attached'});
       assert.equal(await tab.evaluate(() =>

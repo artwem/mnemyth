@@ -38,10 +38,28 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('#globalResults [data-key=hades]');
   await click('#clearGlobal');
   await tab('cards');
+  const initial=page.locator('#out .tile:has(.initial)').first();
+  assert.equal(await initial.locator('.initial').innerText(),(await initial.locator('b').innerText())[0]);
   await page.check('#pictured');
   assert.equal(await page.locator('#out [data-art]').count(),48);
+  const names=['Афина','Зевс','Гера','Посейдон','Деметра','Аполлон',
+    'Артемида','Гермес','Арес','Афродита','Гефест','Дионис'];
+  const portraits=await page.locator('#out [data-art]').evaluateAll(images=>images
+    .filter(e=>getComputedStyle(e).backgroundImage.includes('/icons/olympians.webp'))
+    .map(e=>{
+      const style=getComputedStyle(e);
+      return {x:parseFloat(style.backgroundPositionX),y:parseFloat(style.backgroundPositionY),
+        label:e.parentElement.innerText,category:e.parentElement.querySelector('.k-o')?.innerText};
+    }).sort((a,b)=>a.y-b.y||a.x-b.x));
+  assert.deepEqual(portraits.map(p=>p.label),names.map(name=>name+'\nОлимпийцы'));
+  assert(portraits.every(p=>p.category==='Олимпийцы'));
+  assert.equal(new Set(portraits.map(p=>[p.x,p.y].join())).size,12);
   await fit();
   await click('#out [data-person=hades]');
+  const thumbnail=page.locator('.person-row [data-art=cronus]:visible').first();
+  await thumbnail.waitFor();
+  assert.deepEqual(await thumbnail.evaluate(e=>[e.clientWidth,e.clientHeight,getComputedStyle(e).borderRadius]),
+    [44,44,'12%']);
   await click('[data-zoom=hades]');
   await page.waitForSelector('.enlarged [data-art=hades]');
   await page.keyboard.press('Escape');
