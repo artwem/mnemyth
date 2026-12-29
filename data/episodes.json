@@ -2854,6 +2854,42 @@
     ]
   },
   {
+    "id": "graeae-scent",
+    "title": "Как Энио заметила невидимку",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "graeae-scent-h",
+        "book": "h",
+        "people": ["graeae","perseus"],
+        "facts": ["old:h:graeae"],
+        "summary": "Персей входит в пещеру в шапке-невидимке. Энио чует его по запаху, но Пемфредо никого не видит. Когда Энио просит глаз, чтобы посмотреть самой, Персей перехватывает его."
+      }
+    ],
+    "questions": [
+      {"key":"old:h:graeae","sources":["old:h:graeae"]}
+    ]
+  },
+  {
+    "id": "graeae-bargain",
+    "title": "Как Персей выведал путь к горгонам",
+    "cycles": ["perseus"],
+    "versions": [
+      {
+        "id": "graeae-bargain-h",
+        "book": "h",
+        "people": ["graeae","perseus"],
+        "facts": ["h8b","h8c"],
+        "summary": "Дино от толчка разевает рот, и Персей выдёргивает у неё зуб. Услышав, что глаз и зуб могут оказаться в море, Энио указывает на остров у берегов Ливии. Персей предлагает сёстрам поискать пропажу в пещере и уходит.",
+        "links": [{"kind":"cause","basis":"direct","source":"h8b","target":"h8c","text":"Чтобы спасти глаз и зуб, Энио наконец отвечает на вопрос Персея."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-h8b","sources":["h8b"]},
+      {"key":"q-h8c","sources":["h8c"]}
+    ]
+  },
+  {
     "id": "medusa-shield",
     "title": "Как Персей узнал Медузу",
     "cycles": ["perseus"],

@@ -24,7 +24,7 @@ async function check(browser,width,colorScheme){
   await cards.last().evaluate(e=>e.scrollIntoView());
   await press('Сюжеты');
   await fit();
-  assert.equal(await feed.locator('[data-plot]').count(),489);
+  assert.equal(await feed.locator('[data-plot]').count(),491);
   await click('[data-plot=danae-rain-h]');
   await click('[data-next=danae-box-h]');
   assert.match(await dialog.innerText(),/плач Персея/);
@@ -42,6 +42,10 @@ async function check(browser,width,colorScheme){
   assert.match(await dialog.innerText(),/гарпу и эгиду/);
   await click('[data-next=dodona-oaks-h]');
   assert.match(await dialog.innerText(),/Лесбос/);
+  await click('[data-next=graeae-scent-h]');
+  assert.match(await dialog.innerText(),/Пемфредо/);
+  await click('[data-next=graeae-bargain-h]');
+  assert.match(await dialog.innerText(),/у берегов Ливии/);
   await fit();
   await close();
   await click('[data-plot=priam-guide-k]');

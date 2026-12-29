@@ -109,9 +109,17 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert(!dodona.fact.has('old:h:graeae'));
   assert(!dodona.byId.get('graeae-eye').difference);
   assert.match(model.select('',[argos,grove],true).byId.get('graeae-eye').difference,/нимф.*Додоне/);
+  const [graeaeChapter]=byKey.get('old:h:graeae').chapters;
+  const caveVisit=model.select('h',[grove,graeaeChapter],true);
+  assert.deepEqual(caveVisit.transitions.get('graeae-scent-h').map(t=>[t.from.version.id,t.to.version.id]),[
+    ['dodona-oaks-h','graeae-scent-h'],['graeae-scent-h','graeae-bargain-h']
+  ]);
+  assert(!caveVisit.fact.has('h9a'));
+  assert(!model.select('h',[graeaeChapter],true).transitions.has('dodona-oaks-h'));
+  assert(!model.select('k',[argos,graeaeChapter],true).fact.has('h8c'));
   const skippedIsland=model.select('h',[rain,grove],true);
   assert(!skippedIsland.transitions.get('danae-box-h').some(t=>t.to.version.id==='dodona-siblings-h'));
-  for(const [key,required] of Object.entries({hx1:grove,hx7:rain,hx4:chest,hx2:grove,hx3:grove,hx8:grove})){
+  for(const [key,required] of Object.entries({hx1:grove,hx7:rain,hx4:chest,hx2:grove,hx3:grove,hx8:grove,hx6:graeaeChapter})){
     const task=tasks.get(key);
     assert(task.chapters.includes(required));
     assert(availableStory(task,'h',task.chapters,true),key);
