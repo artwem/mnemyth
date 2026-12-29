@@ -6,7 +6,20 @@ const {assetContent}=buildWorker;
 
 const current=buildWorker();
 const binary=current.paths.filter(path=>/\.(webp|png)$/.test(path));
-assert(binary.some(path=>path.endsWith('.webp')));
+assert(current.paths.includes('data/portraits.js'));
+const sheets=require('node:vm').runInNewContext(fs.readFileSync('data/portraits.js','utf8')+'\nportraitSheets');
+const ids=new Set();
+for(const [name,cuts,order] of sheets){
+  assert(binary.includes('icons/'+name+'.webp'),name);
+  assert.equal(cuts.length,4);
+  assert(cuts[0]===0 && cuts[1]>0 && cuts[2]>cuts[1] && cuts[3]>cuts[2],name);
+  const cells=order.split(' ');
+  assert.equal(cells.length,12,name);
+  for(const id of cells){
+    assert(id && !ids.has(id),id);
+    ids.add(id);
+  }
+}
 for(const path of binary){
   const bytes=fs.readFileSync(path);
   assert.deepEqual(assetContent(path,bytes),bytes,path);

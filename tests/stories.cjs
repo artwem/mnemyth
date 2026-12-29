@@ -151,14 +151,14 @@ async function check(browser,width,colorScheme){
   await feed.locator('.collection-list').waitFor();
   await press('Галерея');
   const grid=feed.locator('[data-picture]');
-  assert.equal(await grid.count(),48);
+  assert.equal(await grid.count(),708);
   await fit();
   await click('[data-picture=athena]');
   const frame=feed.locator('.picture-frame');
   const zoom=feed.getByLabel('Сбросить масштаб');
   await fit();
   await press('Предыдущая иллюстрация');
-  await frame.locator('[data-art=penelope]').waitFor();
+  await frame.locator('[data-art=arestorShip]').waitFor();
   await frame.press('ArrowRight');
   await frame.locator('[data-art=athena]').waitFor();
   const bounds=await frame.boundingBox();

@@ -120,7 +120,9 @@ async function check(browser,width,colorScheme){
   const initial=page.locator('#out .tile:has(.initial)').first();
   assert.equal(await initial.locator('.initial').innerText(),(await initial.locator('b').innerText())[0]);
   await page.check('#pictured');
-  assert.equal(await page.locator('#out [data-art]').count(),48);
+  const pictured=await page.locator('#out [data-art]').evaluateAll(nodes=>nodes.map(n=>n.dataset.art));
+  const expected=require('../data/people.json').filter(p=>p.k!=='g').map(p=>p.id);
+  assert.deepEqual(pictured.sort(),expected.sort());
   const names=['Афина','Зевс','Гера','Посейдон','Деметра','Аполлон',
     'Артемида','Гермес','Арес','Афродита','Гефест','Дионис'];
   const portraits=await page.locator('#out [data-art]').evaluateAll(images=>images

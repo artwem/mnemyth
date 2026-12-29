@@ -183,6 +183,7 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <section><h3>Копии</h3><div id="copySettings"></div></section>
 <section><h3>О приложении</h3>
 <p>MNEMYTH · независимый справочник. Книги импортируются только на твоё устройство. Сведения о родстве не полностью сверены.</p></section></dialog></footer>
+<script src="data/portraits.js"></script>
 <script src="data/reference.js"></script>
 <script src="src/reference.js"></script>
 <script>
@@ -213,7 +214,7 @@ const box=(title,body,wide=false)=>`<div class="relbox${wide?' wide':''}"><h4>${
 function match(useFilters=true){if(window.directory?.restricted())return directory.matchNames();const t=norm($('q').value),terms=t.split(/\s+/).filter(Boolean);let a=L.filter(o=>(!useFilters||(on.has(o.k)&&(!$('verify').value||($('verify').value==='parents'&&o.fryCheck==='parents')||($('verify').value==='refs'&&o.refs.length)||($('verify').value==='previous'&&o.fryCheck==='previous')||($('verify').value==='none'&&!o.refs.length))&&(!$('book').value||o.fryBooks.includes($('book').value))&&(!$('group').value||o.group===$('group').value)))&&terms.every(w=>DATA.readerForms[w]?.includes(o.id)||norm([o.name,o.roman,o.alias,o.role,K[o.k],...(o.nameForms||[]).map(x=>x.name)].join(' ')).includes(w)));if(t||alpha||!useFilters){const rank=o=>norm(o.name)===t||norm(o.roman)===t||DATA.readerForms[t]?.includes(o.id)?0:norm(o.name).startsWith(t)?1:norm(o.roman).startsWith(t)?2:3;a.sort((a,b)=>(t?rank(a)-rank(b):0)||sort(a,b))}return a}
 function filteredCards(){
   const people=match();
-  return $('pictured').checked?people.filter(o=>art.includes(o.id)):people;
+  return $('pictured').checked?people.filter(o=>portraitIndex.has(o.id)):people;
 }
 function renderCards(){window.directory?.renderEntries()}
 const kindLabels={p:'Первобоги',t:'Титаны',o:'Олимпийцы',n:'Божества',m:'Существа',h:'Смертные',r:'Герои',g:'Группы'};

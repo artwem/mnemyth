@@ -47,29 +47,27 @@ function focusAtlas(active){
 $('focusAtlas').onclick=()=>focusAtlas(true);
 $('exitAtlas').onclick=()=>focusAtlas(false);
 
-const sheets={
-  olympians:'athena zeus hera poseidon demeter apollo artemis hermes ares aphrodite hephaestus dionysus',
-  primordial:'chaos gaia tartarus erebus nyx eros1 uranus pontus aether hemera thalassa hades',
-  titans:'cronus rhea prometheus atlas hestia persephone helios oceanus medusa pegasus cerberus minotaur',
-  heroes:'odysseus heracles perseus theseus achilles hector helen orpheus jason pandora polyphemus penelope'
-};
-const art=Object.values(sheets).join(' ').split(' ');
+const portraitIndex=new Map();
+for(const [sheet,cuts,ids] of portraitSheets){
+  ids.split(' ').forEach((id,n)=>{
+    const row=Math.floor(n/4), top=cuts[row], height=cuts[row+1]-top;
+    const total=cuts[3];
+    portraitIndex.set(id,{sheet,x:n%4*100/3,y:100*top/(total-height),height:100*total/height});
+  });
+}
+const art=[...portraitIndex.keys()];
 function portrait(p){
-  const n=art.indexOf(p.id);
-  if(n<0)return `<span class="portrait initial" aria-hidden="true">${esc(p.name[0])}</span>`;
-  const sheet=Object.keys(sheets)[Math.floor(n/12)];
-  // The gaps between rows vary slightly from one sheet to another.
-  const cuts={olympians:[0,353,708,1086],primordial:[0,356,710,1086],
-    titans:[0,348,711,1086],heroes:[0,358,726,1086]}[sheet];
-  const r=Math.floor(n%12/4),height=cuts[r+1]-cuts[r];
-  return `<span aria-hidden="true" class="portrait" data-art="${p.id}" style="--sheet:url(icons/${sheet}.webp);--x:${n%4*100/3}%;--height:${108600/height}%;--y:${100*cuts[r]/(1086-height)}%"></span>`;
+  const cell=portraitIndex.get(p.id);
+  if(!cell)return `<span class="portrait initial" aria-hidden="true">${esc(p.name[0])}</span>`;
+  const {sheet,x,y,height}=cell;
+  return `<span aria-hidden="true" class="portrait" data-art="${p.id}" style="--sheet:url(icons/${sheet}.webp);--x:${x}%;--height:${height}%;--y:${y}%"></span>`;
 }
 
 function tile(o){
   return `<button class="tile" data-person="${o.id}">${portrait(o)}<b>${esc(o.name)}</b><small class="k-${o.k}">${esc(K[o.k])}</small></button>`;
 }
 function artwork(o){
-  return art.includes(o.id)?`<button class="zoom-art" data-zoom="${o.id}" aria-label="Увеличить изображение · ${esc(o.name)}">${portrait(o)}</button>`:portrait(o);
+  return portraitIndex.has(o.id)?`<button class="zoom-art" data-zoom="${o.id}" aria-label="Увеличить изображение · ${esc(o.name)}">${portrait(o)}</button>`:portrait(o);
 }
 document.addEventListener('click',event=>{
   const source=event.target.closest('[data-zoom]');

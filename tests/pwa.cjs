@@ -4,6 +4,13 @@ const {chromium} = require('playwright');
 const {profile} = require('./profile.cjs');
 const {release, serve} = require('./pwa-server.cjs');
 
+async function decodeSheet(portrait) {
+  const image = new Image();
+  image.src = getComputedStyle(portrait).backgroundImage.slice(5, -2);
+  await image.decode();
+  return image.src;
+}
+
 async function main() {
   let current = release('');
   const server = serve(() => current);
@@ -40,12 +47,7 @@ async function main() {
       await tab.check('#pictured');
       await tab.click('#out [data-person=poseidon]');
       await tab.click('[data-zoom=poseidon]');
-      const sheet = await tab.locator('.enlarged [data-art=poseidon]').evaluate(async portrait => {
-        const image = new Image();
-        image.src = getComputedStyle(portrait).backgroundImage.slice(5, -2);
-        await image.decode();
-        return image.src;
-      });
+      const sheet = await tab.locator('.enlarged [data-art=poseidon]').evaluate(decodeSheet);
       assert.equal(sheet, url + 'icons/olympians.webp');
       await tab.keyboard.press('Escape');
       await tab.click('#profile [data-act=pedigree]');
@@ -56,7 +58,13 @@ async function main() {
       await tab.click('.primary-nav [data-tab=facts]');
       await tab.locator('#v-facts').getByText('Галерея',{exact:true}).click();
       await tab.click('[data-picture=athena]');
-      await tab.locator('.picture-frame').press('ArrowRight');
+      const frame=tab.locator('.picture-frame');
+      await frame.press('ArrowLeft');
+      const last=await frame.locator('[data-art=arestorShip]').evaluate(decodeSheet);
+      assert.equal(last,url+'icons/batch-55.webp');
+      await frame.press('ArrowRight');
+      await frame.locator('[data-art=athena]').waitFor();
+      await frame.press('ArrowRight');
       await tab.locator('.picture-frame [data-art=zeus]').waitFor();
       await tab.locator('.picture-frame').press('+');
       await tab.locator('.picture-viewer').getByText('150%').waitFor();

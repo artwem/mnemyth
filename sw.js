@@ -1,9 +1,21 @@
-const CACHE = 'mnem-7e635f7e48d8f50731a9cadfea7afe32cafcb747bc0d37f66dfb9c0847146396';
+const CACHE = 'mnem-7a3bb327c8991088df9d397c61a6f967275d4e4a8e27a1a8035fba5b7da77963';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 // Keep this list in JSON format for tools/cache.cjs.
 const paths = [
   "index.html", "data/reference.js", "src/reference.js", "src/search.js", "src/episodes.js", "src/stories.js", "src/directory.js", "src/kinship.js", "src/tree.js", "src/chapters.js", "src/storage.js", "src/reader.js", "src/saved.js", "src/settings.js", "mnem.js", "ui.js", "icons/temple.svg", "quiz.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "src/training.js", "study.js", "cycles.js", "data/training.js", "scope.js", "mnem.css",
+  "data/portraits.js",
+  "icons/batch-01.webp", "icons/batch-02.webp", "icons/batch-03.webp", "icons/batch-04.webp", "icons/batch-05.webp",
+  "icons/batch-06.webp", "icons/batch-07.webp", "icons/batch-08.webp", "icons/batch-09.webp", "icons/batch-10.webp",
+  "icons/batch-11.webp", "icons/batch-12.webp", "icons/batch-13.webp", "icons/batch-14.webp", "icons/batch-15.webp",
+  "icons/batch-16.webp", "icons/batch-17.webp", "icons/batch-18.webp", "icons/batch-19.webp", "icons/batch-20.webp",
+  "icons/batch-21.webp", "icons/batch-22.webp", "icons/batch-23.webp", "icons/batch-24.webp", "icons/batch-25.webp",
+  "icons/batch-26.webp", "icons/batch-27.webp", "icons/batch-28.webp", "icons/batch-29.webp", "icons/batch-30.webp",
+  "icons/batch-31.webp", "icons/batch-32.webp", "icons/batch-33.webp", "icons/batch-34.webp", "icons/batch-35.webp",
+  "icons/batch-36.webp", "icons/batch-37.webp", "icons/batch-38.webp", "icons/batch-39.webp", "icons/batch-40.webp",
+  "icons/batch-41.webp", "icons/batch-42.webp", "icons/batch-43.webp", "icons/batch-44.webp", "icons/batch-45.webp",
+  "icons/batch-46.webp", "icons/batch-47.webp", "icons/batch-48.webp", "icons/batch-49.webp", "icons/batch-50.webp",
+  "icons/batch-51.webp", "icons/batch-52.webp", "icons/batch-53.webp", "icons/batch-54.webp", "icons/batch-55.webp",
   "icons/olympians.webp", "icons/primordial.webp", "icons/titans.webp", "icons/heroes.webp",
   "manifest.webmanifest", "icons/m-48.png", "icons/m-180.png", "icons/m-192.png", "icons/m-512.png", "icons/m-maskable.png"
 ];
