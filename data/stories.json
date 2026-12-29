@@ -643,6 +643,75 @@
         {"version":"adonis-boar-m","period":"На охоте","kind":"order","reason":"Опасаясь за Адониса, богиня перечисляет ему дозволенную добычу."},
         {"version":"adonis-blood-m","period":"После гибели","kind":"cause","reason":"Оплакивая Адониса, богиня роняет слёзы в его кровь."}
       ]
+    ]},
+    {"id":"echo-voice","title":"Эхо и Нарцисс","era":"От встречи с Герой до последнего отклика","branches":[
+      [
+        {"version":"echo-diversion-m","period":"На Геликоне"},
+        {"version":"echo-curse-m","period":"После обмана","kind":"cause","reason":"Разоблачив уловку, Гера лишает Эхо возможности заговорить первой."},
+        {"version":"echo-hunter-m","period":"На охоте","kind":"order","reason":"В одиночестве Эхо слышит приближение охотников."},
+        {"version":"echo-sling-m","period":"У реки","kind":"order","reason":"Эхо ждёт взаимности, когда охотник откроет глаза."},
+        {"version":"river-face-m","period":"Над водой","kind":"order","reason":"После бегства нимфы Нарцисс наклоняется к воде, чтобы напиться."},
+        {"version":"echo-answer-m","period":"Возвращение Эхо","kind":"cause","reason":"Признание Нарцисса даёт Эхо возможность ответить теми же словами."},
+        {"version":"echo-cave-m","period":"В пещере","kind":"cause","reason":"Отчаяние после второго отказа приводит Эхо к просьбе прекратить её страдания."},
+        {"version":"narcissus-flower-m","period":"У воды","kind":"order","reason":"Пока Эхо ищет избавления, Нарцисс остаётся у реки."}
+      ]
+    ]},
+    {"id":"babylon-lovers","title":"Пирам и Фисба","era":"Свидание за стенами Вавилона","branches":[
+      [
+        {"version":"wall-crack-m","period":"Во дворцах"},
+        {"version":"lion-veil-m","period":"Под шелковицей","kind":"order","reason":"Фисба приходит раньше Пирама и встречает льва."},
+        {"version":"lovers-urn-m","period":"У могилы Нина","kind":"cause","reason":"Вуаль в руках погибшего и львиные следы объясняют Фисбе его смерть."},
+        {"version":"mulberry-memory-m","period":"После гибели","kind":"order","reason":"Фрай прослеживает судьбу имён влюблённых и объясняет цвет ягод."}
+      ]
+    ]},
+    {"id":"daphne-flight","title":"Дафна и Аполлон","era":"От купания до посвящения лавра","branches":[
+      [
+        {"version":"leucippus-river-m","period":"На берегу"},
+        {"version":"daphne-laurel-m","period":"Погоня","kind":"order","reason":"После гибели соперника Аполлон сам устремляется за Дафной."},
+        {"version":"pythian-wreath-m","period":"В Дельфах","kind":"order","reason":"Лавр становится священным деревом преследователя Дафны."}
+      ]
+    ]},
+    {"id":"marble-bride","title":"Пигмалион и Галатея","era":"От заказа до рождения Пафоса","branches":[
+      [
+        {"version":"propoetides-m","period":"В Амафунте"},
+        {"version":"marble-order-m","period":"В мастерской","kind":"cause","reason":"Поведение пропетид отворачивает скульптора от любви и вызывает вмешательство Афродиты."},
+        {"version":"marble-name-m","period":"После работы","kind":"cause","reason":"Закончив статую, художник впервые видит в ней возлюбленную."},
+        {"version":"pygmalion-prayer-m","period":"У алтаря","kind":"order","reason":"Праздник Афродиты даёт влюблённому случай попросить о чуде."},
+        {"version":"marble-pulse-m","period":"Возвращение домой","kind":"cause","reason":"Афродита исполняет невысказанную просьбу скульптора."}
+      ]
+    ]},
+    {"id":"arion-voyage","title":"Арион и дельфин","era":"От музыкального праздника до созвездия","branches":[
+      [
+        {"version":"arion-music-m","period":"На Лесбосе"},
+        {"version":"arion-prizes-m","period":"В Таренте","kind":"order","reason":"Покровитель отправляет певца на состязания."},
+        {"version":"arion-chest-m","period":"На корабле","kind":"cause","reason":"Сундук с наградами привлекает внимание команды."},
+        {"version":"arion-ride-m","period":"В море","kind":"order","reason":"Закончив песню, Арион прыгает за борт с кифарой."},
+        {"version":"arion-tower-m","period":"В Коринфе","kind":"cause","reason":"Работники пристани пытаются накормить дельфина на суше."},
+        {"version":"arion-witness-m","period":"У башни","kind":"order","reason":"Периандр назначает команде встречу у памятника."},
+        {"version":"arion-stars-m","period":"После смерти певца","kind":"order","reason":"Память о спасении сохраняется и в небе."}
+      ]
+    ]},
+    {"id":"phrygian-guests","title":"Филемон и Бавкида","era":"Испытание гостеприимства","branches":[
+      [
+        {"version":"eumenia-guests-m","period":"В Эвмении"},
+        {"version":"eumenia-staff-m","period":"За ужином","kind":"order","reason":"Супруги угощают гостей последними припасами."},
+        {"version":"eumenia-flood-m","period":"На вершине","kind":"order","reason":"Боги отправляют гостеприимных хозяев на холм перед потопом."}
+      ]
+    ]},
+    {"id":"midas-gold","title":"Золотой дар Мидаса","era":"От розового сада до Пактола","branches":[
+      [
+        {"version":"midas-roses-m","period":"В саду"},
+        {"version":"midas-wish-m","period":"У Диониса","kind":"cause","reason":"Бог хочет отблагодарить царя за заботу о друге."},
+        {"version":"midas-statue-m","period":"Во дворце","kind":"cause","reason":"С утра любое прикосновение царя исполняет его желание."},
+        {"version":"pactolus-m","period":"У реки","kind":"cause","reason":"Лишившись еды и питья, царь нуждается в помощи Диониса."}
+      ]
+    ]},
+    {"id":"midas-secret","title":"Тайна Мидаса","era":"От состязания до гибели царя","branches":[
+      [
+        {"version":"tmolus-judge-m","period":"На лугу"},
+        {"version":"midas-turban-m","period":"При дворе","kind":"cause","reason":"Мидасу приходится скрывать новые уши и от подданных, и от двора."},
+        {"version":"midas-rumour-m","period":"У ручья и во дворце","kind":"cause","reason":"Тайна мучает цирюльника даже во сне, и он ищет безлюдное место."}
+      ]
     ]}
   ],
   "sets": [

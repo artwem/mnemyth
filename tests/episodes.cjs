@@ -114,7 +114,7 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert(!delos.byId.get('delos-pillars').difference);
   assert.deepEqual(all.question.get('mx58').map(e=>e.id),['sea-smith']);
   assert.deepEqual(all.fact.get('old:m:prometheus').map(e=>e.id),['stolen-fire']);
-  for(const key of ['mx157','mx166','mx172','mx200','mx217','mx231']){
+  for(const key of ['mx157','mx166','mx172','mx200','mx217','mx231','mx243','mx253','mx262','mx271','mx285']){
     const task=tasks.get(key);
     assert(availableStory(task,'m',task.chapters,true),key);
     for(const skipped of task.chapters){
@@ -151,6 +151,19 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   const withoutRequest=model.select('m',[visit,grey],true);
   assert(!withoutRequest.transitions.has('dawn-request-m'));
   assert(!withoutRequest.transitions.has('dawn-gates-m'));
+  const chapterOf=key=>byKey.get(key).chapters[0];
+  const verdict=model.select('m',[chapterOf('m156e')],true).byId.get('tiresias-verdict');
+  assert.deepEqual(verdict.versions[0].items.map(f=>f.key),['old:m:tiresias','m156d','m156e']);
+  assert(verdict.tasks.some(q=>q.key==='q-m156e'));
+  const acisChapter=chapterOf('m166b');
+  const acis=model.select('m',[acisChapter],true);
+  assert(acis.person.get('polyphemus').includes(acis.byId.get('galatea-acis')));
+  assert(!acis.person.has('polyphemusLap'));
+  assert(!acis.byId.get('galatea-acis').difference);
+  assert(model.select('',[acisChapter,chapterOf('k51b')],true).byId.get('galatea-acis').difference);
+  const gapAtSea=model.select('m',[chapterOf('m171e'),chapterOf('m173a')],true);
+  assert.deepEqual(gapAtSea.transitions.get('arion-prizes-m').map(e=>e.from.version.id),['arion-music-m']);
+  assert(!gapAtSea.transitions.has('arion-ride-m'));
   const cave=view.byId.get('escape-polyphemus');
   assert.equal(view.byId.size,7);
   assert.equal(cave.versions.length,1);

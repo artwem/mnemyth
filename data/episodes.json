@@ -1811,7 +1811,7 @@
   {
     "id": "pygmalion-prayer",
     "title": "Просьба Пигмалиона",
-    "cycles": [],
+    "cycles": ["marble-bride"],
     "versions": [
       {
         "id": "pygmalion-prayer-k",
@@ -1819,16 +1819,25 @@
         "people": ["pygmalion","aphrodite"],
         "facts": ["k15c"],
         "summary": "Пигмалион не решается прямо просить об оживлении статуи. У жертвенника он говорит о жене, равной ей красотой. Пламя вспыхивает в ответ."
+      },
+      {
+        "id": "pygmalion-prayer-m",
+        "book": "m",
+        "people": ["pygmalion","aphrodite"],
+        "facts": ["m169g"],
+        "summary": "Стесняясь других молящихся, Пигмалион просит у Афродиты живую девушку, во всём похожую на изваяние. Богиня понимает его подлинное желание."
       }
     ],
     "questions": [
-      {"key":"q-k15c","sources":["k15c"]}
-    ]
+      {"key":"q-k15c","sources":["k15c"]},
+      {"key":"q-m169g","sources":["m169g"]}
+    ],
+    "difference": "У Куна Пигмалион просит жену, равную статуе красотой. У Фрая он просит девушку, похожую на изваяние во всём."
   },
   {
     "id": "narcissus-flower",
     "title": "Что нашли нимфы",
-    "cycles": [],
+    "cycles": ["echo-voice"],
     "versions": [
       {
         "id": "narcissus-flower-k",
@@ -1836,11 +1845,20 @@
         "people": ["narcissus"],
         "facts": ["k15d"],
         "summary": "Нимфы приходят хоронить Нарцисса. На месте, где лежала его голова, распускается белый цветок."
+      },
+      {
+        "id": "narcissus-flower-m",
+        "book": "m",
+        "people": ["narcissus"],
+        "facts": ["m162c"],
+        "summary": "Боги превращают Нарцисса в цветок. Его поникшая головка словно всё ещё ищет отражение."
       }
     ],
     "questions": [
-      {"key":"q-k15d","sources":["k15d"]}
-    ]
+      {"key":"q-k15d","sources":["k15d"]},
+      {"key":"q-m162c","sources":["m162c"]}
+    ],
+    "difference": "У Куна нимфы находят цветок вместо тела умершего Нарцисса. У Фрая боги сами превращают юношу в цветок."
   },
   {
     "id": "adonis-blood",
@@ -2228,7 +2246,7 @@
   {
     "id": "pactolus",
     "title": "Откуда в Пактоле золото",
-    "cycles": [],
+    "cycles": ["midas-gold"],
     "versions": [
       {
         "id": "pactolus-k",
@@ -2236,11 +2254,23 @@
         "people": ["midas","dionysus"],
         "facts": ["k19g"],
         "summary": "По совету Диониса Мидас купается у истока Пактола. Вода уносит его губительный дар, и с тех пор река приносит золото."
+      },
+      {
+        "id": "pactolus-m",
+        "book": "m",
+        "people": ["midas","dionysus","silenus"],
+        "facts": ["m178d","m178e","m178f"],
+        "summary": "Ради Силена Дионис подсказывает Мидасу, как снять чары. Царю достаточно опустить руки в Пактол, но ещё неделю он омывает в реке всё, что позолотил.",
+        "links": [{"kind":"cause","basis":"direct","source":"m178d","target":"m178e","text":"Следуя совету Диониса, Мидас возвращает близким прежний облик."}]
       }
     ],
     "questions": [
-      {"key":"q-k19g","sources":["k19g"]}
-    ]
+      {"key":"q-k19g","sources":["k19g"]},
+      {"key":"q-m178d","sources":["m178d"]},
+      {"key":"q-m178e","sources":["m178e"]},
+      {"key":"q-m178f","sources":["m178f"]}
+    ],
+    "difference": "У Куна Мидас погружается в воду у истока. У Фрая он опускает в Пактол руки, а затем омывает близких и вещи."
   },
   {
     "id": "pan-birth",
@@ -2296,7 +2326,7 @@
   {
     "id": "tmolus-judge",
     "title": "Несогласный с судьёй",
-    "cycles": [],
+    "cycles": ["midas-secret"],
     "versions": [
       {
         "id": "tmolus-judge-k",
@@ -2305,12 +2335,24 @@
         "facts": ["k22a","k22b"],
         "summary": "Бог горы Тмол присуждает победу Аполлону. Мидас предпочитает свирель Пана и получает от победителя ослиные уши. Теперь царю нужен большой тюрбан.",
         "links": [{"kind":"cause","basis":"direct","source":"k22a","target":"k22b","text":"За несогласие с судьёй Мидас получает ослиные уши и вынужден их прятать."}]
+      },
+      {
+        "id": "tmolus-judge-m",
+        "book": "m",
+        "people": ["midas","pan","apollo","tmolus"],
+        "facts": ["m179a","m179b","m179c","m179d"],
+        "summary": "Оставив Фригию жене и дочери, Мидас уходит к почитателям Пана. Вопреки решению Тмола он предпочитает игру Пана и получает от Аполлона ослиные уши."
       }
     ],
     "questions": [
       {"key":"q-k22a","sources":["k22a"]},
-      {"key":"q-k22b","sources":["k22b"]}
-    ]
+      {"key":"q-k22b","sources":["k22b"]},
+      {"key":"q-m179a","sources":["m179a"]},
+      {"key":"q-m179b","sources":["m179b"]},
+      {"key":"q-m179c","sources":["m179c"]},
+      {"key":"q-m179d","sources":["m179d"]}
+    ],
+    "difference": "У Куна Аполлон играет на кифаре, у Фрая на лире. В обоих пересказах Мидас оспаривает решение Тмола."
   },
   {
     "id": "five-ages",
@@ -4519,12 +4561,24 @@
         "people": ["polyphemus","galatea","acis"],
         "facts": ["k51a","k51b"],
         "summary": "Полифем смеётся над предсказанием об утрате глаза, ведь он видит только Галатею. Застав её с Акидом, циклоп бросает скалу. Из-под камня вытекает ручей, и Акид поднимается из воды речным богом."
+      },
+      {
+        "id": "galatea-acis-m",
+        "book": "m",
+        "people": ["galatea","doris","nereus","poseidon","polyphemus","acis","pan"],
+        "facts": ["m166a","m166b","m166c"],
+        "summary": "Полифем застаёт нереиду Галатею с пастухом Акидом и убивает его валуном. Галатея добивается превращения Акида в бессмертного речного духа.",
+        "links": [{"kind":"cause","basis":"direct","source":"m166b","target":"m166c","text":"После гибели пастуха Галатея находит способ вернуть его в новом облике."}]
       }
     ],
     "questions": [
       {"key":"q-k51a","sources":["k51a"]},
-      {"key":"q-k51b","sources":["k51b"]}
-    ]
+      {"key":"q-k51b","sources":["k51b"]},
+      {"key":"q-m166a","sources":["m166a"]},
+      {"key":"q-m166b","sources":["m166b"]},
+      {"key":"q-m166c","sources":["m166c"]}
+    ],
+    "difference": "Кун описывает, как кровь Акида становится потоком. У Фрая Галатея добивается превращения возлюбленного, но участие олимпийцев остаётся под вопросом."
   },
   {
     "id": "dioscuri-choice",
@@ -11953,13 +12007,999 @@
         "id": "tiresias-verdict-m",
         "book": "m",
         "people": ["tiresias","zeus","hera"],
-        "facts": ["old:m:tiresias","m156d"],
-        "summary": "Зевс и Гера выбирают Тиресия судьёй за опыт жизни в обоих обличьях. По другой версии, Гера ослепляет его за ответ о том, что женщины получают от любви в девять раз больше удовольствия."
+        "facts": ["old:m:tiresias","m156d","m156e"],
+        "summary": "Зевс и Гера выбирают Тиресия судьёй за опыт жизни в обоих обличьях. По другой версии, Гера ослепляет его за ответ о том, что женщины получают от любви в девять раз больше удовольствия. Зевс не может снять заклятие Геры и даёт Тиресию дар предвидения.",
+        "links": [{"kind":"cause","basis":"direct","source":"m156d","target":"m156e","text":"Не в силах вернуть судье зрение, Зевс дарит ему способность предсказывать будущее."}]
       }
     ],
     "questions": [
       {"key":"old:m:tiresias","sources":["old:m:tiresias"]},
-      {"key":"q-m156d","sources":["m156d"]}
+      {"key":"q-m156d","sources":["m156d"]},
+      {"key":"q-m156e","sources":["m156e"]}
+    ]
+  },
+  {
+    "id": "narcissus-oracle",
+    "title": "Условие долгой жизни",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "narcissus-oracle-m",
+        "book": "m",
+        "people": ["liriope","cephissus","narcissus","tiresias","hera"],
+        "facts": ["m157a","m157b","m157c","m157d"],
+        "summary": "Красота сына тревожит Лириопу. В Фивах Тиресий обещает Нарциссу долгую жизнь, если он не узнает себя. Мать не понимает, как это возможно."
+      }
+    ],
+    "questions": [
+      {"key":"q-m157a","sources":["m157a"]},
+      {"key":"q-m157b","sources":["m157b"]},
+      {"key":"q-m157c","sources":["m157c"]},
+      {"key":"q-m157d","sources":["m157d"]},
+      {"key":"mx245","sources":["m157a","m157b","m157d"]}
+    ]
+  },
+  {
+    "id": "echo-diversion",
+    "title": "Ложный след в Феспиях",
+    "cycles": ["echo-voice"],
+    "versions": [
+      {
+        "id": "echo-diversion-m",
+        "book": "m",
+        "people": ["echo","aphrodite","hera","zeus"],
+        "facts": ["m158a","m158b","m158c","m158d","m158e"],
+        "summary": "Эхо, любимица Афродиты, уводит Геру от реки, где Зевс встречается с наядой. Она выдумывает свидетеля поездки Зевса в храм."
+      }
+    ],
+    "questions": [
+      {"key":"q-m158a","sources":["m158a"]},
+      {"key":"q-m158b","sources":["m158b"]},
+      {"key":"q-m158c","sources":["m158c"]},
+      {"key":"q-m158d","sources":["m158d"]},
+      {"key":"q-m158e","sources":["m158e"]}
+    ]
+  },
+  {
+    "id": "echo-curse",
+    "title": "Наказание за разговорчивость",
+    "cycles": ["echo-voice"],
+    "versions": [
+      {
+        "id": "echo-curse-m",
+        "book": "m",
+        "people": ["hera","zeus","echo"],
+        "facts": ["m159a","m159b","old:m:echo","m159c"],
+        "summary": "Подруга зяблика подсказывает Гере, как проверить рассказ Эхо. Отныне нимфа может лишь повторять чужие слова. Даже сестра считает, что Эхо её дразнит."
+      }
+    ],
+    "questions": [
+      {"key":"q-m159a","sources":["m159a"]},
+      {"key":"q-m159b","sources":["m159b"]},
+      {"key":"old:m:echo","sources":["old:m:echo"]},
+      {"key":"q-m159c","sources":["m159c"]}
+    ]
+  },
+  {
+    "id": "echo-hunter",
+    "title": "Отставший охотник",
+    "cycles": ["echo-voice"],
+    "versions": [
+      {
+        "id": "echo-hunter-m",
+        "book": "m",
+        "people": ["echo","narcissus"],
+        "facts": ["m160a"],
+        "summary": "Эхо видит Нарцисса, отделившегося от охотников на вепря, и впервые влюбляется."
+      }
+    ],
+    "questions": [
+      {"key":"q-m160a","sources":["m160a"]}
+    ]
+  },
+  {
+    "id": "ameinias-curse",
+    "title": "Проклятие Аминия",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "ameinias-curse-m",
+        "book": "m",
+        "people": ["narcissus"],
+        "facts": ["m160b","m160c","m160d"],
+        "summary": "Ещё до встречи с Эхо Нарцисс отвергает Аминия. Перед смертью тот желает Нарциссу такой же мучительной любви."
+      }
+    ],
+    "questions": [
+      {"key":"q-m160b","sources":["m160b"]},
+      {"key":"q-m160c","sources":["m160c"]},
+      {"key":"q-m160d","sources":["m160d"]}
+    ]
+  },
+  {
+    "id": "echo-sling",
+    "title": "Ответ из части слова",
+    "cycles": ["echo-voice"],
+    "versions": [
+      {
+        "id": "echo-sling-m",
+        "book": "m",
+        "people": ["echo","narcissus"],
+        "facts": ["m160e","m160f","m160g"],
+        "summary": "Нарцисс узнаёт ненавистный ему влюблённый взгляд. Эхо находит слова нежности даже в его брани, но бежит от камня из пращи."
+      }
+    ],
+    "questions": [
+      {"key":"q-m160e","sources":["m160e"]},
+      {"key":"q-m160f","sources":["m160f"]},
+      {"key":"q-m160g","sources":["m160g"]}
+    ]
+  },
+  {
+    "id": "river-face",
+    "title": "Юноша в воде",
+    "cycles": ["echo-voice"],
+    "versions": [
+      {
+        "id": "river-face-m",
+        "book": "m",
+        "people": ["narcissus"],
+        "facts": ["old:m:narcissus","m161a"],
+        "summary": "Теперь Нарциссу мил тот же взгляд. Незнакомец отвечает на каждый жест, но исчезает при попытке коснуться его лица."
+      }
+    ],
+    "questions": [
+      {"key":"old:m:narcissus","sources":["old:m:narcissus"]},
+      {"key":"q-m161a","sources":["m161a"]}
+    ]
+  },
+  {
+    "id": "echo-answer",
+    "title": "Признание не для неё",
+    "cycles": ["echo-voice"],
+    "versions": [
+      {
+        "id": "echo-answer-m",
+        "book": "m",
+        "people": ["echo","narcissus"],
+        "facts": ["m161b","m161c"],
+        "summary": "Эхо повторяет слова любви, обращённые к отражению. Нарцисс прогоняет её и спешит убедиться, что юноша в воде остался."
+      }
+    ],
+    "questions": [
+      {"key":"q-m161b","sources":["m161b"]},
+      {"key":"q-m161c","sources":["m161c"]}
+    ]
+  },
+  {
+    "id": "echo-cave",
+    "title": "Молитва без слов",
+    "cycles": ["echo-voice"],
+    "versions": [
+      {
+        "id": "echo-cave-m",
+        "book": "m",
+        "people": ["echo","aphrodite","narcissus","hera"],
+        "facts": ["m162a","m162b"],
+        "summary": "Эхо мысленно просит Афродиту о помощи. Богиня избавляет её от тела, но не может отменить приговор Геры. Голос по-прежнему отвечает другим."
+      }
+    ],
+    "questions": [
+      {"key":"q-m162a","sources":["m162a"]},
+      {"key":"q-m162b","sources":["m162b"]}
+    ]
+  },
+  {
+    "id": "echo-words",
+    "title": "Что осталось в языке",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "echo-words-m",
+        "book": "m",
+        "people": ["echo","narcissus"],
+        "facts": ["m162d","m162e"],
+        "summary": "Эхолалия напоминает о повторах Эхо. Современный Нарцисс ищет восхищение собой в глазах собеседника."
+      }
+    ],
+    "questions": [
+      {"key":"q-m162d","sources":["m162d"]},
+      {"key":"q-m162e","sources":["m162e"]}
+    ]
+  },
+  {
+    "id": "tragic-lovers",
+    "title": "Влюблённые разных эпох",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "tragic-lovers-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m163a"],
+        "summary": "В один ряд с Тристаном и Изольдой Фрай ставит героев телесериала «Даллас»."
+      }
+    ],
+    "questions": [
+      {"key":"q-m163a","sources":["m163a"]}
+    ]
+  },
+  {
+    "id": "wall-crack",
+    "title": "Щель в стене",
+    "cycles": ["babylon-lovers"],
+    "versions": [
+      {
+        "id": "wall-crack-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m164a","m164b","m164c"],
+        "summary": "Следуя Овидию, Фрай помещает влюблённых в Вавилон. Вопреки вражде семей Пирам и Фисба шепчутся через стену и назначают свидание у могилы Нина."
+      }
+    ],
+    "questions": [
+      {"key":"q-m164a","sources":["m164a"]},
+      {"key":"q-m164b","sources":["m164b"]},
+      {"key":"q-m164c","sources":["m164c"]}
+    ]
+  },
+  {
+    "id": "lion-veil",
+    "title": "Кровь на вуали",
+    "cycles": ["babylon-lovers"],
+    "versions": [
+      {
+        "id": "lion-veil-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m164d","m164e","m164f"],
+        "summary": "Спасаясь от льва, Фисба теряет вуаль. Лев пачкает её кровью вола. Уверенный в гибели любимой Пирам закалывается.",
+        "links": [{"kind":"cause","basis":"direct","source":"m164d","target":"m164f","text":"Кровь вола на вуали убеждает Пирама в гибели Фисбы."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m164d","sources":["m164d"]},
+      {"key":"q-m164e","sources":["m164e"]},
+      {"key":"q-m164f","sources":["m164f"]}
+    ]
+  },
+  {
+    "id": "pyramus-stage",
+    "title": "Трагедия в исполнении Основы",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pyramus-stage-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m164k"],
+        "summary": "В шекспировской постановке ремесленников долгая предсмертная речь Пирама превращает трагедию в фарс."
+      }
+    ],
+    "questions": [
+      {"key":"q-m164k","sources":["m164k"]}
+    ]
+  },
+  {
+    "id": "lovers-urn",
+    "title": "Одна урна",
+    "cycles": ["babylon-lovers"],
+    "versions": [
+      {
+        "id": "lovers-urn-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m164g","m164h"],
+        "summary": "Фисба понимает ошибку Пирама и гибнет от его меча. Примирившиеся семьи соединяют прах детей."
+      }
+    ],
+    "questions": [
+      {"key":"q-m164g","sources":["m164g"]},
+      {"key":"q-m164h","sources":["m164h"]}
+    ]
+  },
+  {
+    "id": "mulberry-memory",
+    "title": "Память в воде и на ветвях",
+    "cycles": ["babylon-lovers"],
+    "versions": [
+      {
+        "id": "mulberry-memory-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m164i","m164j"],
+        "summary": "Ручей Фисба впадает в реку Пирам. На шелковице в память о влюблённых созревают багряные ягоды."
+      }
+    ],
+    "questions": [
+      {"key":"q-m164i","sources":["m164i"]},
+      {"key":"q-m164j","sources":["m164j"]}
+    ]
+  },
+  {
+    "id": "leucippus-crete",
+    "title": "Молитва критской Галатеи",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "leucippus-crete-m",
+        "book": "m",
+        "people": ["leto"],
+        "facts": ["m167a","m167b","m167c"],
+        "summary": "Спасая дочь от Лампра, Галатея выдаёт её за сына Левкиппа. Когда обман грозит раскрыться, Лето превращает ребёнка в юношу."
+      }
+    ],
+    "questions": [
+      {"key":"q-m167a","sources":["m167a"]},
+      {"key":"q-m167b","sources":["m167b"]},
+      {"key":"q-m167c","sources":["m167c"]}
+    ]
+  },
+  {
+    "id": "phaistos-oath",
+    "title": "Праздник в Фесте",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "phaistos-oath-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m167d","m167e"],
+        "summary": "В память о Левкиппе в Фесте отмечают экдисию. После гражданской клятвы юноши меняют женскую одежду на мужскую."
+      }
+    ],
+    "questions": [
+      {"key":"q-m167d","sources":["m167d"]},
+      {"key":"q-m167e","sources":["m167e"]}
+    ]
+  },
+  {
+    "id": "leucippus-river",
+    "title": "Совет тростников",
+    "cycles": ["daphne-flight"],
+    "versions": [
+      {
+        "id": "leucippus-river-m",
+        "book": "m",
+        "people": ["oenomaus","daphne","apollo"],
+        "facts": ["m168a","m168b","m168c"],
+        "summary": "Другой Левкипп, сын Эномая, переодевается девушкой ради Дафны. По наущению Аполлона тростники зовут нимф купаться. Спутницы Дафны разоблачают и убивают юношу.",
+        "links": [{"kind":"cause","basis":"direct","source":"m168b","target":"m168c","text":"Предложение искупаться заставляет Левкиппа выдать себя отказом раздеться."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m168a","sources":["m168a"]},
+      {"key":"q-m168b","sources":["m168b"]},
+      {"key":"q-m168c","sources":["m168c"]}
+    ]
+  },
+  {
+    "id": "daphne-laurel",
+    "title": "Объятие Аполлона",
+    "cycles": ["daphne-flight"],
+    "versions": [
+      {
+        "id": "daphne-laurel-m",
+        "book": "m",
+        "people": ["apollo","gaia","daphne"],
+        "facts": ["m168d","m168e"],
+        "summary": "Спасаясь от Аполлона, Дафна обращается к родителям, Гее и речному богу Ладону. Бог обнимает уже лавровое дерево."
+      }
+    ],
+    "questions": [
+      {"key":"q-m168d","sources":["m168d"]},
+      {"key":"q-m168e","sources":["m168e"]}
+    ]
+  },
+  {
+    "id": "pythian-wreath",
+    "title": "Венок победителя",
+    "cycles": ["daphne-flight"],
+    "versions": [
+      {
+        "id": "pythian-wreath-m",
+        "book": "m",
+        "people": ["apollo","daphne"],
+        "facts": ["m168f"],
+        "summary": "Аполлон объявляет лавр своим священным деревом. Венок победителей Пифийских игр оставляет след в слове «лауреат»."
+      }
+    ],
+    "questions": [
+      {"key":"q-m168f","sources":["m168f"]}
+    ]
+  },
+  {
+    "id": "daphnis-pipes",
+    "title": "Дафнис в лавровых кустах",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "daphnis-pipes-m",
+        "book": "m",
+        "people": ["pan","hermes"],
+        "facts": ["m168g"],
+        "summary": "В примечании Фрай отличает от Дафны найденного среди лавров Дафниса. Его учителем игры на свирели был Пан."
+      }
+    ],
+    "questions": [
+      {"key":"q-m168g","sources":["m168g"]}
+    ]
+  },
+  {
+    "id": "propoetides",
+    "title": "Наказание пропетид",
+    "cycles": ["marble-bride"],
+    "versions": [
+      {
+        "id": "propoetides-m",
+        "book": "m",
+        "people": ["aphrodite"],
+        "facts": ["m169a"],
+        "summary": "Женщины Амафунта хотят лишить Афродиту покровительства над Кипром. Богиня лишает их стыда и внушает им неутолимую страсть."
+      }
+    ],
+    "questions": [
+      {"key":"q-m169a","sources":["m169a"]}
+    ]
+  },
+  {
+    "id": "marble-order",
+    "title": "Несостоявшийся портрет",
+    "cycles": ["marble-bride"],
+    "versions": [
+      {
+        "id": "marble-order-m",
+        "book": "m",
+        "people": ["pygmalion","galateaP","aphrodite"],
+        "facts": ["m169b","m169c"],
+        "summary": "Пигмалион отвергает любовь на берегу, где Афродита вышла из моря. Вместо заказанного военачальника у него получается девушка."
+      }
+    ],
+    "questions": [
+      {"key":"q-m169b","sources":["m169b"]},
+      {"key":"q-m169c","sources":["m169c"]}
+    ]
+  },
+  {
+    "id": "marble-name",
+    "title": "Имя для статуи",
+    "cycles": ["marble-bride"],
+    "versions": [
+      {
+        "id": "marble-name-m",
+        "book": "m",
+        "people": ["pygmalion","galateaP"],
+        "facts": ["old:m:pygmalion","m169e","m169f"],
+        "summary": "Увидев работу целиком, Пигмалион влюбляется. Белизна мрамора подсказывает имя Галатея. Скульптор поёт ей баллады."
+      }
+    ],
+    "questions": [
+      {"key":"old:m:pygmalion","sources":["old:m:pygmalion"]},
+      {"key":"q-m169e","sources":["m169e"]},
+      {"key":"q-m169f","sources":["m169f"]}
+    ]
+  },
+  {
+    "id": "marble-pulse",
+    "title": "Пульс под пальцами",
+    "cycles": ["marble-bride"],
+    "versions": [
+      {
+        "id": "marble-pulse-m",
+        "book": "m",
+        "people": ["galateaP","aphrodite","pygmalion","paphos"],
+        "facts": ["m169h","m169i"],
+        "summary": "После девяти вспышек алтарного пламени Пигмалион дома чувствует пульс Галатеи. Она делает первый вдох. Их сын Пафос даёт имя городу."
+      }
+    ],
+    "questions": [
+      {"key":"q-m169h","sources":["m169h"]},
+      {"key":"q-m169i","sources":["m169i"]}
+    ]
+  },
+  {
+    "id": "hero-lamp",
+    "title": "Огонь в Сесте",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hero-lamp-m",
+        "book": "m",
+        "people": ["leander","hero","aphrodite","ares"],
+        "facts": ["old:m:leander","old:m:hero","m170c"],
+        "summary": "Леандр убеждает Геро, что любовь согласуется со служением Афродите. По ночам он плывёт из Абидоса на свет её лампы."
+      }
+    ],
+    "questions": [
+      {"key":"old:m:leander","sources":["old:m:leander"]},
+      {"key":"old:m:hero","sources":["old:m:hero"]},
+      {"key":"q-m170c","sources":["m170c"]}
+    ]
+  },
+  {
+    "id": "hero-storm",
+    "title": "Ночь трёх ветров",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hero-storm-m",
+        "book": "m",
+        "people": ["boreas","zephyrus","notus","leander","hero"],
+        "facts": ["m170d","m170e"],
+        "summary": "Ветер гасит лампу. Леандр тонет, а Геро, увидев утром его тело на скалах, бросается из окна.",
+        "links": [{"kind":"cause","basis":"direct","source":"m170d","target":"m170e","text":"Увидев тело Леандра на скалах, Геро бросается из башни."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m170d","sources":["m170d"]},
+      {"key":"q-m170e","sources":["m170e"]}
+    ]
+  },
+  {
+    "id": "leander-readers",
+    "title": "Байрон и Розалинда",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "leander-readers-m",
+        "book": "m",
+        "people": ["leander","hero"],
+        "facts": ["m170f","m170g"],
+        "summary": "Байрон пересекает пролив в обратном направлении. У Шекспира Розалинда объясняет гибель Леандра судорогой во время купания."
+      }
+    ],
+    "questions": [
+      {"key":"q-m170f","sources":["m170f"]},
+      {"key":"q-m170g","sources":["m170g"]}
+    ]
+  },
+  {
+    "id": "arion-music",
+    "title": "Певец с кифарой",
+    "cycles": ["arion-voyage"],
+    "versions": [
+      {
+        "id": "arion-music-m",
+        "book": "m",
+        "people": ["mnemosyne","poseidon","dionysus"],
+        "facts": ["m171a","m171b","m171c"],
+        "summary": "От муз Фрай переходит к Ариону. Сын Посейдона играет на кифаре и посвящает дифирамбы Дионису."
+      }
+    ],
+    "questions": [
+      {"key":"q-m171a","sources":["m171a"]},
+      {"key":"q-m171b","sources":["m171b"]},
+      {"key":"q-m171c","sources":["m171c"]}
+    ]
+  },
+  {
+    "id": "arion-prizes",
+    "title": "Доля Периандра",
+    "cycles": ["arion-voyage"],
+    "versions": [
+      {
+        "id": "arion-prizes-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m171d","m171e","m171f"],
+        "summary": "Периандр оплачивает дорогу в обмен на долю выигрыша. Арион собирает первые призы и дарит Таренту концерт с тарантеллой."
+      }
+    ],
+    "questions": [
+      {"key":"q-m171d","sources":["m171d"]},
+      {"key":"q-m171e","sources":["m171e"]},
+      {"key":"q-m171f","sources":["m171f"]}
+    ]
+  },
+  {
+    "id": "arion-chest",
+    "title": "Последняя песня на палубе",
+    "cycles": ["arion-voyage"],
+    "versions": [
+      {
+        "id": "arion-chest-m",
+        "book": "m",
+        "people": ["poseidon"],
+        "facts": ["m172a","m172b","m172c"],
+        "summary": "Матросы находят на шее Ариона ключ от сундука. Под угрозой смерти певец просит разрешения сыграть и обращается к Посейдону."
+      }
+    ],
+    "questions": [
+      {"key":"q-m172a","sources":["m172a"]},
+      {"key":"q-m172b","sources":["m172b"]},
+      {"key":"q-m172c","sources":["m172c"]}
+    ]
+  },
+  {
+    "id": "arion-ride",
+    "title": "Верхом на дельфине",
+    "cycles": ["arion-voyage"],
+    "versions": [
+      {
+        "id": "arion-ride-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m172d","m172e","m172f"],
+        "summary": "Дельфин выносит Ариона на поверхность. По пути певец сочиняет песню о спасении, а на берегу просит накормить дельфина."
+      }
+    ],
+    "questions": [
+      {"key":"q-m172d","sources":["m172d"]},
+      {"key":"q-m172e","sources":["m172e"]},
+      {"key":"q-m172f","sources":["m172f"]}
+    ]
+  },
+  {
+    "id": "arion-tower",
+    "title": "Башня в память о спасителе",
+    "cycles": ["arion-voyage"],
+    "versions": [
+      {
+        "id": "arion-tower-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m173a","m173b"],
+        "summary": "Дельфина вытаскивают на берег и забывают на солнце. После его гибели Периандр велит возвести башню.",
+        "links": [{"kind":"cause","basis":"direct","source":"m173a","target":"m173b","text":"В память о погибшем дельфине Периандр велит построить башню."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m173a","sources":["m173a"]},
+      {"key":"q-m173b","sources":["m173b"]}
+    ]
+  },
+  {
+    "id": "arion-witness",
+    "title": "Свидетель внутри памятника",
+    "cycles": ["arion-voyage"],
+    "versions": [
+      {
+        "id": "arion-witness-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m173c","m173d","m173e"],
+        "summary": "Капитан признаёт, что спрятал сокровища, но продолжает уверять, что певец мёртв. Из памятника звучит песня о нападении, и перед моряками появляется Арион."
+      }
+    ],
+    "questions": [
+      {"key":"q-m173c","sources":["m173c"]},
+      {"key":"q-m173d","sources":["m173d"]},
+      {"key":"q-m173e","sources":["m173e"]}
+    ]
+  },
+  {
+    "id": "arion-stars",
+    "title": "Встреча среди звёзд",
+    "cycles": ["arion-voyage"],
+    "versions": [
+      {
+        "id": "arion-stars-m",
+        "book": "m",
+        "people": ["apollo"],
+        "facts": ["m173f"],
+        "summary": "После смерти Ариона Аполлон соединяет его со спасителем в созвездии Дельфина."
+      }
+    ],
+    "questions": [
+      {"key":"q-m173f","sources":["m173f"]}
+    ]
+  },
+  {
+    "id": "eumenia-guests",
+    "title": "Двое у очага",
+    "cycles": ["phrygian-guests"],
+    "versions": [
+      {
+        "id": "eumenia-guests-m",
+        "book": "m",
+        "people": ["demeter","zeus","hermes"],
+        "facts": ["m174a","m174b"],
+        "summary": "В Эвмении, названной в надежде на добрые урожаи, Филемон и Бавкида принимают двух путников. Гости представляются отцом и сыном."
+      }
+    ],
+    "questions": [
+      {"key":"q-m174a","sources":["m174a"]},
+      {"key":"q-m174b","sources":["m174b"]}
+    ]
+  },
+  {
+    "id": "eumenia-staff",
+    "title": "Вино и посох",
+    "cycles": ["phrygian-guests"],
+    "versions": [
+      {
+        "id": "eumenia-staff-m",
+        "book": "m",
+        "people": ["hermes","hestia","zeus"],
+        "facts": ["m174c","m174d","m174e"],
+        "summary": "Вино в кувшине становится лучше, а гусь ускользает от хозяйки. Змеи на посохе выдают Гермеса и помогают узнать его отца."
+      }
+    ],
+    "questions": [
+      {"key":"q-m174c","sources":["m174c"]},
+      {"key":"q-m174d","sources":["m174d"]},
+      {"key":"q-m174e","sources":["m174e"]}
+    ]
+  },
+  {
+    "id": "eumenia-flood",
+    "title": "Дуб и липа",
+    "cycles": ["phrygian-guests"],
+    "versions": [
+      {
+        "id": "eumenia-flood-m",
+        "book": "m",
+        "people": ["zeus","hermes"],
+        "facts": ["m174f","m174g"],
+        "summary": "Зевс затопляет негостеприимное селение. Супруги вместе оглядываются на него и превращаются в дуб и липу."
+      }
+    ],
+    "questions": [
+      {"key":"q-m174f","sources":["m174f"]},
+      {"key":"q-m174g","sources":["m174g"]}
+    ]
+  },
+  {
+    "id": "gordias-cart",
+    "title": "Орёл на дышле",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "gordias-cart-m",
+        "book": "m",
+        "people": ["gordias","zeus"],
+        "facts": ["m175a","m175b","m175c"],
+        "summary": "Гордий едет к оракулу вслед за знамением и просит руки пророчицы. В городе ждут первого мужчину на повозке, чтобы провозгласить царём."
+      }
+    ],
+    "questions": [
+      {"key":"q-m175a","sources":["m175a"]},
+      {"key":"q-m175b","sources":["m175b"]},
+      {"key":"q-m175c","sources":["m175c"]}
+    ]
+  },
+  {
+    "id": "gordias-knot",
+    "title": "Как уберечь повозку",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "gordias-knot-m",
+        "book": "m",
+        "people": ["gordias"],
+        "facts": ["m175d","m175e","m175f"],
+        "summary": "Повозку Гордия привязывают от воров. Легенда обещает власть над Азией тому, кто развяжет узел. Александр разрубает его."
+      }
+    ],
+    "questions": [
+      {"key":"q-m175d","sources":["m175d"]},
+      {"key":"q-m175e","sources":["m175e"]},
+      {"key":"q-m175f","sources":["m175f"]}
+    ]
+  },
+  {
+    "id": "midas-roses",
+    "title": "Гость в розах",
+    "cycles": ["midas-gold"],
+    "versions": [
+      {
+        "id": "midas-roses-m",
+        "book": "m",
+        "people": ["gordias","midas","silenus"],
+        "facts": ["m177a","m177b","m177c"],
+        "summary": "В любимом саду Мидас находит Силена. Десять дней царь угощает гостя, а тот развлекает хозяина песнями и рассказами."
+      }
+    ],
+    "questions": [
+      {"key":"q-m177a","sources":["m177a"]},
+      {"key":"q-m177b","sources":["m177b"]},
+      {"key":"q-m177c","sources":["m177c"]}
+    ]
+  },
+  {
+    "id": "midas-wish",
+    "title": "Доход без налогов",
+    "cycles": ["midas-gold"],
+    "versions": [
+      {
+        "id": "midas-wish-m",
+        "book": "m",
+        "people": ["midas","dionysus","silenus"],
+        "facts": ["m177d","m177e","old:m:midas"],
+        "summary": "Дионис предлагает награду за возвращение Силена. Чтобы пополнить казну, Мидас просит превращать в золото всё, чего коснётся."
+      }
+    ],
+    "questions": [
+      {"key":"q-m177d","sources":["m177d"]},
+      {"key":"q-m177e","sources":["m177e"]},
+      {"key":"old:m:midas","sources":["old:m:midas"]}
+    ]
+  },
+  {
+    "id": "midas-statue",
+    "title": "Цена объятия",
+    "cycles": ["midas-gold"],
+    "versions": [
+      {
+        "id": "midas-statue-m",
+        "book": "m",
+        "people": ["midas"],
+        "facts": ["m178a","m178b","m178c"],
+        "summary": "За розой в золото превращаются жена с дочерью. Даже еда и питьё становятся металлом."
+      }
+    ],
+    "questions": [
+      {"key":"q-m178a","sources":["m178a"]},
+      {"key":"q-m178b","sources":["m178b"]},
+      {"key":"q-m178c","sources":["m178c"]}
+    ]
+  },
+  {
+    "id": "midas-turban",
+    "title": "Мода и молчание",
+    "cycles": ["midas-secret"],
+    "versions": [
+      {
+        "id": "midas-turban-m",
+        "book": "m",
+        "people": ["midas"],
+        "facts": ["m179f","m179e"],
+        "summary": "Мидас покупает молчание цирюльника и грозит его семье. За три года тюрбан царя входит в моду в трёх землях."
+      }
+    ],
+    "questions": [
+      {"key":"q-m179e","sources":["m179e"]},
+      {"key":"q-m179f","sources":["m179f"]}
+    ]
+  },
+  {
+    "id": "midas-rumour",
+    "title": "Голос из земли",
+    "cycles": ["midas-secret"],
+    "versions": [
+      {
+        "id": "midas-rumour-m",
+        "book": "m",
+        "people": ["midas","gaia"],
+        "facts": ["m179g","m179h","m179i"],
+        "summary": "Цирюльник выкрикивает тайну в яму. Росток передаёт её ветру, и весть достигает Гордиона. Мидас не выдерживает насмешек и принимает яд."
+      }
+    ],
+    "questions": [
+      {"key":"q-m179g","sources":["m179g"]},
+      {"key":"q-m179h","sources":["m179h"]},
+      {"key":"q-m179i","sources":["m179i"]}
+    ]
+  },
+  {
+    "id": "protagoras-gifts",
+    "title": "Что осталось человеку",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "protagoras-gifts-m",
+        "book": "m",
+        "people": ["epimetheus","prometheus","athena","hephaestus"],
+        "facts": ["m180a","m180b"],
+        "summary": "В версии Протагора Эпиметей раздаёт все дары животным. Прометей решает добыть людям искусства Афины и огонь Гефеста.",
+        "links": [{"kind":"cause","basis":"direct","source":"m180a","target":"m180b","text":"Прометей ищет для людей защиту, которой их лишил недосмотр брата."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m180a","sources":["m180a"]},
+      {"key":"q-m180b","sources":["m180b"]}
+    ]
+  },
+  {
+    "id": "prometheus-foresight",
+    "title": "Два дара Прометея",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "prometheus-foresight-m",
+        "book": "m",
+        "people": ["prometheus"],
+        "facts": ["m180c"],
+        "summary": "Фрай сопоставляет творческий огонь с предусмотрительностью, способной охладить радость мгновения."
+      }
+    ],
+    "questions": [
+      {"key":"q-m180c","sources":["m180c"]}
+    ]
+  },
+  {
+    "id": "elpis-meanings",
+    "title": "Что удержала крышка",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "elpis-meanings-m",
+        "book": "m",
+        "people": ["pandora","zeus","epimetheus"],
+        "facts": ["m180d","m180e","m180f"],
+        "summary": "Если Элпида утешает, её заточение усугубляет беды. Если она внушает тревогу или, как у Ницше, ложные надежды, Пандора спасает людей."
+      }
+    ],
+    "questions": [
+      {"key":"q-m180d","sources":["m180d"]},
+      {"key":"q-m180e","sources":["m180e"]},
+      {"key":"q-m180f","sources":["m180f"]},
+      {"key":"mx286","sources":["m180d","m180e","m180f"]}
+    ]
+  },
+  {
+    "id": "giants-war",
+    "title": "Восстание Эвримедона",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "giants-war-m",
+        "book": "m",
+        "people": ["gaia","uranus","eurymedonG","athena","poseidon","enceladus","hephaestus","hecate","hermes","zeus","hera","heracles","porphyrion"],
+        "facts": ["m180g","m180h","m180i","m180j","m180k"],
+        "summary": "Гиганты восстают против богов. Гея укрывает одних сыновей, других одолевают олимпийцы. Участие Геракла в гибели Порфириона мешает установить время битвы."
+      }
+    ],
+    "questions": [
+      {"key":"q-m180g","sources":["m180g"]},
+      {"key":"q-m180h","sources":["m180h"]},
+      {"key":"q-m180i","sources":["m180i"]},
+      {"key":"q-m180j","sources":["m180j"]},
+      {"key":"q-m180k","sources":["m180k"]},
+      {"key":"mx284","sources":["m180h","m180i"]},
+      {"key":"mx287","sources":["m180g","m180j"]}
+    ]
+  },
+  {
+    "id": "stadion-length",
+    "title": "Мера беговой дорожки",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "stadion-length-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m180l"],
+        "summary": "У Фрая дорожка шириной в плетр имеет длину в шесть плетров. Это один стадий."
+      }
+    ],
+    "questions": [
+      {"key":"q-m180l","sources":["m180l"]}
+    ]
+  },
+  {
+    "id": "myth-pearl",
+    "title": "Робин Гуд и Гефест",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "myth-pearl-m",
+        "book": "m",
+        "people": ["hephaestus"],
+        "facts": ["m181a","m181b"],
+        "summary": "Фрай допускает историческую основу легенды о Робине Гуде. Для мифа о Гефесте ему достаточно существования самого ремесла."
+      }
+    ],
+    "questions": [
+      {"key":"q-m181a","sources":["m181a"]},
+      {"key":"q-m181b","sources":["m181b"]}
+    ]
+  },
+  {
+    "id": "ares-asleep",
+    "title": "Бдение Афродиты",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "ares-asleep-m",
+        "book": "m",
+        "people": ["ares","aphrodite"],
+        "facts": ["m184a"],
+        "summary": "В подписи к иллюстрации Арес спит рядом с бодрствующей Афродитой."
+      }
+    ],
+    "questions": [
+      {"key":"q-m184a","sources":["m184a"]}
     ]
   }
 ]
