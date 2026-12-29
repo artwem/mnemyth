@@ -70,14 +70,11 @@ body:has(.person-sheet[open]){overflow:hidden}
 .zoom-window{overflow:auto;max-height:62dvh;touch-action:pan-x pan-y;cursor:grab;user-select:none}
 .zoom-window .familydiagram{overflow:visible}
 .zoom-window>*{box-sizing:border-box}
-.focus-bar{display:none}
 .reading-focus>header,.reading-focus>.key,.reading-focus>footer,.reading-focus>.primary-nav,
 .reading-focus #readTabs,.reading-focus #v-library>:not(#reader),.reading-focus #reader>:not(#readerContent){display:none}
 .reading-focus #reader{padding:0;border:0;margin:0;background:transparent}
 .reading-focus #readerContent{margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 0 20px}
 .reading-focus #readerContent p{scroll-margin-top:calc(12px + env(safe-area-inset-top))}
-.reading-focus .focus-bar{display:flex;justify-content:center;gap:4px;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.focus-bar button{min-height:44px;min-width:42px;padding:6px}
 @media(max-width:600px){
   .key{height:9px}
   .titleline{gap:6px;padding:9px 0}
@@ -120,7 +117,6 @@ body:has(#book option:not([value=""]):checked) .source-stats{display:none}
   .quiz-body{padding:11px}
   body[data-view=study] .auditbar #book{max-width:none;width:100%}
 }
-.reader-nav .mnem-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 42px;gap:var(--control-gap);margin:0 0 var(--control-gap)}
 .reader-nav .control{padding:5px 1px;min-height:42px}
 #focusReading{font-size:21px}
 @media(max-width:600px){
@@ -146,7 +142,7 @@ header .titleline h1{font:600 clamp(16px,5vw,21px) Georgia,serif;letter-spacing:
 h2,.mnem-panel h2{border:0;line-height:1.16;font-size:29px;font-weight:500;letter-spacing:0;padding:0}
 h3{font:600 19px Georgia,serif}
 footer{margin-top:24px;border:0;text-align:left;font-size:13px;color:var(--mut)}
-footer summary,#readerTools summary{cursor:pointer;padding:9px 0}
+footer summary{cursor:pointer;padding:9px 0}
 .primary-nav{box-shadow:none;border-radius:0;gap:0;padding:5px 2px calc(5px + env(safe-area-inset-bottom))}
 .bottom-tab.active,.bottom-tab:hover{background:none;color:var(--acc);border-color:transparent}
 .navicon svg{display:block;margin:0 auto 4px}
@@ -240,10 +236,8 @@ footer{margin:0 auto;padding:0}
 #resume strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .chapter-line{display:flex;gap:var(--control-gap)}
 .chapter-line select{flex:1;min-width:0}
-.chapter-line #readerMenu{min-width:44px}
-#readerTools,#readerContent [data-anchor],#readerContent [data-para]{scroll-margin-top:calc(var(--reader-nav-height, 114px) + var(--block-gap))}
-#readerTools:not([open]),#readerTools summary,#readerStatus:empty{display:none}
-#readerTools[open]{margin:10px auto 24px}
+#readerContent [data-anchor],#readerContent [data-para]{scroll-margin-top:calc(var(--reader-nav-height, 114px) + var(--block-gap))}
+#readerTools:not([open]),#readerStatus:empty{display:none}
 #readerContent h3{line-height:1.3}
 #readerContent h1{font-size:1.5em}
 #reader .reader-nav button:disabled{opacity:.55}
@@ -302,7 +296,6 @@ dialog.picture-view{
 .tree-legend:not([hidden]) + .zoom-window .node-kind{display:block;font:12px/1.3 system-ui;margin-top:4px}
 @media(max-width:365px){.zoom-controls .control{padding-inline:6px}}
 #librarySearch:not([hidden]),#readerSearch{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px}
-#reader .reader-nav #readerSearch{padding-inline:9px}
 #readerSearch svg,#librarySearch svg{width:18px}
 dialog.book-search{width:min(640px,96vw);max-width:96vw;padding:0 16px 14px;max-height:90dvh}
 .book-search[open]{display:flex;flex-direction:column}
@@ -569,7 +562,7 @@ header::after{content:'';display:block;height:6px;margin-bottom:12px;opacity:.72
 #sections svg:last-child{margin-left:auto;width:17px}
 .atlas-focus>header,.atlas-focus>.primary-nav,.atlas-focus>footer,.reading-focus>#exitAtlas{display:none}
 .atlas-focus{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
-#exitAtlas{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:16px;z-index:45;
+#exitReading,#exitAtlas{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:16px;z-index:45;
   background:var(--ink);color:var(--bg);border-radius:25px;padding:10px 20px;min-height:44px}
 
 /* Главная и поиск по атласу */
@@ -668,3 +661,39 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
 #v-facts .picture-viewer button{min-width:44px;min-height:44px;padding-inline:6px}
 .picture-frame{width:min(100%,52dvh,460px);aspect-ratio:1;overflow:hidden;border-radius:12px;touch-action:none;cursor:grab;user-select:none;line-height:0}
 .picture-frame .portrait{display:block;width:100%;border-radius:0}
+
+/* Библиотека и локальное чтение */
+#shelf h2{margin:0}
+#shelf small,.saved-place{color:var(--acc)}
+#shelf summary{cursor:pointer;padding:14px 0}
+#shelf .control,#readerTools .control{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+#bookList .mnem-book{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;background:var(--bg)}
+#bookList .last-book{border-left-color:var(--acc)}
+#bookList b{display:block;margin:5px 0}
+.book-import{display:inline-flex;align-items:center;gap:6px;position:relative;cursor:pointer;margin:4px 0}
+.book-import input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.book-import:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.book-import svg{width:18px}
+.saved-place{font-size:14px;margin-top:6px}
+:is(#marks,#readerMarks) .mnem-row{display:grid;grid-template-columns:minmax(0,1fr) 44px}
+:is(#marks,#readerMarks) button:first-child{text-align:left}
+#exitReading{display:none}
+.reading-focus #exitReading{display:block}
+.reading-actions{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:6px}
+.reader-nav :is(.reading-actions,.chapter-line) button{
+  display:grid;place-items:center;min-height:44px;min-width:0;padding:0;border:1px solid var(--line);
+  background:var(--card);color:var(--acc);border-radius:8px;cursor:pointer
+}
+#reader .reader-nav #readerSearch{padding:0}
+.chapter-line button{width:44px}
+.chapter-line select{font:15px system-ui;text-overflow:ellipsis}
+body:has(#readerTools[open]){overflow:hidden}
+#readerTools{width:min(94vw,420px);max-width:94vw;max-height:88dvh;padding:0 14px 14px;overflow-wrap:anywhere}
+#readerTools>.home-line{position:sticky;top:0;background:var(--card);padding-block:8px;border-bottom:1px solid var(--line)}
+#readerTools h2{margin:0}
+#readerTools .home-line button{min-width:44px;min-height:44px}
+#typeOptions label{display:flex;align-items:center;gap:8px;min-height:44px;margin:6px 0}
+#typeOptions select{margin-left:auto;min-width:0;max-width:60%;min-height:44px}
+#typeSample,#readerContent{font:var(--reading-size)/var(--reading-leading) var(--reading-font);max-width:var(--reading-width)}
+#typeSample{margin:6px auto;padding:10px;background:var(--bg);border-radius:8px}
+#markPlace{width:100%}

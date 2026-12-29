@@ -77,7 +77,15 @@ async function main() {
       await tab.locator('.picture-frame').press('+');
       await tab.locator('.picture-viewer').getByText('150%').waitFor();
       await openMenu(tab,'library');
-      await tab.locator('#importEPUB').waitFor({state:'attached'});
+      if(!marker)await tab.locator('#importEPUB').setInputFiles({
+        name:'test.epub',mimeType:'application/epub+zip',
+        buffer:require('node:child_process').execFileSync('python',['tests/sample_epub.py'])
+      });
+      await tab.click('#bookList button:has-text("Читать")');
+      await tab.waitForSelector('#readerContent .name-link');
+      await tab.waitForFunction(()=>document.querySelector('#readerContent').getBoundingClientRect().top<innerHeight);
+      await tab.click('#showMarks');
+      await tab.click('#closeReaderTools');
       assert.equal(await tab.evaluate(() =>
         getComputedStyle(document.documentElement).getPropertyValue('--test-release').trim()), marker);
       assert.deepEqual(await tab.evaluate(() => caches.keys()), [expected.cache]);
@@ -96,9 +104,12 @@ async function main() {
     await page.getByRole('button',{name:'Показать варианты',exact:true}).click();
     await page.locator('.learn-answer').first().click();
     await page.locator('#v-study .primary:enabled').first().waitFor();
-    const before = await profile(page);
-    assert.equal(Object.keys(before.learning.reviews).length, 1);
+    const original = await profile(page);
+    assert.equal(Object.keys(original.learning.reviews).length, 1);
     await offline(current, '');
+    const before = await profile(page);
+    assert.deepEqual(before.learning,original.learning);
+    assert.equal(before.positions.m.p,1);
     console.log('Clean install and offline launch OK');
 
     const good = release('second');

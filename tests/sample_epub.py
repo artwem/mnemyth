@@ -25,17 +25,23 @@ with ZipFile(data, "w", ZIP_DEFLATED) as book:
       </manifest>
       <spine toc="toc"><itemref idref="page"/></spine>
     </package>""")
-    book.writestr("OPS/toc.ncx", """<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+    extended = "--long" in sys.argv
+    chapter = """<navPoint id="two" playOrder="2">
+      <navLabel><text>Порт</text></navLabel><content src="page.xhtml#port"/>
+    </navPoint>""" if extended else ""
+    book.writestr("OPS/toc.ncx", f"""<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
       <head><meta name="dtb:uid" content="urn:mnemyth:test"/></head>
       <docTitle><text>Мифы (тест)</text></docTitle>
       <navMap><navPoint id="one" playOrder="1">
         <navLabel><text>Маяк</text></navLabel><content src="page.xhtml"/>
-      </navPoint></navMap>
+      </navPoint>{chapter}</navMap>
     </ncx>""")
-    book.writestr("OPS/page.xhtml", """<html xmlns="http://www.w3.org/1999/xhtml">
+    coast = "".join(f'<p class="p1">У берега видна лодка номер {i}.</p>' for i in range(40))
+    extra = coast + '<h2 id="port">Порт</h2>' + coast if extended else ""
+    book.writestr("OPS/page.xhtml", f"""<html xmlns="http://www.w3.org/1999/xhtml">
       <head><title>Маяк</title></head>
       <body><p class="p1">На маяке зажгли зелёный фонарь.</p>
-      <p class="p1">Полифем и Одиссей смотрят на маяк.</p></body>
+      <p class="p1">Полифем и Одиссей смотрят на маяк.</p>{extra}</body>
     </html>""")
 
 sys.stdout.buffer.write(data.getvalue())
