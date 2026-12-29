@@ -69,6 +69,13 @@ async function main() {
       await tab.click('#personaltree [data-person=cronus]');
       await tab.click('#centerTree');
       await tab.waitForSelector('#personaltree .focus[data-person=cronus]');
+      await tab.click('.primary-nav [data-tab=facts]');
+      await tab.locator('#v-facts').getByText('Галерея',{exact:true}).click();
+      await tab.click('[data-picture=athena]');
+      await tab.locator('.picture-frame').press('ArrowRight');
+      await tab.locator('.picture-frame [data-art=zeus]').waitFor();
+      await tab.locator('.picture-frame').press('+');
+      await tab.locator('.picture-viewer').getByText('150%').waitFor();
       await openMenu(tab,'library');
       await tab.locator('#importEPUB').waitFor({state:'attached'});
       assert.equal(await tab.evaluate(() =>

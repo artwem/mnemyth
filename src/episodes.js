@@ -68,12 +68,12 @@ function createEpisodes(records,catalog,stories={cycles:[]}){
               transitions.get(id).push(edge);
             }
           }
-          branch.push({...current,period:previous||step===steps[0]?step.period:''});
+          branch.push({...current,gap:!previous&&branch.length>0,period:previous||step===steps[0]?step.period:''});
           previous=current;
         }
         if(branch.length)branches.push(branch);
       }
-      if(branches.length)timelines.push({title:story.title,era:story.era,branches});
+      if(branches.length)timelines.push({id:story.id,title:story.title,era:story.era,branches});
     }
     return {byId,fact,question,person,cycle,timelines,transitions};
   }

@@ -161,7 +161,7 @@ function returnLink(link){
     const links=$('v-'+tab).querySelectorAll('[data-person]');
     return {node:[...links].indexOf(link),id:link.dataset.person};
   }
-  if(tab==='cards'&&link.matches('.tile'))return {top,person:link.dataset.person};
+  if((tab==='cards'||tab==='facts')&&link.matches('.tile'))return {top,person:link.dataset.person,picture:link.dataset.picture};
   if(link.matches('.name-link'))return {top,name:[...$('readerContent').querySelectorAll('.name-link')].indexOf(link)};
   const fact=link.closest('[data-fact]');
   if(fact&&link.matches('.quick-person'))return {top,fact:fact.dataset.fact,index:[...fact.querySelectorAll('.quick-person')].indexOf(link)};
@@ -174,6 +174,7 @@ function restoreLink(saved){
     return;
   }
   let link;
+  if(saved.picture)link=$('v-facts').querySelector('[data-picture="'+CSS.escape(saved.picture)+'"]');
   if(saved.person)link=$('v-cards').querySelector(`.tile[data-person="${CSS.escape(saved.person)}"]`);
   if(saved.name!=null)link=$('readerContent')?.querySelectorAll('.name-link')[saved.name];
   if(saved.fact)link=$('v-facts').querySelector(`[data-fact="${CSS.escape(saved.fact)}"]`)?.querySelectorAll('.quick-person')[saved.index];
@@ -184,6 +185,7 @@ function restoreLink(saved){
 }
 function saveScreen(push=false,link=document.activeElement){
   const state={session,depth,tab,selected,mode,profileTab,tree:treeState(),y:window.scrollY,bookScope,
+    stories:tab==='facts'?window.storyNavigation.snapshot():null,
     link:returnLink(link),episode:window.episodeNavigation?.snapshot(),
     comparison:tab==='personal'?directory.comparisonState():null,
     expanded:tab==='personal'&&!personalDiagram()?[...$('profile').querySelectorAll('details')].map(d=>d.open):null,
@@ -194,12 +196,13 @@ function saveScreen(push=false,link=document.activeElement){
   const url=location.pathname+location.search+(tab==='personal'?'#'+encodeURIComponent(selected):'');
   history[push?'pushState':'replaceState'](state,'',url);
 }
-function switchSection(t){
+function switchSection(t,story){
   if(t==='personal'||t==='close')return go(selected,t==='close'?'close':'tree');
   if(tab==='library')window.savePlace?.();
   const fromTree=tab==='personal'&&personalDiagram();
-  const push=t!==tab;
+  const push=t!==tab||!!story;
   if(push){saveScreen();depth++}
+  if(story)window.storyNavigation.select(story);
   if(fromTree&&t==='parts')branch=D[selected].group;
   if(t==='library'&&$('reader'))$('reader').hidden=true;
   show(t);
@@ -224,7 +227,9 @@ window.addEventListener('popstate',event=>{
     $('homeSearch').value=prev.search.query;
     $('resultKind').value=prev.search.kind;
   }
+  if(prev.stories)window.storyNavigation.restore(prev.stories);
   show(prev.tab);
+  if(prev.stories)window.storyNavigation.expand(prev.stories);
   restoreTree(prev.tree);
   if(prev.comparison)directory.restoreComparison(prev.comparison);
   if(prev.expanded)$('profile').querySelectorAll('details').forEach((d,i)=>d.open=!!prev.expanded[i]);

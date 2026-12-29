@@ -542,8 +542,8 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 .plot .muted{margin:0 0 4px}
 .plot button,.episode [data-next],.story-navigation button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .plot button,.episode [data-next]{width:100%;text-align:left}
-.story-navigation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.story-navigation .control{padding-inline:3px}
+#v-facts .story-navigation{display:flex;flex-wrap:wrap;gap:6px}
+#v-facts .story-navigation button{flex:1 0 auto;min-height:44px;padding-inline:10px}
 .story-navigation [aria-pressed=true]{background:var(--acc);color:var(--bg)}
 .story-status{color:var(--acc);font-weight:600}
 .mark-view{min-height:44px}
@@ -654,3 +654,17 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .tree-map small.below{top:auto;bottom:3px}
+
+/* Истории */
+#v-facts>h2,#v-facts>.plot,.picture-viewer .learn-row{margin:0}
+#v-facts>select{width:100%;min-width:0;min-height:44px}
+.plot li{position:relative}
+.plot li::before{content:"";position:absolute;left:-17px;top:6px;width:8px;height:8px;background:var(--acc);transform:rotate(45deg)}
+.story-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr));gap:12px}
+.picture-viewer{display:grid;gap:10px;justify-items:center}
+.picture-viewer .learn-row{width:100%;justify-content:center;gap:4px}
+.picture-viewer h2{overflow-wrap:anywhere}
+.picture-viewer .learn-row small{margin:0}
+#v-facts .picture-viewer button{min-width:44px;min-height:44px;padding-inline:6px}
+.picture-frame{width:min(100%,52dvh,460px);aspect-ratio:1;overflow:hidden;border-radius:12px;touch-action:none;cursor:grab;user-select:none;line-height:0}
+.picture-frame .portrait{display:block;width:100%;border-radius:0}

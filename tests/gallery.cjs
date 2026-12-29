@@ -113,7 +113,7 @@ async function check(browser,width,colorScheme){
   await click('#clearGlobal');
   await openMenu(page,'openCollections');
   await page.waitForSelector('#v-facts .collection-list');
-  await page.locator('#v-facts').getByRole('button',{name:'Все',exact:true}).click();
+  await page.locator('#v-facts').getByRole('button',{name:'Факты',exact:true}).click();
   await tab('cards');
   await click('#clear');
   await click('#directoryViews [data-view=gallery]');

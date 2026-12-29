@@ -355,6 +355,7 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert(!gap.transitions.has('escape-polyphemus-k'));
   assert.deepEqual(gap.transitions.get('return-aeolus-k').map(t=>t.to.version.id),['circe-house-k']);
   assert.equal(gap.timelines[0].branches[0][1].period,'');
+  assert.equal(gap.timelines[0].branches[0][1].gap,true);
   const find = (done,bookScope='',safe=true,query='') =>
     search(armor,{bookScope,learning:{done,safe}},query);
   assert.deepEqual(find([]),{hits:[],total:0});

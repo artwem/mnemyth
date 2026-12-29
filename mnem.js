@@ -725,6 +725,7 @@ $('openLibrary').onclick=()=>{
   $('options').close();
   switchSection('library');
 };
+window.storyNavigation=learning.navigation;
 const accessKey=state=>JSON.stringify([!!state?.safe,state?.done||[]]);
 let lastAccess=accessKey(profile.data.learning),lastSafe=!!profile.data.learning?.safe;
 profile.changed=data=>{
@@ -995,6 +996,7 @@ visibility.onchange=()=>{
   searchIndex=null;
   resetTemporary();
   if(tab==='home'&&!panel.open)renderHomeIndex();
+  if(tab==='facts')learning.showFeed();
 };
 kind.onchange=globalSearch;
 $('revealSearch').onclick=()=>{temporary=!temporary;searchIndex=null;globalSearch()};

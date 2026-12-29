@@ -19,6 +19,10 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   const note=t=>el('p',t,'muted');
   const row=(...children)=>{const box=el('div',null,'learn-row');box.append(...children);return box};
   const action=(t,f)=>button(t,f,'control primary');
+  function resetStorySelection(){
+    const section=['plots','sets','collections','gallery'].find(key=>filters[key]);
+    filters=section?{[section]:true}:{};
+  }
   function choose(label,items,value,fn){
     const select=el('select');select.setAttribute('aria-label',label);
     for(const [key,name] of items)select.add(new Option(name,key,false,String(key)===String(value)));
@@ -27,7 +31,8 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   function refresh(){
     if(scope===bookScope)return;
     currentEpisodes=null;
-    scope=bookScope;round=null;filters={};topic=level='';focus=null;stats=false;mode='Все';readerOrigin=null;
+    resetStorySelection();
+    scope=bookScope;round=null;topic=level='';focus=null;stats=false;mode='Все';readerOrigin=null;
     $('studyReturn')?.remove();
     const old=legacyBank();
     bank=[...chapterQuestions,...old].filter(q=>!scope||!q.book||scope===q.book);
@@ -83,8 +88,21 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   }
   function openFacts(f={}){
     rememberReader();
-    filters=f;switchSection('facts');
+    switchSection('facts',f);
   }
+  // History contains only transient controls. Never replay a selection across access changes.
+  let accessRevision=0;
+  const navigation={
+    select(next){refresh();filters={depth,...next}},
+    snapshot(){
+      return {filters,accessRevision,expanded:[...feed.querySelectorAll('details')].map(d=>d.open)};
+    },
+    restore(saved){this.select(saved.accessRevision===accessRevision?saved.filters:{})},
+    expand(saved){
+      if(saved.accessRevision===accessRevision)
+        feed.querySelectorAll('details').forEach((d,i)=>d.open=!!saved.expanded[i]);
+    }
+  };
   const parallels=new Map();
   for(const [kun,fry,subject] of catalog.parallels){
     parallels.set(kun,{key:fry,subject});
@@ -103,27 +121,6 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   const episodeDialog=el('dialog',null,'person-sheet episode');
   episodeDialog.setAttribute('aria-labelledby','episodeTitle');
   document.body.append(episodeDialog);
-  function showPlots(){
-    const timelines=episodeIndex().timelines;
-    if(!timelines.length)feed.append(note('Нет доступных сюжетов. Проверь книгу и отметки глав.'));
-    for(const story of timelines){
-      const section=el('section',null,'mnem-panel plot');
-      section.append(heading(story.title),note(story.era));
-      for(const branch of story.branches){
-        const list=el('ol');
-        section.append(el('h3',edition(branch[0].version.book)),list);
-        for(const {episode,version,period} of branch){
-          const item=el('li');
-          const link=button(episode.title,()=>openEpisode(episode.id,false,version.id));
-          link.dataset.plot=version.id;
-          if(period)item.append(note(period));
-          item.append(link);
-          list.append(item);
-        }
-      }
-      feed.append(section);
-    }
-  }
   let currentEpisode;
   function episodeState(){
     return episodeDialog.open?currentEpisode():null;
@@ -199,7 +196,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       }
       const details=el('details');
       details.append(el('summary','Детали и источники · '+v.items.length));
-      for(const f of v.items)details.append(row(button(f.title,leave(()=>openFacts({single:f.key}))),source(f.ref)));
+      for(const f of v.items)details.append(row(button(f.title,()=>openFacts({single:f.key,back:true})),source(f.ref)));
       section.append(details);
       for(const edge of index.transitions.get(v.id)||[]){
         const forward=edge.from.version===v;
@@ -316,7 +313,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(related.length){
       const more=el('details');more.append(el('summary','Связанные истории'));
       for(const {fact,reason} of related)more.append(button(fact.title+' · '+reason,()=>{
-        openFacts({single:fact.key,back:filters,backY:scrollY});
+        openFacts({single:fact.key,back:true});
       }));
       article.append(more);
     }
@@ -367,22 +364,32 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   }
   function showFeed(){
     refresh();watcher?.stop();
-    const navigation=row();
-    navigation.classList.add('story-navigation');
-    for(const [key,title] of [['plots','Сюжеты'],['facts','Факты'],['sets','Подборки']]){
+    const tabs=row();
+    tabs.classList.add('story-navigation');
+    const active=['plots','sets','collections','gallery'].find(key=>filters[key])||'facts';
+    for(const [key,title] of [['plots','Сюжеты'],['facts','Факты'],['sets','Подборки'],['collections','Коллекции'],['gallery','Галерея']]){
       const nav=button(title,()=>openFacts(key==='facts'?{}:{[key]:true}));
-      nav.setAttribute('aria-pressed',String(key==='facts'?!filters.plots&&!filters.sets:!!filters[key]));
-      navigation.append(nav);
+      nav.setAttribute('aria-pressed',String(key===active));
+      tabs.append(nav);
     }
-    feed.replaceChildren(navigation,row(safety()));
-    if(filters.plots){showPlots();return}
+    feed.replaceChildren(tabs,row(safety()));
+    if(filters.gallery){
+      showStoryGallery({feed,filters,el,button,row,note,openFacts,preview});
+      return;
+    }
+    if(filters.plots){
+      showChronology({feed,filters,el,button,note,choose,edition,openEpisode,openFacts,safe:state.safe,timelines:episodeIndex().timelines});
+      return;
+    }
     if(filters.sets){showSets();return}
     const search=el('input');search.type='search';search.placeholder='Поиск по фактам';search.value=filters.search||'';
     const out=el('div',null,filters.collections?'collection-list':'fact-list');
-    const select=choose('Темы',[['','Все темы'],...[...new Set(facts.filter(visible).map(x=>x.topic))].map(t=>[t,t])],filters.topic||'',v=>{filters={topic:v};showFeed()});
-    feed.append(row(search,select),row(
+    const select=choose('Темы',[['','Все темы'],...[...new Set(facts.filter(visible).map(x=>x.topic))].map(t=>[t,t])],filters.topic||'',v=>openFacts({topic:v,collections:filters.collections,search:search.value}));
+    feed.append(row(search,select));
+    if(!filters.collections)feed.append(row(
       button('Все',()=>openFacts()),button('Новые',()=>openFacts({fresh:true})),button('Избранные',()=>openFacts({star:true})),
-      button('Случайный',()=>openFacts({random:true})),button('Коллекции',()=>openFacts({collections:true}))),out);
+      button('Случайный',()=>openFacts({random:true}))));
+    feed.append(out);
     const collections={'Устройство мира':'Как устроен Космос','Хитрости':'Как перехитрить судьбу','Вмешательство богов':'Когда вмешиваются боги','Чудесные вещи':'Вещи с секретом','Цена решения':'Цена одного решения','Знаки и обычаи':'От жребия до знамения','Семейные тайны':'О чём молчат близкие'};
     function draw(advance=false){
       watcher?.stop();out.replaceChildren();
@@ -391,24 +398,21 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       const personal=load('collections',[]);
       if(filters.personal)list=list.filter(x=>personal.find(c=>c.name===filters.personal)?.facts.includes(x.key));
       if(filters.collections){
+        const openGroup=group=>openFacts({topic:filters.topic,search:search.value,...group,back:true});
         for(const group of personal){
           const n=list.filter(x=>group.facts.includes(x.key)).length;
-          if(n)out.append(button('Моя · '+group.name+' · '+n,()=>openFacts({personal:group.name})));
+          if(n)out.append(button('Моя · '+group.name+' · '+n,()=>openGroup({personal:group.name})));
         }
         const nPilot=list.filter(x=>pilot.facts.includes(x)).length;
-        if(nPilot)out.append(button('Одиссей и Тесей · '+nPilot,()=>openFacts({pilotOnly:true})));
+        if(nPilot)out.append(button('Одиссей и Тесей · '+nPilot,()=>openGroup({pilotOnly:true})));
         for(const [value,title] of Object.entries(collections)){
           const n=list.filter(x=>x.topic===value).length;
-          if(n)out.append(button(title+' · '+n,()=>openFacts({topic:value})));
+          if(n)out.append(button(title+' · '+n,()=>openGroup({topic:value})));
         }
         if(!out.children.length)out.append(note('Для выбранных глав пока нет коллекций.'));
         return;
       }
-      if(filters.back)out.append(button('← Вернуться',()=>{
-        const {back,backY}=filters;
-        openFacts(back);
-        scrollTo(0,backY);
-      }));
+      if(filters.back)out.append(button('← Вернуться',previousScreen));
       out.append(note((filters.personal||filters.focus?.label||collections[filters.topic]||'Историй')+' · '+list.length));
       if(!list.length){out.append(note(state.safe?'Отметь прочитанные главы в настройках или измени фильтры.':'Попробуй другую тему или книгу.'));return}
       if(filters.personal&&bank.some(q=>visible(q)&&list.some(f=>f.key===q.source))){
@@ -467,10 +471,12 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     const changed=latest.safe!==state.safe||latest.done.length!==state.done.length||
       latest.done.some((key,i)=>key!==state.done[i]);
     if(latest.safe!==state.safe){
-      filters={};round=null;focus=null;topic='';
+      resetStorySelection();
+      round=null;focus=null;topic='';
     }
     state=latest;
     if(changed){
+      accessRevision++;
       currentEpisodes=null;
       episodeDialog.close();
       if(['study','stats','facts','home','favorites','personal','parts','overview','kin'].includes(tab))show(tab);
@@ -939,7 +945,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     for(const q of available)panel.append(button(B[q.book]+' · '+q.child,()=>launchQuestion(q.key)));
     box.append(panel);
   }
-  return {collections:()=>openFacts({collections:true}),
+  return {navigation,collections:()=>openFacts({collections:true}),
     treeExercises,episodes,openEpisode,episodeState,restoreEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
     refresh();for(const x of facts.filter(x=>visible(x)&&state.stars.includes(x.key)))box.append(button('★ '+x.title,()=>openFacts({single:x.key})));
   },daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
