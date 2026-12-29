@@ -1,4 +1,5 @@
 'use strict';
+const openMenu=require('./menu.cjs');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
@@ -71,7 +72,7 @@ async function check(browser,width,colorScheme){
   assert(!/Итаки|Побег/.test(await profile.innerText()));
   await mode('read');
   assert(!await profile.locator('.biography,.attributes').count());
-  await click('#settings');
+  await openMenu(page,'settings');
   await click('#readingSettings [data-book=k]');
   await page.locator('.chapter-checklist input').nth(122).check();
   await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');

@@ -1,4 +1,5 @@
 'use strict';
+const openMenu=require('./menu.cjs');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
@@ -13,7 +14,7 @@ async function check(browser,width,colorScheme){
   const fit=async()=>assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
   const reviews=async()=>Object.values((await profile(page)).learning?.reviews||{});
   await page.goto(pathToFileURL('index.html').href);
-  await page.click('.primary-nav [data-tab=study]');
+  await openMenu(page,'study');
   const summary=study.locator('.knowledge').first();
   await press('Статистика');
   assert.match(await summary.innerText(),/0% · 0 из 2997/);
@@ -37,7 +38,7 @@ async function check(browser,width,colorScheme){
   page.once('dialog',dialog=>{asked=true;return dialog.dismiss()});
   await page.click('#globalResults [data-key=q-k26d]');
   assert(asked);
-  await page.click('.primary-nav [data-tab=study]');
+  await openMenu(page,'study');
   assert.equal(await study.locator('h2').first().innerText(),started);
   await fit();
   await press('Показать ответ');
@@ -130,7 +131,7 @@ async function check(browser,width,colorScheme){
     store.close();
   });
   await page.reload();
-  await page.click('.primary-nav [data-tab=study]');
+  await openMenu(page,'study');
   await press('Моя · Мой выбор');
   await study.locator('.primary').click();
   assert.match(await prompt(),/прилёта орла|терзал каждое утро/);

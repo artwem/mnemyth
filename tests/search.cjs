@@ -1,4 +1,5 @@
 'use strict';
+const openMenu=require('./menu.cjs');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
@@ -49,7 +50,7 @@ async function check(browser,width,colorScheme){
   await page.selectOption('#visibility','read');
   assert.equal(await results.locator('.search-hit').count(),0);
   const mark=async(book,index)=>{
-    await page.click('#settings');
+    await openMenu(page,'settings');
     await page.click('#readingSettings [data-book='+book+']');
     const box=page.locator('.chapter-checklist input').nth(index);
     const before=await page.innerText('#chapterProgress [aria-live]');
@@ -115,7 +116,7 @@ async function check(browser,width,colorScheme){
   await query('печень орёл');
   assert.equal(await results.locator('.search-hit').count(),0);
   await page.selectOption('#visibility','all');
-  await page.click('#settings');
+  await openMenu(page,'settings');
   await page.click('#studySettings button');
   await page.waitForSelector('#studySettings [aria-pressed=true]');
   await page.click('#closeOptions');
@@ -132,7 +133,7 @@ async function check(browser,width,colorScheme){
   await page.click('.primary-nav [data-tab=home]');
   await page.click('#clearGlobal');
   assert(await page.isVisible('#practice'));
-  await page.click('#settings');
+  await openMenu(page,'settings');
   await page.click('#studySettings button');
   await page.waitForSelector('#studySettings [aria-pressed=false]');
   await page.click('#closeOptions');

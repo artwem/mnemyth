@@ -606,7 +606,7 @@ const scheme=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){
   const dark=load('theme',scheme.matches?'dark':'light')==='dark';
   document.documentElement.dataset.theme=dark?'dark':'light';
-  document.querySelector('meta[name=theme-color]').content=dark?'#0c2427':'#faf7ed';
+  document.querySelector('meta[name=theme-color]').content=dark?'#181e25':'#f9f4e9';
   $('theme').textContent=dark?'☀ Светлая':'☾ Ночная';
   $('theme').title=dark?'Светлая тема':'Ночная тема';
   $('theme').setAttribute('aria-label',$('theme').title);
@@ -696,6 +696,7 @@ sheet.addEventListener('click',e=>{
 });
 const learning=createStudy({button,el,load,updateProfile:update,openRef,preview});
 $('copySettings').append(backupPanel('settings-copy'));
+$('openCollections').onclick=()=>learning.collections();
 $('settings').onclick=()=>{
   learning.renderSettings();
   $('options').showModal();
@@ -1024,7 +1025,7 @@ window.mnemTab=t=>{
     renderLibrary();message('');
     if(!backToSearch.hidden)$('reader').querySelector('.reader-nav').prepend(backToSearch);
   }
-  if(t==='study')learning.render();
+  if(t==='study'||t==='stats')learning.render();
   if(t==='facts')learning.showFeed();
   if(t==='personal'&&profileTab==='card'&&!directory.restricted())learning.profile(selected);
   if(t==='favorites')renderFavorites();

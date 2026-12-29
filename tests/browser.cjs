@@ -1,3 +1,4 @@
+const openMenu=require('./menu.cjs');
 async function reveal(page){
  const button=page.getByRole('button',{name:'Показать варианты',exact:true});
  if(await button.isVisible())await button.click();
@@ -39,7 +40,7 @@ async function checkEdition(p){
  await p.click('#nextChapter');
  await p.waitForFunction(()=>document.querySelector('#chapterSelect').value==='1');
  assert.equal(await status.textContent(),'');
- await p.click('header [data-tab=library]');
+ await openMenu(p,'library');
  await p.click('#v-library details:has(#marks) summary');
  await p.getByText('Старая закладка',{exact:true}).click();
  await p.waitForFunction(()=>document.querySelector('#chapterSelect').value==='0');
@@ -59,7 +60,7 @@ async function checkBookSearch(p){
  await p.selectOption('#visibility','read');
  await ready();
  assert.equal(await hits.count(),0);
- await p.click('#settings');
+ await openMenu(p,'settings');
  await p.click('#readingSettings [data-book=k]');
  await p.locator('.chapter-checklist input').nth(25).check();
  await p.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');
@@ -79,7 +80,7 @@ async function checkBookSearch(p){
  await p.waitForFunction(()=>document.activeElement.matches('#globalResults .search-hit'));
  assert(await target.evaluate(e=>document.activeElement===e));
  assert.equal(await p.evaluate(()=>scrollY),y);
- await p.click('#settings');
+ await openMenu(p,'settings');
  await p.click('#readingSettings [data-book=k]');
  await p.locator('.chapter-checklist input').nth(25).uncheck();
  await p.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 0 из")');
@@ -117,7 +118,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  context.setDefaultTimeout(4000);
  const p=await context.newPage();
  const click=selector=>p.locator(selector).first().click();
- const study=()=>click('.primary-nav [data-tab=study]');
+ const study=()=>openMenu(p,'study');
  const topic='#v-study select[aria-label="Тематика"]';
  await p.goto(require('node:url').pathToFileURL(process.cwd()+'/index.html').href);
  await p.waitForFunction(()=>window.mnemTab);
@@ -152,7 +153,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.selectOption('#v-study select[aria-label="Режим"]','Только новые');
  assert.equal(await due.count(),0);
  await p.selectOption('#book','m');
- await click('header [data-tab=library]');
+ await openMenu(p,'library');
  await p.locator('#importEPUB').setInputFiles('books/'+fs.readdirSync('books').find(x=>x.startsWith('M')));
  await p.getByText('Точные ссылки',{exact:true}).waitFor();
  await click('.primary-nav [data-tab=facts]');
@@ -164,7 +165,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.locator('#v-study').getByText(/Доступно вопросов · 2\b/).first().waitFor();
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 2\b/);
  await click('#v-study .primary');
- await click('header [data-tab=library]');
+ await openMenu(p,'library');
  await click('#resumeReading');
  await p.uncheck('#chapterRead');
  await study();
@@ -173,12 +174,12 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  assert.ok(await p.locator('#v-study .primary').isDisabled());
 
  // A chapter removed in another tab must disappear from the feedback and retry list too.
- await click('header [data-tab=library]');
+ await openMenu(p,'library');
  await click('#resumeReading');
  await p.check('#chapterRead');
  const other=await context.newPage();
  await other.goto(p.url());
- await other.click('.primary-nav [data-tab=study]');
+ await openMenu(other,'study');
  await other.click('#v-study .primary');
  const question=await other.locator('#v-study h2').first().innerText();
  const correct=await other.evaluate(title=>catalog.questions.find(q=>q.question===title).choices[0],question);
@@ -224,7 +225,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await factSearch.fill('');
  console.log((await p.locator('#v-facts').innerText()).slice(0,320));
  await click('.learn-card button');
- await click('.primary-nav [data-tab=study]');
+ await openMenu(p,'study');
  await click('#v-study .primary');
  console.log((await p.locator('#v-study').innerText()).slice(0,300));
  await reveal(p);
@@ -235,7 +236,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  const firstReview=Object.keys((await profile(p)).learning.reviews)[0];
  assert.ok(firstReview);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),375);
- await click('header [data-tab=library]');
+ await openMenu(p,'library');
  await p.locator('#importEPUB').setInputFiles(['K','G','M','T'].map(k=>'books/'+fs.readdirSync('books').find(x=>x.startsWith(k))));
  await p.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===5,null,{timeout:15000});
  await click('#bookList button:has-text("Читать")');
@@ -257,7 +258,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  const saved=(await profile(p)).bookmarks;
  assert.equal(saved.length,1);
  await p.reload();
- await click('header [data-tab=library]');
+ await openMenu(p,'library');
  await click('#v-library details:has(#marks) summary');
  assert.deepEqual(await marks.locator('button:first-child').allTextContents(),[saved[0].label]);
  console.log('Bookmark failure, retry and reload OK');
@@ -279,7 +280,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('#v-facts button:has-text("Без спойлеров")');
  await p.locator('#v-facts button:has-text("Без спойлеров · вкл")').waitFor();
  assert.equal(await p.locator('#v-facts .learn-card').count(),8);
- await click('.primary-nav [data-tab=study]');
+ await openMenu(p,'study');
  await p.selectOption('#v-study select[aria-label="Длина раунда"]','Infinity');
  await click('#v-study .primary');
  for(let i=0;i<30;i++){
@@ -310,12 +311,12 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  for(const b of ['h','m','k','t','']){
    await p.selectOption('#book',b);
    assert.ok(await p.locator('.learn-card').count());
-   await click('.primary-nav [data-tab=study]');
+   await openMenu(p,'study');
    await click('#v-study .primary');
    await click('#v-study button:has-text("Завершить")');
    await click('.primary-nav [data-tab=facts]');
  }
- await click('.primary-nav [data-tab=study]');
+ await openMenu(p,'study');
  await click('.primary-nav [data-tab=facts]');
  await click('#v-facts button:has-text("Коллекции")');
  await click('#v-facts button:has-text("Одиссей и Тесей · 50")');
@@ -359,7 +360,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('#studyReturn');
  await click('#v-facts button:has-text("Без спойлеров")');
  await p.locator('#v-facts button:has-text("Без спойлеров · вкл")').waitFor();
- await click('.primary-nav [data-tab=study]');
+ await openMenu(p,'study');
  await p.locator('#v-study').getByText(/Доступно вопросов · 2\b/).first().waitFor();
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 2\b/);
  await click('#v-study button:has-text("Без спойлеров")');
@@ -373,7 +374,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('[data-fact="old:m:cyclopes"] button:has-text("Книга")');
  await p.getByText('Битва титанов',{exact:true}).filter({visible:true}).first().waitFor();
  await click('#studyReturn');
- await click('.primary-nav [data-tab=study]');
+ await openMenu(p,'study');
  await p.selectOption('#book','');
  await click('#v-study button:has-text("Подборка")');
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 80/);

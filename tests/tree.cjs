@@ -1,4 +1,5 @@
 'use strict';
+const openMenu=require('./menu.cjs');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
@@ -97,14 +98,14 @@ async function check(browser,width,colorScheme){
     await study.getByText('Завершить',{exact:true}).click();
     await parts();
   }
-  await click('#settings');
+  await openMenu(page,'settings');
   await click('#studySettings button');
   await page.waitForSelector('#studySettings [aria-pressed=true]');
   await click('#closeOptions');
   assert(!await page.locator('#branchmenu').isVisible());
   assert.equal(await views.count(),0);
   assert(!await page.locator('#treeTools summary').count());
-  await click('#settings');
+  await openMenu(page,'settings');
   await click('#readingSettings [data-book=t]');
   await page.locator('.chapter-checklist input').nth(78).check();
   await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');

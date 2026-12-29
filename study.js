@@ -465,7 +465,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(changed){
       currentEpisodes=null;
       episodeDialog.close();
-      if(['study','facts','home','favorites','personal','parts','overview'].includes(tab))show(tab);
+      if(['study','stats','facts','home','favorites','personal','parts','overview'].includes(tab))show(tab);
       if($('options').open)renderSettings();
       readerUpdate?.();
       progressUpdate?.();
@@ -668,8 +668,11 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       if(k.answered){
         box.append(note('Сразу без помощи · '+k.independent+' из '+k.answered+
           '. Последний ответ верный · '+k.latest+' из '+k.answered+'. Освоено · '+k.mastered+' из '+k.total+'.'));
-        if(practice&&k.weak.length){
-          box.append(button('Повторить · '+label+' · '+Math.min(limit,k.weak.length),()=>start(k.weak)));
+        if(practice&&k.weak.length&&!round){
+          box.append(button('Повторить · '+label+' · '+Math.min(limit,k.weak.length),()=>{
+            if(tab==='stats')switchSection('study');
+            start(k.weak);
+          }));
         }
       }
       study.append(box);
@@ -704,6 +707,11 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   function render(){
     refresh();study.replaceChildren();
     if(round)recheckRound();
+    if(tab==='stats'){
+      study.append(row(heading('Мои знания'),safety(),button('Назад',previousScreen)));
+      showKnowledge(bank.filter(visible));
+      return;
+    }
     if(round){play();returnToReader(study);return}
     const all=bank.filter(visible),due=q=>state.reviews[q.key]?.due<=Date.now();
     study.append(row(heading(stats?'Мои знания':'Викторина'),safety(),button(stats?'Назад':'Статистика',()=>{stats=!stats;render()})));
@@ -923,7 +931,8 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     for(const q of available)panel.append(button(B[q.book]+' · '+q.child,()=>launchQuestion(q.key)));
     box.append(panel);
   }
-  return {treeExercises,episodes,openEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
+  return {collections:()=>openFacts({collections:true}),
+    treeExercises,episodes,openEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,stars(box){
     refresh();for(const x of facts.filter(x=>visible(x)&&state.stars.includes(x.key)))box.append(button('★ '+x.title,()=>openFacts({single:x.key})));
   },daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
 }

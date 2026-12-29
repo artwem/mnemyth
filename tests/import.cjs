@@ -1,3 +1,4 @@
+const openMenu=require('./menu.cjs');
 const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
 const {pathToFileURL} = require('node:url');
@@ -9,7 +10,7 @@ async function main() {
   try {
     const page = await browser.newPage({viewport: {width: 375, height: 810}});
     page.setDefaultTimeout(8000);
-    const library = () => page.click('header [data-tab=library]');
+    const library = () => openMenu(page,'library');
     await page.goto(pathToFileURL('index.html').href);
     await library();
     await page.locator('#importEPUB').setInputFiles({

@@ -17,10 +17,40 @@ const symbols=[
 'M6 3H20Q23 3 22 8H18M18 18V6Q18 3 21 3M6 3Q4 3 4 6V17M2 17H15Q14 21 17 21Q19 21 18 17M4 21H17M2 17Q1 21 4 21M8 8H14M8 12H13',
 'M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z',
 'M4 4V20M8 4V20M13 5 15 4 20 19 18 20Z',
-'M3 7H8M12 7H21M3 17H12M16 17H21M12 7A2 2 0 1 1 8 7A2 2 0 1 1 12 7M16 17A2 2 0 1 1 12 17A2 2 0 1 1 16 17'];
+'M3 7H8M12 7H21M3 17H12M16 17H21M12 7A2 2 0 1 1 8 7A2 2 0 1 1 12 7M16 17A2 2 0 1 1 12 17A2 2 0 1 1 16 17',
+'M4 12h.2M12 12h.2M20 12h.2',
+'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
+'M4 5h16v15H4zM8 5v8l4-3 4 3V5',
+'M3 3v18h18M8 16v-4m5 4V5m5 11V9'];
 const glyph=i=>`<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[i]}"/></svg>`;
-document.querySelectorAll('.navicon').forEach((span,i)=>span.innerHTML=glyph([0,2,15,16,17][i]));
-document.querySelectorAll('header .icon-action').forEach((button,i)=>button.innerHTML=glyph([18,5,19][i]));
+document.querySelectorAll('.navicon').forEach((span,i)=>span.innerHTML=glyph([0,2,15,16,20][i]));
+document.querySelectorAll('header .icon-action').forEach((button,i)=>button.innerHTML=glyph([4,5,21][i]));
+const sections=$('sections');
+sections.querySelectorAll(':scope > button').forEach((item,i)=>{
+  item.insertAdjacentHTML('afterbegin',glyph([17,18,22,23,19][i]));
+  item.insertAdjacentHTML('beforeend',glyph(6));
+});
+$('moreMenu').onclick=()=>sections.showModal();
+sections.addEventListener('click',event=>{
+  if(event.target.closest('button'))sections.close();
+  else if(event.target===sections){
+    const r=sections.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)sections.close();
+  }
+},true);
+$('findAtlas').onclick=()=>{
+  if(tab!=='home')switchSection('home');
+  window.scrollTo(0,0);
+  $('homeSearch').focus();
+};
+function focusAtlas(active){
+  document.body.classList.toggle('atlas-focus',active);
+  $('exitAtlas').hidden=!active;
+  $(active?'exitAtlas':'focusAtlas').focus({preventScroll:true});
+}
+$('focusAtlas').onclick=()=>focusAtlas(true);
+$('exitAtlas').onclick=()=>focusAtlas(false);
+
 const sheets={
   olympians:'athena zeus hera poseidon demeter apollo artemis hermes ares aphrodite hephaestus dionysus',
   primordial:'chaos gaia tartarus erebus nyx eros1 uranus pontus aether hemera thalassa hades',
@@ -104,8 +134,26 @@ function restoreTree(state){
     window.restoreDiagram(root,state);
   }
 }
+function cardFilters(){
+  return {alpha,kinds:[...on],query:$('q').value,entry:$('entryKind').value,
+    group:$('group').value,verify:$('verify').value,multi:$('multipleKinds').checked,pictured:$('pictured').checked};
+}
+function restoreFilters(filters){
+  alpha=filters.alpha;
+  $('alpha').textContent=alpha?'По родам':'По алфавиту';
+  on=new Set(filters.kinds);
+  $('q').value=filters.query;
+  $('entryKind').value=filters.entry;
+  $('group').value=filters.group;
+  $('verify').value=filters.verify;
+  $('multipleKinds').checked=filters.multi;
+  $('pictured').checked=filters.pictured;
+  renderLegend();
+}
 function saveScreen(push=false){
   const state={session,depth,tab,selected,mode,profileTab,tree:treeState(),y:window.scrollY,bookScope,
+    filters:tab==='cards'?cardFilters():null,
+    search:tab==='home'?{query:$('homeSearch').value,kind:$('resultKind').value}:null,
     reader:tab==='library'&&!!$('reader')&&!$('reader').hidden};
   const url=location.pathname+location.search+(tab==='personal'?'#'+encodeURIComponent(selected):'');
   history[push?'pushState':'replaceState'](state,'',url);
@@ -114,8 +162,8 @@ function switchSection(t){
   if(t==='personal')return go(selected,'tree');
   if(tab==='library')window.savePlace?.();
   const fromTree=tab==='personal'&&profileTab==='tree';
-  const push=(t==='favorites'&&tab!=='favorites')||(fromTree&&['parts','overview'].includes(t));
-  if(push){saveScreen();depth++}else depth=0;
+  const push=t!==tab;
+  if(push){saveScreen();depth++}
   if(fromTree&&t==='parts')branch=D[selected].group;
   if(t==='library'&&$('reader'))$('reader').hidden=true;
   show(t);
@@ -128,10 +176,17 @@ function previousScreen(){
 }
 window.addEventListener('popstate',event=>{
   const prev=event.state;
-  if(prev?.session!==session||prev.bookScope!==bookScope)return switchSection('home');
+  if(prev?.session!==session||prev.bookScope!==bookScope){
+    depth=0;show('home');saveScreen();return;
+  }
   depth=prev.depth;mode=prev.mode;profileTab=prev.profileTab;selected=prev.selected;
   if(prev.tab==='personal')record(selected);
   if(prev.tree)branch=prev.tree.branch;
+  if(prev.filters)restoreFilters(prev.filters);
+  if(prev.search){
+    $('homeSearch').value=prev.search.query;
+    $('resultKind').value=prev.search.kind;
+  }
   show(prev.tab);
   restoreTree(prev.tree);
   if(prev.tab==='library')$('reader').hidden=!prev.reader;
@@ -187,7 +242,9 @@ function renderPersonal(){
   if(profileTab==='tree')renderDiagram();
 }
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&tab==='personal')previousScreen();
+  if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+  if(!$('exitAtlas').hidden)focusAtlas(false);
+  else if(tab==='personal')previousScreen();
 });
 
 $('closeOptions').onclick=()=>$('options').close();

@@ -1,3 +1,4 @@
+const openMenu=require('./menu.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
@@ -63,7 +64,7 @@ async function main() {
       });
       assert.equal(sheet, url + 'icons/olympians.webp');
       await tab.keyboard.press('Escape');
-      await tab.click('header [data-tab=library]');
+      await openMenu(tab,'library');
       await tab.locator('#importEPUB').waitFor({state:'attached'});
       assert.equal(await tab.evaluate(() =>
         getComputedStyle(document.documentElement).getPropertyValue('--test-release').trim()), marker);
@@ -77,7 +78,7 @@ async function main() {
       await page.waitForFunction(() => navigator.onLine);
       await page.evaluate(async () => { await (await navigator.serviceWorker.ready).update(); });
     }
-    await page.click('.primary-nav [data-tab=study]');
+    await openMenu(page,'study');
     await page.selectOption('#v-study select[aria-label="Тематика"]','Римские имена');
     await page.click('#v-study .primary');
     await page.getByRole('button',{name:'Показать варианты',exact:true}).click();

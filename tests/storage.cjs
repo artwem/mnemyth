@@ -1,3 +1,4 @@
+const openMenu=require('./menu.cjs');
 const {profile,failOnce}=require('./profile.cjs');
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
@@ -6,7 +7,7 @@ const url=require('node:url').pathToFileURL(process.cwd()+'/index.html').href;
 
 async function start(page){
   await page.goto(url);
-  await page.click('.primary-nav [data-tab=study]');
+  await openMenu(page,'study');
   await page.selectOption('#v-study select[aria-label="Тематика"]','Римские имена');
   await page.click('#v-study .primary');
   await page.getByRole('button',{name:'Показать варианты',exact:true}).click();
@@ -37,7 +38,7 @@ const answer=page=>page.locator('.learn-answer:enabled').first().click();
     assert.equal(await a.evaluate(()=>document.documentElement.scrollWidth),width);
     assert.equal(attempts((await download(a)).learning),0);
     assert.match(await a.locator('.backup').innerText(),/ответ не вошёл в копию/);
-    await a.click('.primary-nav [data-tab=study]');
+    await openMenu(a,'study');
     await a.getByRole('button',{name:'Повторить запись'}).click();
     const first=await progress(a);
     assert.equal(attempts(first),1);
