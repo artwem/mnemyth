@@ -79,6 +79,22 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert(!breakfast.fact.has('h31c'));
   assert(!model.select('h',[intro,blood],true).byId.get('uranus-blood').difference);
   assert(model.select('',[intro,blood],true).byId.get('uranus-blood').difference);
+  const [rain]=byKey.get('h5a').chapters;
+  const [argos]=byKey.get('k30a').chapters;
+  const danae=model.select('h',[rain],true);
+  assert.deepEqual(danae.transitions.get('danae-rain-h').map(t=>t.to.version.id),['danae-box-h']);
+  assert(!danae.fact.has('old:h:dictys'));
+  assert(!danae.byId.get('danae-box').difference);
+  const bothBoxes=model.select('',[rain,argos],true);
+  assert.match(bothBoxes.byId.get('danae-box').difference,/смех.*плач/);
+  assert.deepEqual(bothBoxes.transitions.get('danae-box-k').map(t=>t.to.version.id),['polydectes-demand-k']);
+  for(const key of ['hx1','hx7']){
+    const task=tasks.get(key);
+    assert(task.chapters.includes(rain));
+    assert(availableStory(task,'h',task.chapters,true),key);
+    for(const skipped of task.chapters)
+      assert(!availableStory(task,'h',task.chapters.filter(c=>c!==skipped),true),key);
+  }
   const chapter=byKey.get('o1').chapters[0];
   const [firstPart]=byKey.get('k39t').chapters;
   const [continuation]=byKey.get('k39za').chapters;

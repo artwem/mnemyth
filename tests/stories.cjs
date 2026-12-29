@@ -24,7 +24,12 @@ async function check(browser,width,colorScheme){
   await cards.last().evaluate(e=>e.scrollIntoView());
   await press('Сюжеты');
   await fit();
-  assert.equal(await feed.locator('[data-plot]').count(),478);
+  assert.equal(await feed.locator('[data-plot]').count(),480);
+  await click('[data-plot=danae-rain-h]');
+  await click('[data-next=danae-box-h]');
+  assert.match(await dialog.innerText(),/плач Персея/);
+  await fit();
+  await close();
   await click('[data-plot=priam-guide-k]');
   await click('[data-next=hector-ransom-k]');
   assert.match(await dialog.innerText(),/десять дней/);
