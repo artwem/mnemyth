@@ -20,6 +20,27 @@ async function check(browser,width,colorScheme){
   const mode=value=>page.selectOption('#profile .directory-card select',value);
   const back=async()=>{await click('#goBack');await page.waitForSelector('#v-cards')};
   await cards();
+  const kinds=()=>page.locator('#out .tile small').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.innerText))]);
+  assert.match(await page.locator('#out h2').first().innerText(),/Первобоги и духи/);
+  assert.equal(await page.locator('#leg button:visible').count(),9);
+  assert(await page.locator('#leg button').evaluateAll(buttons=>buttons.every(b=>
+    b.offsetHeight>=44&&b.scrollWidth<=b.clientWidth+1)));
+  await click('#leg [data-kind=o]');
+  assert.deepEqual(await kinds(),['Олимпийцы']);
+  await click('#leg [data-kind=p]');
+  assert.deepEqual(await kinds(),['Первобоги']);
+  await page.check('#multipleKinds');
+  await click('#leg [data-kind=o]');
+  assert.deepEqual((await kinds()).sort(),['Олимпийцы','Первобоги']);
+  await click('#allKinds');
+  await page.selectOption('#group','cosmos');
+  assert.equal(await page.locator('#out section').count(),1);
+  await click('#clear');
+  await click('#alpha');
+  assert.equal(await page.locator('#out section').count(),0);
+  assert.equal(await page.locator('#out .tile b').first().innerText(),'Абант');
+  await click('#alpha');
+  await fit();
   for(const [type,part] of [['places','Пещера'],['objects','Доспехи'],['m','Полифем'],['events','Побег'],['g','Циклопы']]){
     await page.selectOption('#entryKind',type);
     assert((await page.innerText('#otherEntries')).includes(part));

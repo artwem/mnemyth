@@ -16,6 +16,18 @@ async function check(browser,width,colorScheme){
   const click=s=>page.click(s);
   const parts=()=>click('.primary-nav [data-tab=parts]');
   await parts();
+  const views=page.locator('#treeTabs button:visible');
+  assert.deepEqual(await views.allTextContents(),['Персонаж','Один род','Все роды']);
+  await click('#treeTabs [data-tab=personal]');
+  assert.equal(await views.count(),3);
+  await page.fill('#treeName','Ахилл');
+  await page.press('#treeName','Enter');
+  await page.waitForSelector('#personaltree .focus[data-person=achilles]');
+  assert.equal(await page.innerText('#treeTabs [aria-current=page]'),'Персонаж');
+  await fit();
+  await click('#treeTabs [data-tab=parts]');
+  assert.equal(await page.inputValue('#branchmenu'),'aeacus');
+  await fit();
   await click('#kinLookup summary');
   const pair=async(a,b)=>{
     await page.selectOption('#kinLookup select:first-of-type',a);
@@ -90,6 +102,7 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('#studySettings [aria-pressed=true]');
   await click('#closeOptions');
   assert(!await page.locator('#branchmenu').isVisible());
+  assert.equal(await views.count(),0);
   assert(!await page.locator('#treeTools summary').count());
   await click('#settings');
   await click('#readingSettings [data-book=t]');

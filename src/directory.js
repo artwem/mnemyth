@@ -130,7 +130,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     const root=$('treeTools');
     root.replaceChildren();
     if(depth>0)root.append(button('← Назад',previousScreen));
-    if(mode()!=='names')learning.treeExercises(root);
+    if(restricted()&&mode()!=='names')learning.treeExercises(root);
     $('branchmenu').hidden=restricted();
     $('branchArea').hidden=restricted();
     $('treeTabs').hidden=restricted();
@@ -161,6 +161,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     first.onchange=second.onchange=update;
     panel.append(result);
     root.append(panel);
+    learning.treeExercises(root);
   }
   function comparison(a,b){
     const box=el('section',null,'comparison');

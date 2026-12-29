@@ -149,10 +149,34 @@ function go(id,act='card'){
   window.scrollTo(0,0);
   saveScreen(push);
 }
+function treePerson(o){
+  $('profile').innerHTML=`
+    <div class="home-line">
+      <button id="goBack">← Назад</button>
+      <button data-person="${o.id}" data-act="card">Карточка · ${esc(o.name)}</button>
+    </div>
+    <input type="search" id="treeName" aria-label="Найти персонажа для древа" placeholder="Найти по имени" autocomplete="off">
+    <div id="treeMatches"></div>
+    <p class="muted">Нажми на имя в схеме, чтобы увидеть его родных.</p>`;
+  const field=$('treeName'),results=$('treeMatches');
+  field.oninput=()=>{
+    const text=norm(field.value);
+    results.replaceChildren();
+    if(!text)return;
+    const matches=L.filter(p=>norm(p.name).includes(text))
+      .sort((a,b)=>norm(a.name).indexOf(text)-norm(b.name).indexOf(text)||sort(a,b));
+    if(!matches.length)results.textContent='Имя не найдено';
+    else results.innerHTML=matches.slice(0,8).map(p=>chip(p.id,'tree')).join('');
+  };
+  field.onkeydown=e=>{
+    if(e.key==='Enter')results.querySelector('button')?.click();
+  };
+}
 function renderPersonal(){
   const o=D[selected];
   if(directory.restricted())profileTab='card';
-  $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
+  if(profileTab==='tree')treePerson(o);
+  else $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
     <div class="identity">${artwork(o)}<div><h2>${esc(o.name)}</h2>${profileTab==='card'?'':esc(o.role)}</div></div>
     <div class="profile-tabs" ${directory.restricted()?'hidden':''}>${[['card','Кратко'],['family','Семья'],['tree','Древо']].map(([key,title])=>
     `<button aria-pressed="${profileTab===key}" data-person="${o.id}" data-act="${key}">${title}</button>`).join('')}</div>

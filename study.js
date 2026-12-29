@@ -919,7 +919,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     const available=bank.filter(q=>q.kind==='tree'&&visible(q));
     if(!available.length)return;
     const panel=el('details',null,'tree-lookup');
-    panel.append(el('summary','Восстановить древо'));
+    panel.append(el('summary','Тренировка · Восстановить древо'));
     for(const q of available)panel.append(button(B[q.book]+' · '+q.child,()=>launchQuestion(q.key)));
     box.append(panel);
   }
