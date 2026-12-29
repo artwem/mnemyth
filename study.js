@@ -473,7 +473,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(changed){
       currentEpisodes=null;
       episodeDialog.close();
-      if(['study','stats','facts','home','favorites','personal','parts','overview'].includes(tab))show(tab);
+      if(['study','stats','facts','home','favorites','personal','parts','overview','kin'].includes(tab))show(tab);
       if($('options').open)renderSettings();
       readerUpdate?.();
       progressUpdate?.();

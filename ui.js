@@ -100,31 +100,41 @@ let profileTab='card', depth=0;
 const session=Date.now();
 history.scrollRestoration='manual';
 function treeState(){
-  if(!['parts','overview'].includes(tab)&&!(tab==='personal'&&personalDiagram()))return;
+  if(!['parts','overview','kin'].includes(tab)&&!(tab==='personal'&&personalDiagram()))return;
   const root=$('v-'+tab),frame=root.querySelector('.zoom-window');
   return {
-    branch,scale:frame?.firstElementChild.style.zoom,left:frame?.scrollLeft,
+    branch,legend:root.querySelector('.legend-toggle')?.getAttribute('aria-expanded'),
+    query:root.querySelector('#treeName')?.value,jump:$('jump').value,
+    top:frame?.scrollTop,scale:frame?.firstElementChild.style.zoom,left:frame?.scrollLeft,
     paths:[...root.querySelectorAll('[data-expand][aria-expanded=true]')].map(b=>b.dataset.path),
     opened:[...root.querySelectorAll('details')].map(d=>d.open),
-    pair:tab==='parts'?[...root.querySelectorAll('#kinLookup select')].map(s=>s.value):[]
+    pair:root.querySelector('#kinLookup')?.snapshot()
   };
 }
 function restoreTree(state){
   if(!state||directory.restricted())return;
   const root=$('v-'+tab);
-  if(tab==='parts'&&state.pair.length){
-    const picks=root.querySelectorAll('#kinLookup select');
-    picks.forEach((s,i)=>s.value=state.pair[i]);
-    picks[1].onchange();
-  }
-  if(tab==='personal'&&personalDiagram()){
-    for(const path of state.paths){
-      const toggle=[...root.querySelectorAll('[data-path]')].find(b=>b.dataset.path===path);
-      if(toggle?.getAttribute('aria-expanded')==='false')toggle.click();
-    }
+  if(tab==='kin'&&state.pair)$('kinLookup').restore(state.pair);
+  if(tab==='personal'&&standaloneTree()&&state.query){
+    $('treeName').value=state.query;
+    $('treeName').oninput();
   }
   if(tab!=='personal'||personalDiagram()){
     root.querySelectorAll('details').forEach((d,i)=>d.open=!!state.opened[i]);
+    if(tab==='overview'){
+      $('jump').value=state.jump;
+      for(const panel of $('overviewcontent').children)if(panel.open)loadGroup(panel);
+    }
+    const legend=root.querySelector('.legend-toggle');
+    if(legend&&legend.getAttribute('aria-expanded')!==state.legend)legend.click();
+    const paths=new Set(state.paths);
+    for(const toggle of root.querySelectorAll('[data-path][aria-expanded=true]')){
+      if(!paths.has(toggle.dataset.path))toggleBranch(toggle);
+    }
+    for(const path of paths){
+      const toggle=root.querySelector(`[data-path="${CSS.escape(path)}"]`);
+      if(toggle?.getAttribute('aria-expanded')==='false')toggleBranch(toggle);
+    }
     window.restoreDiagram(root,state);
   }
 }
@@ -147,6 +157,10 @@ function restoreFilters(filters){
 function returnLink(link){
   if(!link||!link.closest('#v-'+tab))return;
   const top=link.getBoundingClientRect().top;
+  if(link.matches('[data-person]')&&link.closest('.zoom-window,#kinLookup')){
+    const links=$('v-'+tab).querySelectorAll('[data-person]');
+    return {node:[...links].indexOf(link),id:link.dataset.person};
+  }
   if(tab==='cards'&&link.matches('.tile'))return {top,person:link.dataset.person};
   if(link.matches('.name-link'))return {top,name:[...$('readerContent').querySelectorAll('.name-link')].indexOf(link)};
   const fact=link.closest('[data-fact]');
@@ -154,6 +168,11 @@ function returnLink(link){
 }
 function restoreLink(saved){
   if(!saved)return;
+  if(saved.node!=null){
+    const target=$('v-'+tab).querySelectorAll('[data-person]')[saved.node];
+    if(target?.dataset.person===saved.id)target.focus({preventScroll:true});
+    return;
+  }
   let link;
   if(saved.person)link=$('v-cards').querySelector(`.tile[data-person="${CSS.escape(saved.person)}"]`);
   if(saved.name!=null)link=$('readerContent')?.querySelectorAll('.name-link')[saved.name];
@@ -176,7 +195,7 @@ function saveScreen(push=false,link=document.activeElement){
   history[push?'pushState':'replaceState'](state,'',url);
 }
 function switchSection(t){
-  if(t==='personal')return go(selected,'tree');
+  if(t==='personal'||t==='close')return go(selected,t==='close'?'close':'tree');
   if(tab==='library')window.savePlace?.();
   const fromTree=tab==='personal'&&personalDiagram();
   const push=t!==tab;
@@ -217,9 +236,9 @@ window.addEventListener('popstate',event=>{
 });
 function go(id,act='card',origin){
   if(!D[id])return;
-  if(tab==='personal'&&selected===id&&act==='tree'&&profileTab==='tree')return;
+  if(tab==='personal'&&selected===id&&act===profileTab&&standaloneTree())return;
   const push=tab!=='personal'||id!==selected||!!origin||$('atlasSearchPanel').open||
-    (act==='tree'&&profileTab==='pedigree');
+    standaloneTree()||(['tree','close'].includes(act)&&personalDiagram());
   if(push){saveScreen(false,origin);depth++}
   profileTab=act;
   mode='family';
@@ -237,7 +256,7 @@ function treePerson(o){
     </div>
     <input type="search" id="treeName" aria-label="Найти персонажа для древа" placeholder="Найти по имени" autocomplete="off">
     <div id="treeMatches"></div>
-    <p class="muted">Нажми на имя в схеме, чтобы увидеть его родных.</p>`;
+    <p class="muted">Нажми на имя в схеме, чтобы открыть карточку и сменить центр.</p>`;
   const field=$('treeName'),results=$('treeMatches');
   field.oninput=()=>{
     const text=norm(field.value);
@@ -246,19 +265,22 @@ function treePerson(o){
     const matches=L.filter(p=>norm(p.name).includes(text))
       .sort((a,b)=>norm(a.name).indexOf(text)-norm(b.name).indexOf(text)||sort(a,b));
     if(!matches.length)results.textContent='Имя не найдено';
-    else results.innerHTML=matches.slice(0,8).map(p=>chip(p.id,'tree')).join('');
+    else results.innerHTML=matches.slice(0,8).map(p=>chip(p.id,profileTab)).join('');
   };
   field.onkeydown=e=>{
     if(e.key==='Enter')results.querySelector('button')?.click();
   };
 }
+function standaloneTree(){
+  return profileTab==='tree'||profileTab==='close';
+}
 function personalDiagram(){
-  return profileTab==='tree'||profileTab==='pedigree';
+  return standaloneTree()||profileTab==='pedigree';
 }
 function renderPersonal(){
   const o=D[selected];
   if(directory.restricted()&&profileTab!=='books')profileTab='card';
-  if(profileTab==='tree')treePerson(o);
+  if(standaloneTree())treePerson(o);
   else{
     $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
       <div class="identity">${artwork(o)}<div><h2>${esc(o.name)}</h2>${esc(K[o.k])}</div></div>

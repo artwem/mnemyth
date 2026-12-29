@@ -1,9 +1,9 @@
-const CACHE = 'mnem-8631ab2fb22242054f59163a3f85f394283e3b4178109701513b9e18ec6e4473';
+const CACHE = 'mnem-1fdbf632302bbb0720312639721a0b0086c9f5af82f3e2e6aedce690fcd10b4c';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 // Keep this list in JSON format for tools/cache.cjs.
 const paths = [
-  "index.html", "data/reference.js", "src/reference.js", "src/search.js", "src/episodes.js", "src/stories.js", "src/directory.js", "src/kinship.js", "src/chapters.js", "src/storage.js", "mnem.js", "ui.js", "icons/temple.svg", "quiz.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "study.js", "cycles.js", "data/training.js", "scope.js", "mnem.css",
+  "index.html", "data/reference.js", "src/reference.js", "src/search.js", "src/episodes.js", "src/stories.js", "src/directory.js", "src/kinship.js", "src/tree.js", "src/chapters.js", "src/storage.js", "mnem.js", "ui.js", "icons/temple.svg", "quiz.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "study.js", "cycles.js", "data/training.js", "scope.js", "mnem.css",
   "icons/olympians.webp", "icons/primordial.webp", "icons/titans.webp", "icons/heroes.webp",
   "manifest.webmanifest", "icons/m-48.png", "icons/m-180.png", "icons/m-192.png", "icons/m-512.png", "icons/m-maskable.png"
 ];

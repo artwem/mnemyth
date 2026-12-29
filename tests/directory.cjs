@@ -126,6 +126,7 @@ async function check(browser,width,colorScheme){
   assert.match(await sheet.innerText(),/охраняет выход/);
   assert(!/Галатею/.test(await sheet.innerText()));
   assert.equal(await profile.locator('[data-act=pedigree],[data-act=family]').count(),0);
+  assert.equal(await sheet.locator('#centerTree').count(),0);
   const position=await page.locator('.episode').evaluate(e=>e.scrollTop);
   await click('#fullCard');
   await page.waitForSelector('#profile h2:has-text("Полифем")');

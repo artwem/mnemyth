@@ -64,6 +64,11 @@ async function main() {
       });
       assert.equal(sheet, url + 'icons/olympians.webp');
       await tab.keyboard.press('Escape');
+      await tab.click('#profile [data-act=pedigree]');
+      await tab.waitForSelector('#personaltree .tree-map small:has-text("Мини-карта")');
+      await tab.click('#personaltree [data-person=cronus]');
+      await tab.click('#centerTree');
+      await tab.waitForSelector('#personaltree .focus[data-person=cronus]');
       await openMenu(tab,'library');
       await tab.locator('#importEPUB').waitFor({state:'attached'});
       assert.equal(await tab.evaluate(() =>

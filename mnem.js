@@ -662,6 +662,12 @@ function preview(id,source=null,back=false){
   $('sheetBack').setAttribute('aria-label','Предыдущий персонаж');
   $('sheetBack').onclick=()=>{trail.pop();preview(trail.at(-1),null,true)};
   $('fullCard').onclick=()=>leaveSheet(id,'card');
+  if(!directory.restricted()){
+    const target=tab==='personal'&&profileTab==='close'?'close':'tree';
+    const center=button('В центр древа',()=>leaveSheet(id,target));
+    center.id='centerTree';
+    $('fullCard').after(center);
+  }
   refreshButtons();
   if(!sheet.open)sheet.showModal();
   sheet.scrollTop=0;
@@ -681,6 +687,10 @@ function preview(id,source=null,back=false){
 function leaveSheet(id,act){
   returnPoint=tab==='library'&&!$('atlasSearchPanel').open?origin:null;
   sheet.close();
+  if(tab==='personal'&&act===profileTab&&id===selected&&standaloneTree()){
+    $('personaltree').querySelector('.focus')?.scrollIntoView({block:'center',inline:'center'});
+    return;
+  }
   go(id,act,origin);
 }
 sheet.addEventListener('click',e=>{
@@ -694,6 +704,15 @@ sheet.addEventListener('click',e=>{
   if(['tree','family'].includes(link.dataset.act))leaveSheet(link.dataset.person,link.dataset.act);
   else preview(link.dataset.person);
 });
+// Diagram nodes open a preview. Search results still navigate directly.
+for(const root of [$('personaltree'),$('branchcontent'),$('overviewcontent'),$('v-kin')]){
+  root.addEventListener('click',event=>{
+    const link=event.target.closest('[data-person]');
+    if(!link||directory.restricted())return;
+    event.stopPropagation();
+    preview(link.dataset.person,link);
+  });
+}
 const learning=createStudy({button,el,load,updateProfile:update,openRef,preview});
 $('copySettings').append(backupPanel('settings-copy'));
 $('openCollections').onclick=()=>learning.collections();
@@ -752,72 +771,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&document.body.classList.contains('reading-focus'))setFocusMode(false);
 });
 
-let legendOpen=false;
-function addTreeLegend(controls,frame){
-  const panel=el('div',null,'tree-legend');
-  panel.id='legend-'+frame.closest('[id]').id;
-  for(const [key,label] of Object.entries(K)){
-    panel.append(el('span',label,'k-'+key));
-  }
-  if(frame.closest('#personaltree'))panel.append(el('span','Выбранный персонаж','legend-focus'));
-  const toggle=button('Легенда',()=>{
-    legendOpen=!legendOpen;
-    for(const panel of document.querySelectorAll('.tree-legend')){
-      panel.hidden=!legendOpen;
-      panel.previousElementSibling.querySelector('.legend-toggle').setAttribute('aria-expanded',String(legendOpen));
-    }
-  },'legend-toggle');
-  toggle.setAttribute('aria-expanded',String(legendOpen));
-  toggle.setAttribute('aria-controls',panel.id);
-  panel.hidden=!legendOpen;
-  controls.prepend(toggle);
-  frame.before(panel);
-}
-
-// Zoom the diagram independently of the page, preserving its scrollable bounds.
-function attachZoom(content){
-  if(content.closest('.zoom-window'))return;
-  const frame=el('div',null,'zoom-window'),controls=el('div',null,'zoom-controls');
-  content.before(controls,frame);
-  frame.append(content);
-  let scale=1,gesture=null;
-  const reset=button('100%',()=>zoom(1));
-  function zoom(value){
-    scale=Math.max(.55,Math.min(2.5,value));
-    content.style.zoom=scale;
-    content.style.width=scale>1?frame.clientWidth+'px':'100%';
-    reset.textContent=Math.round(100*scale)+'%';
-  }
-  frame.restoreZoom=zoom;
-  controls.append(button('−',()=>zoom(scale-.15)),reset,button('+',()=>zoom(scale+.15)));
-  ['Уменьшить древо','Исходный масштаб','Увеличить древо'].forEach((name,i)=>controls.children[i].setAttribute('aria-label',name));
-  addTreeLegend(controls,frame);
-  new ResizeObserver(()=>{if(frame.clientWidth)zoom(scale)}).observe(frame);
-  const span=([a,b])=>Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
-  frame.addEventListener('touchstart',e=>{
-    if(e.touches.length===2)gesture={distance:span(e.touches),scale};
-  },{passive:true});
-  frame.addEventListener('touchmove',e=>{
-    if(e.touches.length!==2||!gesture||!gesture.distance)return;
-    if(e.cancelable)e.preventDefault();
-    zoom(gesture.scale*span(e.touches)/gesture.distance);
-  },{passive:false});
-  for(const type of ['touchend','touchcancel'])frame.addEventListener(type,()=>{gesture=null});
-}
-function prepareDiagram(){
-  const diagram=$('personaltree').querySelector('.familydiagram');
-  if(diagram)attachZoom(diagram);
-}
-window.restoreDiagram=(root,state)=>{
-  prepareDiagram();
-  const frame=root.querySelector('.zoom-window');
-  if(!frame)return;
-  frame.restoreZoom(Number(state.scale)||1);
-  frame.scrollLeft=state.left||0;
-};
-new MutationObserver(prepareDiagram).observe($('personaltree'),{childList:true});
-attachZoom($('branchcontent'));
-attachZoom($('overviewcontent'));
+installTreeControls(el,button);
 
 window.savePlace=rememberPosition;
 let searchIndex=null,searchVersion=0,searchTimer,searchOrigin=null,temporary=false;
@@ -865,7 +819,7 @@ function dismissAtlasPanel(navigating=false){
   else if(tab==='library'){
     searchOrigin=policy===visibility.value?origin:null;
     backToSearch.hidden=!searchOrigin;
-  }else if(policy!==visibility.value&&['cards','personal','parts','overview'].includes(tab))show(tab);
+  }else if(policy!==visibility.value&&['cards','personal','parts','overview','kin'].includes(tab))show(tab);
   $('findAtlas').focus({preventScroll:true});
   scrollTo(0,y);
 }

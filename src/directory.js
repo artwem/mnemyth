@@ -170,30 +170,61 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       root.append(el('p',settings().safe?'Родство скрыто защитой от спойлеров.':'Чтобы увидеть родство, выбери «Всё».','muted'),policy(renderParts));
       return;
     }
-    const panel=el('details',null,'tree-lookup'),result=el('div');
-    panel.append(el('summary','Найти родство и общие события'));
+    learning.treeExercises(root);
+  }
+  function renderKin(){
+    const root=$('v-kin');
+    root.replaceChildren(button('← Назад',previousScreen));
+    const panel=el('section',null,'tree-lookup'),result=el('div');
+    panel.append(el('h2','Как связаны'),el('p','Выбери двух персонажей. Родство и общие события проверяются отдельно по каждой книге.','muted'));
     panel.id='kinLookup';
     const people=[...L].sort(sort);
     function picker(label,value){
-      const select=el('select');
+      const input=el('input'),select=el('select');
+      input.type='search';
+      input.placeholder=label;
+      input.setAttribute('aria-label','Поиск · '+label);
       select.setAttribute('aria-label',label);
-      select.add(new Option(label,''));
-      for(const p of people)select.add(new Option(p.name,p.id));
-      select.value=value;
-      panel.append(select);
-      return select;
+      function filter(){
+        const q=norm(input.value),matches=people.filter(p=>norm(p.name).includes(q));
+        select.replaceChildren(new Option(matches.length?label:'Совпадений нет',''));
+        for(const p of matches)select.add(new Option(p.name,p.id));
+        select.disabled=!matches.length;
+        if(matches.length===1)select.selectedIndex=1;
+      }
+      input.oninput=()=>{filter();update()};
+      select.onchange=update;
+      input.onkeydown=e=>{
+        if(e.key==='Enter'&&select.options.length>1){
+          select.selectedIndex=1;
+          update();
+        }
+      };
+      panel.append(input,select);
+      function restore({query,id}){
+        input.value=query;
+        filter();
+        select.value=id;
+      }
+      restore({query:'',id:value});
+      return {select,restore,snapshot:()=>({query:input.value,id:select.value})};
     }
     const first=picker('Первый персонаж',selected),second=picker('Второй персонаж','');
     function update(){
       result.replaceChildren();
-      if(!first.value||!second.value)return;
-      if(first.value===second.value)result.append(el('p','Выбери двух разных персонажей.'));
-      else result.append(kinship.render(first.value,second.value,episodes(),eventButton));
+      const a=first.select.value,b=second.select.value;
+      if(!a||!b)return;
+      if(a===b)result.append(el('p','Выбери двух разных персонажей.'));
+      else result.append(kinship.render(a,b,episodes(),eventButton));
     }
-    first.onchange=second.onchange=update;
-    panel.append(result);
+    panel.snapshot=()=>[first.snapshot(),second.snapshot()];
+    panel.restore=([a,b])=>{
+      first.restore(a);
+      second.restore(b);
+      update();
+    };
+    panel.append(button('Поменять местами',()=>panel.restore(panel.snapshot().reverse())),result);
     root.append(panel);
-    learning.treeExercises(root);
   }
   function comparison(a,b){
     const box=el('section',null,'comparison');
@@ -392,5 +423,5 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     }
     biography(o,box,events);
   }
-  return {mount,comparisonState,restoreComparison,restricted,candidates,renderEntries,matchNames,comparison,treeTools,historyOfGroup};
+  return {mount,comparisonState,restoreComparison,restricted,candidates,renderEntries,matchNames,comparison,treeTools,renderKin,historyOfGroup};
 }

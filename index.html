@@ -116,7 +116,12 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
   <div class="home-line"><h2 id="atlasSearchTitle">Поиск</h2><button id="closeAtlasSearch" aria-label="Закрыть поиск">×</button></div>
   <p id="atlasHint">Введи имя, роль или деталь истории.</p>
 </dialog>
-<nav aria-label="Виды древа" class="tabs" id="treeTabs" hidden><button class="tab" data-tab="personal">Персонаж</button><button class="tab" data-tab="parts">Один род</button><button class="tab" data-tab="overview">Все роды</button></nav>
+<nav aria-label="Виды древа" class="tabs" id="treeTabs" hidden>
+<button class="tab" data-tab="personal">Родословная</button>
+<button class="tab" data-tab="close">Ближайшая семья</button>
+<button class="tab" data-tab="parts">По родам</button>
+<button class="tab" data-tab="overview">Общее древо</button>
+<button class="tab" data-tab="kin">Как связаны</button></nav>
 <nav aria-label="Чтение" class="tabs" id="readTabs" hidden><button class="tab" data-tab="library">Библиотека</button><button class="tab fry-ui" data-tab="sources">Источники</button></nav>
 <div id="v-cards"><h2>Справочник</h2>
 <div class="learn-row"><select id="entryKind" aria-label="Тип записи">
@@ -138,7 +143,8 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <div id="out"></div></div></div>
 <div hidden="" id="v-personal"><div id="profile"></div><div id="personaltree"></div></div>
 <div hidden="" id="v-parts"><select id="branchmenu" aria-label="Выберите род"></select><div id="treeTools"></div><div id="groupHistory"></div><div id="branchArea"><div class="stickyanchor" id="branchcontent"></div></div></div>
-<div hidden="" id="v-overview"><p class="muted">Раскрой несколько родов, чтобы сопоставить их ветви.</p><div class="toolbar"><button class="control" id="collapseAll">Свернуть всё</button><select aria-label="Перейти к роду" id="jump"><option value="">Перейти к роду…</option></select></div><div id="overviewcontent"></div></div>
+<div hidden id="v-kin"></div>
+<div hidden="" id="v-overview"><button class="control" id="overviewBack">← Назад</button><p class="muted">Раскрой род и нажми «+ Дети», чтобы проследить ветвь через несколько родов.</p><div class="toolbar"><button class="control" id="collapseAll">Свернуть всё</button><select aria-label="Перейти к роду" id="jump"><option value="">Перейти к роду…</option></select></div><div id="overviewcontent"></div></div>
 <div hidden="" id="v-sources"><article class="panel source"><h2>Источники и степень сверки</h2><p>Книги Стивена Фрая «Мифы», «Герои. Человечество и чудовища» и «Троя. Величайшее предание в пересказе», а также «Легенды и мифы древней Греции» Николая Куна. Названия разделов взяты из оригинального оглавления EPUB, отсылки — из текста конкретного абзаца.</p><div class="source-stats"><div><b>739</b>записей в справочнике</div><div><b>305</b>карточек с прямым основанием для родства</div><div><b>672</b>карточек с точными отсылками или кандидатами</div><div><b>1068</b>уникальных мест в книгах</div><div><b>669</b>карточек с найденным написанием или индексом</div><div><b>1</b>расхождение в родословной</div></div><p><b>Как читать:</b> «Есть основание для родства» означает, что прямое основание найдено в тексте, заголовке авторского списка или связанном описании; часть проверок выполнена автоматизированно по формулировкам родства. Это не гарантия исчерпывающей проверки всех связей. «Найден источник» — точная отсылка к указателю или тексту, а совпадение имени само по себе не доказывает личность и родство. «Требует повторной сверки» — отметка прежней версии, для которой в этой проверке не найдено столь же надежного прямого основания.</p><p>Как найти место в книге: нажмите на отсылку, затем «Открыть в читалке». Для точного перехода нужен тот же EPUB, по которому составлялся справочник. Номер абзаца не является печатной страницей.</p><p><b>О написаниях:</b> основной текст имеет приоритет над одиночной опечаткой указателя; разные написания остаются в поиске. Совпадения проверены по корпусу четырёх книг, но омонимы и редкие имена требуют контекстной проверки. Римские соответствия и сведения без прямой отсылки сохранены из справочника общей мифологии.</p><h2>Указатель персонажей</h2><p class="sub">Для «Героев» и «Трои» приведены статьи из списков персонажей, для книги Куна — упоминания в тексте. Абзацы доступны после импорта EPUB.</p><div class="filters"><input aria-label="Поиск в указателе" id="idxq" placeholder="Поиск в указателе: имя или описание…" type="search"/><select id="idxbook"><option value="">Все книги</option><option hidden value="m">Мифы</option><option value="h">Герои</option><option value="t">Троя</option><option value="k">Кун</option></select><span class="muted" id="idxcount"></span></div><div id="idxout"></div></article></div>
 <div hidden="" id="v-library"></div><div hidden="" id="v-facts"></div><div hidden="" id="v-study"></div><div hidden="" id="v-favorites"></div></main><nav aria-label="Основные разделы" class="primary-nav"><button class="bottom-tab" data-tab="home"><span class="navicon" aria-hidden="true"></span>Главная</button>
 <button class="bottom-tab" data-tab="cards"><span class="navicon" aria-hidden="true"></span>Справочник</button>
@@ -173,7 +179,7 @@ let L=DATA.people,D=Object.fromEntries(L.map(o=>[o.id,o])),bookScope='';
 const G=DATA.groups,K={p:'Первобоги',t:'Титаны и титаниды',o:'Олимпийцы',n:'Младшие божества и нимфы',m:'Существа и великаны',h:'Смертные',r:'Герои',g:'Группы'},B={m:'Мифы',h:'Герои',t:'Троя',k:'Кун'};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=s=>String(s??'').toLowerCase().replace(/ё/g,'е').trim(),unique=a=>[...new Set(a)],sort=(a,b)=>a.name.localeCompare(b.name,'ru'),names=ids=>ids.map(id=>D[id]?.name||'').join(' и '),blank='<span class="muted">Не указано в справочнике</span>';
 let tab='cards',selected='zeus',branch='cosmos',alpha=false,on=new Set(Object.keys(K)),mode='family';
-const primaryTabs={home:'home',cards:'cards',personal:'cards',parts:'parts',overview:'parts',facts:'facts',sources:'more',library:'more',study:'more',stats:'more',favorites:null};
+const primaryTabs={home:'home',cards:'cards',personal:'cards',parts:'parts',overview:'parts',kin:'parts',facts:'facts',sources:'more',library:'more',study:'more',stats:'more',favorites:null};
 
 let groups=Object.entries(G),bygroup=Object.fromEntries(groups.map(([id])=>[id,L.filter(o=>o.group===id)]));
 const stamp=o=>o.fryCheck==='parents'?'<span class="verified fry-ui">Есть основание для родства</span>':o.fryCheck==='previous'?'<span class="previous fry-ui">Требует повторной сверки</span>':o.refs.length?'<span class="located fry-ui">Найден источник</span>':'<span class="unverified fry-ui">Без отсылки</span>';
@@ -229,34 +235,43 @@ $('multipleKinds').onchange=()=>{
   if(!$('multipleKinds').checked&&on.size>1)selectKind('');
 };
 function resetFilters(){$('multipleKinds').checked=false;$('entryKind').value='';$('pictured').checked=false;on=new Set(Object.keys(K));$('q').value='';$('group').value='';$('verify').value='';$('suggest').hidden=true;renderLegend()}
-function show(t){if(t==='overview'&&window.directory?.restricted())t='parts';if(t==='sources'&&!auditOn)t='cards';document.body.dataset.view=t;tab=t;for(let v of ['home','cards','personal','parts','overview','sources','library','facts','study','favorites'])$('v-'+v).hidden=v!==(t==='stats'?'study':t);$('treeTabs').hidden=!['parts','overview'].includes(t)&&!(t==='personal'&&profileTab==='tree'&&!directory.restricted());$('readTabs').hidden=!auditOn||!['library','sources'].includes(t);document.querySelectorAll('.tab').forEach(b=>{let active=b.dataset.tab===t;if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});document.querySelectorAll('.primary-nav button').forEach(b=>{let active=(b.dataset.tab||'more')===(t==='personal'&&profileTab==='tree'?'parts':primaryTabs[t]);b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('cardfilters').hidden=t!=='cards';$('suggest').hidden=true;if(t==='cards')renderCards();if(t==='personal')renderPersonal();if(t==='parts')renderParts();if(t==='overview'&&!$('overviewcontent').children.length)renderOverview();if(t==='sources')renderIndex();if(typeof window.mnemTab==='function')window.mnemTab(t)}
-function record(id){window.trackRecent?.(id);selected=id}
-function familyView(o){return `<div class="familydiagram"><div class="generation"><div class="generationlabel">Родители</div>${o.parents.length?`<div class="parentsjoin">${joinNodes(o.parents)}</div><div class="vertical"></div>`:`<div class="centerinfo">${blank}</div>`}${node(o.id,true)}</div>${o.kids.length?`<div class="vertical"></div><div class="generationlabel" style="text-align:center">Дети · ${o.kids.length} записей</div><div class="treebranches">${kidGroups(o).map(g=>`<div class="treebranch"><div class="branchlabel">${partnerLabel(g)}</div><div class="nodes">${roleNames(g.ids)}</div></div>`).join('')}</div>`:``}</div>`}
-function lineageNode(id,dir,path,focus=false){const o=D[id],cycle=path.includes(id),newpath=[...path,id],next=dir==='parents'?o.parents:o.kids;return `<li>${node(id,focus)}${cycle?'<span class="muted"> Повтор в этой ветви</span>':next.length?`<button class="expand" data-expand="${id}" data-dir="${dir}" data-path="${newpath.join(',')}" aria-expanded="false">+ ${dir==='parents'?'Родители':'Дети'} (${next.length})</button><div class="nested" hidden></div>`:''}</li>`}
-function lineageContent(id,dir,path){let o=D[id];if(dir==='parents')return `<ul>${o.parents.map(i=>lineageNode(i,dir,path)).join('')}</ul>`;return kidGroups(o).map(g=>`<div class="branchlabel">${partnerLabel(g)}</div><ul>${g.ids.map(i=>lineageNode(i,dir,path)).join('')}</ul>`).join('')}
-function renderDiagram(){const o=D[selected];let related=(o.alt.length||o.altKids.length||o.partners.length||o.related.length)?`<details class="fold"><summary>Дополнительные связи и альтернативы</summary><div class="foldbody">${o.partners.length?box('Супруги и возлюбленные',chips(o.partners,'tree')):''}${o.alt.map(a=>box('Альтернативные родители',chips(a.parents,'tree')+' <span class="muted">'+esc(a.note)+'</span>')).join('')}${o.altKids.length?box('Дети в альтернативных версиях',alternateChildren(o,'tree')):''}${o.related.length?box('Другие связи',o.related.map(([id,label])=>`<div>${chip(id,'tree')} <span class="muted">${esc(label)}</span></div>`).join('')):''}</div></details>`:'';$('personaltree').innerHTML=`<div class="toolbar" aria-label="Тип древа">${[['family','Родители и дети'],['parents','Предки'],['kids','Потомки']].map(([m,t])=>`<button class="control${mode===m?' primary':''}" data-mode="${m}" aria-pressed="${mode===m}">${t}</button>`).join('')}</div>${mode==='family'?familyView(o):`<div class="familydiagram lineage">${node(o.id,true)}${lineageContent(o.id,mode,[o.id])||blank}${!(mode==='parents'?o.parents:o.kids).length?`<p class="muted">Нет записей в справочнике.</p>`:''}</div>`}${related}<div class="directory"><button data-tab="parts">Род · ${esc(G[o.group])}</button><button data-tab="overview">Все роды</button></div>`}
-function families(g){let m=new Map(),none=[];for(let o of bygroup[g]){if(!o.parents.length){none.push(o.id);continue}let key=[...o.parents].sort().join(',');if(!m.has(key))m.set(key,{parents:o.parents,ids:[]});m.get(key).ids.push(o.id)}return {list:[...m.values()],none}}
-const unit=f=>`<article class="familyunit"><h3 class="unitheading">${esc(names(f.parents))}</h3><div class="generationlabel">${f.parents.length===1?'Известный родитель / источник происхождения':'Родители'}</div><div class="parentsjoin">${joinNodes(f.parents)}</div><div class="vertical"></div><div class="generationlabel">Дети в этой ветви · ${f.ids.length}</div><div class="childrenline">${roleNames(f.ids)}</div></article>`;
-function branchBody(g){const f=families(g);return f.list.map(unit).join('')+(f.none.length?`<article class="familyunit"><h3 class="unitheading">Персонажи без указанных родителей</h3><div class="nodes">${roleNames(f.none)}</div></article>`:'')}
-function renderParts(){
-  directory.treeTools();
-  const menu=$('branchmenu');
-  menu.replaceChildren(...groups.map(([id,title])=>new Option(title,id)));
-  menu.value=branch;
-  function draw(){
-    directory.historyOfGroup();
-    $('branchcontent').innerHTML=directory.restricted()?'':branchBody(branch);
-  }
-  menu.onchange=()=>{branch=menu.value;draw()};
-  draw();
+function show(t){
+  if(window.directory?.restricted()&&(['overview','kin'].includes(t)||(t==='personal'&&standaloneTree())))t='parts';
+  if(t==='sources'&&!auditOn)t='cards';
+  document.body.dataset.view=t;
+  tab=t;
+  for(const v of ['home','cards','personal','parts','overview','kin','sources','library','facts','study','favorites'])
+    $('v-'+v).hidden=v!==(t==='stats'?'study':t);
+  const personal=t==='personal'&&standaloneTree();
+  $('treeTabs').hidden=!['parts','overview','kin'].includes(t)&&!personal;
+  $('readTabs').hidden=!auditOn||!['library','sources'].includes(t);
+  document.querySelectorAll('.tab').forEach(b=>{
+    if(b.dataset.tab===(personal&&profileTab==='close'?'close':t))b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.primary-nav button').forEach(b=>{
+    const active=(b.dataset.tab||'more')===(personal?'parts':primaryTabs[t]);
+    b.classList.toggle('active',active);
+    if(active)b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
+  $('cardfilters').hidden=t!=='cards';
+  $('suggest').hidden=true;
+  if(t==='cards')renderCards();
+  if(t==='personal')renderPersonal();
+  if(t==='parts')renderParts();
+  if(t==='kin')directory.renderKin();
+  if(t==='overview'&&!$('overviewcontent').children.length)renderOverview();
+  if(t==='sources')renderIndex();
+  if(typeof window.mnemTab==='function')window.mnemTab(t);
 }
-function renderOverview(){$('overviewcontent').innerHTML=groups.map(([g,t])=>`<details class="fold stickyanchor" id="ov-${g}" data-overview="${g}"><summary>${esc(t)} <small>${bygroup[g].length} записей · ${families(g).list.length} семей</small></summary><div class="foldbody"></div></details>`).join('');$('overviewcontent').querySelectorAll('details').forEach(el=>el.addEventListener('toggle',()=>{if(el.open&&!el.dataset.loaded){el.querySelector('.foldbody').innerHTML=branchBody(el.dataset.overview);el.dataset.loaded='1'}}))}
+function record(id){window.trackRecent?.(id);selected=id}
 $('meta').textContent=`${L.length} персонажей и групп · Мифы / Герои / Троя / Кун`;
 for(let [id,t] of groups){$('group').add(new Option(t,id));$('jump').add(new Option(t,id))}
 renderLegend();
 $('q').addEventListener('input',()=>{renderCards();if($('v-cards').getBoundingClientRect().top<0)$('v-cards').scrollIntoView()});$('q').addEventListener('keydown',e=>{if(e.key==='Escape')$('suggest').hidden=true;if(e.key==='Enter'){let a=tab==='cards'?filteredCards():match(false);if(a.length){e.preventDefault();go(a[0].id,tab==='cards'?'card':'tree')}}});
-$('pictured').onchange=renderCards;$('clear').onclick=()=>{resetFilters();if(tab==='cards')renderCards()};$('verify').onchange=renderCards;$('group').onchange=renderCards;$('alpha').onclick=()=>{alpha=!alpha;$('alpha').textContent=alpha?'По родам':'По алфавиту';renderCards()};$('collapseAll').onclick=()=>$('overviewcontent').querySelectorAll('details').forEach(d=>d.open=false);$('jump').onchange=()=>{let el=$('ov-'+$('jump').value);if(el){el.open=true;el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})}};
-document.addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b){switchSection(b.dataset.tab);return}b=e.target.closest('[data-person]');if(b){go(b.dataset.person,b.dataset.act);return}b=e.target.closest('[data-mode]');if(b){mode=b.dataset.mode;renderDiagram();saveScreen();return}b=e.target.closest('[data-expand]');if(b){let el=b.nextElementSibling,v=el.hidden;el.hidden=!v;b.setAttribute('aria-expanded',v);b.textContent=(v?'− ':'+ ')+(b.dataset.dir==='parents'?'Родители':'Дети')+' ('+D[b.dataset.expand][b.dataset.dir].length+')';if(v&&!el.dataset.loaded){el.innerHTML=lineageContent(b.dataset.expand,b.dataset.dir,b.dataset.path.split(','));el.dataset.loaded='1'}return}if(!e.target.closest('.tools'))$('suggest').hidden=true});
+$('pictured').onchange=renderCards;$('clear').onclick=()=>{resetFilters();if(tab==='cards')renderCards()};$('verify').onchange=renderCards;$('group').onchange=renderCards;$('alpha').onclick=()=>{alpha=!alpha;$('alpha').textContent=alpha?'По родам':'По алфавиту';renderCards()};
+document.addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b){switchSection(b.dataset.tab);return}b=e.target.closest('[data-person]');if(b){go(b.dataset.person,b.dataset.act);return}if(!e.target.closest('.tools'))$('suggest').hidden=true});
 function renderIndex(){
   const t=norm($('idxq').value),b=$('idxbook').value;
   if(bookScope==='m'){
@@ -275,4 +290,4 @@ $('closeRef').onclick=()=>$('refDialog').close();$('refDialog').addEventListener
 document.addEventListener('click',e=>{const el=e.target.closest('[data-ref]');if(el){e.preventDefault();showRef(el.dataset.ref,el.dataset.refperson,el.dataset.refindex)}});
 let initial='';try{initial=decodeURIComponent(location.hash.slice(1))}catch{}if(D[initial]){selected=initial;}
 
-</script><script src="scope.js"></script><script src="quiz.js"></script><script src="learning.js"></script><script src="pilot.js"></script><script src="origins.js"></script><script src="continuation.js"></script><script src="cycles.js"></script><script src="data/training.js"></script><script src="src/chapters.js"></script><script src="src/episodes.js"></script><script src="src/stories.js"></script><script src="study.js"></script><script src="src/search.js"></script><script src="src/kinship.js"></script><script src="src/directory.js"></script><script src="ui.js"></script><script src="src/storage.js"></script><script src="mnem.js"></script></body></html>
+</script><script src="scope.js"></script><script src="quiz.js"></script><script src="learning.js"></script><script src="pilot.js"></script><script src="origins.js"></script><script src="continuation.js"></script><script src="cycles.js"></script><script src="data/training.js"></script><script src="src/chapters.js"></script><script src="src/episodes.js"></script><script src="src/stories.js"></script><script src="study.js"></script><script src="src/search.js"></script><script src="src/kinship.js"></script><script src="src/directory.js"></script><script src="src/tree.js"></script><script src="ui.js"></script><script src="src/storage.js"></script><script src="mnem.js"></script></body></html>

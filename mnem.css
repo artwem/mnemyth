@@ -67,9 +67,9 @@ body:has(.person-sheet[open]){overflow:hidden}
 .sheet-content .note{margin-top:0}
 .zoom-controls{justify-content:flex-end;margin:12px 0 6px}
 .zoom-controls button{min-width:44px;font-variant-numeric:tabular-nums}
-.zoom-window{overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y}
-.zoom-window .familydiagram{overflow:visible;min-width:100%;width:fit-content}
-.zoom-window>*{min-width:100%}
+.zoom-window{overflow:auto;max-height:62dvh;touch-action:pan-x pan-y;cursor:grab;user-select:none}
+.zoom-window .familydiagram{overflow:visible}
+.zoom-window>*{box-sizing:border-box}
 .focus-bar{display:none}
 .reading-focus>header,.reading-focus>.key,.reading-focus>footer,.reading-focus>.primary-nav,
 .reading-focus #readTabs,.reading-focus #v-library>:not(#reader),.reading-focus #reader>:not(#readerContent){display:none}
@@ -626,3 +626,31 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
 .person-sheet:not(.episode){margin:auto auto 0;border-radius:18px 18px 0 0}
 .person-sheet .identity{padding:8px 12px;gap:12px}
 .person-sheet .identity>*:first-child{width:64px}
+
+#treeTabs button{flex:1 1 30%;font-size:14px;line-height:1.2;white-space:normal}
+#treeTabs button:nth-child(-n+2){flex-basis:46%}
+.tree-map{position:relative;height:64px;background:var(--soft);border-radius:8px;overflow:hidden;touch-action:none;cursor:crosshair;margin-bottom:8px}
+.tree-map canvas{display:block;width:100%;height:100%;opacity:.62}
+.tree-map span{position:absolute;background:color-mix(in srgb,var(--acc) 10%,transparent);border:2px solid var(--acc);box-shadow:0 0 0 500px #0003;border-radius:4px;box-sizing:border-box;pointer-events:none}
+.zoom-window:active{cursor:grabbing}
+.zoom-window .lineage{overflow:visible}
+.zoom-window .expand{min-height:44px}
+#personaltree .pedigree>.focus{display:flex;margin-inline:auto;align-items:center;color:var(--bg);background:var(--acc)}
+.pedigree h3{margin:12px 0 6px;font-size:18px;text-align:center}
+.near-kin summary{cursor:pointer;min-height:44px;padding-block:12px;color:var(--acc)}
+.near-kin .personnode{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#v-kin .tree-lookup h2{margin-top:0}
+#overviewcontent .foldbody{padding-inline:4px}
+#v-overview .toolbar select{min-width:0;max-width:100%}
+
+#treeTabs button[data-tab=overview]{flex-grow:1.5}
+#v-parts .control,#v-kin .control,#overviewBack,#v-overview .toolbar>*{min-height:44px}
+#personaltree .toolbar button{min-height:44px}
+#kinLookup input{box-sizing:border-box;width:100%;min-height:44px;margin-top:8px;font-size:16px}
+#kinLookup select{font-size:16px}
+.tree-map small{
+  position:absolute;top:3px;left:4px;padding:3px 6px;border-radius:5px;max-width:94%;
+  background:var(--card);color:var(--ink);font:12px system-ui;pointer-events:none;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tree-map small.below{top:auto;bottom:3px}
