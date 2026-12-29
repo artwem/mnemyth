@@ -123,14 +123,19 @@ tools.onclose=()=>{
   tools.place=null;
   $('readerMarks').hidden=true;
   $('readerMarks').replaceChildren();
-  if(!place||!readerVisible())return;
   message('');
-  if(linkNames!==$('linkNames').checked){
+  finishReadingSettings(place);
+};
+function finishReadingSettings(place){
+  const changed=linkNames!==$('linkNames').checked;
+  if(changed){
     linkNames=$('linkNames').checked;
     save('links',linkNames);
-    navigate(place.b,place.file,place.anchor,place.p,false,null,place.offset);
-  }else restorePlace(place);
-};
+  }
+  if(!place||!readerVisible())return;
+  if(changed)navigate(place.b,place.file,place.anchor,place.p,false,null,place.offset);
+  else restorePlace(place);
+}
 $('fontLess').onclick=()=>setFont(font-1);
 $('fontMore').onclick=()=>setFont(font+1);
 $('linkNames').checked=linkNames;
@@ -149,24 +154,38 @@ enableChapterSwipe($('readerContent'));
 $('librarySearch').onclick=()=>openSearch('');
 $('readerSearch').onclick=()=>openSearch(reading.b);
 function renderMarks(){
-  for(const id of ['marks','readerMarks']){
-    const box=$(id),key=id==='marks'?bookScope:reading?.b;
+  for(const id of ['marks','readerMarks','favList']){
+    if(id==='favList'&&!$('v-favorites').querySelector('[data-saved=marks][aria-pressed=true]'))continue;
+    const box=$(id),key=id==='readerMarks'?reading?.b:bookScope;
     box.replaceChildren();
     if(id==='readerMarks'&&$('readerMarks').hidden)continue;
+    const {safe,done}=restrictions();
+    let restricted=false;
     for(const m of bookmarks){
       if(key&&m.b!==key)continue;
       const row=el('div',null,'mnem-row');
-      const open=button(m.label,()=>navigate(m.b,m.file,m.anchor,m.p,true,null,m.offset));
+      const hidden=visibility.value==='names'||safe&&!done.includes(chapterKey(m.b,m.file,m.anchor));
+      const label=hidden?B[m.b]+' · абз. '+m.p:m.label;
+      const open=button(label,()=>{
+        if(id==='favList'){
+          switchSection('library');
+          if(!books[m.b]){message('Добавь EPUB «'+B[m.b]+'», чтобы открыть закладку.');return}
+        }
+        navigate(m.b,m.file,m.anchor,m.p,true,null,m.offset);
+      });
+      open.disabled=hidden;
+      restricted||=hidden;
       const remove=button('×',async()=>{
         if(await update(data=>{
           const index=data.bookmarks.findIndex(item=>JSON.stringify(item)===JSON.stringify(m));
           if(index>=0)data.bookmarks.splice(index,1);
         }))renderMarks();
       });
-      remove.setAttribute('aria-label','Удалить закладку '+m.label);
+      remove.setAttribute('aria-label','Удалить закладку '+label);
       row.append(open,remove);
       box.append(row);
     }
+    if(restricted)box.prepend(el('p','Часть закладок скрыта настройками защиты.','muted'));
     if(!box.childElementCount)box.append(el('p','Нет закладок','muted'));
   }
 }
@@ -373,7 +392,7 @@ function savePosition(position){
   });
 }
 function rememberPosition(){
-  if(!readerVisible()||tools.open)return;
+  if(!readerVisible()||tools.open||$('options').open)return;
   savePosition(readingPlace());
 }
 let scrollTimer;window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(rememberPosition,180)},{passive:true});window.addEventListener('pagehide',rememberPosition);
@@ -387,7 +406,7 @@ function scrollReaderTo(target){
 function setFont(n){
   const size=Math.max(15,Math.min(30,n));
   if(size!==font){font=size;save('font',font)}
-  $('reader').style.setProperty('--reading-size',font+'px');
+  document.documentElement.style.setProperty('--reading-size',font+'px');
   $('fontSize').textContent=font+' px';
   $('fontLess').disabled=font===15;
   $('fontMore').disabled=font===30;
@@ -661,11 +680,6 @@ function refreshButtons(){
   }
 }
 new MutationObserver(refreshButtons).observe($('out'),{childList:true,subtree:true});
-// Avoid mutation observer loops by updating labels only on actual changes.
-function renderFavorites(){let box=$('v-favorites');box.innerHTML='<div class="mnem-panel"><button class="control" id="favoritesBack" type="button">← Назад</button><h2>Избранное</h2><p class="sub">Сохраненные персонажи для быстрого доступа.</p><div id="favList"></div></div>';let l=$('favList');if(![...favorites].some(id=>D[id]))l.append(el('p',bookScope?'В выбранной книге нет избранных персонажей.':'Пока пусто. Открой карточку и нажми «Избранное».','muted'));for(let id of [...favorites].filter(id=>D[id]).sort((a,b)=>sort(D[a],D[b]))){let r=el('div',null,'mnem-book');let a=el('div');a.append(button(D[id].name,()=>go(id,'card')),el('div',D[id].role,'muted'));r.append(a,button('Древо',()=>go(id,'tree')),button('×',async()=>{if(await setFavorite(id,false))renderFavorites()}));l.append(r)}$('favoritesBack').onclick=previousScreen;
-  learning.stars(l);
-  box.firstChild.append(backupPanel('backup'));
-}
 function backupPanel(className){
   const backup=el('div',null,className);
   const exportStatus=el('p');exportStatus.role='status';
@@ -715,21 +729,6 @@ async function exportData(status){
     status.textContent='Не удалось прочитать сохранённые данные. Проверьте доступ к хранилищу и повторите скачивание.';
   }
 }
-
-const scheme=matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){
-  const dark=load('theme',scheme.matches?'dark':'light')==='dark';
-  document.documentElement.dataset.theme=dark?'dark':'light';
-  document.querySelector('meta[name=theme-color]').content=dark?'#181e25':'#f9f4e9';
-  $('theme').textContent=dark?'☀ Светлая':'☾ Ночная';
-  $('theme').title=dark?'Светлая тема':'Ночная тема';
-  $('theme').setAttribute('aria-label',$('theme').title);
-}
-$('theme').onclick=()=>{
-  save('theme',document.documentElement.dataset.theme==='dark'?'light':'dark');
-};
-scheme.addEventListener('change',applyTheme);
-applyTheme();
 
 let recent=[];
 try{recent=JSON.parse(localStorage.getItem('mnem-recent')||'[]').filter(id=>D[id])}catch{}
@@ -829,11 +828,22 @@ for(const root of [$('personaltree'),$('branchcontent'),$('overviewcontent'),$('
 const learning=createStudy({button,el,load,updateProfile:update,openRef,preview});
 $('copySettings').append(backupPanel('settings-copy'));
 $('openCollections').onclick=()=>learning.collections();
-$('settings').onclick=()=>{
-  learning.renderSettings();
-  $('options').showModal();
-  $('options').scrollTop=0;
-};
+const savedView=installSaved({el,button,load,learning,setFavorite,renderMarks,backupPanel,recent:()=>recent});
+window.savedNavigation=savedView;
+let settingsPlace=null;
+const applyTheme=installSettings({load,save,renderSettings:learning.renderSettings,
+  openReading(){
+    settingsPlace=readerVisible()?readingPlace():null;
+    setFont(font);
+    $('typeOptions').hidden=false;
+    $('readingStyle').append($('typeOptions'));
+  },
+  closeReading(){
+    $('markPlace').before($('typeOptions'));
+    finishReadingSettings(settingsPlace);
+    settingsPlace=null;
+  }
+});
 $('openLibrary').onclick=()=>{
   $('options').close();
   switchSection('library');
@@ -862,6 +872,7 @@ profile.changed=data=>{
     lastSafe=safe;
     if(sheet.open)sheet.close();
     if(tab==='cards')renderCards();
+    if(tab==='library')renderMarks();
   }
   learning.sync(data.learning);
 };
@@ -1130,6 +1141,8 @@ visibility.onchange=()=>{
   resetTemporary();
   if(tab==='home'&&!panel.open)renderHomeIndex();
   if(tab==='facts')learning.showFeed();
+  if(tab==='favorites')savedView.render();
+  if(tab==='library')renderMarks();
 };
 kind.onchange=globalSearch;
 $('revealSearch').onclick=()=>{temporary=!temporary;searchIndex=null;globalSearch()};
@@ -1237,7 +1250,7 @@ window.mnemTab=t=>{
   if(t==='study'||t==='stats')learning.render();
   if(t==='facts')learning.showFeed();
   if(t==='personal'&&profileTab==='card'&&!directory.restricted())learning.profile(selected);
-  if(t==='favorites')renderFavorites();
+  if(t==='favorites')savedView.render();
   refreshButtons();
 };
 function selectBook(value){

@@ -186,6 +186,7 @@ function restoreLink(saved){
 }
 function saveScreen(push=false,link=document.activeElement){
   const state={session,depth,tab,selected,mode,profileTab,tree:treeState(),y:window.scrollY,bookScope,
+    saved:tab==='favorites'?window.savedNavigation.snapshot():null,
     stories:tab==='facts'?window.storyNavigation.snapshot():null,
     link:returnLink(link),episode:window.episodeNavigation?.snapshot(),
     comparison:tab==='personal'?directory.comparisonState():null,
@@ -229,6 +230,7 @@ window.addEventListener('popstate',event=>{
     $('homeSearch').value=prev.search.query;
     $('resultKind').value=prev.search.kind;
   }
+  if(prev.saved)window.savedNavigation.restore(prev.saved);
   if(prev.stories)window.storyNavigation.restore(prev.stories);
   show(prev.tab);
   if(prev.stories)window.storyNavigation.expand(prev.stories);

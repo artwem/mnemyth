@@ -160,17 +160,29 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
   <button id="openStats" data-tab="stats">Статистика</button>
   <button id="settings">Настройки</button>
 </dialog>
-<dialog aria-labelledby="refTitle" id="refDialog"><div class="refhead"><h2 id="refTitle">Отсылка к книге</h2><button aria-label="Закрыть отсылку" class="control" id="closeRef" type="button">×</button></div><div id="refBody"></div><div class="toolbar"><button class="control primary" id="readRef" type="button">Открыть в читалке →</button></div></dialog><footer><dialog id="options" aria-labelledby="optionsTitle"><div class="home-line"><h2 id="optionsTitle">Настройки</h2><button id="closeOptions" aria-label="Закрыть">✕</button></div><h3>Оформление</h3><div class="home-line">Тема<button class="control icon-action" id="theme" aria-label="Сменить тему">☾</button></div><button role="switch" aria-checked="false" aria-label="Источники" title="Главы, ссылки на книги и отметки проверки" id="auditToggle" type="button">Источники<span aria-hidden="true"></span></button>
-<h3>Прочитанное</h3>
-<p>Отметь главы даже без EPUB. Эти отметки используются в режиме «Без спойлеров».</p>
-<div id="readingSettings"></div>
-<h3>Тренировки</h3>
-<div id="studySettings"></div>
-<h3>Книги</h3>
+<dialog aria-labelledby="refTitle" id="refDialog"><div class="refhead"><h2 id="refTitle">Отсылка к книге</h2><button aria-label="Закрыть отсылку" class="control" id="closeRef" type="button">×</button></div><div id="refBody"></div><div class="toolbar"><button class="control primary" id="readRef" type="button">Открыть в читалке →</button></div></dialog><footer><dialog id="options" aria-labelledby="optionsTitle"><div class="home-line"><h2 id="optionsTitle">Настройки</h2><button id="closeOptions" aria-label="Закрыть">✕</button></div>
+<div id="settingsIndex"></div>
+<section><h3>Оформление</h3>
+<label>Тема<select id="palette"><option value="system">Системная</option><option value="light">Эллада</option><option value="olympus">Олимп</option><option value="dark">Аид</option></select></label>
+<div class="home-line">Быстрая смена<button class="control icon-action" id="theme"></button></div>
+<label>Контраст<select data-style="contrast"><option value="normal">Обычный</option><option value="high">Высокий</option></select></label>
+<label>Плотность<select data-style="density"><option value="normal">Обычная</option><option value="compact">Компактная</option><option value="roomy">Свободная</option></select></label>
+<label>Движение<select data-style="motion"><option value="system">По системе</option><option value="off">Отключить</option></select></label>
+<label>Орнамент<select data-style="ornament"><option value="on">Показывать</option><option value="off">Скрыть</option></select></label>
+<div id="styleSample"><b>Берега Эллады</b><span>Горы и море в утреннем свете</span></div>
+<p id="styleStatus" role="status"></p>
+<button role="switch" aria-checked="false" aria-label="Источники" title="Главы, ссылки на книги и отметки проверки" id="auditToggle" type="button">Источники<span aria-hidden="true"></span></button></section>
+<section><h3>Чтение</h3><div id="readingStyle"></div></section>
+<section><h3>Книги</h3>
 <button class="control" id="openLibrary">Библиотека и импорт EPUB →</button>
-<div id="copySettings"></div>
-<h3>О приложении</h3>
-<p>MNEMYTH · независимый справочник. Книги импортируются только на твое устройство. Сведения о родстве не полностью сверены.</p></dialog></footer>
+<p>Прочитанные главы можно отметить и без EPUB.</p>
+<div id="readingSettings"></div></section>
+<section><h3>Защита</h3><p>«Без спойлеров» ограничивает справочник, поиск, факты и тренировки прочитанными главами.</p>
+<div id="studySettings"></div></section>
+<section><h3>Тренировки</h3><div id="roundSettings"></div></section>
+<section><h3>Копии</h3><div id="copySettings"></div></section>
+<section><h3>О приложении</h3>
+<p>MNEMYTH · независимый справочник. Книги импортируются только на твоё устройство. Сведения о родстве не полностью сверены.</p></section></dialog></footer>
 <script src="data/reference.js"></script>
 <script src="src/reference.js"></script>
 <script>
@@ -290,4 +302,4 @@ $('closeRef').onclick=()=>$('refDialog').close();$('refDialog').addEventListener
 document.addEventListener('click',e=>{const el=e.target.closest('[data-ref]');if(el){e.preventDefault();showRef(el.dataset.ref,el.dataset.refperson,el.dataset.refindex)}});
 let initial='';try{initial=decodeURIComponent(location.hash.slice(1))}catch{}if(D[initial]){selected=initial;}
 
-</script><script src="scope.js"></script><script src="quiz.js"></script><script src="learning.js"></script><script src="pilot.js"></script><script src="origins.js"></script><script src="continuation.js"></script><script src="cycles.js"></script><script src="data/training.js"></script><script src="src/chapters.js"></script><script src="src/episodes.js"></script><script src="src/stories.js"></script><script src="src/training.js"></script><script src="study.js"></script><script src="src/search.js"></script><script src="src/kinship.js"></script><script src="src/directory.js"></script><script src="src/tree.js"></script><script src="ui.js"></script><script src="src/storage.js"></script><script src="src/reader.js"></script><script src="mnem.js"></script></body></html>
+</script><script src="scope.js"></script><script src="quiz.js"></script><script src="learning.js"></script><script src="pilot.js"></script><script src="origins.js"></script><script src="continuation.js"></script><script src="cycles.js"></script><script src="data/training.js"></script><script src="src/chapters.js"></script><script src="src/episodes.js"></script><script src="src/stories.js"></script><script src="src/training.js"></script><script src="study.js"></script><script src="src/search.js"></script><script src="src/kinship.js"></script><script src="src/directory.js"></script><script src="src/tree.js"></script><script src="ui.js"></script><script src="src/storage.js"></script><script src="src/reader.js"></script><script src="src/saved.js"></script><script src="src/settings.js"></script><script src="mnem.js"></script></body></html>

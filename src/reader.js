@@ -49,7 +49,7 @@ function installReader({el,button,resume,remove}){
   const preferences={typeface:'serif',leading:'1.65',measure:'62'};
   function preview(){
     const {typeface,leading,measure}=preferences;
-    const style=$('reader').style;
+    const style=document.documentElement.style;
     style.setProperty('--reading-font',typeface==='sans'?'system-ui, sans-serif':'Georgia, serif');
     style.setProperty('--reading-leading',leading);
     style.setProperty('--reading-width',measure+'ch');

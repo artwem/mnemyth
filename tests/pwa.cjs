@@ -50,6 +50,12 @@ async function main() {
       const tab = await context.newPage();
       const response = await tab.goto(url);
       assert(response.fromServiceWorker());
+      await tab.click('header [data-tab=favorites]');
+      await tab.click('[data-saved=history]');
+      await openMenu(tab,'settings');
+      await tab.waitForSelector('#palette');
+      await tab.click('#closeOptions');
+      await tab.click('.primary-nav [data-tab=home]');
       await tab.click('#practice');
       const question=await tab.locator('#v-study h2').first().innerText();
       await tab.click('.primary-nav [data-tab=home]');
