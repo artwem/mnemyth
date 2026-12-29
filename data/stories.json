@@ -100,10 +100,18 @@
         {"version":"graeae-eye-h","period":"Дары олимпийцев","kind":"cause","reason":"Боги не могут убить горгону за Персея, зато могут его вооружить."},
         {"version":"dodona-oaks-h","period":"Перед вылетом","kind":"cause","reason":"Снаряжение у Персея есть, но он по-прежнему не знает, на каком острове искать горгон."},
         {"version":"graeae-scent-h","period":"В пещере на берегу Мисии","kind":"order","reason":"По указанию старого дуба Персей летит к пещере грай и у входа надевает колпак Аида."},
-        {"version":"graeae-bargain-h","period":"Перед уходом","kind":"cause","reason":"Пока грайи ничего не видят, Персей успевает завладеть и их единственным зубом."}
+        {"version":"graeae-bargain-h","period":"Перед уходом","kind":"cause","reason":"Пока грайи ничего не видят, Персей успевает завладеть и их единственным зубом."},
+        {"version":"misia-delay-h","period":"У выхода из пещеры","kind":"order","reason":"Персей оставляет сестёр искать спрятанные вещи."},
+        {"version":"medusa-shield-h","period":"На острове","kind":"cause","reason":"Узнав от Энио, где искать остров, Персей летит к берегам Ливии."},
+        {"version":"medusa-twins-h","period":"После удара","kind":"order","reason":"Персей отсекает Медузе голову и уносит её с собой."},
+        {"version":"andromeda-rock-h","period":"У скалы","kind":"order","reason":"На обратном пути Персей замечает прикованную к скале девушку."},
+        {"version":"phineus-feast-h","period":"На свадьбе","kind":"cause","reason":"Прежний жених не желает отказываться от брака, который связал бы два царства на Ниле."},
+        {"version":"serifos-return-h","period":"Во дворце","kind":"order","reason":"Персей привозит Андромеду на родной остров и отдаёт Полидекту обещанный подарок."},
+        {"version":"acrisius-disc-h","period":"В Лариссе","kind":"order","reason":"Супруги отправляются странствовать. Персей зарабатывает на жизнь победами на играх."},
+        {"version":"perseus-offerings-h","period":"В храмах","kind":"cause","reason":"После гибели деда Персей и Андромеда совершают паломничество."}
       ]
     ]},
-    {"id":"bellerophon","title":"Беллерофонт","era":"От изгнания до полёта на Олимп","branches":[
+    {"id":"bellerophon","title":"Беллерофонт","era":"От Коринфа до полёта на Олимп","branches":[
       [
         {"version":"corinth-exile-k","period":"У царя Тиринфа"},
         {"version":"proetus-letter-k","period":"Из Тиринфа в Ликию","kind":"order","reason":"Гостеприимство Пройта оборачивается опасностью для Беллерофонта после жалобы царицы."},
@@ -111,6 +119,20 @@
         {"version":"chimera-flight-k","period":"Над Ликией","kind":"order","reason":"Укрощённый Пегас позволяет вести бой с воздуха."},
         {"version":"lycian-gift-k","period":"После новых испытаний","kind":"order","reason":"Победа над Химерой не избавляет героя от новых поручений Иобата."},
         {"version":"pegasus-fall-k","period":"Последний полёт","kind":"order","reason":"После земных побед Беллерофонт решается подняться на Олимп."}
+      ],
+      [
+        {"version":"pirene-wings-h","period":"У Пирены"},
+        {"version":"polyidus-dream-h","period":"В храме Афины","kind":"cause","reason":"Желание оседлать Пегаса лишает Беллерофонта сна."},
+        {"version":"pegasus-troezen-h","period":"До помолвки","kind":"order","reason":"Получив уздечку, юноша впервые седлает Пегаса."},
+        {"version":"corinth-exile-h","period":"В Коринфе","kind":"order","reason":"Свадебные планы рушатся после несчастья на охоте."},
+        {"version":"proetus-letter-h","period":"В Тиринфе","kind":"order","reason":"Ко двору Прета Беллерофонт прибывает в поисках очищения."},
+        {"version":"pegasus-bridle-h","period":"У Ксанфа","kind":"cause","reason":"Беллерофонту предстоит лично вручить письмо Иобату."},
+        {"version":"iobates-trap-h","period":"При дворе Иобата","kind":"cause","reason":"Иобату приходится искать способ исполнить просьбу зятя, не убивая гостя собственноручно."},
+        {"version":"chimera-deer-h","period":"Над логовом","kind":"order","reason":"Перед боем Беллерофонт наблюдает за Химерой."},
+        {"version":"chimera-flight-h","period":"В бою","kind":"cause","reason":"После неудачи со стрелами Беллерофонт решает воспользоваться огнём самой Химеры."},
+        {"version":"xanthus-army-h","period":"Возле Ксанфа","kind":"order","reason":"Вместо награды Иобат даёт победителю новые опасные поручения."},
+        {"version":"lycian-gift-h","period":"В Ликии","kind":"cause","reason":"В ответ на предательство царя Беллерофонт призывает на помощь Посейдона."},
+        {"version":"pegasus-fall-h","period":"Последний полёт","kind":"order","reason":"После побед Беллерофонт считает себя достойным места среди богов."}
       ]
     ]},
     {"id":"heracles","title":"Геракл","era":"Рождение, подвиги и судьба детей","branches":[
@@ -141,6 +163,55 @@
         {"version":"nessus-cloak-k","period":"После отправки плаща","kind":"order","reason":"Кровь убитого Гераклом Несса сохранила яд гидры."},
         {"version":"oeta-chariot-k","period":"На вершине Эты","kind":"cause","reason":"Мучения от отравленного плаща заставляют Геракла просить о погребальном костре."},
         {"version":"heraclids-k","period":"После смерти героя","kind":"order","reason":"Теперь Эврисфей преследует детей Геракла."}
+      ],
+      [
+        {"version":"alcmene-visitors-h","period":"В Фивах"},
+        {"version":"hera-oath-h","period":"Перед родами","kind":"cause","reason":"Гера находит способ лишить сына Зевса обещанной власти."},
+        {"version":"galanthis-news-h","period":"У дверей спальни","kind":"cause","reason":"Пока Илифия сидит скрестив ноги, Алкмена не может родить."},
+        {"version":"cradle-snakes-h","period":"В детской","kind":"order","reason":"После рождения мальчиков Гера посылает к ним змей."},
+        {"version":"hera-milk-h","period":"На Олимпе","kind":"order","reason":"Пока родители ищут совета у Тиресия, Гермес уносит Алкида."},
+        {"version":"alcides-name-h","period":"У прорицателя","kind":"cause","reason":"Алкмена ищет способ защитить сына от гнева богини."},
+        {"version":"linus-lesson-h","period":"За учёбой","kind":"order","reason":"Подросших близнецов отдают лучшим наставникам."},
+        {"version":"thespian-lion-h","period":"Во владениях Феспия","kind":"order","reason":"Геракл прославляется на охоте ещё до службы у Эврисфея."},
+        {"version":"megara-delusion-h","period":"Дома в Фивах","kind":"order","reason":"В Фивах у Геракла появляется семья."},
+        {"version":"eurystheus-service-h","period":"В Дельфах и Тиринфе","kind":"cause","reason":"Желая искупить убийство близких, Геракл обращается к оракулу."},
+        {"version":"nemean-grip-h","period":"Первый подвиг","kind":"cause","reason":"Шкура льва неуязвима для оружия, и Геракл месяцами тренирует руки."},
+        {"version":"lerna-crab-h","period":"Второй подвиг","kind":"order","reason":"Эврисфей отправляет Геракла к Лернейской гидре."},
+        {"version":"hydra-fire-h","period":"У Лерны","kind":"cause","reason":"Пока головы отрастают, удары Геракла только умножают опасность."},
+        {"version":"ceryneian-hunt-h","period":"Третий подвиг","kind":"order","reason":"Следующей добычей должна стать священная лань Артемиды."},
+        {"version":"erymanthus-boar-h","period":"Четвёртый подвиг","kind":"order","reason":"По пути за вепрем Геракл останавливается у кентавра Фола."},
+        {"version":"augeas-rivers-h","period":"Пятый подвиг","kind":"order","reason":"После охоты царю приходит в голову поручить герою уборку конюшен."},
+        {"version":"stymphalus-noise-h","period":"Шестой подвиг","kind":"order","reason":"Эврисфей велит очистить от птиц Стимфалийское озеро."},
+        {"version":"cretan-bull-h","period":"Седьмой подвиг","kind":"order","reason":"За быком Посейдона Геракл отправляется на Крит."},
+        {"version":"admetus-team-h","period":"До приезда Геракла","kind":"order","reason":"По пути за кобылицами Геракл заезжает к Адмету. Фрай рассказывает, как царь добился руки Алкестиды."},
+        {"version":"alcestis-choice-h","period":"В Ферах","kind":"cause","reason":"Благодаря Аполлону у Адмета появляется возможность избежать смерти."},
+        {"version":"alcestis-rescue-h","period":"В день похорон","kind":"cause","reason":"Геракл узнаёт, что пировал за поминальным столом, и решает вернуть жену другу."},
+        {"version":"abder-city-h","period":"Восьмой подвиг","kind":"order","reason":"Из Фер Геракл продолжает путь к фракийскому царю Диомеду."},
+        {"version":"hippolyta-belt-h","period":"Девятый подвиг","kind":"order","reason":"Эврисфей позволяет дочери выбрать следующее задание."},
+        {"version":"amazon-rumour-h","period":"В шатре Ипполиты","kind":"cause","reason":"Гера вмешивается, когда Геракл уже получил пояс без боя."},
+        {"version":"hesione-debt-h","period":"На обратном пути","kind":"order","reason":"По пути в Тиринф Геракл останавливается у Трои."},
+        {"version":"geryon-guards-h","period":"Десятый подвиг","kind":"order","reason":"За новым поручением приходится отправиться на дальний запад."},
+        {"version":"helios-boat-h","period":"На пути к Эрифии","kind":"cause","reason":"Чтобы добраться до острова, Гераклу нужна переправа."},
+        {"version":"geryon-arrow-h","period":"На острове","kind":"cause","reason":"Между Гераклом и стадом остаётся сам Герион."},
+        {"version":"extra-labours-h","period":"Возвращение со стадом","kind":"cause","reason":"Получив коров, царь напоминает об Иолае и требовании платы у Авгия."},
+        {"version":"antaeus-earth-h","period":"Одиннадцатый подвиг","kind":"cause","reason":"Из-за двух незачтённых подвигов Гераклу предстоит добыть золотые яблоки."},
+        {"version":"prometheus-advice-h","period":"У скалы","kind":"cause","reason":"Гераклу нужен проводник, который знает, где растут яблоки."},
+        {"version":"olympus-embrace-h","period":"На Олимпе","kind":"order","reason":"После освобождения Прометей снова встречается с Зевсом."},
+        {"version":"atlas-burden-h","period":"В саду Гесперид","kind":"order","reason":"Тем временем Геракл проверяет предупреждение Прометея."},
+        {"version":"taenarum-descent-h","period":"Двенадцатый подвиг","kind":"order","reason":"Эврисфей требует привести стража подземного мира."},
+        {"version":"last-labour-h","period":"Перед Аидом","kind":"cause","reason":"Чтобы вывести Кербера, Геракл добивается согласия его хозяина."},
+        {"version":"cerberus-release-h","period":"В Тиринфе","kind":"cause","reason":"Покорив Кербера, Геракл может потребовать свободы."},
+        {"version":"iphitus-guest-h","period":"После службы","kind":"order","reason":"Освободившись, Геракл ищет жену и участвует в состязании за руку Иолы."},
+        {"version":"omphale-wool-h","period":"В Лидии","kind":"cause","reason":"Убийство гостя требует искупления."},
+        {"version":"heracles-debts-h","period":"В Трое и Элиде","kind":"order","reason":"Отслужив у Омфалы, Геракл вспоминает о давних обидах."},
+        {"version":"giants-heracles-h","period":"Перед битвой","kind":"order","reason":"Тем временем боги готовятся к восстанию гигантов."},
+        {"version":"giants-arrows-h","period":"На Олимпе","kind":"cause","reason":"Без смертного союзника олимпийцы не могут победить."},
+        {"version":"achelous-horn-h","period":"Сватовство","kind":"order","reason":"Геракл возвращается к обещанию, данному Мелеагру."},
+        {"version":"evenus-tunic-h","period":"На Эвене","kind":"order","reason":"При переправе Несс посягает на Деяниру."},
+        {"version":"nessus-cloak-h","period":"После похода на Эхалию","kind":"cause","reason":"Ревность заставляет Деяниру воспользоваться советом Несса."},
+        {"version":"heracles-pyre-h","period":"У костра","kind":"cause","reason":"Геракл ищет избавления от нестерпимой боли."},
+        {"version":"heracles-divine-h","period":"На Олимпе","kind":"order","reason":"После смерти Геракла исполняется обещание бессмертия."},
+        {"version":"heraclids-h","period":"В Арголиде","kind":"order","reason":"На земле дети Геракла продолжают борьбу с его гонителем."}
       ]
     ]},
     {"id":"theseus","title":"Тесей","era":"От дороги в Афины до Скироса","branches":[
@@ -184,6 +255,21 @@
         {"version":"pelias-cauldron-k","period":"Снова в Иолке","kind":"order","reason":"После возвращения Ясона Медея берётся отомстить Пелию."},
         {"version":"poisoned-crown-k","period":"В Коринфе","kind":"order","reason":"Когда Ясон решает жениться вновь, Медея обращается к его невесте через детей."},
         {"version":"argo-stern-k","period":"Конец жизни Ясона","kind":"order","reason":"Оставшись один, Ясон находит последнее пристанище возле старого корабля."}
+      ],
+      [
+        {"version":"theophane-ram-h","period":"На Криниссе"},
+        {"version":"golden-ram-h","period":"В Беотии и над проливом","kind":"order","reason":"Золотой баран приходит на помощь детям Афаманта, которым грозит гибель."},
+        {"version":"ares-grove-h","period":"В Колхиде","kind":"order","reason":"Баран доставляет Фрикса ко двору Ээта."},
+        {"version":"iolcus-heirs-h","period":"В Иолке","kind":"order","reason":"Фрай возвращается к семье, которой предстоит отправить экспедицию за руном."},
+        {"version":"jason-poultice-h","period":"У Хирона","kind":"order","reason":"Из-за борьбы за власть сын Эсона растёт вдали от Иолка."},
+        {"version":"one-sandal-h","period":"На пути в Иолк","kind":"order","reason":"Повзрослевший Ясон возвращается за отцовским наследством."},
+        {"version":"pelias-curse-h","period":"Спор о власти","kind":"cause","reason":"Пелий ищет способ избавиться от опасного гостя."},
+        {"version":"dodona-oak-h","period":"На верфи","kind":"cause","reason":"Для похода в Колхиду Ясону нужен корабль."},
+        {"version":"argo-crew-h","period":"При отплытии","kind":"order","reason":"Для «Арго» собирают команду."},
+        {"version":"lemnos-council-h","period":"На Лемносе","kind":"order","reason":"Первую долгую остановку аргонавты делают на Лемносе."},
+        {"version":"cyzicus-night-h","period":"У долионов","kind":"order","reason":"После напоминания Геракла Ясон возобновляет плавание."},
+        {"version":"idmon-warning-h","period":"После ночного боя","kind":"cause","reason":"Трагическая ошибка побуждает Ясона настойчивее расспрашивать прорицателей."},
+        {"version":"mysia-oar-h","period":"У берегов Мисии","kind":"order","reason":"В штиль Геракл берётся за весло из целой сосны, и древко трескается."}
       ]
     ]},
     {"id":"to-troy","title":"Поход на Трою","era":"От возвращения Париса до суда над Паламедом","branches":[
@@ -733,6 +819,24 @@
         {"version":"uranus-blood-h","period":"Под землёй"},
         {"version":"hera-siege-h","period":"Во сне","kind":"order","reason":"Гере снится, что гиганты наконец пошли на штурм Олимпа."},
         {"version":"hera-rescuer-h","period":"За завтраком","kind":"cause","reason":"Зевс спрашивает, чем кончился сон, и Гера рассказывает о спасителях."}
+      ]
+    ]},
+    {"id":"orpheus","title":"Орфей и Эвридика","era":"От первых уроков до встречи в царстве мёртвых","branches":[
+      [
+        {"version":"orpheus-parents-h","period":"На Парнасе"},
+        {"version":"orpheus-wedding-h","period":"На свадьбе","kind":"order","reason":"Слава музыканта приводит Орфея на «Арго», а после похода он встречает Эвридику."},
+        {"version":"aristaeus-pursuit-h","period":"После свадьбы","kind":"order","reason":"Вскоре после дурного знамения Эвридика оказывается в опасности."},
+        {"version":"apollo-strings-h","period":"В Пимплее","kind":"cause","reason":"После смерти жены Орфей перестал играть."},
+        {"version":"taenarum-song-h","period":"У входа в подземный мир","kind":"cause","reason":"Поверив Аполлону, Орфей отправляется за женой."},
+        {"version":"charon-lyre-h","period":"На Стиксе","kind":"order","reason":"За воротами путь преграждает река."},
+        {"version":"orpheus-judges-h","period":"Перед судьями","kind":"order","reason":"На другом берегу судьи замечают живого среди мёртвых."},
+        {"version":"hades-challenge-h","period":"Перед троном","kind":"order","reason":"Миновав судей, Орфей добивается аудиенции у Аида."},
+        {"version":"persephone-year-h","period":"Во время песни","kind":"cause","reason":"Песня о разлуке напоминает Аиду о собственной утрате."},
+        {"version":"orpheus-condition-h","period":"Перед выходом","kind":"cause","reason":"Под действием песни Аид соглашается отпустить Эвридику."},
+        {"version":"eurydice-steps-h","period":"На подъёме","kind":"cause","reason":"Не имея возможности посмотреть назад, Орфей проверяет расстояние по голосу жены."},
+        {"version":"orpheus-head-h","period":"После возвращения","kind":"order","reason":"Орфей возвращается к живым один."},
+        {"version":"orpheus-stars-h","period":"После гибели певца","kind":"order","reason":"Пока остальные музы хоронят Орфея, его мать заботится о лире."},
+        {"version":"orpheus-reunion-h","period":"За Стиксом","kind":"cause","reason":"Теперь оба супруга принадлежат миру мёртвых."}
       ]
     ]}
   ],

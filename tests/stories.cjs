@@ -24,7 +24,7 @@ async function check(browser,width,colorScheme){
   await cards.last().evaluate(e=>e.scrollIntoView());
   await press('Сюжеты');
   await fit();
-  assert.equal(await feed.locator('[data-plot]').count(),491);
+  assert.equal(await feed.locator('[data-plot]').count(),585);
   await click('[data-plot=danae-rain-h]');
   await click('[data-next=danae-box-h]');
   assert.match(await dialog.innerText(),/плач Персея/);
@@ -48,6 +48,19 @@ async function check(browser,width,colorScheme){
   assert.match(await dialog.innerText(),/у берегов Ливии/);
   await fit();
   await close();
+  for(const [from,to,detail] of [
+    ['misia-delay-h','medusa-shield-h',/колпак Аида/],
+    ['extra-labours-h','antaeus-earth-h',/Антеем/],
+    ['chimera-deer-h','chimera-flight-h',/свинец/],
+    ['orpheus-condition-h','eurydice-steps-h',/десяти шагах/],
+    ['idmon-warning-h','mysia-oar-h',/Калаида/]
+  ]){
+    await click('[data-plot='+from+']');
+    await click('[data-next='+to+']');
+    assert.match(await dialog.innerText(),detail);
+    await fit();
+    await close();
+  }
   await click('[data-plot=priam-guide-k]');
   await click('[data-next=hector-ransom-k]');
   assert.match(await dialog.innerText(),/десять дней/);

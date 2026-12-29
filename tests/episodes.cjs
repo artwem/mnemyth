@@ -211,6 +211,35 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert(!withoutRequest.transitions.has('dawn-request-m'));
   assert(!withoutRequest.transitions.has('dawn-gates-m'));
   const chapterOf=key=>byKey.get(key).chapters[0];
+  const islandFight=model.select('h',[graeaeChapter,chapterOf('h9a')],true);
+  assert(islandFight.transitions.get('graeae-bargain-h').some(t=>t.to.version.id==='misia-delay-h'));
+  assert(!islandFight.fact.has('old:h:andromeda'));
+  const apples=chapterOf('h28g'), dog=chapterOf('h29g');
+  const labours=model.select('h',[apples,dog],true);
+  assert.deepEqual(labours.transitions.get('atlas-burden-h').map(t=>t.to.version.id),
+    ['atlas-burden-h','taenarum-descent-h']);
+  assert(!labours.byId.get('last-labour').difference);
+  const release=labours.byId.get('cerberus-release').versions[0];
+  assert.equal(release.items.find(f=>f.key==='h29g').ref.p,152);
+  assert.equal(release.relations[0].ref.p,159);
+  assert.equal(labours.byId.get('taenarum-descent').versions[0].relations[0].ref.p,124);
+  assert.equal(labours.question.get('hx39h')[0].id,'atlas-burden');
+  const noApples=model.select('h',[chapterOf('h27h'),dog],true);
+  assert(!noApples.transitions.get('extra-labours-h').some(t=>t.to.version.id==='taenarum-descent-h'));
+  assert.deepEqual(all.question.get('hx41d').map(e=>e.id),['chimera-flight']);
+  const singer=model.select('h',[orpheus],true);
+  assert(!singer.fact.has('h44e'));
+  assert(!singer.byId.get('persephone-year').difference);
+  const mysia=model.select('h',[chapterOf('h51c'),chapterOf('h52b')],true);
+  assert(mysia.person.get('polyphemusLap').includes(mysia.byId.get('mysia-oar')));
+  assert(!mysia.person.has('polyphemus'));
+  assert.deepEqual(mysia.byId.get('mysia-oar').versions[0].facts,['h52a','h52b']);
+  for(const key of ['hx39k','hx40d','hx41f','hx42a','xH1d','xH1e']){
+    const task=tasks.get(key);
+    assert(availableStory(task,'h',task.chapters,true),key);
+    for(const skipped of task.chapters)
+      assert(!availableStory(task,'h',task.chapters.filter(c=>c!==skipped),true),key);
+  }
   const verdict=model.select('m',[chapterOf('m156e')],true).byId.get('tiresias-verdict');
   assert.deepEqual(verdict.versions[0].items.map(f=>f.key),['old:m:tiresias','m156d','m156e']);
   assert(verdict.tasks.some(q=>q.key==='q-m156e'));
