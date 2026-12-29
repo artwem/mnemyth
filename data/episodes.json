@@ -1481,7 +1481,7 @@
   {
     "id": "delos-pillars",
     "title": "Остров перестаёт странствовать",
-    "cycles": [],
+    "cycles": ["delos-twins"],
     "versions": [
       {
         "id": "delos-pillars-k",
@@ -1489,11 +1489,20 @@
         "people": ["leto","apollo"],
         "facts": ["k11c"],
         "summary": "Едва Латона ступает на Делос, со дна моря поднимаются столбы. Плавучий остров становится неподвижным и даёт ей приют для рождения Аполлона."
+      },
+      {
+        "id": "delos-pillars-m",
+        "book": "m",
+        "people": ["zeus","python","gaia","hera"],
+        "facts": ["m50g"],
+        "summary": "Зевс прикрепляет Делос к земле, чтобы погибший на острове Пифон мог вернуться к матери Гее."
       }
     ],
     "questions": [
-      {"key":"q-k11c","sources":["k11c"]}
-    ]
+      {"key":"q-k11c","sources":["k11c"]},
+      {"key":"q-m50g","sources":["m50g"]}
+    ],
+    "difference": "У Куна Делос останавливается, когда на него ступает Латона. У Фрая Зевс закрепляет остров уже после гибели Пифона."
   },
   {
     "id": "delphi-priests",
@@ -1602,7 +1611,7 @@
   {
     "id": "metis-prophecy",
     "title": "Нерождённый соперник Зевса",
-    "cycles": [],
+    "cycles": ["athena-arrival"],
     "versions": [
       {
         "id": "metis-prophecy-k",
@@ -1610,11 +1619,24 @@
         "people": ["zeus","athena"],
         "facts": ["k13c"],
         "summary": "Зевс узнаёт от мойр, что сын Метис отнимет у него престол. Он проглатывает Метис ещё до рождения её дочери Афины."
+      },
+      {
+        "id": "metis-prophecy-m",
+        "book": "m",
+        "people": ["metis","zeus","phoebe"],
+        "facts": ["m42b","m42c","m42d"],
+        "summary": "Зевс настигает Метиду и вспоминает предсказание Фебы о ребёнке, который свергнет отца. Когда Метида превращается в муху, Зевс становится ящерицей и проглатывает её.",
+        "links": [{"kind":"cause","basis":"direct","source":"m42c","target":"m42d","text":"Из страха перед предсказанием Зевс проглатывает Метиду."}]
       }
     ],
     "questions": [
-      {"key":"q-k13c","sources":["k13c"]}
-    ]
+      {"key":"q-k13c","sources":["k13c"]},
+      {"key":"q-m42b","sources":["m42b"]},
+      {"key":"q-m42c","sources":["m42c"]},
+      {"key":"q-m42d","sources":["m42d"]},
+      {"key":"mx70","sources":["m42b","m42d"]}
+    ],
+    "difference": "У Куна мойры предупреждают о сыне Метис. У Фрая Зевс вспоминает слова Фебы о ребёнке Метиды."
   },
   {
     "id": "arachne-cloth",
@@ -1637,8 +1659,8 @@
   },
   {
     "id": "hermes-cattle",
-    "title": "Коровьи следы у пещеры",
-    "cycles": [],
+    "title": "Как нашлось стадо Аполлона",
+    "cycles": ["hermes-olympus"],
     "versions": [
       {
         "id": "hermes-cattle-k",
@@ -1646,13 +1668,26 @@
         "people": ["hermes","apollo"],
         "facts": ["k14a","k14c","k14b"],
         "summary": "Гермес заставляет замолчать свидетеля кражи и прячет коров так, что следы ведут наружу. Когда Аполлон возвращает стадо, музыка Гермеса убеждает его обменять коров на лиру."
+      },
+      {
+        "id": "hermes-cattle-m",
+        "book": "m",
+        "people": ["apollo","hermes","maia"],
+        "facts": ["m54b","m54c","old:m:hermes","m54d"],
+        "summary": "Коров выдаёт мычание, а источник музыки обнаруживается, когда из колыбели падает лира. Гермес уверяет, что выбирал для брата лучшие струны, и дарит ему вместе с лирой искусство музыки.",
+        "links": [{"kind":"influence","basis":"inference","source":"m54c","target":"old:m:hermes","text":"Обнаруженная лира даёт Гермесу повод объяснить, для чего понадобились коровы."}]
       }
     ],
     "questions": [
       {"key":"q-k14a","sources":["k14a"]},
       {"key":"q-k14c","sources":["k14c"]},
-      {"key":"q-k14b","sources":["k14b"]}
-    ]
+      {"key":"q-k14b","sources":["k14b"]},
+      {"key":"q-m54b","sources":["m54b"]},
+      {"key":"q-m54c","sources":["m54c"]},
+      {"key":"old:m:hermes","sources":["old:m:hermes"]},
+      {"key":"q-m54d","sources":["m54d"]}
+    ],
+    "difference": "У Куна Аполлон слышит игру Гермеса в Пилосе, когда выводит коров. У Фрая лира обнаруживается у колыбели в пещере Майи."
   },
   {
     "id": "ares-complaint",
@@ -1759,7 +1794,7 @@
   {
     "id": "sea-smith",
     "title": "Кто вырастил Гефеста",
-    "cycles": [],
+    "cycles": ["smith-return"],
     "versions": [
       {
         "id": "sea-smith-k",
@@ -1779,13 +1814,14 @@
     "difference": "У Куна Фетида и Эвринома растят Гефеста вместе. В «Мифах» Фрай оставляет несколько вариантов и различает Фетиду и Тефиду.",
     "questions": [
       {"key":"q-k16a","sources":["k16a"]},
-      {"key":"q-m38a","sources":["m38a"]}
+      {"key":"q-m38a","sources":["m38a"]},
+      {"key":"mx58","sources":["m38a"]}
     ]
   },
   {
     "id": "golden-chair",
     "title": "Кресло, из которого не встать",
-    "cycles": [],
+    "cycles": ["smith-return"],
     "versions": [
       {
         "id": "golden-chair-k",
@@ -1794,13 +1830,28 @@
         "facts": ["k16b","k16c"],
         "summary": "Едва Гера садится в золотое кресло, её опутывают узы. Освободить её может только мастер. Уговоры Гермеса не помогают. Тогда Дионис угощает мастера вином, и вдвоём боги отвозят его на Олимп.",
         "links": [{"kind":"cause","basis":"direct","source":"k16b","target":"k16c","text":"Боги не могут освободить Геру своими силами, поэтому посылают за мастером."}]
+      },
+      {
+        "id": "golden-chair-m",
+        "book": "m",
+        "people": ["zeus","hera","aphrodite","ares","poseidon","hades","hephaestus"],
+        "facts": ["m39a","old:m:ares","m39b","m39c","m39d"],
+        "summary": "Зевс обещает выдать Афродиту за того, кто освободит Геру. Арес бессилен, а Гефест снимает чары одним касанием. Он понимает, что даже после свадьбы Афродита будет любить Ареса.",
+        "links": [{"kind":"influence","basis":"inference","source":"m39a","target":"m39b","text":"Обещание Зевса позволяет Гефесту потребовать руки Афродиты."}]
       }
     ],
     "questions": [
       {"key":"q-k16b","sources":["k16b"]},
       {"key":"q-k16c","sources":["k16c"]},
-      {"key":"kx39a","sources":["k16b","k16c"]}
-    ]
+      {"key":"kx39a","sources":["k16b","k16c"]},
+      {"key":"q-m39a","sources":["m39a"]},
+      {"key":"old:m:ares","sources":["old:m:ares"]},
+      {"key":"q-m39b","sources":["m39b"]},
+      {"key":"q-m39c","sources":["m39c"]},
+      {"key":"q-m39d","sources":["m39d"]},
+      {"key":"mx60","sources":["old:m:ares","m39b"]}
+    ],
+    "difference": "У Куна за мастером отправляют Гермеса, а привести его помогает Дионис. У Фрая Гефест приходит сам и спрашивает о награде."
   },
   {
     "id": "bellows",
@@ -2204,7 +2255,7 @@
   {
     "id": "stolen-fire",
     "title": "Откуда Прометей принёс огонь",
-    "cycles": [],
+    "cycles": ["fire-theft"],
     "versions": [
       {
         "id": "stolen-fire-k",
@@ -2267,7 +2318,7 @@
   {
     "id": "pandora-jar",
     "title": "Подарок, которого следовало опасаться",
-    "cycles": [],
+    "cycles": ["pandora-gift"],
     "versions": [
       {
         "id": "pandora-jar-k",
@@ -2275,14 +2326,23 @@
         "people": ["pandora","zeus","epimetheus","hermes","prometheus"],
         "facts": ["k27a","k27b","k27c","k27d"],
         "summary": "Боги наделяют Пандору дарами. Эпиметей забывает предупреждение брата и принимает её в свой дом. Когда Пандора поднимает крышку сосуда, бедствия вырываются наружу. На дне остаётся Надежда. Зевс лишает болезни дара речи, и теперь они приходят к людям без предупреждения."
+      },
+      {
+        "id": "pandora-jar-m",
+        "book": "m",
+        "people": ["pandora","epimetheus"],
+        "facts": ["old:m:pandora"],
+        "summary": "Пандора срывает печать. Из кувшина вылетает туча крылатых существ. Почувствовав укол и увидев ужас на лице Эпиметея, она захлопывает крышку."
       }
     ],
     "questions": [
       {"key":"q-k27a","sources":["k27a"]},
       {"key":"q-k27b","sources":["k27b"]},
       {"key":"q-k27c","sources":["k27c"]},
-      {"key":"q-k27d","sources":["k27d"]}
-    ]
+      {"key":"q-k27d","sources":["k27d"]},
+      {"key":"old:m:pandora","sources":["old:m:pandora"]}
+    ],
+    "difference": "У Куна тяжёлый сосуд уже стоит в доме Эпиметея. У Фрая Пандора приносит кувшин с собой и позднее прячет его в саду."
   },
   {
     "id": "aeacus-ants",
@@ -7128,6 +7188,1774 @@
     ],
     "questions": [
       {"key":"q-m23c","sources":["m23c"]}
+    ]
+  },
+  {
+    "id": "clio-fame",
+    "title": "Огласка для героев",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "clio-fame-m",
+        "book": "m",
+        "people": ["clio"],
+        "facts": ["m23h"],
+        "summary": "Клио бережёт память о великих делах. Её собственное имя продолжает жить в названии дискуссионного клуба в Принстоне."
+      }
+    ],
+    "questions": [
+      {"key":"q-m23h","sources":["m23h"]}
+    ]
+  },
+  {
+    "id": "erato-arrow",
+    "title": "Стрела музы",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "erato-arrow-m",
+        "book": "m",
+        "people": ["erato"],
+        "facts": ["m23d"],
+        "summary": "Золотая стрела в руках Эрато напоминает об Эроте и о том, какую поэзию вдохновляет муза."
+      }
+    ],
+    "questions": [
+      {"key":"q-m23d","sources":["m23d"]}
+    ]
+  },
+  {
+    "id": "euterpe-son",
+    "title": "Сын Эвтерпы",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "euterpe-son-m",
+        "book": "m",
+        "people": ["euterpe","strymon","rhesus"],
+        "facts": ["m23i"],
+        "summary": "Сын музы и речного бога Стримона становится царём Фракии. А вот в родстве имени Реса с названием макаки Фрай сомневается."
+      }
+    ],
+    "questions": [
+      {"key":"q-m23i","sources":["m23i"]}
+    ]
+  },
+  {
+    "id": "melpomene-chorus",
+    "title": "От хора к трагедии",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "melpomene-chorus-m",
+        "book": "m",
+        "people": ["melpomene","terpsichore"],
+        "facts": ["m23e"],
+        "summary": "Вслед за хором под покровительство Мельпомены переходит весь трагический спектакль. Котурны на изображениях музы выдают её связь со сценой."
+      }
+    ],
+    "questions": [
+      {"key":"q-m23e","sources":["m23e"]}
+    ]
+  },
+  {
+    "id": "orpheus-mothers",
+    "title": "Кто мать Орфея",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "orpheus-mothers-m",
+        "book": "m",
+        "people": ["polyhymnia","calliope","orpheus"],
+        "facts": ["m23f"],
+        "summary": "Среди занятий Полигимнии есть и гимны, и геометрия. В рассказах о происхождении Орфея она соперничает с Каллиопой."
+      }
+    ],
+    "questions": [
+      {"key":"q-m23f","sources":["m23f"]}
+    ]
+  },
+  {
+    "id": "thalia-mask",
+    "title": "Улыбка на сцене",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "thalia-mask-m",
+        "book": "m",
+        "people": ["thaliaM","melpomene"],
+        "facts": ["m23g"],
+        "summary": "Талия и Мельпомена носят актёрские маски. У музы комедии маска улыбается."
+      }
+    ],
+    "questions": [
+      {"key":"q-m23g","sources":["m23g"]}
+    ]
+  },
+  {
+    "id": "urania-sky",
+    "title": "Небо прадеда",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "urania-sky-m",
+        "book": "m",
+        "people": ["urania","uranus","muses"],
+        "facts": ["m23j"],
+        "summary": "Имя Урании хранит память о прадеде муз. В ведении его правнучки оказываются звёзды."
+      }
+    ],
+    "questions": [
+      {"key":"q-m23j","sources":["m23j"]}
+    ]
+  },
+  {
+    "id": "charites-cave",
+    "title": "Три грации в укрытии",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "charites-cave-m",
+        "book": "m",
+        "people": ["eurynome","zeus","charites","thaliaC","erinyes"],
+        "facts": ["m24a"],
+        "summary": "Спасаясь от войны в пещере, Эвринома рождает Зевсу трёх харит."
+      }
+    ],
+    "questions": [
+      {"key":"q-m24a","sources":["m24a"]}
+    ]
+  },
+  {
+    "id": "horae-order",
+    "title": "Два порядка ор",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "horae-order-m",
+        "book": "m",
+        "people": ["themis","horae"],
+        "facts": ["m24b","m24f"],
+        "summary": "Фрай предполагает, как к лету и зиме могла присоединиться весна. Другая тройка дочерей Фемиды ведает законом, справедливостью и миром."
+      }
+    ],
+    "questions": [
+      {"key":"q-m24b","sources":["m24b"]},
+      {"key":"q-m24f","sources":["m24f"]},
+      {"key":"mx31","sources":["m24f"]}
+    ]
+  },
+  {
+    "id": "moirai-thread",
+    "title": "У прялки мойр",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "moirai-thread-m",
+        "book": "m",
+        "people": ["moirai","nyx"],
+        "facts": ["m24c"],
+        "summary": "Дочери Никты прядут, отмеряют и обрывают нить жизни. Даже богам приходится считаться с их решением."
+      }
+    ],
+    "questions": [
+      {"key":"q-m24c","sources":["m24c"]},
+      {"key":"mx32","sources":["m24c"]},
+      {"key":"mx34","sources":["m24c"]}
+    ]
+  },
+  {
+    "id": "keres-battle",
+    "title": "Керы над полем боя",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "keres-battle-m",
+        "book": "m",
+        "people": ["keres","nyx"],
+        "facts": ["m24d"],
+        "summary": "Керы собирают души павших воинов. На этом сходство с валькириями у Фрая заканчивается."
+      }
+    ],
+    "questions": [
+      {"key":"q-m24d","sources":["m24d"]}
+    ]
+  },
+  {
+    "id": "gorgon-gaze",
+    "title": "Чем опасен взгляд горгоны",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "gorgon-gaze-m",
+        "book": "m",
+        "people": ["gorgons","medusa"],
+        "facts": ["m24e"],
+        "summary": "Самое опасное в облике трёх сестёр легко пропустить среди клыков и змей. Встреча глазами с горгоной обращает человека в камень."
+      }
+    ],
+    "questions": [
+      {"key":"q-m24e","sources":["m24e"]}
+    ]
+  },
+  {
+    "id": "nymph-homes",
+    "title": "Кому достались родники и деревья",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "nymph-homes-m",
+        "book": "m",
+        "people": ["zeus","nereids"],
+        "facts": ["m25c","m25a","m25b"],
+        "summary": "Пока боги воюют, мир заселяют духи. Одним нимфам достаются родники, а жизнь гамадриады связана с одним деревом до самой его гибели."
+      }
+    ],
+    "questions": [
+      {"key":"q-m25a","sources":["m25a"]},
+      {"key":"q-m25b","sources":["m25b"]},
+      {"key":"q-m25c","sources":["m25c"]},
+      {"key":"mx35","sources":["m25a"]}
+    ]
+  },
+  {
+    "id": "atlas-sky",
+    "title": "Чужая ноша на плечах Атланта",
+    "cycles": ["war-spoils"],
+    "versions": [
+      {
+        "id": "atlas-sky-m",
+        "book": "m",
+        "people": ["atlas","zeus","cronus","uranus"],
+        "facts": ["m26a","old:m:atlas"],
+        "summary": "Атлант призывает титанов сражаться даже после поражения. В наказание Зевс возлагает на него заботу прежних владык мира — удерживать небо над землёй."
+      }
+    ],
+    "questions": [
+      {"key":"q-m26a","sources":["m26a"]},
+      {"key":"old:m:atlas","sources":["old:m:atlas"]}
+    ]
+  },
+  {
+    "id": "cronus-count",
+    "title": "Счёт без конца",
+    "cycles": ["war-spoils"],
+    "versions": [
+      {
+        "id": "cronus-count-m",
+        "book": "m",
+        "people": ["cronus","zeus"],
+        "facts": ["m26b"],
+        "summary": "Кроносу в изгнании предстоит отсчитывать вечность. Каждый взмах серпа отмечает ход времени."
+      }
+    ],
+    "questions": [
+      {"key":"q-m26b","sources":["m26b"]}
+    ]
+  },
+  {
+    "id": "titan-rewards",
+    "title": "Дружба и караул",
+    "cycles": ["war-spoils"],
+    "versions": [
+      {
+        "id": "titan-rewards-m",
+        "book": "m",
+        "people": ["prometheus","atlas","zeus","hecatoncheires","cyclopes"],
+        "facts": ["m26c","m26d"],
+        "summary": "Прометей обретает дружбу Зевса. Циклопы продолжают снабжать его молниями, а сторукие возвращаются в Тартар уже стражами."
+      }
+    ],
+    "questions": [
+      {"key":"q-m26c","sources":["m26c"]},
+      {"key":"q-m26d","sources":["m26d"]}
+    ]
+  },
+  {
+    "id": "zeus-emblems",
+    "title": "Орёл и дуб",
+    "cycles": ["war-spoils"],
+    "versions": [
+      {
+        "id": "zeus-emblems-m",
+        "book": "m",
+        "people": ["zeus"],
+        "facts": ["m27a"],
+        "summary": "Зевс оставляет за собой небо. Орёл и дуб становятся знаками власти повелителя бурь."
+      }
+    ],
+    "questions": [
+      {"key":"q-m27a","sources":["m27a"]}
+    ]
+  },
+  {
+    "id": "hestia-hearth",
+    "title": "Первой за столом",
+    "cycles": ["war-spoils"],
+    "versions": [
+      {
+        "id": "hestia-hearth-m",
+        "book": "m",
+        "people": ["hestia","zeus"],
+        "facts": ["m28a","m28b","m28c"],
+        "summary": "Гестии достаётся очаг, вокруг которого собирается семья. Её чтят в начале трапезы, а в Риме жрицы Весты поддерживают священный огонь."
+      }
+    ],
+    "questions": [
+      {"key":"q-m28a","sources":["m28a"]},
+      {"key":"q-m28b","sources":["m28b"]},
+      {"key":"q-m28c","sources":["m28c"]},
+      {"key":"mx40","sources":["m28b","m28c"]}
+    ]
+  },
+  {
+    "id": "brothers-lots",
+    "title": "Две равные доли",
+    "cycles": ["war-spoils"],
+    "versions": [
+      {
+        "id": "brothers-lots-m",
+        "book": "m",
+        "people": ["zeus","hades","poseidon","erebus","cronus"],
+        "facts": ["m29a","m29b"],
+        "summary": "Море и подземное царство ещё ждут правителей. Заслуги братьев в войне равны, и Зевс решает бросить жребий."
+      }
+    ],
+    "questions": [
+      {"key":"q-m29a","sources":["m29a"]},
+      {"key":"q-m29b","sources":["m29b"]}
+    ]
+  },
+  {
+    "id": "sapphire-jet",
+    "title": "Камни в кулаках Зевса",
+    "cycles": ["war-spoils"],
+    "versions": [
+      {
+        "id": "sapphire-jet-m",
+        "book": "m",
+        "people": ["hades","poseidon","zeus"],
+        "facts": ["old:m:hades","old:m:poseidon"],
+        "summary": "Посейдон выбирает правую руку с сапфиром и радуется морю. Аид так же шумно приветствует свой удел, скрывая разочарование от брата.",
+        "links": [{"kind":"order","basis":"direct","source":"old:m:hades","target":"old:m:poseidon","text":"Аид решает заранее, как отреагирует на любой жребий."}]
+      }
+    ],
+    "questions": [
+      {"key":"old:m:poseidon","sources":["old:m:poseidon"]},
+      {"key":"old:m:hades","sources":["old:m:hades"]},
+      {"key":"mx42","sources":["old:m:hades","old:m:poseidon"]}
+    ]
+  },
+  {
+    "id": "hades-riches",
+    "title": "Богатство под землёй",
+    "cycles": ["war-spoils"],
+    "versions": [
+      {
+        "id": "hades-riches-m",
+        "book": "m",
+        "people": ["hades"],
+        "facts": ["m30h","m30a"],
+        "summary": "Веселье Аида проходит. В его владениях скрыты драгоценные камни, а распад в почве даёт начало новому урожаю."
+      }
+    ],
+    "questions": [
+      {"key":"q-m30h","sources":["m30h"]},
+      {"key":"q-m30a","sources":["m30a"]}
+    ]
+  },
+  {
+    "id": "styx-waters",
+    "title": "Богиня и река",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "styx-waters-m",
+        "book": "m",
+        "people": ["hades","styx","charon","erebus","nyx","thanatos","oceanus","tethys"],
+        "facts": ["m30b","m30c"],
+        "summary": "Воды четырёх рек преисподней стекаются в Стикс. С главной рекой царства Аида делит имя дочь Океана и Тефиды."
+      }
+    ],
+    "questions": [
+      {"key":"q-m30b","sources":["m30b"]},
+      {"key":"q-m30c","sources":["m30c"]},
+      {"key":"mx43","sources":["m30b"]}
+    ]
+  },
+  {
+    "id": "erinyes-flight",
+    "title": "Дальняя погоня",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "erinyes-flight-m",
+        "book": "m",
+        "people": ["hades","erinyes"],
+        "facts": ["m30d"],
+        "summary": "Жилище эриний в глубине преисподней не спасает преступника на земле. Богини способны долететь до любого уголка мира."
+      }
+    ],
+    "questions": [
+      {"key":"q-m30d","sources":["m30d"]}
+    ]
+  },
+  {
+    "id": "hades-guards",
+    "title": "Стражи двух входов",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hades-guards-m",
+        "book": "m",
+        "people": ["hades","cerberus","echidna","typhon","hydra"],
+        "facts": ["m30e","m30f"],
+        "summary": "Кербер сторожит преисподнюю, а у Лерны Аид ставит Гидру. Потеря головы делает её ещё опаснее."
+      }
+    ],
+    "questions": [
+      {"key":"q-m30e","sources":["m30e"]},
+      {"key":"q-m30f","sources":["m30f"]},
+      {"key":"mx46","sources":["m30e","m30f"]}
+    ]
+  },
+  {
+    "id": "hades-idle",
+    "title": "Царство без подданных",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hades-idle-m",
+        "book": "m",
+        "people": ["hades","poseidon"],
+        "facts": ["m30g"],
+        "summary": "Аид уже на троне, но смертных пока нет. В ожидании дел он завидует Посейдону."
+      }
+    ],
+    "questions": [
+      {"key":"q-m30g","sources":["m30g"]}
+    ]
+  },
+  {
+    "id": "poseidon-trident",
+    "title": "Оружие властителя моря",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "poseidon-trident-m",
+        "book": "m",
+        "people": ["poseidon","zeus","cyclopes"],
+        "facts": ["m31a","m31b"],
+        "summary": "Посейдон следит за промахами Зевса в надежде занять его место. Трезубец работы циклопов даёт ему власть сотрясать даже землю."
+      }
+    ],
+    "questions": [
+      {"key":"q-m31a","sources":["m31a"]},
+      {"key":"q-m31b","sources":["m31b"]}
+    ]
+  },
+  {
+    "id": "poseidon-horse",
+    "title": "Лошадь для Деметры",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "poseidon-horse-m",
+        "book": "m",
+        "people": ["poseidon","demeter"],
+        "facts": ["m31c"],
+        "summary": "Желая поразить Деметру, Посейдон придумывает лошадь."
+      }
+    ],
+    "questions": [
+      {"key":"q-m31c","sources":["m31c"]}
+    ]
+  },
+  {
+    "id": "amphitrite-palace",
+    "title": "Дельфин для Амфитриты",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "amphitrite-palace-m",
+        "book": "m",
+        "people": ["poseidon","amphitrite","nereus","doris","oceanus","tethys","triton"],
+        "facts": ["m31d","m31e"],
+        "summary": "Посейдон дарит невесте первого дельфина. Домом родителей Тритона становится дворец под водами Эгейского моря."
+      }
+    ],
+    "questions": [
+      {"key":"q-m31d","sources":["m31d"]},
+      {"key":"q-m31e","sources":["m31e"]}
+    ]
+  },
+  {
+    "id": "neptune-moons",
+    "title": "Свита Нептуна",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "neptune-moons-m",
+        "book": "m",
+        "people": ["poseidon","triton"],
+        "facts": ["m31f"],
+        "summary": "В названиях спутников планеты Фрай узнаёт знакомых морских божеств, в том числе сына Посейдона Тритона."
+      }
+    ],
+    "questions": [
+      {"key":"q-m31f","sources":["m31f"]}
+    ]
+  },
+  {
+    "id": "demeter-beauty",
+    "title": "Опасное первенство",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "demeter-beauty-m",
+        "book": "m",
+        "people": ["demeter"],
+        "facts": ["m32a"],
+        "summary": "Описывая красоту Деметры, Фрай вовремя вспоминает, чем может обернуться выбор самой красивой богини."
+      }
+    ],
+    "questions": [
+      {"key":"q-m32a","sources":["m32a"]}
+    ]
+  },
+  {
+    "id": "arion-birth",
+    "title": "Говорящий сын Деметры",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "arion-birth-m",
+        "book": "m",
+        "people": ["demeter","poseidon","persephone","zeus"],
+        "facts": ["m32b","m32c"],
+        "summary": "Пытаясь уйти от Посейдона, Деметра превращается в кобылу. Их сын Арион, бессмертный говорящий конь, приходится Персефоне братом по матери."
+      }
+    ],
+    "questions": [
+      {"key":"q-m32b","sources":["m32b"]},
+      {"key":"q-m32c","sources":["m32c"]}
+    ]
+  },
+  {
+    "id": "demeter-grain",
+    "title": "Память об урожае",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "demeter-grain-m",
+        "book": "m",
+        "people": ["demeter","zeus","hestia"],
+        "facts": ["m32d","m32e"],
+        "summary": "Зевс поручает Деметре урожаи. О значении богини напоминают и долговечность её культа, и английское слово для злаков, связанное с римским именем Цереры."
+      }
+    ],
+    "questions": [
+      {"key":"q-m32d","sources":["m32d"]},
+      {"key":"q-m32e","sources":["m32e"]}
+    ]
+  },
+  {
+    "id": "juno-portrait",
+    "title": "Гера похожа на Юнону",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "juno-portrait-m",
+        "book": "m",
+        "people": ["hera","rhea"],
+        "facts": ["m33a"],
+        "summary": "Описывая величавую фигуру Геры, Фрай замечает, что привычное сравнение с Юноной замыкается на самой богине."
+      }
+    ],
+    "questions": [
+      {"key":"q-m33a","sources":["m33a"]}
+    ]
+  },
+  {
+    "id": "hera-wrath",
+    "title": "Как Гера защищает брак",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hera-wrath-m",
+        "book": "m",
+        "people": ["hera","zeus","aphrodite","gaia"],
+        "facts": ["m33b","m33c","m33d","m33e"],
+        "summary": "Покровительница супружества преследует даже тех, кого Зевс принудил к близости. В её готовности спорить с самим громовержцем Фрай видит отвагу."
+      }
+    ],
+    "questions": [
+      {"key":"q-m33b","sources":["m33b"]},
+      {"key":"q-m33c","sources":["m33c"]},
+      {"key":"q-m33d","sources":["m33d"]},
+      {"key":"q-m33e","sources":["m33e"]}
+    ]
+  },
+  {
+    "id": "hera-ally",
+    "title": "Союзница в войне",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hera-ally-m",
+        "book": "m",
+        "people": ["hera","zeus"],
+        "facts": ["m33f"],
+        "summary": "За годы войны Зевс убеждается, что Гере хватит властности и достоинства стать его супругой."
+      }
+    ],
+    "questions": [
+      {"key":"q-m33f","sources":["m33f"]}
+    ]
+  },
+  {
+    "id": "seventh-deity",
+    "title": "Седьмая в собрании",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "seventh-deity-m",
+        "book": "m",
+        "people": ["zeus","cronus","rhea","aphrodite"],
+        "facts": ["m34a","m34b"],
+        "summary": "Зевс увозит Афродиту с Кипра, опасаясь, что ею завладеют титаны. Так у шестерых детей Кроноса появляется первая спутница в будущем совете."
+      }
+    ],
+    "questions": [
+      {"key":"q-m34a","sources":["m34a"]},
+      {"key":"q-m34b","sources":["m34b"]}
+    ]
+  },
+  {
+    "id": "olympus-seat",
+    "title": "Гора нового поколения",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "olympus-seat-m",
+        "book": "m",
+        "people": ["zeus"],
+        "facts": ["m34c"],
+        "summary": "Для своего двора Зевс выбирает самую высокую гору Греции. От неё боги получают имя олимпийцев."
+      }
+    ],
+    "questions": [
+      {"key":"q-m34c","sources":["m34c"]}
+    ]
+  },
+  {
+    "id": "hera-firstborn",
+    "title": "Несбывшиеся надежды Геры",
+    "cycles": ["smith-return"],
+    "versions": [
+      {
+        "id": "hera-firstborn-m",
+        "book": "m",
+        "people": ["hera","zeus","hephaestus","moros"],
+        "facts": ["m35a","m35b"],
+        "summary": "Гера рассчитывает, что рождение сына приведёт к свадьбе с Зевсом. Увидев младенца, она сбрасывает Гефеста с горы. Он ударяется о скалы и падает в море."
+      }
+    ],
+    "questions": [
+      {"key":"q-m35a","sources":["m35a"]},
+      {"key":"q-m35b","sources":["m35b"]}
+    ]
+  },
+  {
+    "id": "hera-exercises",
+    "title": "Вторая беременность",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hera-exercises-m",
+        "book": "m",
+        "people": ["hera","zeus"],
+        "facts": ["m35c"],
+        "summary": "Ожидая ещё одного ребёнка, Гера тщательно подбирает пищу и следит за физической нагрузкой."
+      }
+    ],
+    "questions": [
+      {"key":"q-m35c","sources":["m35c"]}
+    ]
+  },
+  {
+    "id": "ares-war",
+    "title": "Кому поручить войну",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "ares-war-m",
+        "book": "m",
+        "people": ["ares","hera","zeus"],
+        "facts": ["m36a","m36b"],
+        "summary": "Арес с детства ищет ссоры. Зевс поручает ему войну и при всей неприязни к сыну признаёт, что без него Олимпу не обойтись."
+      }
+    ],
+    "questions": [
+      {"key":"q-m36a","sources":["m36a"]},
+      {"key":"q-m36b","sources":["m36b"]}
+    ]
+  },
+  {
+    "id": "ares-passion",
+    "title": "Сила и влечение",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "ares-passion-m",
+        "book": "m",
+        "people": ["aphrodite","ares"],
+        "facts": ["m36c"],
+        "summary": "Афродиту покоряют как раз те черты Ареса, которые так раздражают его отца. Бог войны отвечает ей взаимностью."
+      }
+    ],
+    "questions": [
+      {"key":"q-m36c","sources":["m36c"]}
+    ]
+  },
+  {
+    "id": "hera-wedding-gift",
+    "title": "Неизвестный даритель",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hera-wedding-gift-m",
+        "book": "m",
+        "people": ["hera","zeus","aphrodite","ares"],
+        "facts": ["m37a","old:m:hera"],
+        "summary": "Гера хочет в день своей свадьбы связать Афродиту обещанием верности Аресу. Среди подарков её ждёт золотой трон без имени дарителя."
+      }
+    ],
+    "questions": [
+      {"key":"q-m37a","sources":["m37a"]},
+      {"key":"old:m:hera","sources":["old:m:hera"]}
+    ]
+  },
+  {
+    "id": "lemnos-smith",
+    "title": "Замысел кузнеца",
+    "cycles": ["smith-return"],
+    "versions": [
+      {
+        "id": "lemnos-smith-m",
+        "book": "m",
+        "people": ["hephaestus"],
+        "facts": ["m38b","m38c","m38d"],
+        "summary": "От падения Гефест навсегда остаётся хромым. На Лемносе он осваивает кузнечное дело и задумывает месть, которая докажет его право на место среди богов."
+      }
+    ],
+    "questions": [
+      {"key":"q-m38b","sources":["m38b"]},
+      {"key":"q-m38c","sources":["m38c"]},
+      {"key":"q-m38d","sources":["m38d"]}
+    ]
+  },
+  {
+    "id": "smith-workshop",
+    "title": "Кузница в долине",
+    "cycles": ["smith-return"],
+    "versions": [
+      {
+        "id": "smith-workshop-m",
+        "book": "m",
+        "people": ["hephaestus","cyclopes"],
+        "facts": ["m39e","m39f"],
+        "summary": "В новой кузнице Гефест руководит циклопами и сам учится у них. Память о римском имени мастера Фрай находит даже в названии резины."
+      }
+    ],
+    "questions": [
+      {"key":"q-m39e","sources":["m39e"]},
+      {"key":"q-m39f","sources":["m39f"]}
+    ]
+  },
+  {
+    "id": "wedding-pardon",
+    "title": "Помилование к свадьбе",
+    "cycles": ["smith-return"],
+    "versions": [
+      {
+        "id": "wedding-pardon-m",
+        "book": "m",
+        "people": ["zeus","iapetus","hyperion","atlas","cronus"],
+        "facts": ["m40a"],
+        "summary": "Зевс выпускает Иапета и Гипериона на свободу. Кронос и Атлант остаются без помилования."
+      }
+    ],
+    "questions": [
+      {"key":"q-m40a","sources":["m40a"]}
+    ]
+  },
+  {
+    "id": "double-wedding",
+    "title": "Кто венчается первым",
+    "cycles": ["smith-return"],
+    "versions": [
+      {
+        "id": "double-wedding-m",
+        "book": "m",
+        "people": ["hestia","aphrodite","hephaestus","hera","zeus","ares"],
+        "facts": ["m40b","m40c"],
+        "summary": "Перед Герой и Зевсом обряд проходят Гефест и Афродита. Арес вымещает досаду на госте, похвалившем пару."
+      }
+    ],
+    "questions": [
+      {"key":"q-m40b","sources":["m40b"]},
+      {"key":"q-m40c","sources":["m40c"]}
+    ]
+  },
+  {
+    "id": "honey-tasting",
+    "title": "Что пробуют новобрачные",
+    "cycles": ["honey-prize"],
+    "versions": [
+      {
+        "id": "honey-tasting-m",
+        "book": "m",
+        "people": ["zeus","hera"],
+        "facts": ["m40d","m40e"],
+        "summary": "Маргарите довольно кивка Зевса, чтобы лишиться чувств. Победу же приносит Мелиссе мёд, который Зевс сначала принимает за смолу."
+      }
+    ],
+    "questions": [
+      {"key":"q-m40d","sources":["m40d"]},
+      {"key":"q-m40e","sources":["m40e"]}
+    ]
+  },
+  {
+    "id": "bee-request",
+    "title": "Условие конкурса",
+    "cycles": ["honey-prize"],
+    "versions": [
+      {
+        "id": "bee-request-m",
+        "book": "m",
+        "people": ["zeus"],
+        "facts": ["m40f","m40g"],
+        "summary": "Мелисса хочет убивать расхитителей мёда. Зевс напоминает, что разрешил победителю просить о чём угодно, но оставил за собой право отказать."
+      }
+    ],
+    "questions": [
+      {"key":"q-m40f","sources":["m40f"]},
+      {"key":"q-m40g","sources":["m40g"]}
+    ]
+  },
+  {
+    "id": "bee-sting",
+    "title": "Цена жала",
+    "cycles": ["honey-prize"],
+    "versions": [
+      {
+        "id": "bee-sting-m",
+        "book": "m",
+        "people": ["zeus"],
+        "facts": ["m40h","m40i"],
+        "summary": "Вместе с роем Мелисса получает жало, смертельное для самой пчелы."
+      }
+    ],
+    "questions": [
+      {"key":"q-m40h","sources":["m40h"]},
+      {"key":"q-m40i","sources":["m40i"]}
+    ]
+  },
+  {
+    "id": "bee-audience",
+    "title": "Решение при свидетелях",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "bee-audience-m",
+        "book": "m",
+        "people": ["zeus"],
+        "facts": ["m41a"],
+        "summary": "Фрай допускает, что наказание Мелиссы дало Зевсу повод продемонстрировать непреклонность перед всеми бессмертными."
+      }
+    ],
+    "questions": [
+      {"key":"q-m41a","sources":["m41a"]}
+    ]
+  },
+  {
+    "id": "honey-blessing",
+    "title": "Из амфоры на стол богов",
+    "cycles": ["honey-prize"],
+    "versions": [
+      {
+        "id": "honey-blessing-m",
+        "book": "m",
+        "people": ["zeus","hera","calliope","euterpe","terpsichore","muses"],
+        "facts": ["m41b","m41c","m41d"],
+        "summary": "Зевс благословляет мёд в честь Геры, и музы дают знак к началу музыки. Мёд становится амброзией, а его смесь с соком после брожения — нектаром."
+      }
+    ],
+    "questions": [
+      {"key":"q-m41b","sources":["m41b"]},
+      {"key":"q-m41c","sources":["m41c"]},
+      {"key":"q-m41d","sources":["m41d"]}
+    ]
+  },
+  {
+    "id": "leto-dance",
+    "title": "Танец на свадьбе",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "leto-dance-m",
+        "book": "m",
+        "people": ["hera","zeus","leto","phoebe","coeus"],
+        "facts": ["m42a"],
+        "summary": "Среди танцующих гостей Зевс замечает Лето, дочь Фебы и Коя."
+      }
+    ],
+    "questions": [
+      {"key":"q-m42a","sources":["m42a"]}
+    ]
+  },
+  {
+    "id": "zeus-headache",
+    "title": "Кузница в голове",
+    "cycles": ["athena-arrival"],
+    "versions": [
+      {
+        "id": "zeus-headache-m",
+        "book": "m",
+        "people": ["zeus","triton","poseidon","metis"],
+        "facts": ["m43a","m43b"],
+        "summary": "Крики Зевса пугают всю Грецию. Пока он просит Тритона утопить его, Метида куёт доспехи внутри его головы."
+      }
+    ],
+    "questions": [
+      {"key":"q-m43a","sources":["m43a"]},
+      {"key":"q-m43b","sources":["m43b"]}
+    ]
+  },
+  {
+    "id": "athena-axe",
+    "title": "Удар по совету Прометея",
+    "cycles": ["athena-arrival"],
+    "versions": [
+      {
+        "id": "athena-axe-m",
+        "book": "m",
+        "people": ["prometheus","hephaestus","zeus","athena"],
+        "facts": ["m43c","m43d"],
+        "summary": "По совету Прометея Гефест рассекает Зевсу голову. Первым показывается копьё, а за ним на песок ступает воительница в доспехах."
+      }
+    ],
+    "questions": [
+      {"key":"q-m43c","sources":["m43c"]},
+      {"key":"q-m43d","sources":["m43d"]},
+      {"key":"reverse:m43d","sources":["m43d"]}
+    ]
+  },
+  {
+    "id": "athena-name",
+    "title": "Как Зевс назвал дочь",
+    "cycles": ["athena-arrival"],
+    "versions": [
+      {
+        "id": "athena-name-m",
+        "book": "m",
+        "people": ["athena","zeus","hera"],
+        "facts": ["m43e","m43f","old:m:athena"],
+        "summary": "К ногам воительницы подползает змея, на плечо садится сова. Даже Гера едва не опускается на колено. Зевс даёт дочери имя Афина."
+      }
+    ],
+    "questions": [
+      {"key":"q-m43e","sources":["m43e"]},
+      {"key":"old:m:athena","sources":["old:m:athena"]},
+      {"key":"q-m43f","sources":["m43f"]}
+    ]
+  },
+  {
+    "id": "athena-love",
+    "title": "Две стороны любви",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "athena-love-m",
+        "book": "m",
+        "people": ["athena","aphrodite","metis"],
+        "facts": ["m44a"],
+        "summary": "Фрай различает платоническую любовь, которой ведает Афина, и телесное влечение во власти Афродиты."
+      }
+    ],
+    "questions": [
+      {"key":"q-m44a","sources":["m44a"]}
+    ]
+  },
+  {
+    "id": "athena-olive",
+    "title": "Олива или источник",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "athena-olive-m",
+        "book": "m",
+        "people": ["athena","poseidon"],
+        "facts": ["m44b"],
+        "summary": "Посейдон ударяет трезубцем по скале, Афина дарит дерево. Горожане выбирают покровительницу, подсчитав, сколько пользы принесёт олива."
+      }
+    ],
+    "questions": [
+      {"key":"q-m44b","sources":["m44b"]}
+    ]
+  },
+  {
+    "id": "athena-strategy",
+    "title": "Два дара для битвы",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "athena-strategy-m",
+        "book": "m",
+        "people": ["athena","ares","zeus"],
+        "facts": ["m44c"],
+        "summary": "Зевс по-разному относится к Афине и Аресу. В сражении её расчёт удачно дополняет его напор."
+      }
+    ],
+    "questions": [
+      {"key":"q-m44c","sources":["m44c"]}
+    ]
+  },
+  {
+    "id": "pallas-memory",
+    "title": "Имя погибшей подруги",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pallas-memory-m",
+        "book": "m",
+        "people": ["athena","triton","zeus"],
+        "facts": ["m44d","m44e"],
+        "summary": "Вмешательство Зевса делает Палладу беззащитной в учебном бою. Убив подругу, Афина принимает её имя в знак скорби."
+      }
+    ],
+    "questions": [
+      {"key":"q-m44d","sources":["m44d"]},
+      {"key":"q-m44e","sources":["m44e"]}
+    ]
+  },
+  {
+    "id": "metis-counsel",
+    "title": "Голос внутри Зевса",
+    "cycles": ["athena-arrival"],
+    "versions": [
+      {
+        "id": "metis-counsel-m",
+        "book": "m",
+        "people": ["metis","zeus"],
+        "facts": ["m45a","m45b"],
+        "summary": "Фрай раскрывает замысел Метиды. Пожертвовав свободой, она получила возможность постоянно наставлять Зевса."
+      }
+    ],
+    "questions": [
+      {"key":"q-m45a","sources":["m45a"]},
+      {"key":"q-m45b","sources":["m45b"]}
+    ]
+  },
+  {
+    "id": "leto-wave",
+    "title": "Лазейка в запрете Геры",
+    "cycles": ["delos-twins"],
+    "versions": [
+      {
+        "id": "leto-wave-m",
+        "book": "m",
+        "people": ["leto","hera","gaia","zeus","athena","hephaestus","ares","poseidon"],
+        "facts": ["m46a","m46b","old:m:leto"],
+        "summary": "Опасаясь новых любимцев Зевса, Гера мешает Лето родить. Зевс избегает прямого спора и просит Посейдона направить лодку к плавучему Делосу, где запрет бессилен."
+      }
+    ],
+    "questions": [
+      {"key":"q-m46a","sources":["m46a"]},
+      {"key":"q-m46b","sources":["m46b"]},
+      {"key":"old:m:leto","sources":["old:m:leto"]}
+    ]
+  },
+  {
+    "id": "delos-birth",
+    "title": "Первая помощь Артемиды",
+    "cycles": ["delos-twins"],
+    "versions": [
+      {
+        "id": "delos-birth-m",
+        "book": "m",
+        "people": ["leto","hera","artemis","apollo","phoebe"],
+        "facts": ["m47a","old:m:artemis","m47b"],
+        "summary": "В поисках пищи Лето перебирается с берега в долину. Едва родившись, Артемида помогает матери произвести на свет Аполлона."
+      }
+    ],
+    "questions": [
+      {"key":"q-m47a","sources":["m47a"]},
+      {"key":"old:m:artemis","sources":["old:m:artemis"]},
+      {"key":"q-m47b","sources":["m47b"]}
+    ]
+  },
+  {
+    "id": "artemis-wishes",
+    "title": "Желания Артемиды",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "artemis-wishes-m",
+        "book": "m",
+        "people": ["artemis","zeus","apollo","hephaestus","athena","hestia"],
+        "facts": ["m48a","m48b","m48c","m48d","m48e"],
+        "summary": "Артемида добивается у Зевса права загадать несколько желаний. Она просит лук, множество имён и возможность облегчать роды. Шутка отца добавляет к списку Луну."
+      }
+    ],
+    "questions": [
+      {"key":"q-m48a","sources":["m48a"]},
+      {"key":"q-m48b","sources":["m48b"]},
+      {"key":"q-m48c","sources":["m48c"]},
+      {"key":"q-m48d","sources":["m48d"]},
+      {"key":"q-m48e","sources":["m48e"]}
+    ]
+  },
+  {
+    "id": "apollo-harmony",
+    "title": "Гармония и меткость",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "apollo-harmony-m",
+        "book": "m",
+        "people": ["apollo","artemis"],
+        "facts": ["m49a","m49b","m49c","m49d"],
+        "summary": "Аполлон находит гармонию в поэзии и числах, читает знаки и всегда говорит правду. За красотой юного бога легко проглядеть опасного лучника."
+      }
+    ],
+    "questions": [
+      {"key":"q-m49a","sources":["m49a"]},
+      {"key":"q-m49b","sources":["m49b"]},
+      {"key":"q-m49c","sources":["m49c"]},
+      {"key":"q-m49d","sources":["m49d"]}
+    ]
+  },
+  {
+    "id": "python-hunt",
+    "title": "Стрела на берегу Делоса",
+    "cycles": ["delos-twins"],
+    "versions": [
+      {
+        "id": "python-hunt-m",
+        "book": "m",
+        "people": ["python","gaia","zeus","rhea","cronus","apollo","leto","artemis","hera","hephaestus"],
+        "facts": ["m50a","old:m:apollo"],
+        "summary": "Гера посылает хранителя Омфала за Лето и её детьми. Предупреждённый Зевсом Аполлон встречает Пифона с оружием Гефеста и поражает его в глаз."
+      }
+    ],
+    "questions": [
+      {"key":"q-m50a","sources":["m50a"]},
+      {"key":"old:m:apollo","sources":["old:m:apollo"]}
+    ]
+  },
+  {
+    "id": "python-penalty",
+    "title": "Восемь лет у Омфала",
+    "cycles": ["delos-twins"],
+    "versions": [
+      {
+        "id": "python-penalty-m",
+        "book": "m",
+        "people": ["apollo","python","gaia","zeus"],
+        "facts": ["m50b","m50c"],
+        "summary": "За убийство порождения Геи Аполлон должен занять пост Пифона у Омфала и каждые четыре года проводить игры.",
+        "links": [{"kind":"cause","basis":"direct","source":"m50b","target":"m50c","text":"Из-за божественного происхождения Пифона Аполлон должен отбыть наказание."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m50b","sources":["m50b"]},
+      {"key":"q-m50c","sources":["m50c"]}
+    ]
+  },
+  {
+    "id": "delphi-riddle",
+    "title": "Как говорит оракул",
+    "cycles": ["delos-twins"],
+    "versions": [
+      {
+        "id": "delphi-riddle-m",
+        "book": "m",
+        "people": ["apollo","gaia"],
+        "facts": ["m50d","m50e","m50f"],
+        "summary": "В Дельфах Аполлон основывает оракул. Пифия сидит над расселиной, откуда доносится дыхание Геи. Правдивый ответ легко принять за загадку и понять слишком поздно."
+      }
+    ],
+    "questions": [
+      {"key":"q-m50d","sources":["m50d"]},
+      {"key":"q-m50e","sources":["m50e"]},
+      {"key":"q-m50f","sources":["m50f"]}
+    ]
+  },
+  {
+    "id": "empty-throne",
+    "title": "Одиннадцать олимпийцев",
+    "cycles": ["hermes-olympus"],
+    "versions": [
+      {
+        "id": "empty-throne-m",
+        "book": "m",
+        "people": ["hades","poseidon","zeus"],
+        "facts": ["m51a"],
+        "summary": "При подсчёте олимпийцев оказывается, что одно место свободно. Аида устраивают его подземные владения."
+      }
+    ],
+    "questions": [
+      {"key":"q-m51a","sources":["m51a"]}
+    ]
+  },
+  {
+    "id": "maia-cave",
+    "title": "Сын старшей Плеяды",
+    "cycles": ["hermes-olympus"],
+    "versions": [
+      {
+        "id": "maia-cave-m",
+        "book": "m",
+        "people": ["atlas","pleione","pleiades","maia","hermes","zeus","hera"],
+        "facts": ["m51b","old:m:maia"],
+        "summary": "Семь дочерей Атланта носят имя матери Плейоны. Старшая из них, Майя, скрывается от Геры и рождает Гермеса в пещере."
+      }
+    ],
+    "questions": [
+      {"key":"q-m51b","sources":["m51b"]},
+      {"key":"old:m:maia","sources":["old:m:maia"]}
+    ]
+  },
+  {
+    "id": "hermes-spark",
+    "title": "Свет и музыка",
+    "cycles": ["hermes-olympus"],
+    "versions": [
+      {
+        "id": "hermes-spark-m",
+        "book": "m",
+        "people": ["hermes","maia"],
+        "facts": ["m52a","m52b"],
+        "summary": "Гермес высекает искру, чтобы осмотреть пещеру. Его напевы подхватывают соловьи."
+      }
+    ],
+    "questions": [
+      {"key":"q-m52a","sources":["m52a"]},
+      {"key":"q-m52b","sources":["m52b"]}
+    ]
+  },
+  {
+    "id": "hermes-whip",
+    "title": "От ивового прута до струн",
+    "cycles": ["hermes-olympus"],
+    "versions": [
+      {
+        "id": "hermes-whip-m",
+        "book": "m",
+        "people": ["hermes","maia"],
+        "facts": ["m52c","m52d"],
+        "summary": "Гермес мастерит хлыст и травяные подковы, загоняет коров в пещеру, а за ужином сушит кишки для струн."
+      }
+    ],
+    "questions": [
+      {"key":"q-m52c","sources":["m52c"]},
+      {"key":"q-m52d","sources":["m52d"]},
+      {"key":"mx88","sources":["m52c"]}
+    ]
+  },
+  {
+    "id": "apollo-tracks",
+    "title": "След, ведущий вспять",
+    "cycles": ["hermes-olympus"],
+    "versions": [
+      {
+        "id": "apollo-tracks-m",
+        "book": "m",
+        "people": ["hermes","apollo","artemis","ares"],
+        "facts": ["m53a","m53b","m53c","m53d"],
+        "summary": "Коровы исчезли из Пиерии, но следы указывают туда же. Аполлон подозревает сестру, пока гадание по внутренностям дрозда не выводит его на Киллену."
+      }
+    ],
+    "questions": [
+      {"key":"q-m53a","sources":["m53a"]},
+      {"key":"q-m53b","sources":["m53b"]},
+      {"key":"q-m53c","sources":["m53c"]},
+      {"key":"q-m53d","sources":["m53d"]}
+    ]
+  },
+  {
+    "id": "aspen-guide",
+    "title": "Проводница у подножия",
+    "cycles": ["hermes-olympus"],
+    "versions": [
+      {
+        "id": "aspen-guide-m",
+        "book": "m",
+        "people": ["apollo","maia"],
+        "facts": ["m54a"],
+        "summary": "Гамадриада указывает Аполлону дорогу к пещере Майи. Провести его сама она не может, её жизнь связана с осиной."
+      }
+    ],
+    "questions": [
+      {"key":"q-m54a","sources":["m54a"]}
+    ]
+  },
+  {
+    "id": "hermes-offering",
+    "title": "Ужин на двенадцать долей",
+    "cycles": ["hermes-olympus"],
+    "versions": [
+      {
+        "id": "hermes-offering-m",
+        "book": "m",
+        "people": ["hermes","maia","apollo","zeus"],
+        "facts": ["m54e","m54f"],
+        "summary": "Одиннадцать порций Гермес приносит в жертву богам, последнюю делит с Майей. Теперь он просит Аполлона представить его олимпийцам."
+      }
+    ],
+    "questions": [
+      {"key":"q-m54e","sources":["m54e"]},
+      {"key":"q-m54f","sources":["m54f"]}
+    ]
+  },
+  {
+    "id": "winged-helmet",
+    "title": "Объятия в награду",
+    "cycles": ["hermes-olympus"],
+    "versions": [
+      {
+        "id": "winged-helmet-m",
+        "book": "m",
+        "people": ["hermes","hera","zeus","hephaestus"],
+        "facts": ["m55a","m55b"],
+        "summary": "Аромат жертвы заранее располагает богов к Гермесу. За крылатые сандалии он так тепло благодарит Гефеста, что вдобавок получает крылатый шлем."
+      }
+    ],
+    "questions": [
+      {"key":"q-m55a","sources":["m55a"]},
+      {"key":"q-m55b","sources":["m55b"]}
+    ]
+  },
+  {
+    "id": "hermes-mercury",
+    "title": "Два друга и два металла",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hermes-mercury-m",
+        "book": "m",
+        "people": ["hermes","apollo","hestia"],
+        "facts": ["m55c","m55d","m55e"],
+        "summary": "Аполлон меняет панцирь лиры на золотую раму. Самого Аполлона Фрай сравнивает с золотом, а его подвижного друга Гермеса с ртутью."
+      }
+    ],
+    "questions": [
+      {"key":"q-m55c","sources":["m55c"]},
+      {"key":"q-m55d","sources":["m55d"]},
+      {"key":"q-m55e","sources":["m55e"]}
+    ]
+  },
+  {
+    "id": "twelve-thrones",
+    "title": "Пустота после победы",
+    "cycles": ["hermes-olympus"],
+    "versions": [
+      {
+        "id": "twelve-thrones-m",
+        "book": "m",
+        "people": ["zeus","hera","hecatoncheires","hestia","cronus"],
+        "facts": ["m56a","m56b","m56c"],
+        "summary": "Гестия зажигает огонь перед собранием Двенадцати. Зевс не чувствует радости от победы. Вдали он различает Кроноса с серпом."
+      }
+    ],
+    "questions": [
+      {"key":"q-m56a","sources":["m56a"]},
+      {"key":"q-m56b","sources":["m56b"]},
+      {"key":"q-m56c","sources":["m56c"]}
+    ]
+  },
+  {
+    "id": "zeus-loneliness",
+    "title": "Компания для бессмертного",
+    "cycles": ["clay-people"],
+    "versions": [
+      {
+        "id": "zeus-loneliness-m",
+        "book": "m",
+        "people": ["zeus","prometheus","hera","hades","artemis","aphrodite"],
+        "facts": ["m58a","m58b","m58c","m58d"],
+        "summary": "Зевс жалуется другу на одиночество. Ему нужны маленькие разумные собеседники. Чтобы не сердить Геру, он предлагает создать только мужчин."
+      }
+    ],
+    "questions": [
+      {"key":"q-m58a","sources":["m58a"]},
+      {"key":"q-m58b","sources":["m58b"]},
+      {"key":"q-m58c","sources":["m58c"]},
+      {"key":"q-m58d","sources":["m58d"]}
+    ]
+  },
+  {
+    "id": "clay-mixture",
+    "title": "Что добавить к глине",
+    "cycles": ["clay-people"],
+    "versions": [
+      {
+        "id": "clay-mixture-m",
+        "book": "m",
+        "people": ["prometheus","zeus"],
+        "facts": ["m59a","m59b"],
+        "summary": "Фрай приводит разные версии о месте поисков глины. Прежде чем остаться наедине с работой, Прометей просит Зевса оставить слюну для замеса."
+      }
+    ],
+    "questions": [
+      {"key":"q-m59a","sources":["m59a"]},
+      {"key":"q-m59b","sources":["m59b"]}
+    ]
+  },
+  {
+    "id": "clay-colours",
+    "title": "Цветные фигурки",
+    "cycles": ["clay-people"],
+    "versions": [
+      {
+        "id": "clay-colours-m",
+        "book": "m",
+        "people": ["prometheus"],
+        "facts": ["m59c","m59d"],
+        "summary": "Из валиков и шариков Прометей лепит тела и головы. Разные краски в глине придают каждой фигурке свой оттенок."
+      }
+    ],
+    "questions": [
+      {"key":"q-m59c","sources":["m59c"]},
+      {"key":"q-m59d","sources":["m59d"]}
+    ]
+  },
+  {
+    "id": "crushed-figures",
+    "title": "Неосторожный шаг",
+    "cycles": ["clay-people"],
+    "versions": [
+      {
+        "id": "crushed-figures-m",
+        "book": "m",
+        "people": ["zeus","prometheus"],
+        "facts": ["m60a","m60b"],
+        "summary": "Зевс наступает на фигурки. Утрату трёх любимых цветов Прометею не возмещает всё разнообразие уцелевших.",
+        "links": [{"kind":"cause","basis":"direct","source":"m60a","target":"m60b","text":"Зевс раздавил фигурки, и три из них Прометей уже не может восстановить."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m60a","sources":["m60a"]},
+      {"key":"q-m60b","sources":["m60b"]}
+    ]
+  },
+  {
+    "id": "athena-breath",
+    "title": "Кому доверить дыхание",
+    "cycles": ["clay-people"],
+    "versions": [
+      {
+        "id": "athena-breath-m",
+        "book": "m",
+        "people": ["metis","athena","zeus","prometheus"],
+        "facts": ["m60c"],
+        "summary": "Метида советует Зевсу позвать Афину. Вместе с дыханием она передаст людям часть своей мудрости."
+      }
+    ],
+    "questions": [
+      {"key":"q-m60c","sources":["m60c"]}
+    ]
+  },
+  {
+    "id": "first-voices",
+    "title": "Встреча на равных",
+    "cycles": ["clay-people"],
+    "versions": [
+      {
+        "id": "first-voices-m",
+        "book": "m",
+        "people": ["athena","prometheus","zeus"],
+        "facts": ["m61a","m61b","m61c"],
+        "summary": "Фигурки оживают под дыханием Афины. Боги уменьшаются, чтобы не пугать их, а Прометей опускается на колени и называет себя другом людей."
+      }
+    ],
+    "questions": [
+      {"key":"q-m61a","sources":["m61a"]},
+      {"key":"q-m61b","sources":["m61b"]},
+      {"key":"q-m61c","sources":["m61c"]}
+    ]
+  },
+  {
+    "id": "fire-ban",
+    "title": "Граница дозволенного",
+    "cycles": ["clay-people"],
+    "versions": [
+      {
+        "id": "fire-ban-m",
+        "book": "m",
+        "people": ["zeus","prometheus","athena"],
+        "facts": ["m61d","m61e","m61f"],
+        "summary": "Зевс боится восстания и запрещает давать людям огонь. Он подчёркивает их подчинённое положение в самом названии и хлопком умножает их число."
+      }
+    ],
+    "questions": [
+      {"key":"q-m61d","sources":["m61d"]},
+      {"key":"q-m61e","sources":["m61e"]},
+      {"key":"q-m61f","sources":["m61f"]},
+      {"key":"mx101","sources":["m61d"]}
+    ]
+  },
+  {
+    "id": "human-elements",
+    "title": "Пять создателей и четыре стихии",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "human-elements-m",
+        "book": "m",
+        "people": ["prometheus","gaia","athena","apollo","zeus"],
+        "facts": ["m61g"],
+        "summary": "В работе Прометея соединились земля Геи, влага Зевса, жар солнца Аполлона и дыхание Афины."
+      }
+    ],
+    "questions": [
+      {"key":"q-m61g","sources":["m61g"]}
+    ]
+  },
+  {
+    "id": "golden-age-dream",
+    "title": "Воспоминание о совершенстве",
+    "cycles": ["clay-people"],
+    "versions": [
+      {
+        "id": "golden-age-dream-m",
+        "book": "m",
+        "people": ["demeter","zeus"],
+        "facts": ["m62a","m62b"],
+        "summary": "В Золотом веке боги живут среди людей, свободных от болезней и голода. Фрай видит в этой картине прошлого мечту о будущем."
+      }
+    ],
+    "questions": [
+      {"key":"q-m62a","sources":["m62a"]},
+      {"key":"q-m62b","sources":["m62b"]}
+    ]
+  },
+  {
+    "id": "prometheus-doubt",
+    "title": "Чего недостаёт счастливым людям",
+    "cycles": ["fire-theft"],
+    "versions": [
+      {
+        "id": "prometheus-doubt-m",
+        "book": "m",
+        "people": ["prometheus","epimetheus"],
+        "facts": ["m62c","m62d"],
+        "summary": "Прометей и Эпиметей предпочитают жить среди людей. Прометея беспокоит, что в безмятежной жизни нет места испытаниям и переменам."
+      }
+    ],
+    "questions": [
+      {"key":"q-m62c","sources":["m62c"]},
+      {"key":"q-m62d","sources":["m62d"]}
+    ]
+  },
+  {
+    "id": "skolio-climb",
+    "title": "Вечерний подъём",
+    "cycles": ["fire-theft"],
+    "versions": [
+      {
+        "id": "skolio-climb-m",
+        "book": "m",
+        "people": ["prometheus","zeus"],
+        "facts": ["m63a","m63b"],
+        "summary": "Привязанность к людям перевешивает верность Зевсу. Для тайного подъёма на Олимп Прометей рассчитывает воспользоваться лучами заходящего солнца."
+      }
+    ],
+    "questions": [
+      {"key":"q-m63a","sources":["m63a"]},
+      {"key":"q-m63b","sources":["m63b"]}
+    ]
+  },
+  {
+    "id": "brontes-spark",
+    "title": "Искра на груди Бронта",
+    "cycles": ["fire-theft"],
+    "versions": [
+      {
+        "id": "brontes-spark-m",
+        "book": "m",
+        "people": ["prometheus","hephaestus","cyclopes","brontes"],
+        "facts": ["m63c","m63d"],
+        "summary": "Возле горнила спит Бронт. Прометей дотягивается до огня стеблем ферулы, но упавшая искра будит циклопа.",
+        "links": [{"kind":"influence","basis":"direct","source":"m63c","target":"m63d","text":"Прометею приходится тянуться к горнилу над спящим циклопом."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m63c","sources":["m63c"]},
+      {"key":"q-m63d","sources":["m63d"]}
+    ]
+  },
+  {
+    "id": "curiosity-spark",
+    "title": "Искра любопытства",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "curiosity-spark-m",
+        "book": "m",
+        "people": ["prometheus"],
+        "facts": ["m64b"],
+        "summary": "Фрай предлагает ещё одно прочтение мифа. Возможно, первым даром было любопытство, побудившее людей искать способ добыть огонь."
+      }
+    ],
+    "questions": [
+      {"key":"q-m64b","sources":["m64b"]}
+    ]
+  },
+  {
+    "id": "fire-lessons",
+    "title": "От испуга к ремеслу",
+    "cycles": ["fire-theft"],
+    "versions": [
+      {
+        "id": "fire-lessons-m",
+        "book": "m",
+        "people": ["prometheus"],
+        "facts": ["m64c","m64d"],
+        "summary": "Люди отшатываются от пламени. Прометей показывает, как обжигать посуду и готовить пищу. Вскоре металлические наконечники дают людям перевес над хищниками."
+      }
+    ],
+    "questions": [
+      {"key":"q-m64c","sources":["m64c"]},
+      {"key":"q-m64d","sources":["m64d"]}
+    ]
+  },
+  {
+    "id": "zeus-lights",
+    "title": "Огни внизу",
+    "cycles": ["fire-theft"],
+    "versions": [
+      {
+        "id": "zeus-lights-m",
+        "book": "m",
+        "people": ["zeus","prometheus"],
+        "facts": ["m64e"],
+        "summary": "По огням на земле Зевс узнаёт о нарушении запрета. Особенно тяжело ему принять предательство ближайшего друга."
+      }
+    ],
+    "questions": [
+      {"key":"q-m64e","sources":["m64e"]}
+    ]
+  },
+  {
+    "id": "zeus-retaliation",
+    "title": "Кого наказать первым",
+    "cycles": ["pandora-gift"],
+    "versions": [
+      {
+        "id": "zeus-retaliation-m",
+        "book": "m",
+        "people": ["metis","zeus","prometheus"],
+        "facts": ["m66a","m66b"],
+        "summary": "Зевс боится, что люди однажды забудут богов. После совета Метиды он откладывает расправу с Прометеем и обращает гнев на людей."
+      }
+    ],
+    "questions": [
+      {"key":"q-m66a","sources":["m66a"]},
+      {"key":"q-m66b","sources":["m66b"]}
+    ]
+  },
+  {
+    "id": "pandora-talents",
+    "title": "Почему Пандора всеодарённая",
+    "cycles": ["pandora-gift"],
+    "versions": [
+      {
+        "id": "pandora-talents-m",
+        "book": "m",
+        "people": ["hephaestus","aphrodite","pandora","athena","hera","charites","horae","hermes"],
+        "facts": ["m66c","m66d","m66e"],
+        "summary": "Гефест лепит девушку, Афродита оживляет её. Богини обучают и украшают Пандору, а Гермес вместе с именем дарит ей речь, хитрость и пытливость."
+      }
+    ],
+    "questions": [
+      {"key":"q-m66c","sources":["m66c"]},
+      {"key":"q-m66d","sources":["m66d"]},
+      {"key":"q-m66e","sources":["m66e"]},
+      {"key":"mx108","sources":["m66c","m66d","m66e"]}
+    ]
+  },
+  {
+    "id": "pandora-pithos",
+    "title": "Украшение под кроватью",
+    "cycles": ["pandora-gift"],
+    "versions": [
+      {
+        "id": "pandora-pithos-m",
+        "book": "m",
+        "people": ["hephaestus","zeus","pandora"],
+        "facts": ["m66f","m66g"],
+        "summary": "Гефест делает запечатанный пифос. Зевс называет его украшением и велит Пандоре спрятать под брачным ложем."
+      }
+    ],
+    "questions": [
+      {"key":"q-m66f","sources":["m66f"]},
+      {"key":"q-m66g","sources":["m66g"]}
+    ]
+  },
+  {
+    "id": "epimetheus-door",
+    "title": "Забытое обещание",
+    "cycles": ["pandora-gift"],
+    "versions": [
+      {
+        "id": "epimetheus-door-m",
+        "book": "m",
+        "people": ["prometheus","epimetheus","hermes","pandora"],
+        "facts": ["m67a","old:m:epimetheus"],
+        "summary": "Прометей предостерегает брата от подарков богов. Стоит Гермесу показать гостью с кувшином, как Эпиметей распахивает дверь."
+      }
+    ],
+    "questions": [
+      {"key":"q-m67a","sources":["m67a"]},
+      {"key":"old:m:epimetheus","sources":["old:m:epimetheus"]}
+    ]
+  },
+  {
+    "id": "epimetheus-haste",
+    "title": "Свадьба до возвращения брата",
+    "cycles": ["pandora-gift"],
+    "versions": [
+      {
+        "id": "epimetheus-haste-m",
+        "book": "m",
+        "people": ["prometheus","epimetheus","pandora"],
+        "facts": ["m68a"],
+        "summary": "Эпиметей опасается, что Прометей помешает браку, и спешит жениться, пока брат далеко."
+      }
+    ],
+    "questions": [
+      {"key":"q-m68a","sources":["m68a"]}
+    ]
+  },
+  {
+    "id": "garden-sundial",
+    "title": "Тайник под солнечными часами",
+    "cycles": ["pandora-gift"],
+    "versions": [
+      {
+        "id": "garden-sundial-m",
+        "book": "m",
+        "people": ["pandora","zeus","epimetheus"],
+        "facts": ["m68b","m68c"],
+        "summary": "Повторные заверения Зевса убеждают Пандору, что в сосуде спрятано нечто ценное. Она зарывает его в саду, но блеск солнечных часов напоминает о тайнике."
+      }
+    ],
+    "questions": [
+      {"key":"q-m68b","sources":["m68b"]},
+      {"key":"q-m68c","sources":["m68c"]}
     ]
   }
 ]

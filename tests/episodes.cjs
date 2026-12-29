@@ -98,6 +98,22 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   ]);
   assert.equal(all.fact.get('k106b')[0].versions[0].items[0].ref.p,77);
   assert.equal(all.fact.get('m10b')[0].versions[0].items[0].ref.p,109);
+  const [leto]=byKey.get('old:m:leto').chapters;
+  const [twins]=byKey.get('old:m:artemis').chapters;
+  const [python]=byKey.get('m50g').chapters;
+  const [latona]=byKey.get('k11c').chapters;
+  const floating=model.select('',[leto,twins,latona],true);
+  assert(!floating.byId.get('delos-pillars').difference);
+  assert(!floating.fact.has('m50g'));
+  const anchored=model.select('',[leto,python,latona],true);
+  assert(anchored.byId.get('delos-pillars').difference);
+  assert(!anchored.transitions.has('leto-wave-m'));
+  const delos=model.select('m',[leto,twins,python],true);
+  assert.deepEqual(delos.transitions.get('delos-birth-m').map(t=>t.to.version.id),
+    ['delos-birth-m','python-hunt-m']);
+  assert(!delos.byId.get('delos-pillars').difference);
+  assert.deepEqual(all.question.get('mx58').map(e=>e.id),['sea-smith']);
+  assert.deepEqual(all.fact.get('old:m:prometheus').map(e=>e.id),['stolen-fire']);
   const cave=view.byId.get('escape-polyphemus');
   assert.equal(view.byId.size,7);
   assert.equal(cave.versions.length,1);

@@ -314,6 +314,103 @@
         {"version":"tartarus-bargain-m","period":"Начало войны","kind":"order","reason":"Для открытого столкновения с отцом Зевсу нужны союзники."},
         {"version":"thunder-stones-m","period":"В решающей битве","kind":"order","reason":"Освобождённые братья вступают в бой на стороне Зевса."}
       ]
+    ]},
+    {"id":"war-spoils","title":"Что досталось победителям и побеждённым","era":"После Титаномахии","branches":[
+      [
+        {"version":"atlas-sky-m","period":"После капитуляции"},
+        {"version":"cronus-count-m","period":"Изгнание","kind":"order","reason":"Расправившись с самым упорным противником, Зевс определяет судьбу отца."},
+        {"version":"titan-rewards-m","period":"Награды","kind":"order","reason":"Теперь Зевс воздаёт тем, кто помог ему победить."},
+        {"version":"zeus-emblems-m","period":"Новая власть","kind":"order","reason":"После расчёта с титанами наступает черёд детей Кроноса."},
+        {"version":"hestia-hearth-m","period":"Домашний очаг","kind":"order","reason":"Старшей сестре Зевс поручает заботу о центре каждого дома."},
+        {"version":"brothers-lots-m","period":"Перед выбором","kind":"order","reason":"Для двух братьев Зевсу нужен способ разделить оставшиеся владения."},
+        {"version":"sapphire-jet-m","period":"Жребий","kind":"cause","reason":"Чтобы доверить выбор случаю, Зевс прячет в руках два разных камня."},
+        {"version":"hades-riches-m","period":"В преисподней","kind":"order","reason":"Жребий приводит Аида в царство, где жизнь соседствует с распадом."}
+      ]
+    ]},
+    {"id":"smith-return","title":"Возвращение Гефеста","era":"От падения до двойной свадьбы","branches":[
+      [
+        {"version":"hera-firstborn-m","period":"На Олимпе"},
+        {"version":"sea-smith-m","period":"В море","kind":"order","reason":"Падение Гефест пережил. Дальше рассказы о его спасении расходятся."},
+        {"version":"lemnos-smith-m","period":"На Лемносе","kind":"order","reason":"Выросший под опекой морской богини Гефест находит своё ремесло."},
+        {"version":"golden-chair-m","period":"У трона Геры","kind":"cause","reason":"Ловушка кузнеца срабатывает. За освобождение Геры Зевс назначает награду."},
+        {"version":"smith-workshop-m","period":"Среди олимпийцев","kind":"order","reason":"Вернувшись к богам, Гефест получает простор для работы."},
+        {"version":"wedding-pardon-m","period":"Перед торжеством","kind":"order","reason":"Пока боги готовятся к свадьбе, Зевс решает, кого из прежних врагов можно отпустить."},
+        {"version":"double-wedding-m","period":"Два брака","kind":"order","reason":"Наступает день, когда Зевсу приходится выполнить обещание о браке Афродиты."}
+      ]
+    ]},
+    {"id":"honey-prize","title":"Мёд Мелиссы","era":"Свадебный пир на Олимпе","branches":[
+      [
+        {"version":"honey-tasting-m","period":"Состязание"},
+        {"version":"bee-request-m","period":"Просьба","kind":"cause","reason":"Победив, Мелисса просит защиты для запасов, которые так долго собирала."},
+        {"version":"bee-sting-m","period":"Решение Зевса","kind":"order","reason":"В ответ Зевс решает по-своему и облегчить пчеле труд, и наказать её."},
+        {"version":"honey-blessing-m","period":"Продолжение пира","kind":"order","reason":"Разобравшись с победительницей, Зевс поднимает её амфору."}
+      ]
+    ]},
+    {"id":"athena-arrival","title":"Метида и рождение Афины","era":"От пещеры до морского берега","branches":[
+      [
+        {"version":"metis-prophecy-m","period":"В пещере"},
+        {"version":"zeus-headache-m","period":"У моря","kind":"cause","reason":"Проглоченная Метида принимается за работу, и у Зевса раскалывается голова."},
+        {"version":"athena-axe-m","period":"Удар топора","kind":"order","reason":"Отказ Тритона заставляет богов искать другой способ помочь Зевсу."},
+        {"version":"athena-name-m","period":"Встреча с отцом","kind":"order","reason":"Вышедшая на берег богиня поворачивается к Зевсу."},
+        {"version":"metis-counsel-m","period":"Разгадка уловки","kind":"order","reason":"После рождения Афины становится понятно, зачем Метида позволила Зевсу себя проглотить."}
+      ]
+    ]},
+    {"id":"delos-twins","title":"Дети Лето и судьба Делоса","era":"От запрета Геры до основания оракула","branches":[
+      [
+        {"version":"leto-wave-m","period":"В поисках пристанища"},
+        {"version":"delos-birth-m","period":"У горы Кинф","kind":"cause","reason":"На острове вне власти запрета Лето наконец может дождаться родов."},
+        {"version":"python-hunt-m","period":"На берегу","kind":"order","reason":"Гера не оставляет семью в покое и отправляет на остров змея."},
+        {"version":"python-penalty-m","period":"У Парнаса","kind":"cause","reason":"Даже защита семьи не освобождает Аполлона от ответа за смерть змея."},
+        {"version":"delphi-riddle-m","period":"В Дельфах","kind":"order","reason":"На месте службы Аполлона появляется святилище, куда идут узнать будущее."},
+        {"version":"delos-pillars-m","period":"Судьба острова","kind":"order","reason":"Фрай возвращается к месту гибели Пифона и объясняет, как змей обрёл покой."}
+      ]
+    ]},
+    {"id":"hermes-olympus","title":"Как Гермес занял последний трон","era":"Первое путешествие Гермеса","branches":[
+      [
+        {"version":"empty-throne-m","period":"На Олимпе"},
+        {"version":"maia-cave-m","period":"На Киллене","kind":"order","reason":"Тем временем вдали от Олимпа рождается ещё один сын Зевса."},
+        {"version":"hermes-spark-m","period":"После рождения","kind":"order","reason":"Новорождённый сразу же берётся исследовать мир."},
+        {"version":"hermes-whip-m","period":"Возвращение со стадом","kind":"order","reason":"За пределами пещеры Гермес находит стадо и решает увести его с собой."},
+        {"version":"apollo-tracks-m","period":"Поиски вора","kind":"cause","reason":"Пропажа стада заставляет Аполлона взяться за расследование."},
+        {"version":"aspen-guide-m","period":"У подножия горы","kind":"order","reason":"На Киллене Аполлон уточняет дорогу у местной нимфы."},
+        {"version":"hermes-cattle-m","period":"В пещере Майи","kind":"order","reason":"Дорога приводит Аполлона к матери подозреваемого."},
+        {"version":"hermes-offering-m","period":"После примирения","kind":"order","reason":"Уладив спор из-за стада, Гермес объясняет брату, зачем понадобилась жертва."},
+        {"version":"winged-helmet-m","period":"На Олимпе","kind":"order","reason":"Аполлон знакомит брата с теми, кому тот принёс жертву."},
+        {"version":"twelve-thrones-m","period":"Начало правления","kind":"order","reason":"С появлением последнего олимпийца все двенадцать тронов заняты."}
+      ]
+    ]},
+    {"id":"clay-people","title":"Как ожили первые люди","era":"Замысел Зевса и работа Прометея","branches":[
+      [
+        {"version":"zeus-loneliness-m","period":"Разговор с Прометеем"},
+        {"version":"clay-mixture-m","period":"Подготовка","kind":"order","reason":"Для создания подобий богов Прометею нужны земля и частица самого Зевса."},
+        {"version":"clay-colours-m","period":"За лепкой","kind":"order","reason":"Получив всё необходимое, Прометей берётся за работу."},
+        {"version":"crushed-figures-m","period":"Возвращение Зевса","kind":"order","reason":"На берег приходит посмотреть на работу её заказчик."},
+        {"version":"athena-breath-m","period":"Совет Метиды","kind":"order","reason":"Уцелевшим фигуркам ещё предстоит дать жизнь."},
+        {"version":"first-voices-m","period":"Пробуждение","kind":"cause","reason":"С первым дыханием Афины глина начинает двигаться и издавать звуки."},
+        {"version":"fire-ban-m","period":"Первые распоряжения","kind":"order","reason":"Планы Прометея обучать людей заставляют Зевса установить пределы."},
+        {"version":"golden-age-dream-m","period":"Золотой век","kind":"order","reason":"Выросшее человечество находит пропитание благодаря щедрости земли."}
+      ]
+    ]},
+    {"id":"fire-theft","title":"Почему Прометей нарушил запрет","era":"От Золотого века до гнева Зевса","branches":[
+      [
+        {"version":"prometheus-doubt-m","period":"Среди людей"},
+        {"version":"skolio-climb-m","period":"На Сколио","kind":"order","reason":"Ради перемен в жизни людей титан решает нарушить запрет друга."},
+        {"version":"brontes-spark-m","period":"В кузнице","kind":"order","reason":"Наверху Прометей пробирается к огню, пока боги ужинают."},
+        {"version":"stolen-fire-m","period":"Спуск","kind":"order","reason":"Прометей успевает уйти с тлеющим стеблем, пока Бронт ищет причину ожога."},
+        {"version":"fire-lessons-m","period":"Первые уроки","kind":"order","reason":"Сохранённый в стебле огонь Прометей показывает людям."},
+        {"version":"zeus-lights-m","period":"Взгляд с Олимпа","kind":"cause","reason":"Люди повсюду пользуются огнём, и скрыть его от Зевса уже невозможно."}
+      ]
+    ]},
+    {"id":"pandora-gift","title":"Свадебный дар Пандоры","era":"Замысел Зевса и любопытство Пандоры","branches":[
+      [
+        {"version":"zeus-retaliation-m","period":"Совет на Олимпе"},
+        {"version":"pandora-talents-m","period":"Дары богов","kind":"order","reason":"Орудием мести Зевс задумал сделать первую женщину."},
+        {"version":"pandora-pithos-m","period":"Свадебный дар","kind":"order","reason":"Вдобавок к талантам Пандора получает сосуд со странной инструкцией."},
+        {"version":"epimetheus-door-m","period":"На пороге","kind":"order","reason":"Гермес приводит Пандору в дом, где уже ждут подвоха с Олимпа."},
+        {"version":"epimetheus-haste-m","period":"До возвращения Прометея","kind":"order","reason":"Гермес представил гостью как будущую жену хозяина."},
+        {"version":"garden-sundial-m","period":"После свадьбы","kind":"order","reason":"Оставшись наедине со свадебным подарком, Пандора обдумывает слова Зевса."},
+        {"version":"pandora-jar-m","period":"Ночью в саду","kind":"cause","reason":"Напоминание о кувшине оказывается сильнее решимости Пандоры оставить его в земле."}
+      ]
     ]}
   ],
   "sets": [
