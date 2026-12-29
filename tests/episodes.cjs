@@ -101,9 +101,19 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
     'danae-rain-h','danae-box-h','dictys-catch-h','polydectes-visits-h',
     'polydectes-demand-h','danae-gorgons-h','dictys-decision-h','dictys-farewell-h'
   ]);
-  for(const key of ['hx1','hx7','hx4']){
+  const [grove]=byKey.get('h7a').chapters;
+  const dodona=model.select('h',[chest,grove],true);
+  assert.deepEqual(dodona.transitions.get('dictys-farewell-h').map(t=>t.to.version.id),[
+    'dictys-farewell-h','dodona-siblings-h'
+  ]);
+  assert(!dodona.fact.has('old:h:graeae'));
+  assert(!dodona.byId.get('graeae-eye').difference);
+  assert.match(model.select('',[argos,grove],true).byId.get('graeae-eye').difference,/нимф.*Додоне/);
+  const skippedIsland=model.select('h',[rain,grove],true);
+  assert(!skippedIsland.transitions.get('danae-box-h').some(t=>t.to.version.id==='dodona-siblings-h'));
+  for(const [key,required] of Object.entries({hx1:grove,hx7:rain,hx4:chest,hx2:grove,hx3:grove,hx8:grove})){
     const task=tasks.get(key);
-    assert(task.chapters.includes(key==='hx4'?chest:rain));
+    assert(task.chapters.includes(required));
     assert(availableStory(task,'h',task.chapters,true),key);
     for(const skipped of task.chapters)
       assert(!availableStory(task,'h',task.chapters.filter(c=>c!==skipped),true),key);
