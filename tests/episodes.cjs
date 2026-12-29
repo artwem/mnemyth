@@ -67,6 +67,18 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
       assert(only.tasks.every(q=>q.chapters.every(c=>read.includes(c))));
     }
   }
+  const [intro]=byKey.get('h2d').chapters;
+  const [dream]=byKey.get('h3a').chapters;
+  const [blood]=byKey.get('m10a').chapters;
+  const opening=model.select('h',[intro],true);
+  assert(!opening.transitions.has('uranus-blood-h'));
+  assert(!opening.fact.has('h3a'));
+  const breakfast=model.select('h',[intro,dream],true);
+  assert.deepEqual(breakfast.transitions.get('uranus-blood-h').map(t=>t.to.version.id),['hera-siege-h']);
+  assert.deepEqual(breakfast.transitions.get('hera-siege-h').filter(t=>t.from.version.id==='hera-siege-h').map(t=>t.to.version.id),['hera-rescuer-h']);
+  assert(!breakfast.fact.has('h31c'));
+  assert(!model.select('h',[intro,blood],true).byId.get('uranus-blood').difference);
+  assert(model.select('',[intro,blood],true).byId.get('uranus-blood').difference);
   const chapter=byKey.get('o1').chapters[0];
   const [firstPart]=byKey.get('k39t').chapters;
   const [continuation]=byKey.get('k39za').chapters;

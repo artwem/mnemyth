@@ -712,6 +712,13 @@
         {"version":"midas-turban-m","period":"При дворе","kind":"cause","reason":"Мидасу приходится скрывать новые уши и от подданных, и от двора."},
         {"version":"midas-rumour-m","period":"У ручья и во дворце","kind":"cause","reason":"Тайна мучает цирюльника даже во сне, и он ищет безлюдное место."}
       ]
+    ]},
+    {"id":"hera-dream","title":"Сон Геры","era":"Перед рассказом о Персее","branches":[
+      [
+        {"version":"uranus-blood-h","period":"Под землёй"},
+        {"version":"hera-siege-h","period":"Во сне","kind":"order","reason":"Гере снится, что гиганты наконец пошли на штурм Олимпа."},
+        {"version":"hera-rescuer-h","period":"За завтраком","kind":"cause","reason":"Зевс спрашивает, чем кончился сон, и Гера рассказывает о спасителях."}
+      ]
     ]}
   ],
   "sets": [

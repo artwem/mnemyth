@@ -7149,7 +7149,7 @@
   {
     "id": "uranus-blood",
     "title": "Что породила кровь Урана",
-    "cycles": ["uranus-fall"],
+    "cycles": ["uranus-fall","hera-dream"],
     "versions": [
       {
         "id": "uranus-blood-m",
@@ -7157,12 +7157,21 @@
         "people": ["erinyes","giants","meliae","uranus"],
         "facts": ["m10a"],
         "summary": "Из пропитанной кровью земли выходят эринии, за ними гиганты, затем мелии, которым предстоит хранить ясени."
+      },
+      {
+        "id": "uranus-blood-h",
+        "book": "h",
+        "people": ["cronus","uranus","giants"],
+        "facts": ["h2d"],
+        "summary": "Кронос оскопляет Урана. Из капель крови и семени рождаются гиганты. Они ждут под землёй удобного часа, чтобы захватить Олимп."
       }
     ],
     "questions": [
       {"key":"q-m10a","sources":["m10a"]},
-      {"key":"mx8","sources":["m10a"]}
-    ]
+      {"key":"mx8","sources":["m10a"]},
+      {"key":"q-h2d","sources":["h2d"]}
+    ],
+    "difference": "В «Мифах» Фрай перечисляет, кто вышел из земли вслед за эриниями. В «Героях» он выделяет гигантов и рассказывает об их замысле свергнуть олимпийцев."
   },
   {
     "id": "cronus-prison",
@@ -13000,6 +13009,75 @@
     ],
     "questions": [
       {"key":"q-m184a","sources":["m184a"]}
+    ]
+  },
+  {
+    "id": "fire-mortals",
+    "title": "Чего Зевс боится в людях",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "fire-mortals-h",
+        "book": "h",
+        "people": ["prometheus","zeus"],
+        "facts": ["h2a","h2b"],
+        "summary": "Огонь Прометея даёт людям и ремесло, и способность изобретать. Зевс боится, что самостоятельные люди однажды превзойдут богов."
+      }
+    ],
+    "questions": [
+      {"key":"q-h2a","sources":["h2a"]},
+      {"key":"q-h2b","sources":["h2b"]}
+    ]
+  },
+  {
+    "id": "prometheus-vision",
+    "title": "Предсказание у скалы",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "prometheus-vision-h",
+        "book": "h",
+        "people": ["prometheus"],
+        "facts": ["h2c"],
+        "summary": "Прометей видит, как смертный разбивает его оковы. Вместе им предстоит выручить богов Олимпа."
+      }
+    ],
+    "questions": [
+      {"key":"q-h2c","sources":["h2c"]}
+    ]
+  },
+  {
+    "id": "hera-siege",
+    "title": "Штурм Олимпа во сне Геры",
+    "cycles": ["hera-dream"],
+    "versions": [
+      {
+        "id": "hera-siege-h",
+        "book": "h",
+        "people": ["hera","zeus","giants"],
+        "facts": ["h3a"],
+        "summary": "Опоздав к завтраку, Гера рассказывает Зевсу о сне. Гиганты добрались до вершины, и молнии им не повредили. Гера допускает, что сон вещий."
+      }
+    ],
+    "questions": [
+      {"key":"q-h3a","sources":["h3a"]}
+    ]
+  },
+  {
+    "id": "hera-rescuer",
+    "title": "Из рода Персея",
+    "cycles": ["hera-dream"],
+    "versions": [
+      {
+        "id": "hera-rescuer-h",
+        "book": "h",
+        "people": ["hera","zeus","prometheus","giants","perseus"],
+        "facts": ["h3b"],
+        "summary": "Во сне Геры с Прометеем пришёл смертный и сбросил вожака гигантов с Олимпа. Рассказ о происхождении спасителя напоминает Зевсу о Персее."
+      }
+    ],
+    "questions": [
+      {"key":"q-h3b","sources":["h3b"]}
     ]
   }
 ]

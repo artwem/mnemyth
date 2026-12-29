@@ -24,7 +24,7 @@ async function check(browser,width,colorScheme){
   await cards.last().evaluate(e=>e.scrollIntoView());
   await press('Сюжеты');
   await fit();
-  assert.equal(await feed.locator('[data-plot]').count(),475);
+  assert.equal(await feed.locator('[data-plot]').count(),478);
   await click('[data-plot=priam-guide-k]');
   await click('[data-next=hector-ransom-k]');
   assert.match(await dialog.innerText(),/десять дней/);
