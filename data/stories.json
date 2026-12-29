@@ -533,6 +533,116 @@
         {"version":"hestia-seat-m","period":"На Олимпе","kind":"order","reason":"Когда бога вина принимают на Олимп, для него нужно найти место среди Двенадцати."},
         {"version":"priapus-exile-m","period":"Изгнание Приапа","kind":"order","reason":"Недовольство Геры затрагивает и сына Диониса."}
       ]
+    ]},
+    {"id":"oak-hunger","title":"Проклятие священного дуба","era":"Царствование Эрисихтона","branches":[
+      [
+        {"version":"oak-prayer-m","period":"В роще"},
+        {"version":"erysichthon-hunger-m","period":"За столом","kind":"cause","reason":"Проклятие обращает каждую трапезу в новую пытку."}
+      ]
+    ]},
+    {"id":"healer-asclepius","title":"Как Асклепий переступил границу смерти","era":"От гибели Корониды до первых святилищ","branches":[
+      [
+        {"version":"coronis-crow-m","period":"Костёр Корониды"},
+        {"version":"snake-patient-m","period":"У Хирона","kind":"order","reason":"Спасённому ребёнку предстоит научиться спасать других."},
+        {"version":"healer-family-m","period":"Семья врача","kind":"order","reason":"Фрай прослеживает, как ремесло отца продолжают дети."},
+        {"version":"asclepius-dead-m","period":"Жалоба Аида","kind":"order","reason":"В собственной практике Асклепий берётся даже за умерших."},
+        {"version":"admetus-herd-m","period":"В Фессалии","kind":"cause","reason":"За расправу над циклопами Зевс отдаёт сына в услужение смертному."},
+        {"version":"healer-shrine-m","period":"В асклепионе","kind":"order","reason":"После рассказа об участи отца Фрай возвращается к посмертной судьбе сына."}
+      ]
+    ]},
+    {"id":"ixion-cloud","title":"Гость Зевса и облачная Гера","era":"От свадьбы Иксиона до рождения кентавров","branches":[
+      [
+        {"version":"ixion-debt-m","period":"В Лариссе"},
+        {"version":"ixion-wheel-m","period":"На Олимпе","kind":"order","reason":"После очищения Иксион получает приглашение на пир к своему спасителю."},
+        {"version":"centaur-line-m","period":"На Пелионе","kind":"order","reason":"От союза Иксиона с двойницей Геры начинается новая родословная."}
+      ]
+    ]},
+    {"id":"tantalus-feasts","title":"Два пира Тантала","era":"От рудников Сипила до Тартара","branches":[
+      [
+        {"version":"sipylus-mines-m","period":"В Лидии"},
+        {"version":"tantalus-council-m","period":"Возвращение с Олимпа","kind":"order","reason":"К земным благам прибавляется возможность пировать с богами."},
+        {"version":"pelops-meal-m","period":"Во дворце","kind":"order","reason":"Теперь уже Тантал принимает у себя олимпийцев."},
+        {"version":"pelops-shoulder-m","period":"У котла","kind":"cause","reason":"Клото приходится заменять съеденное Деметрой плечо."},
+        {"version":"pelops-legacy-m","period":"Потомки Пелопа","kind":"order","reason":"Фрай прослеживает судьбу ожившего царевича и его семьи."},
+        {"version":"tantalus-rock-m","period":"В Тартаре","kind":"order","reason":"После судьбы сына Фрай описывает наказание отца."}
+      ]
+    ]},
+    {"id":"sisyphus-tyro","title":"Сизиф и дочь врага","era":"Вражда царей Эфиры и Элиды","branches":[
+      [
+        {"version":"tyro-oracle-m","period":"Пророчество"},
+        {"version":"tyro-river-m","period":"На берегу Сиса","kind":"cause","reason":"Услышанное пророчество заставляет Тиро выбирать между отцом и детьми."},
+        {"version":"tyro-return-m","period":"У отца","kind":"cause","reason":"После гибели мальчиков Тиро опасается мести мужа."}
+      ]
+    ]},
+    {"id":"sisyphus-death","title":"Как Сизиф обманул Смерть","era":"От кражи скота до вечного труда","branches":[
+      [
+        {"version":"autolycus-hooves-m","period":"Кража скота"},
+        {"version":"asopus-ring-m","period":"Поиски Эгины","kind":"order","reason":"Разоблачив Автолика, Сизиф начинает брать плату за свою мудрость."},
+        {"version":"death-summons-m","period":"Решение Зевса","kind":"cause","reason":"Продажа тайны Зевса переполняет чашу его терпения."},
+        {"version":"death-laugh-m","period":"В спальне","kind":"order","reason":"Танатос приходит за царём и предъявляет ему оковы."},
+        {"version":"death-closet-m","period":"Показательная примерка","kind":"cause","reason":"Узнав секрет замка, Сизиф обращает чары против гостя."},
+        {"version":"death-absence-m","period":"Две недели спустя","kind":"cause","reason":"Пока Танатос в плену, даже на поле боя люди не умирают."},
+        {"version":"missing-soul-m","period":"Поиски","kind":"cause","reason":"Пропажа Танатоса заставляет проверить его последнее поручение."},
+        {"version":"thanatos-chains-m","period":"Из шкафа к Аиду","kind":"order","reason":"Следы посланника ведут Гермеса во дворец Сизифа."},
+        {"version":"death-retry-m","period":"Перед тронами","kind":"order","reason":"Освободившись, Танатос просит позволить ему завершить начатое."},
+        {"version":"unburied-oath-m","period":"Дома у царя","kind":"order","reason":"Пока Танатос готовится вернуться, Сизиф устраивает дела на случай смерти."},
+        {"version":"styx-swimmer-m","period":"Переправа","kind":"order","reason":"На этот раз Сизиф позволяет увести себя из дома."},
+        {"version":"widow-accused-m","period":"У Персефоны","kind":"order","reason":"Оказавшись перед царицей, Сизиф пользуется тем, что жена исполнила обещание."},
+        {"version":"sisyphus-bargain-m","period":"Сделка","kind":"cause","reason":"Под видом наказания вдовы Сизиф добивается возвращения домой."},
+        {"version":"bargain-end-m","period":"Конец отсрочки","kind":"cause","reason":"Срок возвращения Сизифа определяется тем, как долго будет жить вдова."},
+        {"version":"sisyphus-stone-m","period":"В Тартаре","kind":"order","reason":"За переправой царя ждёт Гермес с последним предложением."}
+      ]
+    ]},
+    {"id":"marsyas-music","title":"Как судили Марсия","era":"От находки у Меандра до приговора муз","branches":[
+      [
+        {"version":"aulos-found-m","period":"У реки"},
+        {"version":"marsyas-contest-m","period":"У озера","kind":"order","reason":"Хвастовство Марсия приходится подкрепить игрой перед зрителями."},
+        {"version":"marsyas-verdict-m","period":"После игры","kind":"order","reason":"Закончив состязание, соперники ждут решения муз."}
+      ]
+    ]},
+    {"id":"arachne-loom","title":"Что увидела Афина на гобелене","era":"Состязание ткачих","branches":[
+      [
+        {"version":"arachne-practice-m","period":"В мастерской"},
+        {"version":"arachne-visitor-m","period":"У станка","kind":"order","reason":"К зрителям присоединяется гостья, которая ставит под сомнение заслуги мастерицы."},
+        {"version":"arachne-cloth-m","period":"Первый ход","kind":"order","reason":"Открыв своё имя, Афина первой садится за станок."},
+        {"version":"arachne-reply-m","period":"Второй ход","kind":"order","reason":"Арахна отвечает на предупреждение Афины собственной подборкой сюжетов."},
+        {"version":"arachne-thread-m","period":"У яблони","kind":"cause","reason":"Изображённые на ткани поступки богов вызывают гнев Афины."}
+      ]
+    ]},
+    {"id":"thracian-sisters","title":"Прокна и Филомела","era":"Во дворце Терея","branches":[
+      [
+        {"version":"woven-message-m","period":"Послание сестре"},
+        {"version":"itys-feast-m","period":"Проводы Филомелы","kind":"cause","reason":"Чтобы Терей узнал о смерти сына лишь после трапезы, сёстры устраивают пир."},
+        {"version":"sisters-birds-m","period":"Погоня","kind":"cause","reason":"Спасаясь от Терея, сёстры просят помощи у богов."},
+        {"version":"hoopoe-call-m","period":"После превращения","kind":"order","reason":"Голоса птиц напоминают Фраю о судьбах отца и его жертвы."}
+      ]
+    ]},
+    {"id":"cephalus-gifts","title":"Проверка верности и два дара","era":"Кефал и Прокрида","branches":[
+      [
+        {"version":"cephalus-disguise-m","period":"На пути домой"},
+        {"version":"procris-fig-m","period":"У дороги и в роще","kind":"cause","reason":"Испытание оборачивается ссорой и бегством Прокриды."},
+        {"version":"laelaps-gifts-m","period":"Примирение","kind":"order","reason":"Прокрида приносит домой подарки Артемиды."},
+        {"version":"theban-fox-m","period":"В Фивах","kind":"cause","reason":"Слух о необыкновенной гончей даёт Креону надежду избавить Фивы от лисицы."},
+        {"version":"procris-spear-m","period":"Под дубом","kind":"order","reason":"После истории пса Фрай рассказывает, как Кефал воспользовался вторым даром."}
+      ]
+    ]},
+    {"id":"eos-mortal","title":"О чём забыла попросить Эос","era":"От проклятия Афродиты до прощания с Тифоном","branches":[
+      [
+        {"version":"dawn-curse-m","period":"До встречи"},
+        {"version":"tithonus-shore-m","period":"У стен Илиона","kind":"order","reason":"После Клита внимание Эос привлекает троянский царевич."},
+        {"version":"dawn-gates-m","period":"Влюблённые","kind":"order","reason":"Эос подходит к Тифону и встречает взаимность."},
+        {"version":"dawn-request-m","period":"На Олимпе","kind":"cause","reason":"Память о короткой жизни Клита побуждает Эос искать помощи Зевса."},
+        {"version":"silver-hair-m","period":"Семья Эос","kind":"order","reason":"Проходят годы, прежде чем становится ясна цена забытого условия."},
+        {"version":"dawn-farewell-m","period":"На балконе","kind":"cause","reason":"Не в силах дать мужу умереть, Эос ищет другой способ прекратить его страдания."}
+      ]
+    ]},
+    {"id":"adonis-hunt","title":"Адонис и Афродита","era":"От святилища на Кипре до гибели охотника","branches":[
+      [
+        {"version":"smyrna-tree-m","period":"На Кипре"},
+        {"version":"adonis-birth-m","period":"Рождение и юность","kind":"order","reason":"Превращение матери сохраняет жизнь будущему охотнику."},
+        {"version":"adonis-boar-m","period":"На охоте","kind":"order","reason":"Опасаясь за Адониса, богиня перечисляет ему дозволенную добычу."},
+        {"version":"adonis-blood-m","period":"После гибели","kind":"cause","reason":"Оплакивая Адониса, богиня роняет слёзы в его кровь."}
+      ]
     ]}
   ],
   "sets": [

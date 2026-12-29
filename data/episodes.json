@@ -1569,7 +1569,7 @@
   {
     "id": "admetus-herd",
     "title": "Служба у Адмета",
-    "cycles": [],
+    "cycles": ["healer-asclepius"],
     "versions": [
       {
         "id": "admetus-herd-k",
@@ -1577,16 +1577,25 @@
         "people": ["apollo"],
         "facts": ["k11a"],
         "summary": "По воле Зевса Аполлон искупает убийство Пифона трудом пастуха. Его музыка укрощает даже хищников рядом со стадом."
+      },
+      {
+        "id": "admetus-herd-m",
+        "book": "m",
+        "people": ["apollo","admetus","zeus","cyclopes"],
+        "facts": ["m116l"],
+        "summary": "В наказание за гибель циклопов Аполлон год и день пасёт коров Адмета. В стаде у гостеприимного царя каждая корова приносит двойню."
       }
     ],
     "questions": [
-      {"key":"q-k11a","sources":["k11a"]}
-    ]
+      {"key":"q-k11a","sources":["k11a"]},
+      {"key":"q-m116l","sources":["m116l"]}
+    ],
+    "difference": "У Куна Аполлон искупает убийство Пифона, у Фрая — убийство циклопов."
   },
   {
     "id": "marsyas-contest",
-    "title": "Флейта против кифары",
-    "cycles": [],
+    "title": "Состязание Марсия и Аполлона",
+    "cycles": ["marsyas-music"],
     "versions": [
       {
         "id": "marsyas-contest-k",
@@ -1594,16 +1603,29 @@
         "people": ["apollo","marsyas"],
         "facts": ["k11f"],
         "summary": "Освоив игру на найденной флейте, Марсий вызывает Аполлона на состязание. Бог отвечает ему звоном золотых струн."
+      },
+      {
+        "id": "marsyas-contest-m",
+        "book": "m",
+        "people": ["marsyas","apollo","calliope"],
+        "facts": ["m132a","m132b","m132c","m132d","m132e"],
+        "summary": "Марсий решается играть против Аполлона, услышав сомнения поклонников. Сатир повторяет мелодию задом наперёд, но перевернуть авлос или одновременно петь и играть ему куда труднее."
       }
     ],
     "questions": [
-      {"key":"q-k11f","sources":["k11f"]}
-    ]
+      {"key":"q-k11f","sources":["k11f"]},
+      {"key":"q-m132a","sources":["m132a"]},
+      {"key":"q-m132b","sources":["m132b"]},
+      {"key":"q-m132c","sources":["m132c"]},
+      {"key":"q-m132d","sources":["m132d"]},
+      {"key":"q-m132e","sources":["m132e"]}
+    ],
+    "difference": "Кун противопоставляет флейту и кифару. Фрай описывает, как Аполлон меняет условия состязания для исполнителя на авлосе."
   },
   {
     "id": "asclepius-dead",
     "title": "Граница врачевания",
-    "cycles": [],
+    "cycles": ["healer-asclepius"],
     "versions": [
       {
         "id": "asclepius-dead-k",
@@ -1611,11 +1633,23 @@
         "people": ["asclepius","chiron"],
         "facts": ["k11b"],
         "summary": "Ученик Хирона Асклепий научился возвращать мёртвых к жизни. Для Аида такое искусство становится угрозой установленному порядку."
+      },
+      {
+        "id": "asclepius-dead-m",
+        "book": "m",
+        "people": ["asclepius","athena","hades","thanatos","hera","zeus","apollo","cyclopes","hephaestus","brontes","steropes","arges"],
+        "facts": ["old:m:asclepius","m116j","m116k"],
+        "summary": "Асклепий оживляет мёртвых кровью Горгоны. После жалобы Аида Зевс убивает врача молнией. Аполлон мстит за сына троим циклопам, изготовившим молнию.",
+        "links": [{"kind":"cause","basis":"direct","source":"old:m:asclepius","target":"m116j","text":"Воскрешая умерших, врач лишает Аида подданных."}]
       }
     ],
     "questions": [
-      {"key":"q-k11b","sources":["k11b"]}
-    ]
+      {"key":"q-k11b","sources":["k11b"]},
+      {"key":"old:m:asclepius","sources":["old:m:asclepius"]},
+      {"key":"q-m116j","sources":["m116j"]},
+      {"key":"q-m116k","sources":["m116k"]}
+    ],
+    "difference": "У Куна Аид опасается нарушения порядка. Фрай описывает, как Асклепий применяет кровь Горгоны и как Аполлон мстит за гибель сына."
   },
   {
     "id": "actaeon-hunt",
@@ -1634,15 +1668,16 @@
         "id": "actaeon-hunt-m",
         "book": "m",
         "people": ["actaeon","artemis"],
-        "facts": ["m113b","m113c"],
-        "summary": "Потеряв след оленя, охотники разделяются. Артемида запрещает Актеону говорить. Он машинально отвечает на клич товарищей и сам превращается в оленя."
+        "facts": ["m113b","m113c","old:m:actaeon"],
+        "summary": "Потеряв след оленя, охотники разделяются. Артемида запрещает Актеону говорить. Он машинально отвечает на клич товарищей и сам превращается в оленя. У пруда его стон оборачивается оленьим рёвом. На звук прибегают гончие и загрызают хозяина."
       }
     ],
     "questions": [
       {"key":"q-k12b","sources":["k12b"]},
       {"key":"q-k12a","sources":["k12a"]},
       {"key":"q-m113b","sources":["m113b"]},
-      {"key":"q-m113c","sources":["m113c"]}
+      {"key":"q-m113c","sources":["m113c"]},
+      {"key":"old:m:actaeon","sources":["old:m:actaeon"]}
     ],
     "difference": "У Куна Актеон лишается речи, уже став оленем. У Фрая он сначала нарушает запрет говорить, и лишь тогда меняет облик."
   },
@@ -1679,7 +1714,7 @@
   {
     "id": "arachne-cloth",
     "title": "Урок на покрывале Афины",
-    "cycles": [],
+    "cycles": ["arachne-loom"],
     "versions": [
       {
         "id": "arachne-cloth-k",
@@ -1687,13 +1722,25 @@
         "people": ["athena","arachne"],
         "facts": ["k13d","k13a","k13b"],
         "summary": "Арахна не слушает предостережения старухи. Тогда Афина открывает свой облик и вступает в состязание. На ткани богини появляется её спор с Посейдоном. Самой Арахне предстоит ткать уже в облике паука."
+      },
+      {
+        "id": "arachne-cloth-m",
+        "book": "m",
+        "people": ["arachne","athena","zeus","hera"],
+        "facts": ["m136b","m136c","m136d","m136e"],
+        "summary": "Афина берёт принесённый с собой тирский пурпур. На её ткани возникает история богов, а по краям появляются смертные, поплатившиеся за попытку сравняться с бессмертными."
       }
     ],
     "questions": [
       {"key":"q-k13d","sources":["k13d"]},
       {"key":"q-k13a","sources":["k13a"]},
-      {"key":"q-k13b","sources":["k13b"]}
-    ]
+      {"key":"q-k13b","sources":["k13b"]},
+      {"key":"q-m136b","sources":["m136b"]},
+      {"key":"q-m136c","sources":["m136c"]},
+      {"key":"q-m136d","sources":["m136d"]},
+      {"key":"q-m136e","sources":["m136e"]}
+    ],
+    "difference": "У Куна Афина изображает спор с Посейдоном. У Фрая она показывает смену поколений богов и собственное рождение."
   },
   {
     "id": "hermes-cattle",
@@ -1798,7 +1845,7 @@
   {
     "id": "adonis-blood",
     "title": "Два следа на земле",
-    "cycles": [],
+    "cycles": ["adonis-hunt"],
     "versions": [
       {
         "id": "adonis-blood-k",
@@ -1806,11 +1853,21 @@
         "people": ["adonis","aphrodite"],
         "facts": ["k15e"],
         "summary": "На месте гибели Адониса Афродита велит вырасти анемону. Капли крови с ног самой богини оставляют на её пути алые розы."
+      },
+      {
+        "id": "adonis-blood-m",
+        "book": "m",
+        "people": ["aphrodite","adonis"],
+        "facts": ["m154j","m154k"],
+        "summary": "Из крови Адониса и слёз Афродиты вырастают анемоны. Хрупкие лепестки, которые срывает первый порыв ветра, напоминают о недолговечной красоте юноши."
       }
     ],
     "questions": [
-      {"key":"q-k15e","sources":["k15e"]}
-    ]
+      {"key":"q-k15e","sources":["k15e"]},
+      {"key":"q-m154j","sources":["m154j"]},
+      {"key":"q-m154k","sources":["m154k"]}
+    ],
+    "difference": "У Куна кровь с ног Афродиты оставляет след из роз. У Фрая её слёзы смешиваются с кровью Адониса и дают жизнь анемонам."
   },
   {
     "id": "eros-lionesses",
@@ -2052,7 +2109,7 @@
   {
     "id": "erysichthon-hunger",
     "title": "Цена неутолимого голода",
-    "cycles": [],
+    "cycles": ["oak-hunger"],
     "versions": [
       {
         "id": "erysichthon-hunger-k",
@@ -2060,11 +2117,22 @@
         "people": ["erysichthon","demeter"],
         "facts": ["k17g"],
         "summary": "Эрисихтон проедает всё состояние и продаёт дочь. Дар Посейдона позволяет ей ускользать от покупателей в разных обличьях. Даже повторные продажи не спасают отца от голода."
+      },
+      {
+        "id": "erysichthon-hunger-m",
+        "book": "m",
+        "people": ["erysichthon","poseidon","demeter"],
+        "facts": ["m114d","m114e","m114f"],
+        "summary": "Чем больше ест царь, тем сильнее его голод. Эрисихтон продаёт дочь Местру женихам, а она меняет облик и возвращается. В конце концов царь съедает самого себя."
       }
     ],
     "questions": [
-      {"key":"q-k17g","sources":["k17g"]}
-    ]
+      {"key":"q-k17g","sources":["k17g"]},
+      {"key":"q-m114d","sources":["m114d"]},
+      {"key":"q-m114e","sources":["m114e"]},
+      {"key":"q-m114f","sources":["m114f"]}
+    ],
+    "difference": "У обоих авторов дочь возвращается к отцу благодаря дару Посейдона. Фрай называет её Местрой и рассказывает о череде женихов."
   },
   {
     "id": "selene-sleep",
@@ -2077,11 +2145,21 @@
         "people": ["selene","endymion"],
         "facts": ["k18a"],
         "summary": "Селена склоняется над Эндимионом и говорит ему о любви. Но сон не позволяет юноше услышать её слова."
+      },
+      {
+        "id": "selene-sleep-m",
+        "book": "m",
+        "people": ["selene","endymion","zeus"],
+        "facts": ["old:m:selene","m145a"],
+        "summary": "Селена просит Зевса сохранить улыбку и облик спящего Эндимиона. В новолуние богиня может оставить небо и побыть с ним."
       }
     ],
     "questions": [
-      {"key":"q-k18a","sources":["k18a"]}
-    ]
+      {"key":"q-k18a","sources":["k18a"]},
+      {"key":"old:m:selene","sources":["old:m:selene"]},
+      {"key":"q-m145a","sources":["m145a"]}
+    ],
+    "difference": "Кун подчёркивает, что Эндимион не слышит признаний Селены. Фрай уточняет, когда богиня спускается к нему с неба."
   },
   {
     "id": "twice-born",
@@ -2717,7 +2795,7 @@
   {
     "id": "thanatos-chains",
     "title": "Кто освободил бога смерти",
-    "cycles": [],
+    "cycles": ["sisyphus-death"],
     "versions": [
       {
         "id": "thanatos-chains-k",
@@ -2743,7 +2821,7 @@
   {
     "id": "sisyphus-bargain",
     "title": "Как Сизиф вернулся к живым",
-    "cycles": [],
+    "cycles": ["sisyphus-death"],
     "versions": [
       {
         "id": "sisyphus-bargain-k",
@@ -2769,7 +2847,7 @@
   {
     "id": "sisyphus-stone",
     "title": "Последний шаг Сизифа",
-    "cycles": [],
+    "cycles": ["sisyphus-death"],
     "versions": [
       {
         "id": "sisyphus-stone-k",
@@ -2777,11 +2855,23 @@
         "people": ["sisyphus","thanatos"],
         "facts": ["k31d"],
         "summary": "Танат снова забирает Сизифа. Теперь каждый раз, когда царь почти докатывает камень до вершины, тот выскальзывает и устремляется к подножию."
+      },
+      {
+        "id": "sisyphus-stone-m",
+        "book": "m",
+        "people": ["hermes","sisyphus"],
+        "facts": ["m128c","m128d","old:m:sisyphus","m128e"],
+        "summary": "Гермес предлагает покой в Элизии или бессмертие на земле, если Сизиф закатит камень на гору. Выбрав второе, Сизиф уже не может отступить. После каждого срыва он придумывает новый способ подъёма."
       }
     ],
     "questions": [
-      {"key":"q-k31d","sources":["k31d"]}
-    ]
+      {"key":"q-k31d","sources":["k31d"]},
+      {"key":"q-m128c","sources":["m128c"]},
+      {"key":"q-m128d","sources":["m128d"]},
+      {"key":"old:m:sisyphus","sources":["old:m:sisyphus"]},
+      {"key":"q-m128e","sources":["m128e"]}
+    ],
+    "difference": "У Куна валун каждый раз выскальзывает из рук царя. У Фрая Сизиф сам выбирает этот труд, надеясь вернуться бессмертным."
   },
   {
     "id": "corinth-exile",
@@ -2937,7 +3027,7 @@
   {
     "id": "tantalus-council",
     "title": "Гость за столом богов",
-    "cycles": [],
+    "cycles": ["tantalus-feasts"],
     "versions": [
       {
         "id": "tantalus-council-k",
@@ -2945,12 +3035,21 @@
         "people": ["tantalus","zeus"],
         "facts": ["k33a","k33b"],
         "summary": "Олимпийцы допускают Тантала на свой совет, а он разглашает их решения. Когда Зевс предлагает ему любой дар, Тантал объявляет свою долю лучше участи богов."
+      },
+      {
+        "id": "tantalus-council-m",
+        "book": "m",
+        "people": ["tantalus","zeus"],
+        "facts": ["m120b"],
+        "summary": "Тантал уносит с пира нектар и амброзию. Дома он разыгрывает перед друзьями сценки из жизни олимпийцев."
       }
     ],
     "questions": [
       {"key":"q-k33a","sources":["k33a"]},
-      {"key":"q-k33b","sources":["k33b"]}
-    ]
+      {"key":"q-k33b","sources":["k33b"]},
+      {"key":"q-m120b","sources":["m120b"]}
+    ],
+    "difference": "У Куна Тантал разглашает решения совета богов. У Фрая он передразнивает олимпийцев перед друзьями."
   },
   {
     "id": "golden-dog",
@@ -2974,7 +3073,7 @@
   {
     "id": "pelops-shoulder",
     "title": "Плечо из слоновой кости",
-    "cycles": [],
+    "cycles": ["tantalus-feasts"],
     "versions": [
       {
         "id": "pelops-shoulder-k",
@@ -3000,7 +3099,7 @@
   {
     "id": "tantalus-rock",
     "title": "Угроза над головой Тантала",
-    "cycles": [],
+    "cycles": ["tantalus-feasts"],
     "versions": [
       {
         "id": "tantalus-rock-k",
@@ -3008,11 +3107,21 @@
         "people": ["tantalus","hades"],
         "facts": ["k33f"],
         "summary": "Вода и плоды отступают от Тантала, едва он тянется к ним. К голоду и жажде прибавляется страх перед нависшей скалой."
+      },
+      {
+        "id": "tantalus-rock-m",
+        "book": "m",
+        "people": ["tantalus"],
+        "facts": ["old:m:tantalus","m120g"],
+        "summary": "Вода и плоды отступают, едва Тантал пытается утолить жажду и голод. Отойти ему мешает угроза нависшей глыбы."
       }
     ],
     "questions": [
-      {"key":"q-k33f","sources":["k33f"]}
-    ]
+      {"key":"q-k33f","sources":["k33f"]},
+      {"key":"old:m:tantalus","sources":["old:m:tantalus"]},
+      {"key":"q-m120g","sources":["m120g"]}
+    ],
+    "difference": "У Куна нависшая скала добавляет к голоду страх. У Фрая она ещё и мешает уйти от воды и плодов."
   },
   {
     "id": "pisa-race",
@@ -3234,13 +3343,25 @@
         "people": ["niobe","leto","apollo","artemis"],
         "facts": ["k38a","k38b","k38c"],
         "summary": "Ниоба ставит себя выше Латоны, но фиванки всё же приносят богине жертвы. От стрел Аполлона и Артемиды гибнут дети Ниобы. Сама она становится камнем, из которого продолжают течь слёзы."
+      },
+      {
+        "id": "niobe-tears-m",
+        "book": "m",
+        "people": ["niobe","leto","apollo","artemis","amphion"],
+        "facts": ["old:m:niobe","m130c","m130d"],
+        "summary": "Ниоба грозит отменить праздник Лето, у которой всего двое детей против её четырнадцати. Аполлон убивает сыновей Ниобы, Артемида — дочерей. На Сипиле плач матери продолжается водопадом из скалы."
       }
     ],
     "questions": [
       {"key":"q-k38a","sources":["k38a"]},
       {"key":"q-k38b","sources":["k38b"]},
-      {"key":"q-k38c","sources":["k38c"]}
-    ]
+      {"key":"q-k38c","sources":["k38c"]},
+      {"key":"old:m:niobe","sources":["old:m:niobe"]},
+      {"key":"q-m130c","sources":["m130c"]},
+      {"key":"q-m130d","sources":["m130d"]},
+      {"key":"mx206","sources":["old:m:niobe","m130c","m130d"]}
+    ],
+    "difference": "У Куна фиванки сохраняют верность Латоне. У Фрая Ниоба грозит отменить праздник Лето, а её собственные слёзы становятся водопадом."
   },
   {
     "id": "hera-oath",
@@ -3831,7 +3952,7 @@
   {
     "id": "procris-spear",
     "title": "Дар Прокриды",
-    "cycles": [],
+    "cycles": ["cephalus-gifts"],
     "versions": [
       {
         "id": "procris-spear-k",
@@ -3840,18 +3961,29 @@
         "facts": ["k42a","k42b","old:k:procris"],
         "summary": "Эос меняет облик Кефала, чтобы он мог испытать жену. После примирения Прокрида дарит ему собаку и безошибочное копьё. Позже Кефал слышит шорох в кустах и по ошибке поражает жену её же оружием.",
         "links": [{"kind":"order","basis":"direct","source":"k42b","target":"old:k:procris","text":"Подарок Прокриды оказывается тем самым копьём, от которого она погибает."}]
+      },
+      {
+        "id": "procris-spear-m",
+        "book": "m",
+        "people": ["cephalus","zephyrus","procris"],
+        "facts": ["m144f","m144g"],
+        "summary": "Прокрида слышит ласковые слова мужа, но пропускает обращение к Зефиру. Кефал слышит шорох, принимает жену за зверя и бросает безошибочное копьё. Прокрида умирает у него на руках.",
+        "links": [{"kind":"cause","basis":"direct","source":"m144f","target":"m144g","text":"Кефал слышит шорох в кустах, где прячется Прокрида, и бросает копьё."}]
       }
     ],
     "questions": [
       {"key":"q-k42a","sources":["k42a"]},
       {"key":"q-k42b","sources":["k42b"]},
-      {"key":"old:k:procris","sources":["old:k:procris"]}
-    ]
+      {"key":"old:k:procris","sources":["old:k:procris"]},
+      {"key":"q-m144f","sources":["m144f"]},
+      {"key":"q-m144g","sources":["m144g"]}
+    ],
+    "difference": "Оба автора рассказывают о роковом броске на шорох. У Фрая Прокрида не слышит, как Кефал называет по имени Зефира."
   },
   {
     "id": "woven-message",
     "title": "Рассказ на ткани",
-    "cycles": [],
+    "cycles": ["thracian-sisters"],
     "versions": [
       {
         "id": "woven-message-k",
@@ -3860,17 +3992,27 @@
         "facts": ["old:k:philomela","k43b"],
         "summary": "Лишённая речи Филомела выткала рассказ о своей беде и передала его сестре. Под прикрытием праздника Диониса Прокна разыскала её и вывела из заточения.",
         "links": [{"kind":"cause","basis":"direct","source":"old:k:philomela","target":"k43b","text":"Получив ткань с рассказом сестры, Прокна отправляется на её поиски."}]
+      },
+      {
+        "id": "woven-message-m",
+        "book": "m",
+        "people": ["procne","philomela","tereus"],
+        "facts": ["m141a","m141b"],
+        "summary": "Терей насилует Филомелу и лишает её языка. Она рассказывает о преступлении сестре с помощью ткани. Желая отомстить царю, сёстры убивают его сына Итиса."
       }
     ],
     "questions": [
       {"key":"old:k:philomela","sources":["old:k:philomela"]},
-      {"key":"q-k43b","sources":["k43b"]}
-    ]
+      {"key":"q-k43b","sources":["k43b"]},
+      {"key":"q-m141a","sources":["m141a"]},
+      {"key":"q-m141b","sources":["m141b"]}
+    ],
+    "difference": "У Куна Прокна разыскивает сестру под прикрытием праздника Диониса. У Фрая сёстры вместе решают, как отомстить Терею."
   },
   {
     "id": "sisters-birds",
     "title": "Три птицы после погони",
-    "cycles": [],
+    "cycles": ["thracian-sisters"],
     "versions": [
       {
         "id": "sisters-birds-k",
@@ -3882,7 +4024,7 @@
       {
         "id": "sisters-birds-m",
         "book": "m",
-        "people": [],
+        "people": ["procne","philomela","tereus"],
         "facts": ["m141e"],
         "summary": "Во время погони боги превращают Прокну в ласточку, Филомелу в соловья и Терея в удода. Хохолок сохраняет память о царском венце."
       }
@@ -10542,6 +10684,1282 @@
     ],
     "questions": [
       {"key":"q-m113a","sources":["m113a"]}
+    ]
+  },
+  {
+    "id": "oak-prayer",
+    "title": "Венки на ветвях",
+    "cycles": ["oak-hunger"],
+    "versions": [
+      {
+        "id": "oak-prayer-m",
+        "book": "m",
+        "people": ["erysichthon","demeter","pandora"],
+        "facts": ["m114a","m114b","m114c"],
+        "summary": "Эрисихтон сам рубит посвящённый Деметре дуб. Вместе с деревом гибнет гамадриада. Чтобы исполнить её проклятие, Деметра посылает нимфу к воплощению голода.",
+        "links": [{"kind":"cause","basis":"direct","source":"m114b","target":"m114c","text":"Чтобы исполнить проклятие гибнущей гамадриады, Деметра обращается за помощью к Лимос."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m114a","sources":["m114a"]},
+      {"key":"q-m114b","sources":["m114b"]},
+      {"key":"q-m114c","sources":["m114c"]}
+    ]
+  },
+  {
+    "id": "coronis-crow",
+    "title": "Донесение белой вороны",
+    "cycles": ["healer-asclepius"],
+    "versions": [
+      {
+        "id": "coronis-crow-m",
+        "book": "m",
+        "people": ["coronis","apollo","artemis","asclepius"],
+        "facts": ["m116a","m116b","m116c"],
+        "summary": "Узнав об измене Корониды, Аполлон просит Артемиду покарать её. Насмешка над умирающей стоит вороне белого оперения. Из погребального огня Аполлон спасает сына."
+      }
+    ],
+    "questions": [
+      {"key":"q-m116a","sources":["m116a"]},
+      {"key":"q-m116b","sources":["m116b"]},
+      {"key":"q-m116c","sources":["m116c"]}
+    ]
+  },
+  {
+    "id": "snake-patient",
+    "title": "Секреты благодарной змеи",
+    "cycles": ["healer-asclepius"],
+    "versions": [
+      {
+        "id": "snake-patient-m",
+        "book": "m",
+        "people": ["chiron","asclepius","athena"],
+        "facts": ["m116d","m116e","m116f"],
+        "summary": "Хирон учит Асклепия наблюдать и записывать. Змея делится с юным врачом тайнами в благодарность за лечение. Афина дарит ему кровь Горгоны.",
+        "links": [{"kind":"cause","basis":"direct","source":"m116e","target":"m116f","text":"За исцеление змеи Афина награждает Асклепия кровью Горгоны."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m116d","sources":["m116d"]},
+      {"key":"q-m116e","sources":["m116e"]},
+      {"key":"q-m116f","sources":["m116f"]}
+    ]
+  },
+  {
+    "id": "healer-family",
+    "title": "Посох и наследники",
+    "cycles": ["healer-asclepius"],
+    "versions": [
+      {
+        "id": "healer-family-m",
+        "book": "m",
+        "people": ["asclepius","chiron","hygieia","panacea","machaon","podalirius"],
+        "facts": ["m116g","m116h","m116i"],
+        "summary": "Врач носит посох с одной змеёй. Дочери Асклепия воплощают разные стороны врачевания, а сыновья Махаон и Подалирий лечат воинов."
+      }
+    ],
+    "questions": [
+      {"key":"q-m116g","sources":["m116g"]},
+      {"key":"q-m116h","sources":["m116h"]},
+      {"key":"q-m116i","sources":["m116i"]}
+    ]
+  },
+  {
+    "id": "healer-shrine",
+    "title": "Ночь у бога врачевания",
+    "cycles": ["healer-asclepius"],
+    "versions": [
+      {
+        "id": "healer-shrine-m",
+        "book": "m",
+        "people": ["asclepius","zeus"],
+        "facts": ["m116m","m116n"],
+        "summary": "С Асклепием связывают созвездие Змееносца. В позднем варианте Зевс возвращает его к жизни и делает богом. Врачебной помощи ищут и во сне в его храме."
+      }
+    ],
+    "questions": [
+      {"key":"q-m116m","sources":["m116m"]},
+      {"key":"q-m116n","sources":["m116n"]}
+    ]
+  },
+  {
+    "id": "silver-kings",
+    "title": "Привычные гости",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "silver-kings-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m117a"],
+        "summary": "Фрай объясняет непочтительность царей Серебряного века тем, что постоянное вмешательство богов стало для них привычным."
+      }
+    ],
+    "questions": [
+      {"key":"q-m117a","sources":["m117a"]}
+    ]
+  },
+  {
+    "id": "ixion-debt",
+    "title": "Долг за невесту",
+    "cycles": ["ixion-cloud"],
+    "versions": [
+      {
+        "id": "ixion-debt-m",
+        "book": "m",
+        "people": ["ixion","zeus"],
+        "facts": ["m118a","m118b"],
+        "summary": "Деионей забирает коней в счёт выкупа за Дию. Иксион заманивает тестя в огненную яму. Очищать убийцу от скверны берётся Зевс.",
+        "links": [{"kind":"cause","basis":"direct","source":"m118a","target":"m118b","text":"После убийства тестя Иксион нуждается в очищении от скверны."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m118a","sources":["m118a"]},
+      {"key":"q-m118b","sources":["m118b"]}
+    ]
+  },
+  {
+    "id": "ixion-wheel",
+    "title": "Гера из облака",
+    "cycles": ["ixion-cloud"],
+    "versions": [
+      {
+        "id": "ixion-wheel-m",
+        "book": "m",
+        "people": ["ixion","hera","zeus","nepheleIx"],
+        "facts": ["m118c","m118d","old:m:ixion"],
+        "summary": "Гость Зевса домогается Геры. Зевс подменяет жену облачной двойницей и ловит Иксиона в ловушку. Прикованный к огненному колесу царь попадает в Тартар."
+      }
+    ],
+    "questions": [
+      {"key":"q-m118c","sources":["m118c"]},
+      {"key":"q-m118d","sources":["m118d"]},
+      {"key":"old:m:ixion","sources":["old:m:ixion"]}
+    ]
+  },
+  {
+    "id": "centaur-line",
+    "title": "Один Кентавр и целое племя",
+    "cycles": ["ixion-cloud"],
+    "versions": [
+      {
+        "id": "centaur-line-m",
+        "book": "m",
+        "people": ["ixion","nepheleIx","centaurus","centaurs","chiron","cronus"],
+        "facts": ["m118e","m118f"],
+        "summary": "Сын Нефелы и Иксиона Кентавр становится отцом кентавров от диких кобылиц. Хирон родился раньше, его родители Кронос и Филира."
+      }
+    ],
+    "questions": [
+      {"key":"q-m118e","sources":["m118e"]},
+      {"key":"q-m118f","sources":["m118f"]}
+    ]
+  },
+  {
+    "id": "aloadae-throne",
+    "title": "Трон выше Олимпа",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "aloadae-throne-m",
+        "book": "m",
+        "people": ["poseidon","apollo","zeus"],
+        "facts": ["m119a","m119b"],
+        "summary": "Сыновья Посейдона От и Эфиальт растут с необычайной быстротой. По совету отца они замышляют поставить горы одну на другую, но Аполлон успевает их опередить."
+      }
+    ],
+    "questions": [
+      {"key":"q-m119a","sources":["m119a"]},
+      {"key":"q-m119b","sources":["m119b"]}
+    ]
+  },
+  {
+    "id": "nephele-ram",
+    "title": "Баран для Фрикса",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "nephele-ram-m",
+        "book": "m",
+        "people": ["nepheleIx","athamas","phrixus","helle"],
+        "facts": ["m119c"],
+        "summary": "Нефела становится женой Афаманта. Когда царь готовится принести в жертву их сына Фрикса, мать посылает на помощь златорунного барана."
+      }
+    ],
+    "questions": [
+      {"key":"q-m119c","sources":["m119c"]}
+    ]
+  },
+  {
+    "id": "pelion-ossa",
+    "title": "Гора на горе",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pelion-ossa-m",
+        "book": "m",
+        "people": ["ixion","poseidon"],
+        "facts": ["m119d"],
+        "summary": "Замысел сыновей Посейдона остался в поговорках о том, как люди сами нагромождают трудности."
+      }
+    ],
+    "questions": [
+      {"key":"q-m119d","sources":["m119d"]}
+    ]
+  },
+  {
+    "id": "sipylus-mines",
+    "title": "Богатство Тантала",
+    "cycles": ["tantalus-feasts"],
+    "versions": [
+      {
+        "id": "sipylus-mines-m",
+        "book": "m",
+        "people": ["tantalus","pelops","niobe"],
+        "facts": ["m120a"],
+        "summary": "Разработка залежей Сипила приносит Танталу богатство. Даже город носит имя царя."
+      }
+    ],
+    "questions": [
+      {"key":"q-m120a","sources":["m120a"]}
+    ]
+  },
+  {
+    "id": "pelops-meal",
+    "title": "Блюдо для богов",
+    "cycles": ["tantalus-feasts"],
+    "versions": [
+      {
+        "id": "pelops-meal-m",
+        "book": "m",
+        "people": ["tantalus","demeter","persephone","pelops"],
+        "facts": ["m120c","m120d"],
+        "summary": "Пока Деметра ищет Персефону, земля не даёт урожая. Тантал приглашает богов на пир и подаёт собственного сына Пелопа. Только убитая горем Деметра пробует угощение."
+      }
+    ],
+    "questions": [
+      {"key":"q-m120c","sources":["m120c"]},
+      {"key":"q-m120d","sources":["m120d"]}
+    ]
+  },
+  {
+    "id": "pelops-legacy",
+    "title": "Два проклятия",
+    "cycles": ["tantalus-feasts"],
+    "versions": [
+      {
+        "id": "pelops-legacy-m",
+        "book": "m",
+        "people": ["orestes","pelops","tantalus","poseidon"],
+        "facts": ["m120f"],
+        "summary": "К проклятию рода Тантала прибавляется вина самого Пелопа. Дом носит имя его сына Атрея, а последствия сказываются ещё на судьбе Ореста."
+      }
+    ],
+    "questions": [
+      {"key":"q-m120f","sources":["m120f"]}
+    ]
+  },
+  {
+    "id": "tantalus-lock",
+    "title": "Напитки под замком",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "tantalus-lock-m",
+        "book": "m",
+        "people": ["tantalus"],
+        "facts": ["m120h"],
+        "summary": "Тантал дал имя шкафчику, в котором видны графины с напитками. Без ключа до содержимого не добраться."
+      }
+    ],
+    "questions": [
+      {"key":"q-m120h","sources":["m120h"]}
+    ]
+  },
+  {
+    "id": "tyro-oracle",
+    "title": "Брак по совету Пифии",
+    "cycles": ["sisyphus-tyro"],
+    "versions": [
+      {
+        "id": "tyro-oracle-m",
+        "book": "m",
+        "people": ["sisyphus","salmoneus","aeolus","hellen","tyro"],
+        "facts": ["m122a","m122b","m122c"],
+        "summary": "Сизиф боится мести фурий за убийство брата. Узнав, что Салмонею суждено погибнуть от рук внуков, Сизиф женится на его дочери Тиро."
+      }
+    ],
+    "questions": [
+      {"key":"q-m122a","sources":["m122a"]},
+      {"key":"q-m122b","sources":["m122b"]},
+      {"key":"q-m122c","sources":["m122c"]}
+    ]
+  },
+  {
+    "id": "tyro-river",
+    "title": "Разговор у реки",
+    "cycles": ["sisyphus-tyro"],
+    "versions": [
+      {
+        "id": "tyro-river-m",
+        "book": "m",
+        "people": ["tyro","sisyphus","salmoneus"],
+        "facts": ["m122d","m122e"],
+        "summary": "Тиро случайно слышит, зачем Сизиф на ней женился. Чтобы спасти отца, она топит обоих сыновей.",
+        "links": [{"kind":"cause","basis":"direct","source":"m122d","target":"m122e","text":"Узнав о предсказании, Тиро решает спасти отца ценой жизни детей."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m122d","sources":["m122d"]},
+      {"key":"q-m122e","sources":["m122e"]}
+    ]
+  },
+  {
+    "id": "tyro-return",
+    "title": "Укрытие в Элиде",
+    "cycles": ["sisyphus-tyro"],
+    "versions": [
+      {
+        "id": "tyro-return-m",
+        "book": "m",
+        "people": ["cretheus","tyro","sisyphus","salmoneus","aeolus"],
+        "facts": ["m122f"],
+        "summary": "Тиро успевает бежать к отцу. Салмоней выдаёт её за другого своего брата, Крефея."
+      }
+    ],
+    "questions": [
+      {"key":"q-m122f","sources":["m122f"]}
+    ]
+  },
+  {
+    "id": "salmoneus-thunder",
+    "title": "Гром на медном мосту",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "salmoneus-thunder-m",
+        "book": "m",
+        "people": ["salmoneus","zeus"],
+        "facts": ["m122g"],
+        "summary": "Салмоней подражает Зевсу с помощью грохочущей посуды и факелов. Представление заканчивается настоящей молнией Зевса."
+      }
+    ],
+    "questions": [
+      {"key":"q-m122g","sources":["m122g"]}
+    ]
+  },
+  {
+    "id": "autolycus-hooves",
+    "title": "Подпись на копытах",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "autolycus-hooves-m",
+        "book": "m",
+        "people": ["sisyphus","autolycus","hermes"],
+        "facts": ["m123a","m123b","m123c"],
+        "summary": "Автолик меняет облик украденного скота, но надпись на копытах выдаёт вора. Когда хозяева уводят коров, Сизиф остаётся у Автолика и насилует его жену Амфитею."
+      }
+    ],
+    "questions": [
+      {"key":"q-m123a","sources":["m123a"]},
+      {"key":"q-m123b","sources":["m123b"]},
+      {"key":"q-m123c","sources":["m123c"]}
+    ]
+  },
+  {
+    "id": "asopus-ring",
+    "title": "Цена имени острова",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "asopus-ring-m",
+        "book": "m",
+        "people": ["sisyphus","autolycus","asopus","aegina","zeus"],
+        "facts": ["m124a","m124b","m124c","m124d"],
+        "summary": "Сизиф видит, куда Зевс унёс Эгину. За браслеты и кольцо он показывает остров её отцу Асопу. Зевс отбивает погоню."
+      }
+    ],
+    "questions": [
+      {"key":"q-m124a","sources":["m124a"]},
+      {"key":"q-m124b","sources":["m124b"]},
+      {"key":"q-m124c","sources":["m124c"]},
+      {"key":"q-m124d","sources":["m124d"]}
+    ]
+  },
+  {
+    "id": "death-summons",
+    "title": "Посланник за царём",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "death-summons-m",
+        "book": "m",
+        "people": ["zeus","sisyphus","hermes","thanatos"],
+        "facts": ["m124e","m124f"],
+        "summary": "Зевс давно следит за царём, который грабит путников. Теперь он посылает за Сизифом самого Танатоса."
+      }
+    ],
+    "questions": [
+      {"key":"q-m124e","sources":["m124e"]},
+      {"key":"q-m124f","sources":["m124f"]}
+    ]
+  },
+  {
+    "id": "death-laugh",
+    "title": "Смех за дверью",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "death-laugh-m",
+        "book": "m",
+        "people": ["thanatos","sisyphus","steropes","hades","hephaestus"],
+        "facts": ["m125a","m125b","m125c"],
+        "summary": "Сизиф принимает смех Танатоса за болезненный стон. В разговоре гость объясняет, как устроены кандалы, которые под силу снять одному Аиду."
+      }
+    ],
+    "questions": [
+      {"key":"q-m125a","sources":["m125a"]},
+      {"key":"q-m125b","sources":["m125b"]},
+      {"key":"q-m125c","sources":["m125c"]}
+    ]
+  },
+  {
+    "id": "death-closet",
+    "title": "Узник в гардеробе",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "death-closet-m",
+        "book": "m",
+        "people": ["thanatos","sisyphus"],
+        "facts": ["old:m:thanatos","m125d"],
+        "summary": "Сизиф просит показать, как надевать оковы. Танатос демонстрирует их на себе и оказывается заперт в шкафу.",
+        "links": [{"kind":"order","basis":"direct","source":"old:m:thanatos","target":"m125d","text":"Когда Танатос сам заковывает себя, Сизифу остаётся запереть шкаф."}]
+      }
+    ],
+    "questions": [
+      {"key":"old:m:thanatos","sources":["old:m:thanatos"]},
+      {"key":"q-m125d","sources":["m125d"]}
+    ]
+  },
+  {
+    "id": "death-absence",
+    "title": "Мир без смерти",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "death-absence-m",
+        "book": "m",
+        "people": ["thanatos","hermes","artemis","demeter","persephone","dionysus","ares","eirene","dike","eunomia","keres"],
+        "facts": ["m126a","m126b","m126c","m126d"],
+        "summary": "В подземное царство почти перестают приходить души. Деметра тревожится за смену сезонов, Арес за исход сражений. Эйрена надеется на мир."
+      }
+    ],
+    "questions": [
+      {"key":"q-m126a","sources":["m126a"]},
+      {"key":"q-m126b","sources":["m126b"]},
+      {"key":"q-m126c","sources":["m126c"]},
+      {"key":"q-m126d","sources":["m126d"]},
+      {"key":"mx199","sources":["m126b","m126c","m126d"]}
+    ]
+  },
+  {
+    "id": "missing-soul",
+    "title": "Проверка Гермеса",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "missing-soul-m",
+        "book": "m",
+        "people": ["hermes","zeus","hera","sisyphus","thanatos"],
+        "facts": ["m126e"],
+        "summary": "Гермес проверяет, попала ли в царство мёртвых душа Сизифа, за которым отправился Танатос."
+      }
+    ],
+    "questions": [
+      {"key":"q-m126e","sources":["m126e"]}
+    ]
+  },
+  {
+    "id": "death-retry",
+    "title": "Кивок Персефоны",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "death-retry-m",
+        "book": "m",
+        "people": ["thanatos","hades","persephone"],
+        "facts": ["m126g"],
+        "summary": "Несмотря на очередь из душ, Танатос получает с согласия Персефоны право прежде всего забрать Сизифа."
+      }
+    ],
+    "questions": [
+      {"key":"q-m126g","sources":["m126g"]}
+    ]
+  },
+  {
+    "id": "unburied-oath",
+    "title": "Клятва жены",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "unburied-oath-m",
+        "book": "m",
+        "people": ["sisyphus","charon","hades","persephone"],
+        "facts": ["m127a","m127b"],
+        "summary": "Сизиф добивается от жены обещания оставить его без погребения и жертв богам. За ослушание он грозит ей встречами после смерти."
+      }
+    ],
+    "questions": [
+      {"key":"q-m127a","sources":["m127a"]},
+      {"key":"q-m127b","sources":["m127b"]}
+    ]
+  },
+  {
+    "id": "styx-swimmer",
+    "title": "Вплавь через Стикс",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "styx-swimmer-m",
+        "book": "m",
+        "people": ["sisyphus","thanatos","charon","styx"],
+        "facts": ["m127c","m127d"],
+        "summary": "Танатос забирает Сизифа и спешит к остальным душам. Выпав за борт лодки Харона, царь добирается до берега вплавь."
+      }
+    ],
+    "questions": [
+      {"key":"q-m127c","sources":["m127c"]},
+      {"key":"q-m127d","sources":["m127d"]}
+    ]
+  },
+  {
+    "id": "widow-accused",
+    "title": "Оговор вдовы",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "widow-accused-m",
+        "book": "m",
+        "people": ["sisyphus","persephone","hades"],
+        "facts": ["m127e","m127f"],
+        "summary": "Сизиф показывает следы укусов на своей тени и уверяет, будто жена закатила пир за счёт жертвенных животных."
+      }
+    ],
+    "questions": [
+      {"key":"q-m127e","sources":["m127e"]},
+      {"key":"q-m127f","sources":["m127f"]}
+    ]
+  },
+  {
+    "id": "bargain-end",
+    "title": "Договор на полвека",
+    "cycles": ["sisyphus-death"],
+    "versions": [
+      {
+        "id": "bargain-end-m",
+        "book": "m",
+        "people": ["persephone","zeus","hades","sisyphus","thanatos","charon"],
+        "facts": ["m128a","m128b"],
+        "summary": "Оспорить решение Персефоны другие боги не могут. Только смерть жены Сизифа прекращает действие договора. Танатос приходит за царём в третий раз."
+      }
+    ],
+    "questions": [
+      {"key":"q-m128a","sources":["m128a"]},
+      {"key":"q-m128b","sources":["m128b"]}
+    ]
+  },
+  {
+    "id": "hubris-envy",
+    "title": "Зависть победителя",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hubris-envy-m",
+        "book": "m",
+        "people": [],
+        "facts": ["m129a"],
+        "summary": "Фрай ставит под сомнение привычное объяснение кары за гордыню. А если смертный действительно превзошёл бога и поплатился за чужую зависть?"
+      }
+    ],
+    "questions": [
+      {"key":"q-m129a","sources":["m129a"]}
+    ]
+  },
+  {
+    "id": "amphion-wedding",
+    "title": "Новые струны к свадьбе",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "amphion-wedding-m",
+        "book": "m",
+        "people": ["amphion","niobe"],
+        "facts": ["m130a","m130b"],
+        "summary": "Амфион прибавляет к лире три струны в честь свадьбы. Его жена Ниоба любит перечислять славных предков обоих супругов, хотя детям запрещает хвастаться."
+      }
+    ],
+    "questions": [
+      {"key":"q-m130a","sources":["m130a"]},
+      {"key":"q-m130b","sources":["m130b"]}
+    ]
+  },
+  {
+    "id": "niobium-name",
+    "title": "Соседство в таблице",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "niobium-name-m",
+        "book": "m",
+        "people": ["niobe","tantalus"],
+        "facts": ["m130e"],
+        "summary": "Родство Ниобы и Тантала подсказало название для ниобия, по свойствам похожего на тантал."
+      }
+    ],
+    "questions": [
+      {"key":"q-m130e","sources":["m130e"]}
+    ]
+  },
+  {
+    "id": "aulos-found",
+    "title": "Брошенный авлос",
+    "cycles": ["marsyas-music"],
+    "versions": [
+      {
+        "id": "aulos-found-m",
+        "book": "m",
+        "people": ["athena","marsyas","apollo"],
+        "facts": ["m131a","m131b","old:m:marsyas"],
+        "summary": "Олимпийцев смешит вид играющей Афины. Богиня бросает авлос. У истока Меандра его находит Марсий и вскоре берётся превзойти самого Аполлона.",
+        "links": [{"kind":"order","basis":"direct","source":"m131a","target":"m131b","text":"Брошенный Афиной авлос попадает в руки Марсия."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m131a","sources":["m131a"]},
+      {"key":"q-m131b","sources":["m131b"]},
+      {"key":"old:m:marsyas","sources":["old:m:marsyas"]}
+    ]
+  },
+  {
+    "id": "marsyas-verdict",
+    "title": "Родня в судьях",
+    "cycles": ["marsyas-music"],
+    "versions": [
+      {
+        "id": "marsyas-verdict-m",
+        "book": "m",
+        "people": ["euterpe","marsyas","apollo","muses","prometheus"],
+        "facts": ["m133a","m133b","m133c","m133d"],
+        "summary": "Марсий оспаривает беспристрастность муз. Эвтерпа объявляет единогласную победу Аполлона. По одной из приведённых Фраем догадок, снятая с сатира шкура могла быть его одеждой."
+      }
+    ],
+    "questions": [
+      {"key":"q-m133a","sources":["m133a"]},
+      {"key":"q-m133b","sources":["m133b"]},
+      {"key":"q-m133c","sources":["m133c"]},
+      {"key":"q-m133d","sources":["m133d"]}
+    ]
+  },
+  {
+    "id": "arachne-practice",
+    "title": "Мастерство Арахны",
+    "cycles": ["arachne-loom"],
+    "versions": [
+      {
+        "id": "arachne-practice-m",
+        "book": "m",
+        "people": ["arachne","athena"],
+        "facts": ["m135b","m135c","m135a","m135d"],
+        "summary": "Даже нимфы приходят узнать на ткани родные горы и реки. Арахна бережно расходует яркие краски и считает своим преимуществом ежедневную работу."
+      }
+    ],
+    "questions": [
+      {"key":"q-m135a","sources":["m135a"]},
+      {"key":"q-m135b","sources":["m135b"]},
+      {"key":"q-m135c","sources":["m135c"]},
+      {"key":"q-m135d","sources":["m135d"]}
+    ]
+  },
+  {
+    "id": "arachne-visitor",
+    "title": "Старуха с мешком",
+    "cycles": ["arachne-loom"],
+    "versions": [
+      {
+        "id": "arachne-visitor-m",
+        "book": "m",
+        "people": ["arachne","athena"],
+        "facts": ["m136a","old:m:arachne"],
+        "summary": "Арахна заканчивает сцену основания Фив. Пожилая гостья приписывает её успех Афине. Ткачиха оспаривает это и видит перед собой саму богиню."
+      }
+    ],
+    "questions": [
+      {"key":"q-m136a","sources":["m136a"]},
+      {"key":"old:m:arachne","sources":["old:m:arachne"]}
+    ]
+  },
+  {
+    "id": "arachne-reply",
+    "title": "Ответ в цветном шёлке",
+    "cycles": ["arachne-loom"],
+    "versions": [
+      {
+        "id": "arachne-reply-m",
+        "book": "m",
+        "people": ["arachne","zeus","europa","cadmus","asteria","leda","poseidon","tyro","dionysus","athena"],
+        "facts": ["m136f","m136g","m136h","m136i","m136j"],
+        "summary": "За похищением Европы следуют обманы Зевса и Посейдона, затем расправа Диониса с дочерьми Миния. Арахна показывает, как боги пользуются властью над женщинами."
+      }
+    ],
+    "questions": [
+      {"key":"q-m136f","sources":["m136f"]},
+      {"key":"q-m136g","sources":["m136g"]},
+      {"key":"q-m136h","sources":["m136h"]},
+      {"key":"q-m136i","sources":["m136i"]},
+      {"key":"q-m136j","sources":["m136j"]},
+      {"key":"mx214","sources":["m136g","m136h"]}
+    ]
+  },
+  {
+    "id": "arachne-thread",
+    "title": "Петля и паутина",
+    "cycles": ["arachne-loom"],
+    "versions": [
+      {
+        "id": "arachne-thread-m",
+        "book": "m",
+        "people": ["athena","arachne"],
+        "facts": ["m137a","m137b","m137c","m137d"],
+        "summary": "Афина рвёт безупречную работу и бьёт ткачиху челноком. Арахна пытается повеситься. Верёвка становится шёлковой нитью, а мастерица получает возможность ткать вечно."
+      }
+    ],
+    "questions": [
+      {"key":"q-m137a","sources":["m137a"]},
+      {"key":"q-m137b","sources":["m137b"]},
+      {"key":"q-m137c","sources":["m137c"]},
+      {"key":"q-m137d","sources":["m137d"]},
+      {"key":"mx216","sources":["m137a","m137b","m137c"]}
+    ]
+  },
+  {
+    "id": "spider-origin",
+    "title": "Откуда взялась паутина",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "spider-origin-m",
+        "book": "m",
+        "people": ["arachne"],
+        "facts": ["m138a"],
+        "summary": "На примере Арахны Фрай объясняет, как миф о превращении отвечает на вопрос о происхождении природного явления."
+      }
+    ],
+    "questions": [
+      {"key":"q-m138a","sources":["m138a"]}
+    ]
+  },
+  {
+    "id": "nisus-lock",
+    "title": "Локон в подарок врагу",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "nisus-lock-m",
+        "book": "m",
+        "people": ["nisus","scyllaN"],
+        "facts": ["m139a","m139b","m139c"],
+        "summary": "Скилла срезает оберегающий отца локон ради любви Миноса. Минос отвергает предательницу. Погоня продолжается над морем, где Нис становится орланом, а Скилла чайкой.",
+        "links": [{"kind":"cause","basis":"direct","source":"m139a","target":"m139b","text":"Срезав локон Ниса, Скилла даёт Миносу повод усомниться в её верности."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m139a","sources":["m139a"]},
+      {"key":"q-m139b","sources":["m139b"]},
+      {"key":"q-m139c","sources":["m139c"]},
+      {"key":"mx218","sources":["m139a","m139b","m139c"]}
+    ]
+  },
+  {
+    "id": "callisto-stars",
+    "title": "Охота на мать",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "callisto-stars-m",
+        "book": "m",
+        "people": ["zeus","artemis","hera"],
+        "facts": ["m140a","m140b","m140c","m140d"],
+        "summary": "Зевс приходит к Каллисто в облике Артемиды. Артемида изгоняет её, а Гера превращает в медведицу. Чтобы Аркад не убил мать, Зевс переносит обоих на небо."
+      }
+    ],
+    "questions": [
+      {"key":"q-m140a","sources":["m140a"]},
+      {"key":"q-m140b","sources":["m140b"]},
+      {"key":"q-m140c","sources":["m140c"]},
+      {"key":"q-m140d","sources":["m140d"]}
+    ]
+  },
+  {
+    "id": "itys-feast",
+    "title": "Блюдо под колпаком",
+    "cycles": ["thracian-sisters"],
+    "versions": [
+      {
+        "id": "itys-feast-m",
+        "book": "m",
+        "people": ["procne","philomela","tereus"],
+        "facts": ["m141c","m141d"],
+        "summary": "На прощальном пиру Терей видит голову сына и понимает, что съел его мясо. Он хватает копьё и бросается за сёстрами."
+      }
+    ],
+    "questions": [
+      {"key":"q-m141c","sources":["m141c"]},
+      {"key":"q-m141d","sources":["m141d"]}
+    ]
+  },
+  {
+    "id": "hoopoe-call",
+    "title": "Кого зовёт удод",
+    "cycles": ["thracian-sisters"],
+    "versions": [
+      {
+        "id": "hoopoe-call-m",
+        "book": "m",
+        "people": ["tereus","philomela"],
+        "facts": ["m141f"],
+        "summary": "В крике удода Фраю слышится вопрос Терея о пропавшем сыне. У соловьёв поют самцы, и Филомела по-прежнему молчит."
+      }
+    ],
+    "questions": [
+      {"key":"q-m141f","sources":["m141f"]}
+    ]
+  },
+  {
+    "id": "ganymede-eagle",
+    "title": "Орёл над Троадой",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "ganymede-eagle-m",
+        "book": "m",
+        "people": ["tros","ganymede","zeus","hera"],
+        "facts": ["m142a","m142b","m142c"],
+        "summary": "Царское происхождение Ганимеда сдерживает его поклонников. Зевс не боится ни царя Троя, ни гнева Геры и принимает облик орла."
+      }
+    ],
+    "questions": [
+      {"key":"q-m142a","sources":["m142a"]},
+      {"key":"q-m142b","sources":["m142b"]},
+      {"key":"q-m142c","sources":["m142c"]}
+    ]
+  },
+  {
+    "id": "ganymede-cup",
+    "title": "Кони в утешение",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "ganymede-cup-m",
+        "book": "m",
+        "people": ["zeus","ganymede","hera","hermes","tros"],
+        "facts": ["m142d","m142e","m142f","m142g"],
+        "summary": "Ганимед получает вечную юность и бессмертие, а его отец от Зевса получает коней. На небе с виночерпием связывают Водолея. Что чувствовал сам юноша, остаётся загадкой."
+      }
+    ],
+    "questions": [
+      {"key":"q-m142d","sources":["m142d"]},
+      {"key":"q-m142e","sources":["m142e"]},
+      {"key":"q-m142f","sources":["m142f"]},
+      {"key":"q-m142g","sources":["m142g"]}
+    ]
+  },
+  {
+    "id": "moon-daughters",
+    "title": "Луна и утренняя роса",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "moon-daughters-m",
+        "book": "m",
+        "people": ["selene","zeus"],
+        "facts": ["m143a"],
+        "summary": "Дочерей Селены и Зевса можно узнать в полнолунии и в каплях росы. Это Пандия и Герса."
+      }
+    ],
+    "questions": [
+      {"key":"q-m143a","sources":["m143a"]}
+    ]
+  },
+  {
+    "id": "cephalus-disguise",
+    "title": "Борода незнакомца",
+    "cycles": ["cephalus-gifts"],
+    "versions": [
+      {
+        "id": "cephalus-disguise-m",
+        "book": "m",
+        "people": ["eos","cephalus","procris"],
+        "facts": ["m143b","m143c","m143d","m143e"],
+        "summary": "Эос возвращает Кефала к жене, по которой он тоскует. Желая опровергнуть сомнения богини в верности Прокриды, Кефал меняет облик."
+      }
+    ],
+    "questions": [
+      {"key":"q-m143b","sources":["m143b"]},
+      {"key":"q-m143c","sources":["m143c"]},
+      {"key":"q-m143d","sources":["m143d"]},
+      {"key":"q-m143e","sources":["m143e"]}
+    ]
+  },
+  {
+    "id": "procris-fig",
+    "title": "Пауза перед ответом",
+    "cycles": ["cephalus-gifts"],
+    "versions": [
+      {
+        "id": "procris-fig-m",
+        "book": "m",
+        "people": ["cephalus","procris","artemis"],
+        "facts": ["m143f","m143g","m143h"],
+        "summary": "Пока Прокрида глотает смокву, Кефал принимает её замешательство за готовность изменить ему. Прокрида спасается у Артемиды. Спустя год и день богиня помогает ей вернуться к мужу."
+      }
+    ],
+    "questions": [
+      {"key":"q-m143f","sources":["m143f"]},
+      {"key":"q-m143g","sources":["m143g"]},
+      {"key":"q-m143h","sources":["m143h"]}
+    ]
+  },
+  {
+    "id": "laelaps-gifts",
+    "title": "Пёс и копьё",
+    "cycles": ["cephalus-gifts"],
+    "versions": [
+      {
+        "id": "laelaps-gifts-m",
+        "book": "m",
+        "people": ["cephalus","artemis","procris"],
+        "facts": ["m144a"],
+        "summary": "Прокрида дарит мужу пса Лелапа, который настигает любую добычу, и копьё, которое никогда не промахивается."
+      }
+    ],
+    "questions": [
+      {"key":"q-m144a","sources":["m144a"]}
+    ]
+  },
+  {
+    "id": "theban-fox",
+    "title": "Неизбежное и невозможное",
+    "cycles": ["cephalus-gifts"],
+    "versions": [
+      {
+        "id": "theban-fox-m",
+        "book": "m",
+        "people": ["dionysus","semele","cephalus","zeus"],
+        "facts": ["m144b","m144c","m144d","m144e"],
+        "summary": "Креон одалживает Лелапа для охоты на неуловимую лисицу. Зевс обращает обоих зверей в камень, а затем переносит на небо Большим и Малым Псами."
+      }
+    ],
+    "questions": [
+      {"key":"q-m144b","sources":["m144b"]},
+      {"key":"q-m144c","sources":["m144c"]},
+      {"key":"q-m144d","sources":["m144d"]},
+      {"key":"q-m144e","sources":["m144e"]}
+    ]
+  },
+  {
+    "id": "dawn-curse",
+    "title": "Каждый раз заново",
+    "cycles": ["eos-mortal"],
+    "versions": [
+      {
+        "id": "dawn-curse-m",
+        "book": "m",
+        "people": ["eos","aphrodite","ares","cephalus"],
+        "facts": ["m146a","m146b","m146c"],
+        "summary": "За связь с Аресом Афродита обрекает Эос на новые влюблённости. Богиня зари полна надежд каждое утро, но жизнь смертного Клита для неё проходит в одно мгновение."
+      }
+    ],
+    "questions": [
+      {"key":"q-m146a","sources":["m146a"]},
+      {"key":"q-m146b","sources":["m146b"]},
+      {"key":"q-m146c","sources":["m146c"]}
+    ]
+  },
+  {
+    "id": "tithonus-shore",
+    "title": "Сын Лаомедона",
+    "cycles": ["eos-mortal"],
+    "versions": [
+      {
+        "id": "tithonus-shore-m",
+        "book": "m",
+        "people": ["eos","ganymede","tithonus"],
+        "facts": ["m146d"],
+        "summary": "На берегу у Трои Эос замечает смеющегося Тифона. Красотой царевич напоминает своего двоюродного деда Ганимеда."
+      }
+    ],
+    "questions": [
+      {"key":"q-m146d","sources":["m146d"]}
+    ]
+  },
+  {
+    "id": "dawn-gates",
+    "title": "Свидание у ворот Солнца",
+    "cycles": ["eos-mortal"],
+    "versions": [
+      {
+        "id": "dawn-gates-m",
+        "book": "m",
+        "people": ["eos","tithonus","helios"],
+        "facts": ["m147a","m147b"],
+        "summary": "Эос и Тифон берутся за руки ещё до того, как узнают имена друг друга. Теперь царевич видит, как по утрам Эос открывает ворота Гелиосу."
+      }
+    ],
+    "questions": [
+      {"key":"q-m147a","sources":["m147a"]},
+      {"key":"q-m147b","sources":["m147b"]}
+    ]
+  },
+  {
+    "id": "dawn-request",
+    "title": "Достаточно ли бессмертия",
+    "cycles": ["eos-mortal"],
+    "versions": [
+      {
+        "id": "dawn-request-m",
+        "book": "m",
+        "people": ["eos","zeus","tithonus","ganymede","thanatos","aphrodite","helios"],
+        "facts": ["m148a","m148b","m148c","m148d","m148e"],
+        "summary": "Боясь вновь потерять любимого, Эос просит Зевса о бессмертии для мужа. Даже на уточняющий вопрос она не добавляет к просьбе вечную молодость."
+      }
+    ],
+    "questions": [
+      {"key":"q-m148a","sources":["m148a"]},
+      {"key":"q-m148b","sources":["m148b"]},
+      {"key":"q-m148c","sources":["m148c"]},
+      {"key":"q-m148d","sources":["m148d"]},
+      {"key":"q-m148e","sources":["m148e"]}
+    ]
+  },
+  {
+    "id": "silver-hair",
+    "title": "Первая седина",
+    "cycles": ["eos-mortal"],
+    "versions": [
+      {
+        "id": "silver-hair-m",
+        "book": "m",
+        "people": ["eos","memnon","tithonus","zeus","ganymede"],
+        "facts": ["m149a","m149b","m149c"],
+        "summary": "У супругов рождаются Эмафион и Мемнон. Обнаружив седой волос у мужа, Эос вспоминает точные слова просьбы. Бессмертный Тифон будет стареть.",
+        "links": [{"kind":"cause","basis":"direct","source":"m149b","target":"m149c","text":"Седой волос заставляет Эос вспомнить, о чём именно она просила Зевса."}]
+      }
+    ],
+    "questions": [
+      {"key":"q-m149a","sources":["m149a"]},
+      {"key":"q-m149b","sources":["m149b"]},
+      {"key":"q-m149c","sources":["m149c"]}
+    ]
+  },
+  {
+    "id": "dawn-farewell",
+    "title": "Прощание в траве",
+    "cycles": ["eos-mortal"],
+    "versions": [
+      {
+        "id": "dawn-farewell-m",
+        "book": "m",
+        "people": ["eos","tithonus","selene"],
+        "facts": ["m150a","m150b","m150c"],
+        "summary": "Старость меняет лицо Тифона и лишает его внятной речи. Эос превращает измученного мужа в кузнечика и слышит на прощание его стрёкот."
+      }
+    ],
+    "questions": [
+      {"key":"q-m150a","sources":["m150a"]},
+      {"key":"q-m150b","sources":["m150b"]},
+      {"key":"q-m150c","sources":["m150c"]}
+    ]
+  },
+  {
+    "id": "tithonus-names",
+    "title": "Имя Тифона",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "tithonus-names-m",
+        "book": "m",
+        "people": ["eos","tithonus"],
+        "facts": ["m150d","m150e"],
+        "summary": "Фрай сопоставляет варианты превращения Тифона и находит его имя в названиях бабочки и последнего яруса юрского периода."
+      }
+    ],
+    "questions": [
+      {"key":"q-m150d","sources":["m150d"]},
+      {"key":"q-m150e","sources":["m150e"]}
+    ]
+  },
+  {
+    "id": "anthology-flower",
+    "title": "Букет историй",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "anthology-flower-m",
+        "book": "m",
+        "people": ["eos"],
+        "facts": ["m151a"],
+        "summary": "Фрай вводит истории о цветах через греческий корень слова «антология»."
+      }
+    ],
+    "questions": [
+      {"key":"q-m151a","sources":["m151a"]}
+    ]
+  },
+  {
+    "id": "hyacinth-bloom",
+    "title": "Цветок вместо тени",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "hyacinth-bloom-m",
+        "book": "m",
+        "people": ["hyacinthus","apollo","hermes"],
+        "facts": ["m152a"],
+        "summary": "Аполлон преграждает Гермесу путь с душой Гиацинта. Память о юноше сохраняет цветок."
+      }
+    ],
+    "questions": [
+      {"key":"q-m152a","sources":["m152a"]}
+    ]
+  },
+  {
+    "id": "crocus-flower",
+    "title": "Две судьбы Крокуса",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "crocus-flower-m",
+        "book": "m",
+        "people": ["hermes"],
+        "facts": ["m153a","m153b"],
+        "summary": "В одном рассказе после несчастной любви Крокус и Смилакс становятся растениями. В другом Гермес нечаянно убивает юношу диском и превращает его в цветок."
+      }
+    ],
+    "questions": [
+      {"key":"q-m153a","sources":["m153a"]},
+      {"key":"q-m153b","sources":["m153b"]}
+    ]
+  },
+  {
+    "id": "smyrna-tree",
+    "title": "Молитва Смирны",
+    "cycles": ["adonis-hunt"],
+    "versions": [
+      {
+        "id": "smyrna-tree-m",
+        "book": "m",
+        "people": ["aphrodite","dionysus"],
+        "facts": ["m154a","m154b","m154c","m154d"],
+        "summary": "Мстя за популярность храма Диониса, Афродита внушает Смирне страсть к собственному отцу и околдовывает служанку. Беременная Смирна молит о спасении и становится мирровым деревом."
+      }
+    ],
+    "questions": [
+      {"key":"q-m154a","sources":["m154a"]},
+      {"key":"q-m154b","sources":["m154b"]},
+      {"key":"q-m154c","sources":["m154c"]},
+      {"key":"q-m154d","sources":["m154d"]}
+    ]
+  },
+  {
+    "id": "adonis-birth",
+    "title": "Слёзы дерева",
+    "cycles": ["adonis-hunt"],
+    "versions": [
+      {
+        "id": "adonis-birth-m",
+        "book": "m",
+        "people": ["adonis","aphrodite","hera","ares","demeter","artemis"],
+        "facts": ["m154e","m154f","m154g"],
+        "summary": "Из ствола появляется Адонис. Наяды умащают его миррой. Афродита влюбляется в сына своей жертвы и пытается уберечь его от недовольных богов."
+      }
+    ],
+    "questions": [
+      {"key":"q-m154e","sources":["m154e"]},
+      {"key":"q-m154f","sources":["m154f"]},
+      {"key":"q-m154g","sources":["m154g"]}
+    ]
+  },
+  {
+    "id": "adonis-boar",
+    "title": "Мнимое смирение вепря",
+    "cycles": ["adonis-hunt"],
+    "versions": [
+      {
+        "id": "adonis-boar-m",
+        "book": "m",
+        "people": ["aphrodite","adonis","ares"],
+        "facts": ["m154h","m154i"],
+        "summary": "Афродита просит Адониса щадить опасных зверей. В схватке с вепрем охотник принимает опущенную голову за знак покорности и получает смертельную рану."
+      }
+    ],
+    "questions": [
+      {"key":"q-m154h","sources":["m154h"]},
+      {"key":"q-m154i","sources":["m154i"]}
+    ]
+  },
+  {
+    "id": "cassandra-truth",
+    "title": "Пророчества без доверия",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "cassandra-truth-m",
+        "book": "m",
+        "people": ["cassandra"],
+        "facts": ["m156a"],
+        "summary": "Кассандра верно предсказывает грядущее, но её словам никто не верит."
+      }
+    ],
+    "questions": [
+      {"key":"q-m156a","sources":["m156a"]}
+    ]
+  },
+  {
+    "id": "tiresias-river",
+    "title": "Змеи и купание Афины",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "tiresias-river-m",
+        "book": "m",
+        "people": ["tiresias","hera","athena"],
+        "facts": ["m156b","m156c"],
+        "summary": "После встречи со змеями Тиресий семь лет живёт женщиной и служит Гере. В одной версии уже после возвращения мужского облика он видит купание Афины и лишается зрения."
+      }
+    ],
+    "questions": [
+      {"key":"q-m156b","sources":["m156b"]},
+      {"key":"q-m156c","sources":["m156c"]}
+    ]
+  },
+  {
+    "id": "tiresias-verdict",
+    "title": "Судья в споре супругов",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "tiresias-verdict-m",
+        "book": "m",
+        "people": ["tiresias","zeus","hera"],
+        "facts": ["old:m:tiresias","m156d"],
+        "summary": "Зевс и Гера выбирают Тиресия судьёй за опыт жизни в обоих обличьях. По другой версии, Гера ослепляет его за ответ о том, что женщины получают от любви в девять раз больше удовольствия."
+      }
+    ],
+    "questions": [
+      {"key":"old:m:tiresias","sources":["old:m:tiresias"]},
+      {"key":"q-m156d","sources":["m156d"]}
     ]
   }
 ]
