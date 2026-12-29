@@ -411,6 +411,128 @@
         {"version":"garden-sundial-m","period":"После свадьбы","kind":"order","reason":"Оставшись наедине со свадебным подарком, Пандора обдумывает слова Зевса."},
         {"version":"pandora-jar-m","period":"Ночью в саду","kind":"cause","reason":"Напоминание о кувшине оказывается сильнее решимости Пандоры оставить его в земле."}
       ]
+    ]},
+    {"id":"flood-survivors","title":"Как люди пережили гнев Зевса","era":"От кувшина Пандоры до Парнаса","branches":[
+      [
+        {"version":"elpis-jar-m","period":"В саду"},
+        {"version":"silver-offerings-m","period":"Серебряный век","kind":"order","reason":"Бедствия не помешали людям продолжить свой род и сохранить обычаи почитания богов."},
+        {"version":"deucalion-chest-m","period":"В семье Прометея","kind":"order","reason":"Даже после истории с Пандорой Прометей не верит, что гнев Зевса иссяк."},
+        {"version":"lycaon-feast-m","period":"В Аркадии","kind":"order","reason":"Тем временем царь Ликаон устраивает чудовищное угощение для Зевса."},
+        {"version":"nyctimus-brothers-m","period":"При Никтиме","kind":"order","reason":"Воцарение спасённого Никтима не останавливает остальных сыновей Ликаона."},
+        {"version":"deucalion-flood-m","period":"После потопа","kind":"cause","reason":"Из-за потопа супругам приходится искать спасения в заранее приготовленном сундуке."}
+      ]
+    ]},
+    {"id":"caucasus-punishment","title":"Расплата Прометея","era":"Из Фокиды на Кавказ","branches":[
+      [
+        {"version":"temple-carver-m","period":"В Фокиде"},
+        {"version":"prometheus-chains-m","period":"На Кавказе","kind":"order","reason":"Зевс уводит титана от храма к месту наказания."},
+        {"version":"vultures-cliff-m","period":"У скалы","kind":"order","reason":"Закрепив пленника на скале, Зевс объясняет, почему его мучения будут повторяться."}
+      ]
+    ]},
+    {"id":"kore-return","title":"Полгода с матерью","era":"Исчезновение и возвращение Коры","branches":[
+      [
+        {"version":"kore-meadow-m","period":"На лугу"},
+        {"version":"persephone-witness-m","period":"Поиски","kind":"cause","reason":"Спутницы не видели, куда делась Персефона, и Деметра зовёт на помощь Гекату."},
+        {"version":"hades-threat-m","period":"Во владениях Аида","kind":"cause","reason":"Голод среди смертных заставляет Зевса потребовать возвращения Персефоны."},
+        {"version":"pomegranate-m","period":"Перед отъездом","kind":"cause","reason":"Персефона принимает предложенные зёрна, и Аид напоминает о правиле своего царства."},
+        {"version":"persephone-year-m","period":"Смена сезонов","kind":"cause","reason":"Из-за съеденных зёрен встреча с матерью каждый год сменяется новой разлукой."}
+      ]
+    ]},
+    {"id":"psyche-palace","title":"Невидимый муж Психеи","era":"От приказа Афродиты до разлуки","branches":[
+      [
+        {"version":"boar-arrow-m","period":"В спальне царевны"},
+        {"version":"psyche-oracle-m","period":"У оракула","kind":"cause","reason":"Утренний доклад слуги добавляет к тревоге из-за отказа дочери от брака новую причину искать совета."},
+        {"version":"psyche-breeze-m","period":"На скале","kind":"order","reason":"Царь исполняет предписание, и Психея остаётся одна."},
+        {"version":"zephyr-palace-m","period":"Полёт","kind":"order","reason":"Подхвативший девушку ветер несёт её к новому дому."},
+        {"version":"unseen-servants-m","period":"В замке","kind":"order","reason":"Внутри дворца Психею встречает невидимая прислуга."},
+        {"version":"night-husband-m","period":"К первой годовщине","kind":"order","reason":"Никакие услуги прислуги не избавляют Психею от одиночества."},
+        {"version":"hunter-name-m","period":"Визит сестёр","kind":"order","reason":"Во время встречи с сёстрами Психее приходится уклоняться от вопросов о муже."},
+        {"version":"psyche-child-m","period":"После визита","kind":"order","reason":"Оставшись с Психеей наедине, Эрот доверяет ей новую тайну."},
+        {"version":"sisters-doubt-m","period":"Новые расспросы","kind":"order","reason":"Разговор о потомстве особенно пугает Психею теперь, когда она ждёт ребёнка."},
+        {"version":"lamp-oil-m","period":"У постели","kind":"cause","reason":"Сомнения заставляют Психею взглянуть на спящего мужа с бритвой наготове."}
+      ]
+    ]},
+    {"id":"psyche-trials","title":"Как Психея вернулась к Эроту","era":"От совета Пана до свадьбы","branches":[
+      [
+        {"version":"pan-advice-m","period":"В лесу"},
+        {"version":"sisters-leap-m","period":"У родных","kind":"cause","reason":"Психея решает отплатить сёстрам за их советы."},
+        {"version":"eros-absence-m","period":"У богини любви","kind":"order","reason":"Пока Психея мстит, последствия разлуки замечают и другие люди."},
+        {"version":"psyche-grain-m","period":"Первое испытание","kind":"order","reason":"Афродита требует от возлюбленной сына за ночь разобрать гору семян."},
+        {"version":"psyche-fleece-m","period":"У реки","kind":"order","reason":"После семян Афродита требует золотой шерсти и вновь не отпускает Психею."},
+        {"version":"swallow-news-m","period":"На Олимпе","kind":"cause","reason":"Узнав об испытаниях любимой, Эрот решается просить помощи."},
+        {"version":"psyche-ambrosia-m","period":"Свадьба","kind":"order","reason":"Когда обе стороны предстают перед богами, Зевс разрешает спор."}
+      ]
+    ]},
+    {"id":"io-escape","title":"От храма Геры до Нила","era":"Странствия Ио","branches":[
+      [
+        {"version":"io-priestess-m","period":"В Аргосе"},
+        {"version":"io-birthday-m","period":"В загоне","kind":"cause","reason":"Чтобы скрыть связь с жрицей, Зевс выбирает облик священного животного Геры."},
+        {"version":"argus-eyes-m","period":"У ручья","kind":"order","reason":"Для освобождения Ио Гермесу приходится усыпить стража."},
+        {"version":"io-gadfly-m","period":"После гибели стража","kind":"order","reason":"Смерть Аргуса лишает Геру верного слуги, но преследование продолжается."},
+        {"version":"io-strait-m","period":"У Босфора","kind":"cause","reason":"Укусы гонят Ио всё дальше от дома."},
+        {"version":"prometheus-io-m","period":"На Кавказе","kind":"order","reason":"В скитаниях Ио встречает прикованного титана."},
+        {"version":"io-descendants-m","period":"В Египте","kind":"order","reason":"Слова Прометея о будущей династии начинают сбываться."}
+      ]
+    ]},
+    {"id":"sun-driver","title":"День Фаэтона","era":"От школьного спора до Эридана","branches":[
+      [
+        {"version":"phaethon-envy-m","period":"В школе"},
+        {"version":"phaethon-boast-m","period":"Перед каникулами","kind":"order","reason":"Уязвлённый рассказами Эпафа, Фаэтон решает похвастаться и своим отцом."},
+        {"version":"apollo-oath-m","period":"Во дворце Солнца","kind":"cause","reason":"Чтобы сдержать обещание перед школой, Фаэтону нужна помощь отца."},
+        {"version":"sun-reins-m","period":"Перед выездом","kind":"cause","reason":"Клятва вынуждает Аполлона готовить сына к полёту."},
+        {"version":"sun-gates-m","period":"На рассвете","kind":"order","reason":"Фаэтон не меняет решения, и врата открываются."},
+        {"version":"phaethon-descent-m","period":"Над Африкой","kind":"order","reason":"В полёте Фаэтон вспоминает, где сейчас должен быть его соперник."},
+        {"version":"solar-disaster-m","period":"Потеря управления","kind":"cause","reason":"После рывка вниз Фаэтон уже не может удержать коней на нужной высоте."},
+        {"version":"eridanus-fall-m","period":"Над Эриданом","kind":"cause","reason":"Гибель посевов и страх людей заставляют богов обратиться к Зевсу."},
+        {"version":"cycnus-song-m","period":"На берегу","kind":"order","reason":"Кикн приходит оплакивать погибшего Фаэтона."}
+      ]
+    ]},
+    {"id":"europa-search","title":"По следам Европы","era":"Из Тира в Фокиду","branches":[
+      [
+        {"version":"tyre-family-m","period":"В Тире"},
+        {"version":"europa-dream-m","period":"На лугу","kind":"order","reason":"Во время игры Европа отходит от братьев и замечает белого быка."},
+        {"version":"brothers-search-m","period":"В море","kind":"cause","reason":"Исчезновение Европы заставляет семью отправить братьев на поиски."},
+        {"version":"harmonia-parents-m","period":"На Самофракии","kind":"order","reason":"На острове Кадм встречает девушку, которая продолжит путь вместе с ним."},
+        {"version":"cadmus-allies-m","period":"Пути братьев","kind":"order","reason":"После отъезда с Самофракии Кадм и Гармония ищут собственный путь."},
+        {"version":"moon-cow-m","period":"В Фокиде","kind":"order","reason":"Поиски заходят в тупик, и Кадм обращается к оракулу."},
+        {"version":"cadmus-prize-m","period":"На играх","kind":"order","reason":"При дворе Пелагона Кадму советуют испытать удачу в состязании."}
+      ]
+    ]},
+    {"id":"cadmus-foundation","title":"От родника до семи ворот","era":"Основание Фив","branches":[
+      [
+        {"version":"boeotian-plain-m","period":"На равнине"},
+        {"version":"ismenean-dragon-m","period":"У родника","kind":"cause","reason":"У источника гибнут спутники Кадма, и он спешит туда с камнем в руке."},
+        {"version":"teeth-plough-m","period":"У алтаря","kind":"order","reason":"После победы над драконом Кадм заканчивает обряд и получает указание Афины."},
+        {"version":"cadmus-teeth-m","period":"Появление спартов","kind":"cause","reason":"Из посеянных зубов вырастает вооружённое войско."},
+        {"version":"cadmea-gates-m","period":"Кадмея","kind":"order","reason":"Оставшихся в живых спартов Кадм привлекает к строительству."},
+        {"version":"twins-thebes-m","period":"Городские стены","kind":"order","reason":"Рассказывая об укреплениях, Фрай называет ещё двух основателей города."}
+      ]
+    ]},
+    {"id":"harmonia-fate","title":"Свадебные дары и гнев Ареса","era":"Судьба Кадма и Гармонии","branches":[
+      [
+        {"version":"harmonia-wedding-m","period":"На свадьбе"},
+        {"version":"necklace-curse-m","period":"Происхождение дара","kind":"order","reason":"Восхищение гостей сменяется догадками о том, кто изготовил ожерелье."},
+        {"version":"ares-service-m","period":"Служба","kind":"order","reason":"Кроме слухов о мести через ожерелье, Фрай рассказывает о прямом требовании Ареса."},
+        {"version":"harmonia-journey-m","period":"Отъезд из Фив","kind":"order","reason":"Спустя годы Кадм устаёт от царской власти."},
+        {"version":"cadmus-serpent-m","period":"В конце пути","kind":"order","reason":"В странствиях Кадм вновь вспоминает, как убил священного змея."}
+      ]
+    ]},
+    {"id":"semele-oath","title":"Клятва Зевса и просьба Семелы","era":"От Асопа до Нисы","branches":[
+      [
+        {"version":"semele-river-m","period":"У реки"},
+        {"version":"beroe-doubt-m","period":"Перед новолунием","kind":"order","reason":"Узнав о свиданиях, Гера решает посеять в Семеле сомнение."},
+        {"version":"semele-wish-m","period":"Новолуние","kind":"cause","reason":"Семела хочет получить доказательство, которого требовала Бероя."},
+        {"version":"twice-born-m","period":"После удара молнии","kind":"cause","reason":"Семела погибла, а ребёнку ещё рано появляться на свет."},
+        {"version":"nysa-birth-m","period":"Через три месяца","kind":"order","reason":"В Нисе приходит срок второму рождению сына Семелы."}
+      ]
+    ]},
+    {"id":"wine-god","title":"Вино и место на Олимпе","era":"Странствия Диониса","branches":[
+      [
+        {"version":"ampelus-vine-m","period":"Гибель Ампела"},
+        {"version":"staphylus-feast-m","period":"В Ассирии","kind":"order","reason":"Спасаясь от Геры, Дионис учит встречные народы виноделию."},
+        {"version":"hestia-seat-m","period":"На Олимпе","kind":"order","reason":"Когда бога вина принимают на Олимп, для него нужно найти место среди Двенадцати."},
+        {"version":"priapus-exile-m","period":"Изгнание Приапа","kind":"order","reason":"Недовольство Геры затрагивает и сына Диониса."}
+      ]
     ]}
   ],
   "sets": [
