@@ -61,5 +61,6 @@ const portraitSheets = [
   ['batch-55', [0,358,725,1086], 'dione laothoe iasus eupalamus palamaon ladonRiver perieres cisseus everT charicloT iasion arestorShip'],
   ['groups-1', [0,362,723,1086], 'moirai cyclopes muses nereids gorgons graeae hesperides centaurs dioscuri stymphalian achillesArmor polyphemusCave'],
   ['groups-2', [0,360,723,1086], 'ourea hecatoncheires erinyes giants meliae oceanids horae pleiades heliades harpies charites satyrs'],
-  ['groups-3', [0,364,724,1086], 'danaids diomedesMares sirens pallantides thestiadae phrixidae meleagrids peliades hyades']
+  ['groups-3', [0,364,724,1086], 'danaids diomedesMares sirens pallantides thestiadae phrixidae meleagrids peliades hyades'],
+  ['events-01', [0,353,718,1086], 'episode-escape-polyphemus episode-achilles-armor episode-winds episode-return-aeolus episode-ajax-night episode-ajax-burial episode-circe-house episode-siren-song episode-cattle-sun episode-fig-tree episode-phaeacian-ship episode-ithaca-mist']
 ];

@@ -22,7 +22,8 @@ for(const [name,cuts,order] of sheets){
 }
 const {places,objects}=require('../data/directory.json');
 const entries=[...require('../data/people.json'),...places,...objects];
-assert.deepEqual([...ids].sort(),entries.map(item=>item.id).sort());
+const events=require('../data/episodes.json').slice(0,12).map(e=>'episode-'+e.id);
+assert.deepEqual([...ids].sort(),entries.map(item=>item.id).concat(events).sort());
 for(const path of binary){
   const bytes=fs.readFileSync(path);
   assert.deepEqual(assetContent(path,bytes),bytes,path);

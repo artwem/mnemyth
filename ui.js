@@ -66,14 +66,19 @@ function portrait(p){
 function tile(o){
   return `<button class="tile" data-person="${o.id}">${portrait(o)}<b>${esc(o.name)}</b><small class="k-${o.k}">${esc(K[o.k])}</small></button>`;
 }
+function episodeArt(episode,zoom=false){
+  const item={id:'episode-'+episode.id,name:episode.title};
+  if(!portraitIndex.has(item.id))return '';
+  return zoom?artwork(item):portrait(item);
+}
 function artwork(o){
-  return portraitIndex.has(o.id)?`<button class="zoom-art" data-zoom="${o.id}" aria-label="Увеличить изображение · ${esc(o.name)}">${portrait(o)}</button>`:portrait(o);
+  return portraitIndex.has(o.id)?`<button class="zoom-art" data-zoom="${o.id}" data-title="${esc(o.name)}" aria-label="Увеличить изображение · ${esc(o.name)}">${portrait(o)}</button>`:portrait(o);
 }
 document.addEventListener('click',event=>{
   const source=event.target.closest('[data-zoom]');
   if(!source)return;
   const id=source.dataset.zoom;
-  const o=D[id]||[...DATA.directory.places,...DATA.directory.objects].find(item=>item.id===id);
+  const o={id,name:source.dataset.title};
   const dialog=document.createElement('dialog');
   dialog.className='enlarged';
   dialog.setAttribute('aria-label',o.name);

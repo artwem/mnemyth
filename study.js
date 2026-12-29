@@ -157,6 +157,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     bar.append(title,close);
     episodeDialog.replaceChildren(bar,body);
     episodeDialog.dataset.episode=id;
+    body.insertAdjacentHTML('beforeend',episodeArt(episode,true));
     currentEpisode=()=>({...snapshot(),readChaptersOnly,trail});
     function leave(fn){
       return ()=>{episodeDialog.close();fn()};

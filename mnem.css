@@ -508,6 +508,7 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 .attributes dt{font-size:.9em;color:var(--mut)}
 .attributes dd{margin-inline:0;font-weight:600}
 .attributes button{justify-self:start}
+#otherEntries>.control:has(.portrait){display:flex;align-items:center;gap:10px}
 #otherEntries>.control{display:block;margin-block:8px}
 .profile-tabs[hidden]{display:none}
 .manual-compare{margin-block:14px}

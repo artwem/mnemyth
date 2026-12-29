@@ -76,6 +76,22 @@ async function check(browser,width,colorScheme){
   for(const [type,part] of [['places','Пещера'],['objects','Доспехи'],['m','Полифем'],['events','Побег'],['g','Циклопы']]){
     await page.selectOption('#entryKind',type);
     assert((await page.innerText('#otherEntries')).includes(part));
+    if(type==='events'){
+      const images=page.locator('#otherEntries [data-art]');
+      const expected=require('../data/episodes.json').slice(0,12).map(e=>'episode-'+e.id);
+      assert.deepEqual(await images.evaluateAll(nodes=>nodes.map(n=>n.dataset.art)),expected);
+      await images.first().click();
+      await click('.episode[open] [data-zoom=episode-escape-polyphemus]');
+      await page.waitForSelector('.enlarged [data-art=episode-escape-polyphemus]');
+      await fit();
+      await page.keyboard.press('Escape');
+      await page.getByLabel('Закрыть эпизод').click();
+      for(const value of ['read','names']){
+        await page.selectOption('#directoryPolicy select',value);
+        assert.equal(await images.count(),0);
+      }
+      await page.selectOption('#directoryPolicy select','all');
+    }
     if(type==='places'||type==='objects'){
       const id=type==='places'?'polyphemusCave':'achillesArmor';
       await click('#otherEntries [data-zoom='+id+']');

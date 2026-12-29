@@ -86,7 +86,11 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     }else if(mode()!=='names'){
       const index=episodes();
       if(type==='events'){
-        for(const e of index.byId.values())box.append(eventButton(e));
+        for(const e of index.byId.values()){
+          const entry=eventButton(e);
+          entry.insertAdjacentHTML('afterbegin',episodeArt(e));
+          box.append(entry);
+        }
       }else for(const item of source[type]){
         const available=item.facts.filter(key=>index.fact.has(key));
         if(!available.length)continue;
