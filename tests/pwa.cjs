@@ -50,6 +50,13 @@ async function main() {
       const tab = await context.newPage();
       const response = await tab.goto(url);
       assert(response.fromServiceWorker());
+      await tab.click('#practice');
+      const question=await tab.locator('#v-study h2').first().innerText();
+      await tab.click('.primary-nav [data-tab=home]');
+      await openMenu(tab,'study');
+      assert.equal(await tab.locator('#v-study h2').first().innerText(),question);
+      await tab.click('#v-study button:has-text("Завершить")');
+      await tab.click('.primary-nav [data-tab=home]');
       await tab.fill('#homeSearch','печень орёл');
       await tab.waitForSelector('#globalResults [data-key=prometheus]');
       await tab.click('.primary-nav [data-tab=cards]');
