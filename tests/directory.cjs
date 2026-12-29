@@ -78,9 +78,9 @@ async function check(browser,width,colorScheme){
     assert((await page.innerText('#otherEntries')).includes(part));
     if(type==='events'){
       const images=page.locator('#otherEntries [data-art]');
-      const expected=require('../data/episodes.json').slice(0,780).map(e=>'episode-'+e.id);
+      const expected=require('../data/episodes.json').map(e=>'episode-'+e.id);
       assert.deepEqual(await images.evaluateAll(nodes=>nodes.map(n=>n.dataset.art)),expected);
-      for(const number of [100,200,300,420,421,780]){
+      for(const number of [100,200,300,420,421,780,781,876,expected.length]){
         await images.nth(number-1).click();
         await page.waitForSelector('.episode[open] [data-zoom="'+expected[number-1]+'"]');
         await page.getByLabel('Закрыть эпизод').click();

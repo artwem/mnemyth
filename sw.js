@@ -1,4 +1,4 @@
-const CACHE = 'mnem-174c3a2ee84470abe2dcf90759057b1e5e05b6679a69c72c272b89387acf266f';
+const CACHE = 'mnem-bbec01b55b7620ff863dde7f09663369d78a87d7719b5d98aa9562e2a742229d';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 // Keep this list in JSON format for tools/cache.cjs.
@@ -30,6 +30,8 @@ const paths = [
   "icons/events-53.webp", "icons/events-54.webp", "icons/events-55.webp", "icons/events-56.webp", "icons/events-57.webp",
   "icons/events-58.webp", "icons/events-59.webp", "icons/events-60.webp", "icons/events-61.webp", "icons/events-62.webp",
   "icons/events-63.webp", "icons/events-64.webp", "icons/events-65.webp", "icons/events-66.webp", "icons/events-67.webp",
+  "icons/events-68.webp", "icons/events-69.webp", "icons/events-70.webp", "icons/events-71.webp", "icons/events-72.webp",
+  "icons/events-73.webp", "icons/events-74.webp", "icons/events-75.webp", "icons/events-76.webp",
   "icons/groups-1.webp", "icons/groups-2.webp", "icons/groups-3.webp",
   "icons/olympians.webp", "icons/primordial.webp", "icons/titans.webp", "icons/heroes.webp",
   "manifest.webmanifest", "icons/m-48.png", "icons/m-180.png", "icons/m-192.png", "icons/m-512.png", "icons/m-maskable.png"
