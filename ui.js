@@ -113,7 +113,7 @@ function treeState(){
   return {
     branch,legend:root.querySelector('.legend-toggle')?.getAttribute('aria-expanded'),
     query:root.querySelector('#treeName')?.value,jump:$('jump').value,
-    top:frame?.scrollTop,scale:frame?.firstElementChild.style.zoom,left:frame?.scrollLeft,
+    scale:frame?.firstElementChild.style.zoom,left:frame?.scrollLeft,
     paths:[...root.querySelectorAll('[data-expand][aria-expanded=true]')].map(b=>b.dataset.path),
     opened:[...root.querySelectorAll('details')].map(d=>d.open),
     pair:root.querySelector('#kinLookup')?.snapshot()

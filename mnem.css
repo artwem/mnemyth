@@ -67,7 +67,7 @@ body:has(.person-sheet[open]){overflow:hidden}
 .sheet-content .note{margin-top:0}
 .zoom-controls{justify-content:flex-end;margin:12px 0 6px}
 .zoom-controls button{min-width:44px;font-variant-numeric:tabular-nums}
-.zoom-window{overflow:auto;max-height:62dvh;touch-action:pan-x pan-y;cursor:grab;user-select:none}
+.zoom-window{overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;cursor:grab;user-select:none}
 .zoom-window .familydiagram{overflow:visible}
 .zoom-window>*{box-sizing:border-box}
 .reading-focus>header,.reading-focus>.key,.reading-focus>footer,.reading-focus>.primary-nav,
@@ -293,7 +293,7 @@ dialog.picture-view{
 #personaltree .lineage .personnode.focus{color:var(--bg);background:var(--acc)}
 #personaltree .personnode.focus :is(.nr,small,.checkmark){color:inherit}
 .node-kind{display:none}
-.tree-legend:not([hidden]) + .tree-nav + .zoom-window .node-kind{display:block;font:12px/1.3 system-ui;margin-top:4px}
+.tree-legend:not([hidden]) + .tree-viewport .tree-nav + .zoom-window .node-kind{display:block;font:12px/1.3 system-ui;margin-top:4px}
 @media(max-width:365px){.zoom-controls .control{padding-inline:6px}}
 #librarySearch:not([hidden]),#readerSearch{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px}
 #readerSearch svg,#librarySearch svg{width:18px}
@@ -633,10 +633,10 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
 
 #treeTabs button{flex:1 1 30%;font-size:14px;line-height:1.2;white-space:normal}
 #treeTabs button:nth-child(-n+2){flex-basis:46%}
-.tree-nav:not([hidden]){display:flex;gap:6px;margin-bottom:8px}
+.tree-nav:not([hidden]){position:sticky;top:0;z-index:6;background:var(--bg);display:flex;gap:6px;padding-block:4px}
+.zoom-window [data-overview]{scroll-margin-top:56px}
 .tree-nav select{flex:1;min-width:0;min-height:44px;font-size:16px;text-overflow:ellipsis}
 .tree-nav button{width:44px;min-height:44px;padding:0;font-size:21px}
-.tree-nav button:disabled{opacity:.4}
 .zoom-window .personnode:focus{outline:2px solid var(--acc);outline-offset:2px}
 .zoom-window:active{cursor:grabbing}
 .zoom-window .lineage{overflow:visible}
