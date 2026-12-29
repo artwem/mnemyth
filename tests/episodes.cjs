@@ -262,6 +262,34 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
     for(const skipped of task.chapters)
       assert(!availableStory(task,'h',task.chapters.filter(c=>c!==skipped),true),key);
   }
+  const troy=[...facts].filter(f=>f.book==='t');
+  assert.equal(troy.length,324);
+  // Введение объясняет, как читать трилогию, и остаётся вне сюжетов.
+  assert.deepEqual(troy.filter(f=>!all.fact.has(f.key)).map(f=>f.key),['t1a']);
+  const games=chapterOf('t25g');
+  const recognition=model.select('t',[games],true).byId.get('paris-altar');
+  assert(!recognition.difference);
+  assert.equal(recognition.versions[0].items.at(-1).ref.p,71);
+  assert.equal(recognition.versions[0].relations[0].ref.p,72);
+  const bothGames=model.select('',[chapterOf('k79a'),games],true);
+  assert.match(bothGames.byId.get('paris-altar').difference,/Кассандра.*Агелай/);
+  const appeal=[chapterOf('t46d'),chapterOf('t47a')];
+  for(const part of appeal)
+    assert(!model.select('t',[part],true).byId.has('thetis-appeal'));
+  const promise=model.select('t',appeal,true);
+  assert(promise.transitions.get('thetis-appeal-t').some(t=>t.to.version.id==='nestor-dream-t'));
+  assert(!promise.byId.has('paris-lot'));
+  const noVoices=model.select('t',[chapterOf('t71a'),chapterOf('t73a')],true);
+  assert(!noVoices.transitions.get('inside-horse-t')?.some(t=>t.to.version.id==='sinon-fire-t'));
+  assert(!noVoices.question.has('xT2n'));
+  const voices=model.select('t',[chapterOf('t72a')],true);
+  assert.equal(voices.question.get('xT2n')[0].id,'helen-voices');
+  for(const key of ['tx3','tx41a','xT2j','xT2k']){
+    const task=tasks.get(key);
+    assert(availableStory(task,'t',task.chapters,true),key);
+    for(const skipped of task.chapters)
+      assert(!availableStory(task,'t',task.chapters.filter(c=>c!==skipped),true),key);
+  }
   const verdict=model.select('m',[chapterOf('m156e')],true).byId.get('tiresias-verdict');
   assert.deepEqual(verdict.versions[0].items.map(f=>f.key),['old:m:tiresias','m156d','m156e']);
   assert(verdict.tasks.some(q=>q.key==='q-m156e'));
@@ -333,9 +361,9 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert.equal(find([fry],'',true,'жребий').total,0);
   assert.equal(find([kun],'',true,'вердикт').total,0);
   assert.equal(find([kun,fry],'k').total,2);
-  assert.equal(find([kun,fry],'t').total,2);
-  assert.equal(find([kun,fry]).total,5);
-  assert.equal(find([], '',false).total,5);
+  assert.equal(find([kun,fry],'t').total,6);
+  assert.equal(find([kun,fry]).total,9);
+  assert.equal(find([], '',false).total,9);
   for (const done of [[kun],[fry],[kun,fry],[kun]]) {
     const index=model.select('',done,true);
     const episode=index.byId.get(armor.id);

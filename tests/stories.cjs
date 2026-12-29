@@ -24,7 +24,7 @@ async function check(browser,width,colorScheme){
   await cards.last().evaluate(e=>e.scrollIntoView());
   await press('Сюжеты');
   await fit();
-  assert.equal(await feed.locator('[data-plot]').count(),659);
+  assert.equal(await feed.locator('[data-plot]').count(),787);
   await click('[data-plot=danae-rain-h]');
   await click('[data-next=danae-box-h]');
   assert.match(await dialog.innerText(),/плач Персея/);

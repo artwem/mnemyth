@@ -109,14 +109,9 @@
       {
         "id": "achilles-armor-t",
         "book": "t",
-        "people": [
-          "odysseus",
-          "ajax"
-        ],
-        "facts": [
-          "old:t:odysseus:armor"
-        ],
-        "summary": "У Фрая троянцы считают Одиссея самым грозным противником. Аякс оспаривает заслуги победителя."
+        "people": ["thetis","achilles","ajax","odysseus","nestor"],
+        "facts": ["t61a","t61b","old:t:odysseus:armor"],
+        "summary": "Награду обещают тому, кто отстоял тело Ахилла. По совету Нестора спрашивают троянских пленных, кого они больше боялись. Доспехи получает Одиссей, и Аякс оспаривает решение."
       }
     ],
     "questions": [
@@ -138,7 +133,9 @@
           "old:t:odysseus:armor",
           "k110a"
         ]
-      }
+      },
+      {"key":"q-t61a","sources":["t61a"]},
+      {"key":"q-t61b","sources":["t61b"]}
     ],
     "title": "Спор за доспехи Ахилла",
     "difference": "У Куна в исход спора вмешиваются Афина и сыновья Атрея. У Фрая решающим оказывается мнение троянцев."
@@ -231,13 +228,8 @@
       {
         "id": "ajax-night-t",
         "book": "t",
-        "people": [
-          "ajax"
-        ],
-        "facts": [
-          "t61c",
-          "t61d"
-        ],
+        "people": ["ajax","agamemnon","menelaus","odysseus","hector","tecmesa"],
+        "facts": ["t61c","t61d"],
         "summary": "Аяксу кажется, что он расправился с Атридами, Одиссеем и их людьми. Очнувшись среди зарезанных овец, он понимает, как близок был к убийству друзей. Потрясённый Аякс уходит к морю и бросается на серебряный меч, полученный в дар от Гектора. На берегу его тело находит Текмесса."
       }
     ],
@@ -291,13 +283,8 @@
       {
         "id": "ajax-burial-t",
         "book": "t",
-        "people": [
-          "ajax",
-          "teucer"
-        ],
-        "facts": [
-          "t61e"
-        ],
+        "people": ["ajax","teucer","agamemnon","menelaus"],
+        "facts": ["t61e"],
         "summary": "После гибели Аякса Атриды отказывают ему в погребальном костре, потому что он сам лишил себя жизни. Тевкр не может смириться с мыслью, что тело брата останется на растерзание псам. Его гневный протест в греческом войске заставляет царей отступить."
       }
     ],
@@ -3508,7 +3495,7 @@
       {
         "id": "myrtilus-axle-t",
         "book": "t",
-        "people": ["pelops"],
+        "people": ["pelops","oenomaus"],
         "facts": ["t7a"],
         "summary": "Когда Эномай почти настигает Пелопа, восковые втулки не выдерживают. Колёса отлетают, и царь гибнет под копытами коней."
       }
@@ -4274,7 +4261,7 @@
   {
     "id": "priam-ransom",
     "title": "Выкуп за Подарка",
-    "cycles": ["heracles"],
+    "cycles": ["heracles","troy-founders"],
     "versions": [
       {
         "id": "priam-ransom-k",
@@ -4286,16 +4273,17 @@
       {
         "id": "priam-ransom-t",
         "book": "t",
-        "people": ["priam","hesione"],
-        "facts": ["old:t:priam"],
-        "summary": "Подарк руководит восстановлением Трои. Прозвище, напоминающее о выкупе, со временем становится его именем."
+        "people": ["hesione","priam","heracles","aphrodite"],
+        "facts": ["t10b","old:t:priam"],
+        "summary": "Гесиона отдаёт Гераклу золотой покров за жизнь Подарка. Брат восстанавливает город и становится известен под именем Приам, напоминающим о выкупе."
       }
     ],
-    "difference": "Оба автора связывают имя Приама с выкупом. Кун уточняет, чем Гесиона заплатила за брата.",
+    "difference": "Оба автора связывают новое имя Подарка с выкупом. У Фрая покров Гесионы прежде принадлежал Афродите.",
     "questions": [
       {"key":"q-k39zf","sources":["k39zf"]},
       {"key":"old:t:priam","sources":["old:t:priam"]},
-      {"key":"xZ07","sources":["k39zf","old:t:priam"]}
+      {"key":"xZ07","sources":["k39zf","old:t:priam"]},
+      {"key":"q-t10b","sources":["t10b"]}
     ]
   },
   {
@@ -5845,7 +5833,7 @@
   {
     "id": "helen-oath",
     "title": "Клятва женихов Елены",
-    "cycles": [],
+    "cycles": ["sparta-oath"],
     "versions": [
       {
         "id": "helen-oath-k",
@@ -5853,16 +5841,27 @@
         "people": ["odysseus","helen"],
         "facts": ["k76a"],
         "summary": "Одиссей предлагает предоставить выбор Елене. Женихи заранее обязуются прийти на помощь тому, кого она выберет."
+      },
+      {
+        "id": "helen-oath-t",
+        "book": "t",
+        "people": ["tyndareus","helen","odysseus","menelaus","athena","apollo"],
+        "facts": ["t21b","old:t:helen","t21c"],
+        "summary": "Женихи клянутся защищать брак Елены, кому бы ни выпал жребий. Побеждает Менелай, который уже приглянулся Елене."
       }
     ],
+    "difference": "У Куна жениха выбирает сама Елена. В «Трое» Фрая исход решает жребий.",
     "questions": [
-      {"key":"q-k76a","sources":["k76a"]}
+      {"key":"q-k76a","sources":["k76a"]},
+      {"key":"q-t21b","sources":["t21b"]},
+      {"key":"old:t:helen","sources":["old:t:helen"]},
+      {"key":"q-t21c","sources":["t21c"]}
     ]
   },
   {
     "id": "thetis-wedding",
     "title": "Свадьба Пелея и Фетиды",
-    "cycles": [],
+    "cycles": ["peleus-wedding"],
     "versions": [
       {
         "id": "thetis-wedding-k",
@@ -5870,17 +5869,27 @@
         "people": ["peleus","thetis","chiron"],
         "facts": ["k77a","k77b"],
         "summary": "Пелей удерживает Фетиду, пока она меняет обличья. На свадьбе Хирон дарит ему копьё из ясеня, а Посейдон даёт коней."
+      },
+      {
+        "id": "thetis-wedding-t",
+        "book": "t",
+        "people": ["peleus","thetis","chiron","poseidon"],
+        "facts": ["old:t:peleus","t14c"],
+        "summary": "Хирон ведёт свадьбу Пелея и Фетиды. Среди подарков богов особенно выделяются два коня Посейдона."
       }
     ],
+    "difference": "У Куна Хирон дарит копьё, у Фрая он ведёт свадебный обряд. Оба называют дар Посейдона.",
     "questions": [
       {"key":"q-k77a","sources":["k77a"]},
-      {"key":"q-k77b","sources":["k77b"]}
+      {"key":"q-k77b","sources":["k77b"]},
+      {"key":"old:t:peleus","sources":["old:t:peleus"]},
+      {"key":"q-t14c","sources":["t14c"]}
     ]
   },
   {
     "id": "hecuba-dream",
     "title": "Предостережение перед рождением Париса",
-    "cycles": [],
+    "cycles": ["paris-ida"],
     "versions": [
       {
         "id": "hecuba-dream-k",
@@ -5888,15 +5897,25 @@
         "people": ["paris","priam","hecuba"],
         "facts": ["k78a"],
         "summary": "Гекабе снится пожар, угрожающий Трое. Приам узнаёт от прорицателя, что причиной гибели города станет его сын. Новорождённого Париса велено оставить на Иде."
+      },
+      {
+        "id": "hecuba-dream-t",
+        "book": "t",
+        "people": ["hecuba","priam","asacus","paris"],
+        "facts": ["old:t:hecuba","t15b"],
+        "summary": "Приам призывает Эсака истолковать сон Гекубы. По словам прорицателя, сын, которого она носит, погубит город, если вырастет."
       }
     ],
+    "difference": "У Куна прорицатель предупреждает о гибели города от сына Приама. Фрай называет толкователя сна и условие исполнения пророчества.",
     "questions": [
-      {"key":"q-k78a","sources":["k78a"]}
+      {"key":"q-k78a","sources":["k78a"]},
+      {"key":"old:t:hecuba","sources":["old:t:hecuba"]},
+      {"key":"q-t15b","sources":["t15b"]}
     ]
   },
   {
     "id": "paris-altar",
-    "title": "Узнавание у алтаря",
+    "title": "Как узнали Париса",
     "cycles": ["to-troy"],
     "versions": [
       {
@@ -5905,10 +5924,23 @@
         "people": ["paris","cassandra"],
         "facts": ["k79a"],
         "summary": "Победив царевичей на состязаниях, пастух ищет защиты от меча Деифоба у алтаря Зевса. Кассандра узнаёт брата Париса."
+      },
+      {
+        "id": "paris-altar-t",
+        "book": "t",
+        "people": ["priam","hecuba","paris","deiphobus","hector","agelaus"],
+        "facts": ["t25d","t25e","t25f","t25g"],
+        "summary": "На играх в память о пропавшем царевиче Парис побеждает Деифоба. Деифоб обвиняет победителя в оскорблении Гекубы. Спасаясь от погони, Парис вбегает в город. Агелай останавливает расправу, открыв братьям правду.",
+        "relations": [{"id":"paris-altar-t-detail","subject":"agelaus","object":"hector","text":"просит отпустить брата","source":"t25g","p":72}]
       }
     ],
+    "difference": "У Куна Кассандра узнаёт брата у алтаря Зевса. У Фрая Агелай останавливает братьев и признаётся в подмене.",
     "questions": [
-      {"key":"q-k79a","sources":["k79a"]}
+      {"key":"q-k79a","sources":["k79a"]},
+      {"key":"q-t25d","sources":["t25d"]},
+      {"key":"q-t25e","sources":["t25e"]},
+      {"key":"q-t25f","sources":["t25f"]},
+      {"key":"q-t25g","sources":["t25g"]}
     ]
   },
   {
@@ -5939,10 +5971,23 @@
         "people": ["odysseus","palamedes","telemachus"],
         "facts": ["k81a"],
         "summary": "Положив ребёнка перед плугом, Паламед вынуждает Одиссея остановиться. Разоблачённый царь Итаки уходит на войну, затаив обиду."
+      },
+      {
+        "id": "palamedes-furrow-t",
+        "book": "t",
+        "people": ["odysseus","palamedes","penelope","telemachus"],
+        "facts": ["old:t:odysseus","old:t:palamedes","old:t:telemachus","t30a"],
+        "summary": "Паламед ставит корзину с Телемахом на пути упряжки. Одиссей сворачивает и выдаёт притворство. Пенелопа боится предсказанной разлуки на двадцать лет.",
+        "relations": [{"id":"palamedes-furrow-t-detail","subject":"palamedes","object":"telemachus","text":"ставит корзину с ребёнком на пути упряжки","source":"old:t:palamedes","p":8}]
       }
     ],
+    "difference": "У Куна Паламед кладёт ребёнка перед плугом. У Фрая он выхватывает у Пенелопы корзину с мальчиком.",
     "questions": [
-      {"key":"q-k81a","sources":["k81a"]}
+      {"key":"q-k81a","sources":["k81a"]},
+      {"key":"old:t:odysseus","sources":["old:t:odysseus"]},
+      {"key":"old:t:palamedes","sources":["old:t:palamedes"]},
+      {"key":"old:t:telemachus","sources":["old:t:telemachus"]},
+      {"key":"q-t30a","sources":["t30a"]}
     ]
   },
   {
@@ -5999,7 +6044,7 @@
   {
     "id": "telephus-cure",
     "title": "Лекарство на острие",
-    "cycles": ["to-troy"],
+    "cycles": ["to-troy","fall-of-troy"],
     "versions": [
       {
         "id": "telephus-cure-k",
@@ -6016,11 +6061,20 @@
             "text": "Исцеление меняет решение Телефа. Теперь он согласен вести греческие корабли."
           }
         ]
+      },
+      {
+        "id": "telephus-cure-t",
+        "book": "t",
+        "people": ["telephus","achilles","heracles","eurypylus"],
+        "facts": ["old:t:telephus"],
+        "summary": "Фрай вспоминает, как греки приняли Мизию за Трою. Ахилл исцелил Телефа тем самым копьём, которым ранил царя."
       }
     ],
+    "difference": "Кун уточняет, что с копья соскоблили железо. Фрай связывает исцеление с обещанием Телефа.",
     "questions": [
       {"key":"q-k85a","sources":["k85a"]},
-      {"key":"q-k85c","sources":["k85c"]}
+      {"key":"q-k85c","sources":["k85c"]},
+      {"key":"old:t:telephus","sources":["old:t:telephus"]}
     ]
   },
   {
@@ -6034,10 +6088,23 @@
         "people": ["iphigenia","artemis"],
         "facts": ["k85b"],
         "summary": "Артемида уносит Ифигению от жертвенника в Тавриду. Там девушка становится жрицей спасшей её богини."
+      },
+      {
+        "id": "iphigenia-altar-t",
+        "book": "t",
+        "people": ["iphigenia","clytemnestra","calchas","artemis","zephyrus","agamemnon","odysseus"],
+        "facts": ["t32c","t32d","t32e","t32f"],
+        "summary": "Ифигения соглашается умереть ради Греции. Под ножом оказывается олень, поднимается западный ветер. Агамемнон надеется, что дочь уже дома."
       }
     ],
+    "difference": "Кун переносит Ифигению в Тавриду. В «Трое» отец лишь предполагает, что она ждёт мать во дворце.",
     "questions": [
-      {"key":"q-k85b","sources":["k85b"]}
+      {"key":"q-k85b","sources":["k85b"]},
+      {"key":"q-t32c","sources":["t32c"]},
+      {"key":"q-t32d","sources":["t32d"]},
+      {"key":"q-t32e","sources":["t32e"]},
+      {"key":"q-t32f","sources":["t32f"]},
+      {"key":"tx42f","sources":["t32d","t32e","t32f"]}
     ]
   },
   {
@@ -6051,10 +6118,22 @@
         "people": ["philoctetes"],
         "facts": ["k86a"],
         "summary": "Греки отплывают без Филоктета, оставив ему лук и стрелы. На десятом году осады им придётся просить лучника вернуться."
+      },
+      {
+        "id": "abandoned-archer-t",
+        "book": "t",
+        "people": ["philoctetes","heracles","hydra","diomedes","odysseus"],
+        "facts": ["t34b","t34c","old:t:philoctetes"],
+        "summary": "Филоктет хранит лук и отравленные стрелы Геракла. После укуса гадюки на Хрисе Диомед помогает ему добраться до корабля. Опасаясь заразы, греки оставляют лучника на Лемносе."
       }
     ],
+    "difference": "У Фрая Одиссей пугает Атридов возможной заразой. Кун подчёркивает, что лучнику оставили его оружие.",
     "questions": [
-      {"key":"q-k86a","sources":["k86a"]}
+      {"key":"q-k86a","sources":["k86a"]},
+      {"key":"q-t34b","sources":["t34b"]},
+      {"key":"q-t34c","sources":["t34c"]},
+      {"key":"old:t:philoctetes","sources":["old:t:philoctetes"]},
+      {"key":"xT1a","sources":["t34b","t34c","old:t:philoctetes"]}
     ]
   },
   {
@@ -6085,12 +6164,26 @@
         "people": ["calchas","achilles","apollo","agamemnon","athena","hera","patroclus","briseis"],
         "facts": ["k88a","k88b","k88c"],
         "summary": "Калхас решается заговорить под защитой Ахилла. В споре с Агамемноном Ахилл берётся за меч, но его останавливает Афина. Глашатаям царя он без сопротивления отдаёт Брисеиду."
+      },
+      {
+        "id": "briseis-envoys-t",
+        "book": "t",
+        "people": ["calchas","achilles","agamemnon","briseis","athena","chryseis","odysseus","chryses","apollo","patroclus"],
+        "facts": ["t46a","old:t:agamemnon","t46b","t46c","old:t:chryseis","old:t:briseis"],
+        "summary": "Под защитой Ахилла Калхас объясняет причину мора. Агамемнон требует Брисеиду взамен Хрисеиды. Афина удерживает Ахилла от удара. Одиссей возвращает Хрисеиду отцу, а глашатаи уводят Брисеиду."
       }
     ],
+    "difference": "Оба автора рассказывают о вмешательстве Афины. Фрай сопоставляет поручение Одиссея и приход глашатаев.",
     "questions": [
       {"key":"q-k88a","sources":["k88a"]},
       {"key":"q-k88b","sources":["k88b"]},
-      {"key":"q-k88c","sources":["k88c"]}
+      {"key":"q-k88c","sources":["k88c"]},
+      {"key":"q-t46a","sources":["t46a"]},
+      {"key":"old:t:agamemnon","sources":["old:t:agamemnon"]},
+      {"key":"q-t46b","sources":["t46b"]},
+      {"key":"q-t46c","sources":["t46c"]},
+      {"key":"old:t:chryseis","sources":["old:t:chryseis"]},
+      {"key":"old:t:briseis","sources":["old:t:briseis"]}
     ]
   },
   {
@@ -6104,11 +6197,21 @@
         "people": ["thetis","zeus","achilles"],
         "facts": ["k88d","k88e"],
         "summary": "Фетида ждёт, пока Зевс вернётся с пира у эфиопов. В ответ на просьбу матери Ахилла бог хмурит брови так, что сотрясается Олимп."
+      },
+      {
+        "id": "thetis-appeal-t",
+        "book": "t",
+        "people": ["achilles","thetis","zeus","agamemnon","hera"],
+        "facts": ["t46d","t47a"],
+        "summary": "Ахилл выводит мирмидонян из боя и просит через мать, чтобы троянцы дошли до кораблей. Зевс даёт Фетиде знак согласия."
       }
     ],
+    "difference": "Кун описывает движение бровей Зевса и дрожь Олимпа. У Фрая знаком согласия служит наклон головы.",
     "questions": [
       {"key":"q-k88d","sources":["k88d"]},
-      {"key":"q-k88e","sources":["k88e"]}
+      {"key":"q-k88e","sources":["k88e"]},
+      {"key":"q-t46d","sources":["t46d"]},
+      {"key":"q-t47a","sources":["t47a"]}
     ]
   },
   {
@@ -6122,11 +6225,21 @@
         "people": ["zeus","nestor","agamemnon"],
         "facts": ["k89a","k89b"],
         "summary": "Сон в облике Нестора убеждает Агамемнона готовиться к бою. Желая проверить воинов, царь предлагает отплыть домой. Те устремляются к кораблям."
+      },
+      {
+        "id": "nestor-dream-t",
+        "book": "t",
+        "people": ["zeus","nestor","agamemnon"],
+        "facts": ["t47b","t47c"],
+        "summary": "Ночью Агамемнону является вестник в облике Нестора. Сам Нестор советует поставить в строю рядом родичей и земляков."
       }
     ],
+    "difference": "У Куна после сна царь испытывает войско предложением отплыть. Фрай передаёт совет Нестора о построении.",
     "questions": [
       {"key":"q-k89a","sources":["k89a"]},
-      {"key":"q-k89b","sources":["k89b"]}
+      {"key":"q-k89b","sources":["k89b"]},
+      {"key":"q-t47b","sources":["t47b"]},
+      {"key":"q-t47c","sources":["t47c"]}
     ]
   },
   {
@@ -6175,13 +6288,24 @@
         "people": ["menelaus","priam","paris"],
         "facts": ["k90b","k90c","k90d"],
         "summary": "Менелай требует клятвы самого Приама. Скрепив договор, царь уезжает, не в силах смотреть на бой сына. Парис по жребию метает копьё первым."
+      },
+      {
+        "id": "paris-lot-t",
+        "book": "t",
+        "people": ["paris","hector","menelaus","helen","castor","pollux","priam"],
+        "facts": ["t47d","t47e","t48a"],
+        "summary": "Парис предлагает решить спор поединком. Пока Елена высматривает братьев среди ахейцев, Гектор готовит жребий. Белый камень даёт Парису первый бросок."
       }
     ],
+    "difference": "Кун описывает клятву Приама. Фрай указывает цвет жребия каждого бойца.",
     "questions": [
       {"key":"q-k90b","sources":["k90b"]},
       {"key":"q-k90c","sources":["k90c"]},
       {"key":"q-k90d","sources":["k90d"]},
-      {"key":"xK3c","sources":["k90b","k90c"]}
+      {"key":"xK3c","sources":["k90b","k90c"]},
+      {"key":"q-t47d","sources":["t47d"]},
+      {"key":"q-t47e","sources":["t47e"]},
+      {"key":"q-t48a","sources":["t48a"]}
     ]
   },
   {
@@ -6204,13 +6328,25 @@
             "text": "Защищая Энея, Афродита сама оказывается в пределах досягаемости копья Диомеда."
           }
         ]
+      },
+      {
+        "id": "aphrodite-wound-t",
+        "book": "t",
+        "people": ["diomedes","athena","aphrodite","aeneas","apollo","artemis","leto"],
+        "facts": ["t49b","t49c","t49d"],
+        "summary": "Получив способность видеть богов, Диомед ранит Афродиту, когда та защищает Энея. О самом царевиче заботятся Артемида и Лето.",
+        "relations": [{"id":"aphrodite-wound-t-detail","subject":"diomedes","object":"aphrodite","text":"ранит в запястье","source":"t49c","p":170}]
       }
     ],
+    "difference": "Кун рассказывает, кто исцелил Афродиту. Фрай называет богинь, ухаживавших за Энеем.",
     "questions": [
       {"key":"q-k91a","sources":["k91a"]},
       {"key":"q-k91b","sources":["k91b"]},
       {"key":"q-k91c","sources":["k91c"]},
-      {"key":"xK3d","sources":["k91a","k91b","k91c"]}
+      {"key":"xK3d","sources":["k91a","k91b","k91c"]},
+      {"key":"q-t49b","sources":["t49b"]},
+      {"key":"q-t49c","sources":["t49c"]},
+      {"key":"q-t49d","sources":["t49d"]}
     ]
   },
   {
@@ -6258,12 +6394,23 @@
         "people": ["andromache","hector","astyanax"],
         "facts": ["k92b","k92c"],
         "summary": "Андромаха просит Гектора поставить воинов у смоковницы, где стену легче разрушить. Гектор молит о том, чтобы сын превзошёл его отвагой."
+      },
+      {
+        "id": "hector-farewell-t",
+        "book": "t",
+        "people": ["astyanax","hector","andromache","achilles"],
+        "facts": ["old:t:astyanax","old:t:andromache","old:t:hector"],
+        "summary": "У Скейских ворот Гектор встречает Андромаху с сыном. Мальчик, которого горожане зовут Астианаксом, пугается шлема. Гектор снимает его и целует ребёнка."
       }
     ],
+    "difference": "Кун передаёт совет Андромахи об обороне стены. Фрай объясняет, почему у сына Гектора два имени.",
     "questions": [
       {"key":"q-k92b","sources":["k92b"]},
       {"key":"q-k92c","sources":["k92c"]},
-      {"key":"xK3e","sources":["k92b","k92c"]}
+      {"key":"xK3e","sources":["k92b","k92c"]},
+      {"key":"old:t:astyanax","sources":["old:t:astyanax"]},
+      {"key":"old:t:andromache","sources":["old:t:andromache"]},
+      {"key":"old:t:hector","sources":["old:t:hector"]}
     ]
   },
   {
@@ -6277,11 +6424,22 @@
         "people": ["ajax","diomedes","agamemnon","hector"],
         "facts": ["k93a","k93b"],
         "summary": "Жребий выводит против Гектора Аякса Теламонида. По окончании боя Гектор дарит ему меч, а сам получает пурпурный пояс."
+      },
+      {
+        "id": "hector-belt-t",
+        "book": "t",
+        "people": ["ajax","hector"],
+        "facts": ["t50d","t50e"],
+        "summary": "Последний слой кожи в щите Аякса задерживает копьё Гектора. К сумеркам бойцы расходятся, обменяв серебряный меч на боевой пояс.",
+        "relations": [{"id":"hector-belt-t-detail","subject":"ajax","object":"hector","text":"дарит боевой пояс","source":"t50e","p":231}]
       }
     ],
+    "difference": "У Куна пояс пурпурный. Фрай уточняет, что меч Гектора серебряный.",
     "questions": [
       {"key":"q-k93a","sources":["k93a"]},
-      {"key":"q-k93b","sources":["k93b"]}
+      {"key":"q-k93b","sources":["k93b"]},
+      {"key":"q-t50d","sources":["t50d"]},
+      {"key":"q-t50e","sources":["t50e"]}
     ]
   },
   {
@@ -6348,12 +6506,25 @@
         "people": ["achilles","ajax","odysseus","phoenixA","patroclus","hector"],
         "facts": ["k95a","k95b","k95c"],
         "summary": "Феникс, Одиссей и Аякс застают Ахилла за пением под лиру. Герой готов вступить в бой, лишь когда Гектор дойдёт до его собственных кораблей."
+      },
+      {
+        "id": "achilles-embassy-t",
+        "book": "t",
+        "people": ["agamemnon","achilles","briseis","phoenixA","odysseus","ajax","peleus","thetis","hector"],
+        "facts": ["t51c","old:t:phoenixA","t52a","t52b"],
+        "summary": "Агамемнон сулит дары и брак с дочерью. Даже присутствие наставника Феникса не меняет решения Ахилла. Он обещает вступить в бой лишь при угрозе кораблям мирмидонян."
       }
     ],
+    "difference": "У Куна послы застают Ахилла за игрой на лире. Фрай напоминает о выборе между долгой жизнью и славой.",
     "questions": [
       {"key":"q-k95a","sources":["k95a"]},
       {"key":"q-k95b","sources":["k95b"]},
-      {"key":"q-k95c","sources":["k95c"]}
+      {"key":"q-k95c","sources":["k95c"]},
+      {"key":"q-t51c","sources":["t51c"]},
+      {"key":"old:t:phoenixA","sources":["old:t:phoenixA"]},
+      {"key":"q-t52a","sources":["t52a"]},
+      {"key":"q-t52b","sources":["t52b"]},
+      {"key":"xT1n","sources":["old:t:phoenixA","t52a","t52b"]}
     ]
   },
   {
@@ -6376,11 +6547,21 @@
             "text": "Узнав от Долона о фракийцах, разведчики решают идти дальше без лишнего груза."
           }
         ]
+      },
+      {
+        "id": "dolon-ambush-t",
+        "book": "t",
+        "people": ["dolon","odysseus","diomedes","hector","achilles"],
+        "facts": ["old:t:dolon","t53a"],
+        "summary": "Одиссей и Диомед перехватывают Долона. За разведку Гектор обещал ему коней, с которыми мог управиться один Ахилл."
       }
     ],
+    "difference": "Кун описывает погоню и судьбу оружия Долона. У Фрая Одиссей высмеивает обещанную награду.",
     "questions": [
       {"key":"q-k96a","sources":["k96a"]},
-      {"key":"q-k96b","sources":["k96b"]}
+      {"key":"q-k96b","sources":["k96b"]},
+      {"key":"old:t:dolon","sources":["old:t:dolon"]},
+      {"key":"q-t53a","sources":["t53a"]}
     ]
   },
   {
@@ -6394,11 +6575,21 @@
         "people": ["rhesus","odysseus","diomedes","athena","dolon"],
         "facts": ["k96c","k96d"],
         "summary": "Одиссей уводит коней Реса. Афина торопит Диомеда с возвращением, и колесница остаётся у фракийцев. На обратном пути греки забирают оружие Долона."
+      },
+      {
+        "id": "rhesus-horses-t",
+        "book": "t",
+        "people": ["dolon","rhesus","odysseus","diomedes"],
+        "facts": ["t53b","old:t:rhesus"],
+        "summary": "Стоит коням Реса войти в город, и он станет неприступным. По указанию Долона греки находят фракийцев и уводят коней."
       }
     ],
+    "difference": "Кун объясняет, почему греки оставили колесницу. Фрай объясняет, почему важно было опередить въезд коней.",
     "questions": [
       {"key":"q-k96c","sources":["k96c"]},
-      {"key":"q-k96d","sources":["k96d"]}
+      {"key":"q-k96d","sources":["k96d"]},
+      {"key":"q-t53b","sources":["t53b"]},
+      {"key":"old:t:rhesus","sources":["old:t:rhesus"]}
     ]
   },
   {
@@ -6412,10 +6603,20 @@
         "people": ["iris","zeus","hector","agamemnon"],
         "facts": ["k97a"],
         "summary": "Через Ириду Зевс указывает Гектору момент для атаки. Когда раненный Коонтом Агамемнон покидает поле, троянцы переходят в наступление."
+      },
+      {
+        "id": "iris-order-t",
+        "book": "t",
+        "people": ["helenus","hector","agamemnon","zeus","antenor"],
+        "facts": ["t54a","t54b"],
+        "summary": "Гелен советует Гектору дождаться ухода Агамемнона. Мстя за брата, Коон ранит царя в руку, и потеря крови вынуждает Агамемнона отступить."
       }
     ],
+    "difference": "У Куна приказ Зевса передаёт Ирида, у Фрая о воле бога сообщает Гелен.",
     "questions": [
-      {"key":"q-k97a","sources":["k97a"]}
+      {"key":"q-k97a","sources":["k97a"]},
+      {"key":"q-t54a","sources":["t54a"]},
+      {"key":"q-t54b","sources":["t54b"]}
     ]
   },
   {
@@ -6499,10 +6700,20 @@
         "people": ["patroclus","achilles"],
         "facts": ["k99a"],
         "summary": "Патрокл надевает доспехи Ахилла, оставив ему тяжёлое копьё. Ахилл велит отогнать врага от кораблей и не идти к стенам Трои."
+      },
+      {
+        "id": "patroclus-arms-t",
+        "book": "t",
+        "people": ["achilles","patroclus","apollo"],
+        "facts": ["old:t:achilles","old:t:patroclus"],
+        "summary": "Патрокл просит у друга доспехи, чтобы ободрить защитников кораблей. Он обещает ограничиться берегом."
       }
     ],
+    "difference": "Кун упоминает оставленное копьё. У Фрая Патрокл обещает держаться подальше от стрелков Аполлона.",
     "questions": [
-      {"key":"q-k99a","sources":["k99a"]}
+      {"key":"q-k99a","sources":["k99a"]},
+      {"key":"old:t:achilles","sources":["old:t:achilles"]},
+      {"key":"old:t:patroclus","sources":["old:t:patroclus"]}
     ]
   },
   {
@@ -6516,11 +6727,20 @@
         "people": ["sarpedonT","zeus","hera","patroclus","apollo","hypnos","thanatos"],
         "facts": ["k99b","k99c"],
         "summary": "Гера убеждает Зевса не спасать сына от Патрокла. По воле Зевса Аполлон готовит тело к погребению, а Сон и Смерть переносят его в Ликию."
+      },
+      {
+        "id": "sarpedon-fate-t",
+        "book": "t",
+        "people": ["sarpedonT","patroclus","zeus","bellerophon"],
+        "facts": ["old:t:sarpedonT"],
+        "summary": "На глазах Зевса Патрокл пронзает копьём Сарпедона. Умирающий царь просит ликийцев защитить его тело."
       }
     ],
+    "difference": "У Куна Сон и Смерть переносят тело на родину. Фрай передаёт просьбу царя к ликийцам.",
     "questions": [
       {"key":"q-k99b","sources":["k99b"]},
-      {"key":"q-k99c","sources":["k99c"]}
+      {"key":"q-k99c","sources":["k99c"]},
+      {"key":"old:t:sarpedonT","sources":["old:t:sarpedonT"]}
     ]
   },
   {
@@ -6534,10 +6754,20 @@
         "people": ["apollo","euphorbus","hector","patroclus"],
         "facts": ["k99d"],
         "summary": "Аполлон обезоруживает Патрокла. Эвфорб ранит его и исчезает в толпе. Отступающего героя убивает Гектор."
+      },
+      {
+        "id": "patroclus-death-t",
+        "book": "t",
+        "people": ["patroclus","apollo","euphorbus","hector"],
+        "facts": ["t55a","old:t:euphorbus"],
+        "summary": "Аполлон сбивает с Патрокла шлем. Эвфорб ранит его в бок, а Гектор настигает отступающего. Патрокл напоминает победителю, что тот ударил третьим."
       }
     ],
+    "difference": "Порядок ударов совпадает. Фрай подчёркивает, как вид лица Патрокла ободрил троянцев.",
     "questions": [
-      {"key":"q-k99d","sources":["k99d"]}
+      {"key":"q-k99d","sources":["k99d"]},
+      {"key":"q-t55a","sources":["t55a"]},
+      {"key":"old:t:euphorbus","sources":["old:t:euphorbus"]}
     ]
   },
   {
@@ -6638,11 +6868,20 @@
         "people": ["odysseus","agamemnon","briseis","achilles","athena","zeus"],
         "facts": ["k102b","k102c"],
         "summary": "После примирения вождей Одиссей добивается передышки для еды. Ахилл отказывается есть до отмщения, и Афина подкрепляет его нектаром и амврозией."
+      },
+      {
+        "id": "achilles-fasting-t",
+        "book": "t",
+        "people": ["odysseus","achilles"],
+        "facts": ["t55e"],
+        "summary": "Перед выступлением Одиссей настаивает, чтобы воины сперва поели."
       }
     ],
+    "difference": "Кун рассказывает, как Афина подкрепила самого Ахилла. У Фрая Одиссей заботится о силах войска.",
     "questions": [
       {"key":"q-k102b","sources":["k102b"]},
-      {"key":"q-k102c","sources":["k102c"]}
+      {"key":"q-k102c","sources":["k102c"]},
+      {"key":"q-t55e","sources":["t55e"]}
     ]
   },
   {
@@ -6673,10 +6912,19 @@
         "people": ["poseidon","aeneas","achilles"],
         "facts": ["k103b"],
         "summary": "Посейдон скрывает от Ахилла Энея и переносит его в безопасное место. Пока Ахилл жив, Энею велено избегать первых рядов."
+      },
+      {
+        "id": "aeneas-rescue-t",
+        "book": "t",
+        "people": ["poseidon","aeneas","achilles"],
+        "facts": ["t56a"],
+        "summary": "Копьё Энея застревает в новом щите Ахилла. Посейдон спасает троянца, скрыв его в вихре."
       }
     ],
+    "difference": "Кун передаёт совет Посейдона спасённому. Фрай описывает, как копьё застряло в золоте щита.",
     "questions": [
-      {"key":"q-k103b","sources":["k103b"]}
+      {"key":"q-k103b","sources":["k103b"]},
+      {"key":"q-t56a","sources":["t56a"]}
     ]
   },
   {
@@ -6690,11 +6938,22 @@
         "people": ["scamander","achilles","hephaestus","hera"],
         "facts": ["k103c","k103d"],
         "summary": "Тела убитых преграждают Скамандру путь к морю. На зов реки приходит Симоис, но Гефест по приказу Геры обращает против него огонь."
+      },
+      {
+        "id": "scamander-fire-t",
+        "book": "t",
+        "people": ["scamander","achilles","lycaonP","hera","hephaestus"],
+        "facts": ["old:t:scamander","t56b"],
+        "summary": "Скамандр поднимает воды против Ахилла. Гефест поджигает берег, Гера раздувает пламя, и река отпускает героя.",
+        "relations": [{"id":"scamander-fire-t-detail","subject":"hera","object":"hephaestus","text":"раздувает его огонь ветрами","source":"t56b","p":92}]
       }
     ],
+    "difference": "У Куна Скамандр зовёт на помощь Симоиса. Фрай описывает, как Гера помогает сыну ветрами.",
     "questions": [
       {"key":"q-k103c","sources":["k103c"]},
-      {"key":"q-k103d","sources":["k103d"]}
+      {"key":"q-k103d","sources":["k103d"]},
+      {"key":"old:t:scamander","sources":["old:t:scamander"]},
+      {"key":"q-t56b","sources":["t56b"]}
     ]
   },
   {
@@ -6708,10 +6967,19 @@
         "people": ["apollo","achilles","priam"],
         "facts": ["k103e"],
         "summary": "Аполлон прячет Агенора и отвлекает Ахилла погоней за его двойником. Троянцы успевают укрыться в городе."
+      },
+      {
+        "id": "agenor-decoy-t",
+        "book": "t",
+        "people": ["apollo","agenorT","achilles"],
+        "facts": ["t56c"],
+        "summary": "Аполлон уносит Агенора и принимает его облик. Пока Ахилл гонится за двойником, троянцы успевают укрыться."
       }
     ],
+    "difference": "В обоих рассказах Аполлон сам изображает беглеца.",
     "questions": [
-      {"key":"q-k103e","sources":["k103e"]}
+      {"key":"q-k103e","sources":["k103e"]},
+      {"key":"q-t56c","sources":["t56c"]}
     ]
   },
   {
@@ -6734,13 +7002,25 @@
             "text": "Оставшись без копья, Гектор зовёт на помощь Деифоба и лишь тогда замечает обман Афины."
           }
         ]
+      },
+      {
+        "id": "hector-last-stand-t",
+        "book": "t",
+        "people": ["athena","deiphobus","hector","achilles","patroclus","ajax"],
+        "facts": ["t57a","t57b","t57c","t57d"],
+        "summary": "Афина обещает Гектору помощь под видом Деифоба. Когда требуется второе копьё, обман раскрывается. Ахилл знает, куда ударить в прежнем доспехе. Для расправы над телом служит пояс Аякса."
       }
     ],
+    "difference": "У Куна Гектор предрекает гибель Ахиллу. Фрай напоминает о происхождении доспеха и пояса.",
     "questions": [
       {"key":"q-k104a","sources":["k104a"]},
       {"key":"q-k104b","sources":["k104b"]},
       {"key":"q-k104c","sources":["k104c"]},
-      {"key":"q-k104d","sources":["k104d"]}
+      {"key":"q-k104d","sources":["k104d"]},
+      {"key":"q-t57a","sources":["t57a"]},
+      {"key":"q-t57b","sources":["t57b"]},
+      {"key":"q-t57c","sources":["t57c"]},
+      {"key":"q-t57d","sources":["t57d"]}
     ]
   },
   {
@@ -6790,10 +7070,19 @@
         "people": ["hermes","priam","achilles"],
         "facts": ["k106a"],
         "summary": "Гермес выдаёт себя за слугу Ахилла и проводит Приама мимо стражи. У шатра он открывает царю своё имя."
+      },
+      {
+        "id": "priam-guide-t",
+        "book": "t",
+        "people": ["hermes","priam","apollo","hector"],
+        "facts": ["t58b"],
+        "summary": "Юноша, взявшийся за поводья Приама, оказывается Гермесом. Царь узнаёт, что Аполлон уберёг тело Гектора."
       }
     ],
+    "difference": "У Куна Гермес называет себя слугой Ахилла. Фрай передаёт его весть о теле Гектора.",
     "questions": [
-      {"key":"q-k106a","sources":["k106a"]}
+      {"key":"q-k106a","sources":["k106a"]},
+      {"key":"q-t58b","sources":["t58b"]}
     ]
   },
   {
@@ -6811,16 +7100,17 @@
       {
         "id": "hector-ransom-t",
         "book": "t",
-        "people": ["priam","achilles","hector"],
-        "facts": ["t58d"],
-        "summary": "Приам и Ахилл плачут вместе и делят трапезу. Они договариваются о выкупе и двенадцати днях перемирия."
+        "people": ["priam","peleus","achilles","hector"],
+        "facts": ["t58c","t58d"],
+        "summary": "Приам просит Ахилла представить горе собственного отца Пелея. Они вместе оплакивают близких и договариваются о выкупе и двенадцати днях перемирия."
       }
     ],
     "difference": "У Куна Приам просит десять дней на похороны. У Фрая стороны договариваются о двенадцати днях.",
     "questions": [
       {"key":"q-t58d","sources":["t58d"]},
       {"key":"q-k106b","sources":["k106b"]},
-      {"key":"q-k106c","sources":["k106c"]}
+      {"key":"q-k106c","sources":["k106c"]},
+      {"key":"q-t58c","sources":["t58c"]}
     ]
   },
   {
@@ -6851,11 +7141,22 @@
         "people": ["penthesilea","ares","priam","achilles"],
         "facts": ["old:k:penthesilea","k107b"],
         "summary": "Царица амазонок надеется искупить случайное убийство сестры. Приам встречает её как дочь, но в бою её убивает Ахилл."
+      },
+      {
+        "id": "amazon-queen-t",
+        "book": "t",
+        "people": ["penthesilea","hector","theano","achilles","artemis"],
+        "facts": ["old:t:penthesilea","t59a","t59b"],
+        "summary": "Появление Пенфесилеи воодушевляет троянок, но Феано напоминает о годах подготовки амазонок. Ахилл снимает с павшей царицы шлем и видит лицо, напоминающее Артемиду."
       }
     ],
+    "difference": "Кун объясняет, какую вину надеется искупить царица. Фрай показывает, как её пример действует на троянок.",
     "questions": [
       {"key":"old:k:penthesilea","sources":["old:k:penthesilea"]},
-      {"key":"q-k107b","sources":["k107b"]}
+      {"key":"q-k107b","sources":["k107b"]},
+      {"key":"old:t:penthesilea","sources":["old:t:penthesilea"]},
+      {"key":"q-t59a","sources":["t59a"]},
+      {"key":"q-t59b","sources":["t59b"]}
     ]
   },
   {
@@ -6948,10 +7249,20 @@
         "people": ["apollo","paris","achilles","peleus","thetis"],
         "facts": ["k109a"],
         "summary": "Ахилл грозит копьём Аполлону. Забыв обещание беречь героя, бог направляет стрелу Париса в его пяту."
+      },
+      {
+        "id": "paris-arrow-t",
+        "book": "t",
+        "people": ["apollo","paris","achilles"],
+        "facts": ["t59e","t60a"],
+        "summary": "Стрела Париса попадает Ахиллу в левую пятку. Фрай допускает, что о помощи Аполлона лучник мог говорить так же, как писатель о музе."
       }
     ],
+    "difference": "Кун прямо приписывает Аполлону направление стрелы. Фрай оставляет степень участия бога открытой.",
     "questions": [
-      {"key":"q-k109a","sources":["k109a"]}
+      {"key":"q-k109a","sources":["k109a"]},
+      {"key":"q-t59e","sources":["t59e"]},
+      {"key":"q-t60a","sources":["t60a"]}
     ]
   },
   {
@@ -7013,16 +7324,17 @@
       {
         "id": "philoctetes-return-t",
         "book": "t",
-        "people": ["philoctetes","odysseus","diomedes"],
-        "facts": ["t65b"],
-        "summary": "Одиссей и Диомед приезжают за Филоктетом. Лучник шутит, что даже после смерти ему придётся слушать Одиссея. Диомед предлагает выход из положения — отплыть."
+        "people": ["philoctetes","odysseus","diomedes","podalirius","machaon"],
+        "facts": ["t65b","t65c"],
+        "summary": "Одиссей с Диомедом убеждают Филоктета вернуться с Лемноса. Подалирий лечит его больную ногу."
       }
     ],
     "difference": "У Куна спутник Одиссея на Лемносе — Неоптолем, у Фрая — Диомед.",
     "questions": [
       {"key":"q-t65b","sources":["t65b"]},
       {"key":"q-k111b","sources":["k111b"]},
-      {"key":"q-k111c","sources":["k111c"]}
+      {"key":"q-k111c","sources":["k111c"]},
+      {"key":"q-t65c","sources":["t65c"]}
     ]
   },
   {
@@ -7083,16 +7395,19 @@
       {
         "id": "palladium-theft-t",
         "book": "t",
-        "people": ["helen","odysseus","theseus","ariadne","diomedes"],
-        "facts": ["t66a"],
-        "summary": "Одиссей и Диомед теряют дорогу в Трое. Одиссей просит Елену стать его Ариадной, и она проводит их к храму."
+        "people": ["helen","odysseus","theseus","ariadne","diomedes","athena","nicostratus"],
+        "facts": ["t66a","t66b","t66c","t66d"],
+        "summary": "Елена проводит Одиссея и Диомеда к храму. Диомед прячет маленькую статую в плащ. Елена хочет бежать с Никостратом, но появляется стража, и она выдаёт греков за нищих."
       }
     ],
     "difference": "У Куна Елена узнаёт Одиссея во время первой вылазки. У Фрая она служит проводницей обоим героям.",
     "questions": [
       {"key":"q-t66a","sources":["t66a"]},
       {"key":"q-k111f","sources":["k111f"]},
-      {"key":"xZ15","sources":["t66a","k111f"]}
+      {"key":"xZ15","sources":["t66a","k111f"]},
+      {"key":"q-t66b","sources":["t66b"]},
+      {"key":"q-t66c","sources":["t66c"]},
+      {"key":"q-t66d","sources":["t66d"]}
     ]
   },
   {
@@ -7110,15 +7425,17 @@
       {
         "id": "horse-building-t",
         "book": "t",
-        "people": ["odysseus","epeius"],
-        "facts": ["t69b"],
-        "summary": "Одиссей предлагает скрыть стройку за оградой, которая издали сойдёт за продолжение частокола."
+        "people": ["epeius","odysseus"],
+        "facts": ["old:t:epeius","t69a","t69b"],
+        "summary": "Фрай возвращается к замыслу Одиссея. Эпей берётся построить коня, хотя сомневается, хватит ли внутри воздуха. Стройку скрывают за продолжением палисада."
       }
     ],
     "difference": "Кун объясняет, как Эпей скрыл вход в коня. Фрай описывает, как Одиссей задумал скрыть саму стройку.",
     "questions": [
       {"key":"q-t69b","sources":["t69b"]},
-      {"key":"q-k112a","sources":["k112a"]}
+      {"key":"q-k112a","sources":["k112a"]},
+      {"key":"old:t:epeius","sources":["old:t:epeius"]},
+      {"key":"q-t69a","sources":["t69a"]}
     ]
   },
   {
@@ -7158,10 +7475,20 @@
         "people": ["sinon","odysseus","athena","priam"],
         "facts": ["k112c"],
         "summary": "Синон уверяет Приама, что конём греки хотят загладить похищение палладия и что внутри стен он будет защищать город."
+      },
+      {
+        "id": "sinon-tale-t",
+        "book": "t",
+        "people": ["sinon","odysseus","palamedes","priam","athena"],
+        "facts": ["t70c","t70d"],
+        "summary": "Синон уверяет, что видел подлог против Паламеда. По его словам, коня нарочно сделали слишком высоким, чтобы троянцы не смогли ввезти его в город."
       }
     ],
+    "difference": "У Куна Синон говорит об искуплении кражи палладия. У Фрая он объясняет ещё и размеры дара.",
     "questions": [
-      {"key":"q-k112c","sources":["k112c"]}
+      {"key":"q-k112c","sources":["k112c"]},
+      {"key":"q-t70c","sources":["t70c"]},
+      {"key":"q-t70d","sources":["t70d"]}
     ]
   },
   {
@@ -7201,10 +7528,24 @@
         "people": ["helen","odysseus","sinon"],
         "facts": ["k112e"],
         "summary": "Елена подражает голосам жён спрятавшихся греков. Одиссей удерживает товарища от ответа. Ночью Синон подаёт сигнал выходить."
+      },
+      {
+        "id": "helen-voices-t",
+        "book": "t",
+        "people": ["helen","aphrodite","deiphobus","penelope","odysseus","agamemnon","clytemnestra","anticlus"],
+        "facts": ["t72a","old:t:penelope","t72b","old:t:anticlus"],
+        "summary": "После сна об Афродите Елена зовёт греков голосами их жён. Имя отсутствующего Агамемнона выдаёт уловку. Удерживая Антикла от ответа, Одиссей душит его.",
+        "relations": [{"id":"helen-voices-t-detail","subject":"odysseus","object":"anticlus","text":"зажимает рот, чтобы тот не ответил","source":"old:t:anticlus","p":139}]
       }
     ],
+    "difference": "Кун сообщает, что Одиссей удержал товарища от ответа. У Фрая Антикл погибает.",
     "questions": [
-      {"key":"q-k112e","sources":["k112e"]}
+      {"key":"q-k112e","sources":["k112e"]},
+      {"key":"q-t72a","sources":["t72a"]},
+      {"key":"old:t:penelope","sources":["old:t:penelope"]},
+      {"key":"q-t72b","sources":["t72b"]},
+      {"key":"old:t:anticlus","sources":["old:t:anticlus"]},
+      {"key":"xT2n","sources":["old:t:penelope","t72b","old:t:anticlus"]}
     ]
   },
   {
@@ -7218,10 +7559,19 @@
         "people": ["neoptolemus","priam","polites"],
         "facts": ["k112f"],
         "summary": "Неоптолем убивает Полита на глазах отца. Копьё Приама отскакивает от доспехов, и царь погибает от меча Неоптолема."
+      },
+      {
+        "id": "priam-sword-t",
+        "book": "t",
+        "people": ["priam","neoptolemus","polites","hector","achilles"],
+        "facts": ["t73c"],
+        "summary": "Неоптолем убивает Полита на глазах Приама. Перед гибелью царь напоминает юноше, как иначе обошёлся с ним Ахилл."
       }
     ],
+    "difference": "Кун описывает последний бросок копья Приама. Фрай возвращает читателя к встрече царя с Ахиллом.",
     "questions": [
-      {"key":"q-k112f","sources":["k112f"]}
+      {"key":"q-k112f","sources":["k112f"]},
+      {"key":"q-t73c","sources":["t73c"]}
     ]
   },
   {
@@ -7252,10 +7602,20 @@
         "people": ["aeneas","anchises","ascanius","antenor","helen"],
         "facts": ["k112h"],
         "summary": "Эней выносит отца и сына. Антенору греки сохраняют жизнь за его совет вернуть Елену и сокровища."
+      },
+      {
+        "id": "antenor-spared-t",
+        "book": "t",
+        "people": ["acamas","demophon","aethra","theseus","antenor","agamemnon","menelaus","odysseus","palamedes"],
+        "facts": ["t73h","t73i"],
+        "summary": "Сыновья Тесея разыскивают и увозят Эфру. Агамемнон велит сберечь дом Антенора, спасшего греческих послов."
       }
     ],
+    "difference": "Кун связывает пощаду Антенора с советом вернуть Елену, Фрай — со спасением послов.",
     "questions": [
-      {"key":"q-k112h","sources":["k112h"]}
+      {"key":"q-k112h","sources":["k112h"]},
+      {"key":"q-t73h","sources":["t73h"]},
+      {"key":"q-t73i","sources":["t73i"]}
     ]
   },
   {
@@ -15842,6 +16202,1786 @@
     ],
     "questions": [
       {"key":"q-h118a","sources":["h118a"]}
+    ]
+  },
+  {
+    "id": "dardanus-land",
+    "title": "Земли у Иды",
+    "cycles": ["troy-founders"],
+    "versions": [
+      {
+        "id": "dardanus-land-t",
+        "book": "t",
+        "people": ["dardanus","zeus","electraP","erichthoniusT","scamander","boreas"],
+        "facts": ["old:t:dardanus","t5b","t5c"],
+        "summary": "Дардан ищет свободную землю для своего рода. При его сыне Эрихтонии край у Иды славится табунами. Потомству Борея приписывают такую лёгкость, что под копытами не гнутся колосья."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:dardanus","sources":["old:t:dardanus"]},
+      {"key":"q-t5b","sources":["t5b"]},
+      {"key":"q-t5c","sources":["t5c"]}
+    ]
+  },
+  {
+    "id": "troy-cupbearer",
+    "title": "Орёл и царевич",
+    "cycles": ["troy-founders"],
+    "versions": [
+      {
+        "id": "troy-cupbearer-t",
+        "book": "t",
+        "people": ["ganymede","zeus","ilus"],
+        "facts": ["old:t:ganymede"],
+        "summary": "Зевс в образе орла уносит Ганимеда, сына Троя, на Олимп. Там царевич служит виночерпием."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:ganymede","sources":["old:t:ganymede"]}
+    ]
+  },
+  {
+    "id": "ilus-cow",
+    "title": "Где легла корова",
+    "cycles": ["troy-founders"],
+    "versions": [
+      {
+        "id": "ilus-cow-t",
+        "book": "t",
+        "people": ["ilus","cadmus","harmonia"],
+        "facts": ["old:t:ilus","t6c"],
+        "summary": "Брат Ганимеда Ил выигрывает состязание борцов. Следуя за полученной в награду коровой, он находит место для города, как когда-то Кадм."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:ilus","sources":["old:t:ilus"]},
+      {"key":"q-t6c","sources":["t6c"]}
+    ]
+  },
+  {
+    "id": "ilus-temple",
+    "title": "Спицы Илиона",
+    "cycles": ["troy-founders"],
+    "versions": [
+      {
+        "id": "ilus-temple-t",
+        "book": "t",
+        "people": ["ilus","athena","dardanus","erichthoniusT"],
+        "facts": ["t6d","t6e","t6f"],
+        "summary": "В ответ на молитву Ила с неба падает палладий. Ослепший при виде статуи Ил возвращает зрение и намечает улицы от храма Афины. Именем этого Ила назван Илион."
+      }
+    ],
+    "questions": [
+      {"key":"q-t6d","sources":["t6d"]},
+      {"key":"q-t6e","sources":["t6e"]},
+      {"key":"q-t6f","sources":["t6f"]}
+    ]
+  },
+  {
+    "id": "pelops-curse",
+    "title": "Проклятие возничего",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "pelops-curse-t",
+        "book": "t",
+        "people": ["pelops","myrtilus","hippodamia"],
+        "facts": ["t7e"],
+        "summary": "Пелоп сбрасывает Миртила со скалы, когда тот требует награды за помощь. Умирая, возничий проклинает и потомков победителя.",
+        "relations": [{"id":"pelops-curse-t-detail","subject":"pelops","object":"myrtilus","text":"сбрасывает возничего со скалы","source":"t7e","p":21}]
+      }
+    ],
+    "questions": [
+      {"key":"q-t7e","sources":["t7e"]}
+    ]
+  },
+  {
+    "id": "laomedon-wages",
+    "title": "Неоплаченные стены",
+    "cycles": ["troy-founders"],
+    "versions": [
+      {
+        "id": "laomedon-wages-t",
+        "book": "t",
+        "people": ["laomedon","poseidon","apollo"],
+        "facts": ["old:t:laomedon"],
+        "summary": "Лаомедонт придирается к наклону бастионов и устройству ворот. Так царь оставляет строителей, Аполлона и Посейдона, без платы."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:laomedon","sources":["old:t:laomedon"]}
+    ]
+  },
+  {
+    "id": "hesione-rock",
+    "title": "Заложница у пролива",
+    "cycles": ["troy-founders"],
+    "versions": [
+      {
+        "id": "hesione-rock-t",
+        "book": "t",
+        "people": ["poseidon","apollo","hesione","laomedon"],
+        "facts": ["t7c","t7d"],
+        "summary": "Аполлон насылает мор, а чудовище Посейдона перекрывает путь судам. Чтобы умилостивить богов, Лаомедонт отдаёт на растерзание дочь Гесиону."
+      }
+    ],
+    "questions": [
+      {"key":"q-t7c","sources":["t7c"]},
+      {"key":"q-t7d","sources":["t7d"]}
+    ]
+  },
+  {
+    "id": "hesione-monster",
+    "title": "Обещанные кони",
+    "cycles": ["troy-founders"],
+    "versions": [
+      {
+        "id": "hesione-monster-t",
+        "book": "t",
+        "people": ["heracles","laomedon","hesione","telamon"],
+        "facts": ["t9a","old:t:hesione","t9c"],
+        "summary": "Геракл берётся спасти Гесиону за царских коней. Он расправляется со зверем изнутри. Лаомедонт указывает на останки в проливе и опять отказывается платить."
+      }
+    ],
+    "questions": [
+      {"key":"q-t9a","sources":["t9a"]},
+      {"key":"old:t:hesione","sources":["old:t:hesione"]},
+      {"key":"q-t9c","sources":["t9c"]}
+    ]
+  },
+  {
+    "id": "telamon-altar",
+    "title": "Первый в городе",
+    "cycles": ["troy-founders"],
+    "versions": [
+      {
+        "id": "telamon-altar-t",
+        "book": "t",
+        "people": ["heracles","laomedon","eurystheus","telamon"],
+        "facts": ["t10c","t10a"],
+        "summary": "Закончив службу у Эврисфея, Геракл возвращается за платой. Теламон опережает его при штурме и спасается от гнева друга, объявив, что возводит в его честь алтарь."
+      }
+    ],
+    "questions": [
+      {"key":"q-t10c","sources":["t10c"]},
+      {"key":"q-t10a","sources":["t10a"]}
+    ]
+  },
+  {
+    "id": "phocus-disc",
+    "title": "Гибель Фока",
+    "cycles": ["peleus-wedding"],
+    "versions": [
+      {
+        "id": "phocus-disc-t",
+        "book": "t",
+        "people": ["peleus","telamon","phocus","aeacus"],
+        "facts": ["t11a","t11c","t11b"],
+        "summary": "Теламон и Пелей наблюдают за тренировкой Фока. Брошенный из рощи диск убивает их брата. Кровельщик показывает Эаку, где сыновья спрятали тело."
+      }
+    ],
+    "questions": [
+      {"key":"q-t11a","sources":["t11a"]},
+      {"key":"q-t11c","sources":["t11c"]},
+      {"key":"q-t11b","sources":["t11b"]}
+    ]
+  },
+  {
+    "id": "salamis-brothers",
+    "title": "Два сына Теламона",
+    "cycles": ["peleus-wedding"],
+    "versions": [
+      {
+        "id": "salamis-brothers-t",
+        "book": "t",
+        "people": ["telamon","cychreus","glauce","ajax","hesione","teucer"],
+        "facts": ["t12a","old:t:telamon"],
+        "summary": "На Саламине Кихрей очищает Теламона от вины и женит на Главке. Она рождает Аякса. Позднее у Теламона и Гесионы рождается Тевкр.",
+        "relations": [{"id":"salamis-brothers-t-detail","subject":"cychreus","object":"telamon","text":"назначает наследником на Саламине","source":"t12a","p":130}]
+      }
+    ],
+    "questions": [
+      {"key":"q-t12a","sources":["t12a"]},
+      {"key":"old:t:telamon","sources":["old:t:telamon"]}
+    ]
+  },
+  {
+    "id": "peleus-exile",
+    "title": "Новая вина Пелея",
+    "cycles": ["peleus-wedding"],
+    "versions": [
+      {
+        "id": "peleus-exile-t",
+        "book": "t",
+        "people": ["aeacus","zeus","peleus","eurytionP"],
+        "facts": ["t13a","t13b"],
+        "summary": "Пелей следует за мирмидонянами во Фтию. На охоте он случайно убивает тестя Эвритиона и снова нуждается в очищении."
+      }
+    ],
+    "questions": [
+      {"key":"q-t13a","sources":["t13a"]},
+      {"key":"q-t13b","sources":["t13b"]}
+    ]
+  },
+  {
+    "id": "peleus-sword",
+    "title": "Охота Акаста",
+    "cycles": ["peleus-wedding"],
+    "versions": [
+      {
+        "id": "peleus-sword-t",
+        "book": "t",
+        "people": ["acastus","peleus","hephaestus","chiron","zeus"],
+        "facts": ["t13c","t13d"],
+        "summary": "Акаст оставляет Пелея без меча во власти кентавров. Первым к спящему успевает его дед Хирон и будит внука."
+      }
+    ],
+    "questions": [
+      {"key":"q-t13c","sources":["t13c"]},
+      {"key":"q-t13d","sources":["t13d"]}
+    ]
+  },
+  {
+    "id": "thetis-grip",
+    "title": "Как удержать Фетиду",
+    "cycles": ["peleus-wedding"],
+    "versions": [
+      {
+        "id": "thetis-grip-t",
+        "book": "t",
+        "people": ["thetis","peleus","prometheus","zeus","chiron","heracles","nereus"],
+        "facts": ["t13e","t13f","old:t:thetis"],
+        "summary": "Боги боятся, что сын Фетиды превзойдёт отца. Хирон видит в этом удачу для смертного и советует Пелею держать морскую богиню, пока у неё не кончатся силы менять облик."
+      }
+    ],
+    "questions": [
+      {"key":"q-t13e","sources":["t13e"]},
+      {"key":"q-t13f","sources":["t13f"]},
+      {"key":"old:t:thetis","sources":["old:t:thetis"]}
+    ]
+  },
+  {
+    "id": "eris-inscription",
+    "title": "Спорная награда",
+    "cycles": ["peleus-wedding"],
+    "versions": [
+      {
+        "id": "eris-inscription-t",
+        "book": "t",
+        "people": ["eris","prometheus","peleus","thetis","hera","athena","aphrodite"],
+        "facts": ["old:t:eris","t14e"],
+        "summary": "Эрида оставляет гостям яблоко. Надпись сулит его прекраснейшей, и каждая из трёх богинь считает награду своей."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:eris","sources":["old:t:eris"]},
+      {"key":"q-t14e","sources":["t14e"]}
+    ]
+  },
+  {
+    "id": "agelaus-puppy",
+    "title": "Подмена Агелая",
+    "cycles": ["paris-ida"],
+    "versions": [
+      {
+        "id": "agelaus-puppy-t",
+        "book": "t",
+        "people": ["agelaus","paris","priam","hecuba"],
+        "facts": ["old:t:agelaus","t16b","t16c"],
+        "summary": "Агелай находит оставленного младенца живым и берёт его домой. За доказательство гибели царевича сходит язык щенка. Приам назначает погребальные игры."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:agelaus","sources":["old:t:agelaus"]},
+      {"key":"q-t16b","sources":["t16b"]},
+      {"key":"q-t16c","sources":["t16c"]}
+    ]
+  },
+  {
+    "id": "paris-names",
+    "title": "Два имени пастуха",
+    "cycles": ["paris-ida"],
+    "versions": [
+      {
+        "id": "paris-names-t",
+        "book": "t",
+        "people": ["agelaus","paris","oenone"],
+        "facts": ["t17a","t17b","old:t:oenone"],
+        "summary": "Первое имя Париса связывают с котомкой Агелая, второе, Александр, с защитой людей и стад. На Иде он женится на Эноне."
+      }
+    ],
+    "questions": [
+      {"key":"q-t17a","sources":["t17a"]},
+      {"key":"q-t17b","sources":["t17b"]},
+      {"key":"old:t:oenone","sources":["old:t:oenone"]}
+    ]
+  },
+  {
+    "id": "paris-wreath",
+    "title": "Венок для быка",
+    "cycles": ["paris-ida"],
+    "versions": [
+      {
+        "id": "paris-wreath-t",
+        "book": "t",
+        "people": ["hermes","ares","paris"],
+        "facts": ["t17d","t17e"],
+        "summary": "Гермес приводит на состязание Ареса в облике быка. Парис признаёт победу соперника и находит замену обещанному золотому венку."
+      }
+    ],
+    "questions": [
+      {"key":"q-t17d","sources":["t17d"]},
+      {"key":"q-t17e","sources":["t17e"]}
+    ]
+  },
+  {
+    "id": "paris-shell",
+    "title": "Обещание Афродиты",
+    "cycles": ["paris-ida"],
+    "versions": [
+      {
+        "id": "paris-shell-t",
+        "book": "t",
+        "people": ["athena","paris","hera","aphrodite","helen"],
+        "facts": ["t18a","old:t:aphrodite","old:t:paris"],
+        "summary": "Парис колеблется между посулами Геры и Афины. Афродита показывает ему в раковине лицо Елены и обещает соединить их. Яблоко достаётся ей."
+      }
+    ],
+    "questions": [
+      {"key":"q-t18a","sources":["t18a"]},
+      {"key":"old:t:aphrodite","sources":["old:t:aphrodite"]},
+      {"key":"old:t:paris","sources":["old:t:paris"]},
+      {"key":"tx39e","sources":["t18a","old:t:aphrodite","old:t:paris"]},
+      {"key":"reverse:old:t:paris","sources":["old:t:paris"]}
+    ]
+  },
+  {
+    "id": "atreus-sons",
+    "title": "Беглецы из Микен",
+    "cycles": ["sparta-oath"],
+    "versions": [
+      {
+        "id": "atreus-sons-t",
+        "book": "t",
+        "people": ["thyestes","atreus","aegisthus","agamemnon","menelaus"],
+        "facts": ["t19a","t19b"],
+        "summary": "Фиест открывает Эгисфу тайну их родства. После гибели Атрея от руки Эгисфа Агамемнон и Менелай бегут из Микен."
+      }
+    ],
+    "questions": [
+      {"key":"q-t19a","sources":["t19a"]},
+      {"key":"q-t19b","sources":["t19b"]}
+    ]
+  },
+  {
+    "id": "helen-eggs",
+    "title": "Матери Елены",
+    "cycles": ["sparta-oath"],
+    "versions": [
+      {
+        "id": "helen-eggs-t",
+        "book": "t",
+        "people": ["leda","pollux","helen","castor","clytemnestra","nemesis","zeus"],
+        "facts": ["t20a","t20b"],
+        "summary": "В одном рассказе Елена и Полидевк появляются из одного яйца Леды. В другом Леда получает от пастуха яйцо Немезиды."
+      }
+    ],
+    "questions": [
+      {"key":"q-t20a","sources":["t20a"]},
+      {"key":"q-t20b","sources":["t20b"]},
+      {"key":"tx40a","sources":["t20a","t20b"]}
+    ]
+  },
+  {
+    "id": "helen-afidna",
+    "title": "Елена и Эфра",
+    "cycles": ["sparta-oath"],
+    "versions": [
+      {
+        "id": "helen-afidna-t",
+        "book": "t",
+        "people": ["helen","leda","clytemnestra","tyndareus","aethra","theseus","castor","pollux"],
+        "facts": ["t20c","t20d"],
+        "summary": "Ещё девочкой Елена умеет говорить чужими голосами. Похитив её, Тесей поручает пленницу матери. После освобождения Елены Эфра сама оказывается в рабстве."
+      }
+    ],
+    "questions": [
+      {"key":"q-t20c","sources":["t20c"]},
+      {"key":"q-t20d","sources":["t20d"]}
+    ]
+  },
+  {
+    "id": "suitor-deal",
+    "title": "Услуга за услугу",
+    "cycles": ["sparta-oath"],
+    "versions": [
+      {
+        "id": "suitor-deal-t",
+        "book": "t",
+        "people": ["tyndareus","helen","odysseus","penelope"],
+        "facts": ["old:t:tyndareus","t21a"],
+        "summary": "Тиндарей боится войны между женихами. Одиссей предлагает выход в обмен на помощь со своей свадьбой. Пенелопу уже обещали другому."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:tyndareus","sources":["old:t:tyndareus"]},
+      {"key":"q-t21a","sources":["t21a"]}
+    ]
+  },
+  {
+    "id": "atrides-thrones",
+    "title": "Два зятя Тиндарея",
+    "cycles": ["sparta-oath"],
+    "versions": [
+      {
+        "id": "atrides-thrones-t",
+        "book": "t",
+        "people": ["odysseus","agamemnon","clytemnestra","menelaus","helen","thyestes","aegisthus"],
+        "facts": ["t21d","t21e"],
+        "summary": "Одиссей указывает Агамемнону на Клитемнестру. Менелай получает Спарту от тестя, а его брат возвращает себе Микены силой."
+      }
+    ],
+    "questions": [
+      {"key":"q-t21d","sources":["t21d"]},
+      {"key":"q-t21e","sources":["t21e"]}
+    ]
+  },
+  {
+    "id": "styx-heel",
+    "title": "Два испытания младенца",
+    "cycles": ["achilles-youth"],
+    "versions": [
+      {
+        "id": "styx-heel-t",
+        "book": "t",
+        "people": ["nereus","thetis","achilles","styx","peleus"],
+        "facts": ["t22a","t22b","t22c"],
+        "summary": "Чтобы сын перенёс огонь, Фетида окунает его в Стикс, оставляя сухой пятку. При виде ребёнка в огне Пелей прерывает обряд."
+      }
+    ],
+    "questions": [
+      {"key":"q-t22a","sources":["t22a"]},
+      {"key":"q-t22b","sources":["t22b"]},
+      {"key":"q-t22c","sources":["t22c"]},
+      {"key":"tx40d","sources":["t22a","t22b","t22c"]}
+    ]
+  },
+  {
+    "id": "phthia-friends",
+    "title": "Воспитанники Пелея",
+    "cycles": ["achilles-youth"],
+    "versions": [
+      {
+        "id": "phthia-friends-t",
+        "book": "t",
+        "people": ["peleus","chiron","achilles","patroclus"],
+        "facts": ["t23a","t23b","t23c"],
+        "summary": "Пелей отдаёт сына Хирону, которого забавляет детское имя Лигирон. Позже во Фтии Ахилл обретает друга в изгнаннике Патрокле."
+      }
+    ],
+    "questions": [
+      {"key":"q-t23a","sources":["t23a"]},
+      {"key":"q-t23b","sources":["t23b"]},
+      {"key":"q-t23c","sources":["t23c"]}
+    ]
+  },
+  {
+    "id": "two-households",
+    "title": "Дети двух царских домов",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "two-households-t",
+        "book": "t",
+        "people": ["helen","menelaus","hermione","paris","nicostratus","teucer","ajax","telamon","hesione","laomedon"],
+        "facts": ["t24a","t24b"],
+        "summary": "Пока Парис мечтает о Елене, у неё и Менелая уже двое детей. На Саламине растут сыновья Теламона от разных матерей, Аякс и Тевкр."
+      }
+    ],
+    "questions": [
+      {"key":"q-t24a","sources":["t24a"]},
+      {"key":"q-t24b","sources":["t24b"]}
+    ]
+  },
+  {
+    "id": "paris-bull",
+    "title": "Приз погребальных игр",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "paris-bull-t",
+        "book": "t",
+        "people": ["paris","oenone","helen","morpheus","agelaus","priam"],
+        "facts": ["t25a","t25b","t25c"],
+        "summary": "У Париса забирают лучшего быка в награду победителю игр. Пастух решает состязаться сам. За стенами города он может выступить, не нарушив клятвы."
+      }
+    ],
+    "questions": [
+      {"key":"q-t25a","sources":["t25a"]},
+      {"key":"q-t25b","sources":["t25b"]},
+      {"key":"q-t25c","sources":["t25c"]}
+    ]
+  },
+  {
+    "id": "cassandra-gift",
+    "title": "Дар без доверия",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "cassandra-gift-t",
+        "book": "t",
+        "people": ["cassandra","apollo","paris"],
+        "facts": ["old:t:cassandra"],
+        "summary": "Аполлон оставляет Кассандре способность предвидеть будущее, но лишает её возможности убедить слушателей."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:cassandra","sources":["old:t:cassandra"]}
+    ]
+  },
+  {
+    "id": "paris-court",
+    "title": "От пастуха до царевича",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "paris-court-t",
+        "book": "t",
+        "people": ["paris","hera","aphrodite","helen","oenone","corythus","agelaus"],
+        "facts": ["t26a","t26b"],
+        "summary": "Почести при дворе напоминают Парису посулы Геры. Агелай одобряет переезд воспитанника, Энона тяжело переживает разлуку."
+      }
+    ],
+    "questions": [
+      {"key":"q-t26a","sources":["t26a"]},
+      {"key":"q-t26b","sources":["t26b"]}
+    ]
+  },
+  {
+    "id": "hesione-mission",
+    "title": "Предлог для плавания",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "hesione-mission-t",
+        "book": "t",
+        "people": ["paris","priam","helen","leda","hesione","telamon","aphrodite"],
+        "facts": ["t26c","t26d"],
+        "summary": "Услышав о Елене, Парис предлагает отцу отправить его за Гесионой. Просьба к Теламону служит прикрытием для поездки в Спарту."
+      }
+    ],
+    "questions": [
+      {"key":"q-t26c","sources":["t26c"]},
+      {"key":"q-t26d","sources":["t26d"]}
+    ]
+  },
+  {
+    "id": "anchises-feast",
+    "title": "Пастух на празднике Афродиты",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "anchises-feast-t",
+        "book": "t",
+        "people": ["aphrodite","zeus","athena","hestia","artemis","hermes","eros2","anchises","priam","aeneas","paris"],
+        "facts": ["t27a","t27b","t27c","t27d","t27e"],
+        "summary": "Зевс обращает оружие Эрота против самой Афродиты. На празднике она встречает Анхиза. Их сын Эней растёт на Иде вместе с Парисом."
+      }
+    ],
+    "questions": [
+      {"key":"q-t27a","sources":["t27a"]},
+      {"key":"q-t27b","sources":["t27b"]},
+      {"key":"q-t27c","sources":["t27c"]},
+      {"key":"q-t27d","sources":["t27d"]},
+      {"key":"q-t27e","sources":["t27e"]},
+      {"key":"list:t27a","sources":["t27a"]}
+    ]
+  },
+  {
+    "id": "paris-fleet",
+    "title": "Семь кораблей",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "paris-fleet-t",
+        "book": "t",
+        "people": ["aeneas","paris","priam","cassandra"],
+        "facts": ["t28a","t28b"],
+        "summary": "Эней отвечает за охрану посольства. Кассандра называет настоящую цель плавания прежде, чем корабли покидают берег."
+      }
+    ],
+    "questions": [
+      {"key":"q-t28a","sources":["t28a"]},
+      {"key":"q-t28b","sources":["t28b"]}
+    ]
+  },
+  {
+    "id": "spartan-guests",
+    "title": "Отъезд хозяев",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "spartan-guests-t",
+        "book": "t",
+        "people": ["menelaus","paris","helen","priam","castor","pollux","catreus"],
+        "facts": ["t28c","t28d"],
+        "summary": "Менелай принимает дары за знак торговых намерений гостей. Сначала уезжают братья Елены, затем самого царя зовут на похороны."
+      }
+    ],
+    "questions": [
+      {"key":"q-t28c","sources":["t28c"]},
+      {"key":"q-t28d","sources":["t28d"]}
+    ]
+  },
+  {
+    "id": "helen-voyage",
+    "title": "От Спарты до Трои",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "helen-voyage-t",
+        "book": "t",
+        "people": ["helen","paris","hermione","aethra","theseus","nicostratus","menelaus","aphrodite","eros2","priam","cassandra","hecuba"],
+        "facts": ["t28e","t28f","t28g","t28h"],
+        "summary": "Парис увозит Елену, Никострата и сокровища, оставив в Спарте Гермиону. По пути он грабит и финикийского хозяина. В Трое Приам поднимает кубок за Елену.",
+        "relations": [{"id":"helen-voyage-t-detail","subject":"priam","object":"helen","text":"поднимает кубок в её честь","source":"t28h","p":178}]
+      }
+    ],
+    "questions": [
+      {"key":"q-t28e","sources":["t28e"]},
+      {"key":"q-t28f","sources":["t28f"]},
+      {"key":"q-t28g","sources":["t28g"]},
+      {"key":"q-t28h","sources":["t28h"]}
+    ]
+  },
+  {
+    "id": "aulis-call",
+    "title": "Сбор в Авлиде",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "aulis-call-t",
+        "book": "t",
+        "people": ["menelaus","nicostratus","helen","agamemnon","paris"],
+        "facts": ["t29a","t29b","t29c"],
+        "summary": "Вернувшись в разорённый дворец, Менелай находит слуг в погребах. Агамемнон принимает обиду брата на свой счёт. Царей созывают в Авлиду."
+      }
+    ],
+    "questions": [
+      {"key":"q-t29a","sources":["t29a"]},
+      {"key":"q-t29b","sources":["t29b"]},
+      {"key":"q-t29c","sources":["t29c"]}
+    ]
+  },
+  {
+    "id": "aulis-fleet",
+    "title": "Недостающий советник",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "aulis-fleet-t",
+        "book": "t",
+        "people": ["ajaxL","ajax","teucer","diomedes","idomeneus","nestor","agamemnon","odysseus","palamedes"],
+        "facts": ["t29d","t29e","t29f"],
+        "summary": "В Авлиде собираются корабли двух Аяксов и других вождей. Агамемнону особенно нужен ум Одиссея, и он посылает Паламеда на Итаку."
+      }
+    ],
+    "questions": [
+      {"key":"q-t29d","sources":["t29d"]},
+      {"key":"q-t29e","sources":["t29e"]},
+      {"key":"q-t29f","sources":["t29f"]},
+      {"key":"tx42a","sources":["t29d","t29e","t29f"]}
+    ]
+  },
+  {
+    "id": "cinyras-clay",
+    "title": "Глиняная эскадра",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "cinyras-clay-t",
+        "book": "t",
+        "people": ["cinyras","agamemnon","odysseus"],
+        "facts": ["t30b"],
+        "summary": "Царь Кипра выполняет обещание о числе судов, включив в него глиняные модели."
+      }
+    ],
+    "questions": [
+      {"key":"q-t30b","sources":["t30b"]}
+    ]
+  },
+  {
+    "id": "aulis-sparrows",
+    "title": "Знамение и условие победы",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "aulis-sparrows-t",
+        "book": "t",
+        "people": ["priam","hesione","helen","nestor","calchas","apollo","agamemnon","achilles","odysseus","diomedes"],
+        "facts": ["t30c","t30d","t30e"],
+        "summary": "В ответ на требование вернуть Елену Приам напоминает о Гесионе. Калхас предрекает победу на десятый год и объявляет, что без Ахилла её не будет."
+      }
+    ],
+    "questions": [
+      {"key":"q-t30c","sources":["t30c"]},
+      {"key":"q-t30d","sources":["t30d"]},
+      {"key":"q-t30e","sources":["t30e"]}
+    ]
+  },
+  {
+    "id": "pyrrha-skyros",
+    "title": "Двенадцатая дочь Ликомеда",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "pyrrha-skyros-t",
+        "book": "t",
+        "people": ["thetis","peleus","achilles","patroclus","lycomedes","deidamia","neoptolemus"],
+        "facts": ["t31a","t31b","old:t:lycomedes","old:t:deidamia"],
+        "summary": "Фетида хочет уберечь сына от ранней смерти. Ахилл оставляет мирмидонян Патроклу и живёт на Скиросе под именем Пирры. Деидамия рождает ему сына."
+      }
+    ],
+    "questions": [
+      {"key":"q-t31a","sources":["t31a"]},
+      {"key":"q-t31b","sources":["t31b"]},
+      {"key":"old:t:lycomedes","sources":["old:t:lycomedes"]},
+      {"key":"old:t:deidamia","sources":["old:t:deidamia"]}
+    ]
+  },
+  {
+    "id": "skyros-sword",
+    "title": "Меч у фонтана",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "skyros-sword-t",
+        "book": "t",
+        "people": ["odysseus","lycomedes","achilles","diomedes"],
+        "facts": ["t31c","t31d"],
+        "summary": "Ликомед делает вид, будто впервые слышит имя Ахилла. При тревоге мнимая царевна хватается за меч и выдаёт себя."
+      }
+    ],
+    "questions": [
+      {"key":"q-t31c","sources":["t31c"]},
+      {"key":"q-t31d","sources":["t31d"]}
+    ]
+  },
+  {
+    "id": "artemis-calm",
+    "title": "Куда исчез ветер",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "artemis-calm-t",
+        "book": "t",
+        "people": ["calchas","artemis","agamemnon"],
+        "facts": ["old:t:calchas","t32a"],
+        "summary": "Перед вождями Калхас называет причину безветрия. Артемида разгневана на Агамемнона за убитого в роще оленя."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:calchas","sources":["old:t:calchas"]},
+      {"key":"q-t32a","sources":["t32a"]}
+    ]
+  },
+  {
+    "id": "false-wedding",
+    "title": "Свадебные сборы",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "false-wedding-t",
+        "book": "t",
+        "people": ["iphigenia","agamemnon","odysseus","achilles","artemis","clytemnestra","phoenixA"],
+        "facts": ["old:t:iphigenia","old:t:clytemnestra","t32b"],
+        "summary": "Под предлогом свадьбы с Ахиллом за Ифигенией посылают в Микены. С ней приезжает Клитемнестра. Ахилл отказывается от протеста, узнав о настроении мирмидонян."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:iphigenia","sources":["old:t:iphigenia"]},
+      {"key":"old:t:clytemnestra","sources":["old:t:clytemnestra"]},
+      {"key":"q-t32b","sources":["t32b"]}
+    ]
+  },
+  {
+    "id": "tenes-warning",
+    "title": "Предупреждение Фетиды",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "tenes-warning-t",
+        "book": "t",
+        "people": ["agamemnon","achilles","tenes","thetis","apollo"],
+        "facts": ["t33a","t34a"],
+        "summary": "Флот под началом Агамемнона идёт на восток. Узнав в Тенеде сына Аполлона, Ахилл вспоминает предупреждение матери и всё же убивает его."
+      }
+    ],
+    "questions": [
+      {"key":"q-t33a","sources":["t33a"]},
+      {"key":"q-t34a","sources":["t34a"]}
+    ]
+  },
+  {
+    "id": "troy-olympus",
+    "title": "Перед высадкой",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "troy-olympus-t",
+        "book": "t",
+        "people": ["hector","paris","apollo","artemis","leto","athena","diomedes","odysseus","zeus"],
+        "facts": ["t36a","t37a","t37b","t37c"],
+        "summary": "Гектор при виде флота первым делом велит принести жертвы. У каждой стороны есть покровители на Олимпе, а Зевс оставляет за собой суд над обеими."
+      }
+    ],
+    "questions": [
+      {"key":"q-t36a","sources":["t36a"]},
+      {"key":"q-t37a","sources":["t37a"]},
+      {"key":"q-t37b","sources":["t37b"]},
+      {"key":"q-t37c","sources":["t37c"]}
+    ]
+  },
+  {
+    "id": "troy-allies",
+    "title": "Многоязычное войско",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "troy-allies-t",
+        "book": "t",
+        "people": ["hector","priam","aeneas"],
+        "facts": ["t38a","t38b"],
+        "summary": "Эней ведёт дарданов. Гектору приходится учитывать, что отряды союзников говорят на разных языках."
+      }
+    ],
+    "questions": [
+      {"key":"q-t38a","sources":["t38a"]},
+      {"key":"q-t38b","sources":["t38b"]}
+    ]
+  },
+  {
+    "id": "troy-envoys",
+    "title": "Последние переговоры",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "troy-envoys-t",
+        "book": "t",
+        "people": ["menelaus","odysseus","palamedes","nestor","priam","agamemnon","helen","paris"],
+        "facts": ["t39a","t39b","t39c"],
+        "summary": "Менелай, Одиссей и Паламед прибывают под белым флагом. Агамемнон требует возместить затраты на поход. Елена говорит Приаму, что хочет остаться с Парисом."
+      }
+    ],
+    "questions": [
+      {"key":"q-t39a","sources":["t39a"]},
+      {"key":"q-t39b","sources":["t39b"]},
+      {"key":"q-t39c","sources":["t39c"]}
+    ]
+  },
+  {
+    "id": "antenor-boat",
+    "title": "Спасение посольства",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "antenor-boat-t",
+        "book": "t",
+        "people": ["paris","antimachus","priam","antenor","menelaus","palamedes","odysseus"],
+        "facts": ["t39d","t39e"],
+        "summary": "Парис обещает Антимаху золото за гибель послов. Люди Антенора узнают о заговоре, и хозяин ночью выводит гостей к лодке."
+      }
+    ],
+    "questions": [
+      {"key":"q-t39d","sources":["t39d"]},
+      {"key":"q-t39e","sources":["t39e"]}
+    ]
+  },
+  {
+    "id": "first-landing",
+    "title": "Первый на берегу",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "first-landing-t",
+        "book": "t",
+        "people": ["calchas","achilles","hector","protesilaus"],
+        "facts": ["t40a","t40b","old:t:protesilaus"],
+        "summary": "Калхас предрекает гибель первому, кто ступит на берег. Иолай опережает Ахилла и погибает от руки Гектора. Гектор позволяет унести тело. Иолая запоминают под именем Протесилая."
+      }
+    ],
+    "questions": [
+      {"key":"q-t40a","sources":["t40a"]},
+      {"key":"q-t40b","sources":["t40b"]},
+      {"key":"old:t:protesilaus","sources":["old:t:protesilaus"]}
+    ]
+  },
+  {
+    "id": "cycnus-straps",
+    "title": "Ремни шлема",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "cycnus-straps-t",
+        "book": "t",
+        "people": ["achilles","cycnus","poseidon"],
+        "facts": ["t40c","t40d"],
+        "summary": "Ахилл валит Кикна щитом и душит ремнями шлема. Посейдон превращает погибшего в лебедя."
+      }
+    ],
+    "questions": [
+      {"key":"q-t40c","sources":["t40c"]},
+      {"key":"q-t40d","sources":["t40d"]}
+    ]
+  },
+  {
+    "id": "troy-supplies",
+    "title": "Связь с морем",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "troy-supplies-t",
+        "book": "t",
+        "people": ["agamemnon","nestor","odysseus","hector","priam"],
+        "facts": ["t41a","t41b","t41c"],
+        "summary": "Греки расставляют суда с учётом опасности пожара и налаживают сигналы. Троянцы могут получать припасы по воде и тайными ходами."
+      }
+    ],
+    "questions": [
+      {"key":"q-t41a","sources":["t41a"]},
+      {"key":"q-t41b","sources":["t41b"]},
+      {"key":"q-t41c","sources":["t41c"]}
+    ]
+  },
+  {
+    "id": "siege-years",
+    "title": "Девять лет у кораблей",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "siege-years-t",
+        "book": "t",
+        "people": ["agamemnon","achilles","ajax","diomedes"],
+        "facts": ["t42a","t42b"],
+        "summary": "Замкнуть кольцо вокруг огромного города не удаётся. Пока у кораблей растёт поселение, греки добывают припасы набегами."
+      }
+    ],
+    "questions": [
+      {"key":"q-t42a","sources":["t42a"]},
+      {"key":"q-t42b","sources":["t42b"]}
+    ]
+  },
+  {
+    "id": "palamedes-gold",
+    "title": "Золото за шатром",
+    "cycles": ["to-troy"],
+    "versions": [
+      {
+        "id": "palamedes-gold-t",
+        "book": "t",
+        "people": ["palamedes","odysseus","priam","menelaus","agamemnon"],
+        "facts": ["t43a","t43b","t43c","t43d"],
+        "summary": "Паламед добывает зерно там, где Одиссей потерпел неудачу. Записка и тайник с золотом убеждают ахейцев в измене Паламеда. Перед казнью он видит, как Одиссей ему подмигивает."
+      }
+    ],
+    "questions": [
+      {"key":"q-t43a","sources":["t43a"]},
+      {"key":"q-t43b","sources":["t43b"]},
+      {"key":"q-t43c","sources":["t43c"]},
+      {"key":"q-t43d","sources":["t43d"]},
+      {"key":"xT1e","sources":["t43a","t43b","t43c","t43d"]}
+    ]
+  },
+  {
+    "id": "troilus-temple",
+    "title": "Святилище Аполлона",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "troilus-temple-t",
+        "book": "t",
+        "people": ["troilus","priam","hecuba","achilles","apollo"],
+        "facts": ["t44a","t44b"],
+        "summary": "По одной версии, Трою спасло бы двадцатилетие Троила. Ахилл убивает царевича в храме Аполлона, навлекая на себя гнев бога."
+      }
+    ],
+    "questions": [
+      {"key":"q-t44a","sources":["t44a"]},
+      {"key":"q-t44b","sources":["t44b"]}
+    ]
+  },
+  {
+    "id": "cressida-exchange",
+    "title": "Обмен у Шекспира",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "cressida-exchange-t",
+        "book": "t",
+        "people": ["cressida","calchas","antenor","diomedes"],
+        "facts": ["t44c"],
+        "summary": "В пересказе пьесы Калхас добивается обмена Крессиды на Антенора. В греческом лагере она влюбляется в Диомеда."
+      }
+    ],
+    "questions": [
+      {"key":"q-t44c","sources":["t44c"]}
+    ]
+  },
+  {
+    "id": "ida-herds",
+    "title": "Набег на стада Энея",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "ida-herds-t",
+        "book": "t",
+        "people": ["aeneas","anchises","achilles"],
+        "facts": ["t45a"],
+        "summary": "После набега Ахилла на стада Энея царевич приходит с Анхизом в Трою и вступает в войну."
+      }
+    ],
+    "questions": [
+      {"key":"q-t45a","sources":["t45a"]}
+    ]
+  },
+  {
+    "id": "ajax-game",
+    "title": "Игра у поля боя",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "ajax-game-t",
+        "book": "t",
+        "people": ["ajax","achilles","athena"],
+        "facts": ["t45b"],
+        "summary": "Ахилл и Аякс так увлечены игрой, что едва не становятся добычей троянцев. Их выручает Афина."
+      }
+    ],
+    "questions": [
+      {"key":"q-t45b","sources":["t45b"]}
+    ]
+  },
+  {
+    "id": "chryses-plague",
+    "title": "Цена отказа Хрису",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "chryses-plague-t",
+        "book": "t",
+        "people": ["briseis","chryseis","achilles","agamemnon","chryses","apollo"],
+        "facts": ["t45c","old:t:chryses","old:t:apollo"],
+        "summary": "В набегах греки захватывают Брисеиду и Хрисеиду. Агамемнон отвергает выкуп за дочь Хриса. Жрец призывает Аполлона, и на лагерь обрушивается мор."
+      }
+    ],
+    "questions": [
+      {"key":"q-t45c","sources":["t45c"]},
+      {"key":"old:t:chryses","sources":["old:t:chryses"]},
+      {"key":"old:t:apollo","sources":["old:t:apollo"]}
+    ]
+  },
+  {
+    "id": "empty-helmet",
+    "title": "Пустой шлем",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "empty-helmet-t",
+        "book": "t",
+        "people": ["menelaus","paris","aphrodite","helen"],
+        "facts": ["old:t:menelaus","t48b","t48c"],
+        "summary": "Менелай тащит Париса за шлем. Афродита разрывает ремни и переносит царевича во дворец. Елена предлагает богине самой утешить спасённого."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:menelaus","sources":["old:t:menelaus"]},
+      {"key":"q-t48b","sources":["t48b"]},
+      {"key":"q-t48c","sources":["t48c"]}
+    ]
+  },
+  {
+    "id": "pandarus-truce",
+    "title": "Нарушенное перемирие",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "pandarus-truce-t",
+        "book": "t",
+        "people": ["pandarus","athena","menelaus","machaon","chiron","asclepius"],
+        "facts": ["old:t:pandarus","t48d","t49a"],
+        "summary": "Афина подстрекает Пандара выстрелить в Менелая и сама отводит стрелу в ногу. Махаон лечит царя снадобьем Хирона."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:pandarus","sources":["old:t:pandarus"]},
+      {"key":"q-t48d","sources":["t48d"]},
+      {"key":"q-t49a","sources":["t49a"]}
+    ]
+  },
+  {
+    "id": "ares-wound",
+    "title": "Ранение Ареса",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "ares-wound-t",
+        "book": "t",
+        "people": ["diomedes","ares","aphrodite","athena","zeus","hera"],
+        "facts": ["old:t:diomedes","t49e"],
+        "summary": "По призыву Афины Диомед поражает ещё и Ареса. Зевс велит богам предоставить исход боя смертным."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:diomedes","sources":["old:t:diomedes"]},
+      {"key":"q-t49e","sources":["t49e"]},
+      {"key":"reverse:old:t:diomedes","sources":["old:t:diomedes"]}
+    ]
+  },
+  {
+    "id": "hector-sister",
+    "title": "Утешение Елены",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "hector-sister-t",
+        "book": "t",
+        "people": ["hector","helen","paris"],
+        "facts": ["t50a"],
+        "summary": "В ответ на упрёки Елены самой себе Гектор говорит, что считает её сестрой."
+      }
+    ],
+    "questions": [
+      {"key":"q-t50a","sources":["t50a"]}
+    ]
+  },
+  {
+    "id": "hector-challenge",
+    "title": "Девять жребиев",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "hector-challenge-t",
+        "book": "t",
+        "people": ["helenus","hector","athena","apollo","ajax","agamemnon"],
+        "facts": ["t50b","t50c","old:t:ajax"],
+        "summary": "Гелен слышит решение Афины и Аполлона. Гектор вызывает противника при условии возвращения тела павшего. Из девяти добровольцев жребий выбирает Аякса."
+      }
+    ],
+    "questions": [
+      {"key":"q-t50b","sources":["t50b"]},
+      {"key":"q-t50c","sources":["t50c"]},
+      {"key":"old:t:ajax","sources":["old:t:ajax"]}
+    ]
+  },
+  {
+    "id": "paris-wealth",
+    "title": "Предложение Париса",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "paris-wealth-t",
+        "book": "t",
+        "people": ["paris","antenor","helen"],
+        "facts": ["t51a"],
+        "summary": "Антенор предлагает вернуть Елену. Парис готов отдать сокровища и прибавить свои, но оставить Елену у себя. Греки отвергают сделку."
+      }
+    ],
+    "questions": [
+      {"key":"q-t51a","sources":["t51a"]}
+    ]
+  },
+  {
+    "id": "teucer-cover",
+    "title": "Под защитой щита",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "teucer-cover-t",
+        "book": "t",
+        "people": ["zeus","agamemnon","teucer","ajax","hector"],
+        "facts": ["t51b","old:t:teucer"],
+        "summary": "Орёл с оленёнком ободряет отступающих греков. Тевкр стреляет из укрытия за щитом брата Аякса."
+      }
+    ],
+    "questions": [
+      {"key":"q-t51b","sources":["t51b"]},
+      {"key":"old:t:teucer","sources":["old:t:teucer"]}
+    ]
+  },
+  {
+    "id": "ajax-ships",
+    "title": "Пика Аякса",
+    "cycles": ["achilles-wrath"],
+    "versions": [
+      {
+        "id": "ajax-ships-t",
+        "book": "t",
+        "people": ["odysseus","agamemnon","ajax","protesilaus"],
+        "facts": ["t54c","t54d"],
+        "summary": "Одиссей убеждает Агамемнона оставить корабли на месте, чтобы не сломить дух бойцов. Аякс защищает в том числе судно Протесилая."
+      }
+    ],
+    "questions": [
+      {"key":"q-t54c","sources":["t54c"]},
+      {"key":"q-t54d","sources":["t54d"]}
+    ]
+  },
+  {
+    "id": "patroclus-body",
+    "title": "За тело друга",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "patroclus-body-t",
+        "book": "t",
+        "people": ["glaucusT","sarpedonT","hector","patroclus","achilles","antiochus","nestor"],
+        "facts": ["old:t:glaucusT","t55b","t55c","old:t:antiochus"],
+        "summary": "Главк требует вернуть Сарпедона в обмен на тело Патрокла. Гектор надевает доспехи Ахилла без шлема, чтобы его узнали свои. О борьбе за тело друга Ахиллу сообщает Антилох."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:glaucusT","sources":["old:t:glaucusT"]},
+      {"key":"q-t55b","sources":["t55b"]},
+      {"key":"q-t55c","sources":["t55c"]},
+      {"key":"old:t:antiochus","sources":["old:t:antiochus"]}
+    ]
+  },
+  {
+    "id": "achilles-forge",
+    "title": "Ночь у горнила",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "achilles-forge-t",
+        "book": "t",
+        "people": ["thetis","achilles","hector","hephaestus"],
+        "facts": ["t55d","old:t:hephaestus"],
+        "summary": "Фетида предупреждает сына, что после гибели Гектора близка его собственная смерть. Для решившегося на месть Ахилла Гефест куёт новый доспех."
+      }
+    ],
+    "questions": [
+      {"key":"q-t55d","sources":["t55d"]},
+      {"key":"old:t:hephaestus","sources":["old:t:hephaestus"]}
+    ]
+  },
+  {
+    "id": "patroclus-locks",
+    "title": "Два локона",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "patroclus-locks-t",
+        "book": "t",
+        "people": ["patroclus","achilles"],
+        "facts": ["t58a"],
+        "summary": "Мирмидоняне покрывают Патрокла срезанными волосами. Ахилл вкладывает в руки друга два собственных локона."
+      }
+    ],
+    "questions": [
+      {"key":"q-t58a","sources":["t58a"]}
+    ]
+  },
+  {
+    "id": "helen-lament",
+    "title": "Плач о защитнике",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "helen-lament-t",
+        "book": "t",
+        "people": ["helen","hector","andromache"],
+        "facts": ["t58e"],
+        "summary": "Елена оплакивает Гектора, вспоминая, как добр он был к ней в Трое."
+      }
+    ],
+    "questions": [
+      {"key":"q-t58e","sources":["t58e"]}
+    ]
+  },
+  {
+    "id": "memnon-duel",
+    "title": "Месть за Антилоха",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "memnon-duel-t",
+        "book": "t",
+        "people": ["memnon","eos","tithonus","priam","hephaestus","achilles","antiochus","nestor"],
+        "facts": ["old:t:memnon","t59d"],
+        "summary": "На помощь Приаму приходит племянник Мемнон во главе эфиопов. После смерти Антилоха Ахилл бьётся с Мемноном до конца дня."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:memnon","sources":["old:t:memnon"]},
+      {"key":"q-t59d","sources":["t59d"]}
+    ]
+  },
+  {
+    "id": "ajax-defense",
+    "title": "Бой за Ахилла",
+    "cycles": ["achilles-return"],
+    "versions": [
+      {
+        "id": "ajax-defense-t",
+        "book": "t",
+        "people": ["ajax","glaucusT","aeneas","achilles","paris"],
+        "facts": ["t60b","t60c"],
+        "summary": "Аякс убивает Главка и оглушает Париса броском валуна. Эней выносит тело Главка.",
+        "relations": [{"id":"ajax-defense-t-detail","subject":"ajax","object":"paris","text":"оглушает броском валуна","source":"t60c","p":181}]
+      }
+    ],
+    "questions": [
+      {"key":"q-t60b","sources":["t60b"]},
+      {"key":"q-t60c","sources":["t60c"]}
+    ]
+  },
+  {
+    "id": "pyrrhus-call",
+    "title": "Второе приглашение на Скирос",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "pyrrhus-call-t",
+        "book": "t",
+        "people": ["neoptolemus","achilles","deidamia","calchas"],
+        "facts": ["old:t:neoptolemus"],
+        "summary": "Грекам нужен сын Ахилла. На Скиросе ищут выросшего Пирра, которого теперь зовут Неоптолемом."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:neoptolemus","sources":["old:t:neoptolemus"]}
+    ]
+  },
+  {
+    "id": "eurypylus-shield",
+    "title": "Два наследника",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "eurypylus-shield-t",
+        "book": "t",
+        "people": ["eurypylus","telephus","heracles","odysseus","neoptolemus","diomedes","deidamia"],
+        "facts": ["t62a","t62b"],
+        "summary": "Эврипил нарушает обещание Телефа и ведёт мизийцев на помощь Трое. Неоптолема зовут принять доспехи Ахилла и командование мирмидонянами."
+      }
+    ],
+    "questions": [
+      {"key":"q-t62a","sources":["t62a"]},
+      {"key":"q-t62b","sources":["t62b"]}
+    ]
+  },
+  {
+    "id": "corythus-message",
+    "title": "Сын Эноны",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "corythus-message-t",
+        "book": "t",
+        "people": ["corythus","helen","paris","oenone"],
+        "facts": ["t63a","t63b"],
+        "summary": "Кориф доставляет Елене послание Эноны. Парис застаёт его за попыткой нащупать пульс у Елены и в припадке ревности убивает сына."
+      }
+    ],
+    "questions": [
+      {"key":"q-t63a","sources":["t63a"]},
+      {"key":"q-t63b","sources":["t63b"]}
+    ]
+  },
+  {
+    "id": "pyrrhus-duel",
+    "title": "Сияние отцовского щита",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "pyrrhus-duel-t",
+        "book": "t",
+        "people": ["odysseus","neoptolemus","achilles","eurypylus","zeus"],
+        "facts": ["t64a","t64b","t64c"],
+        "summary": "Неоптолем показывается на палубе в доспехах отца и побеждает утомлённого Эврипила. Поднявшийся туман мешает мирмидонянам взять стены."
+      }
+    ],
+    "questions": [
+      {"key":"q-t64a","sources":["t64a"]},
+      {"key":"q-t64b","sources":["t64b"]},
+      {"key":"q-t64c","sources":["t64c"]}
+    ]
+  },
+  {
+    "id": "paris-wound",
+    "title": "Отказ Эноны",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "paris-wound-t",
+        "book": "t",
+        "people": ["philoctetes","paris","corythus","diomedes","oenone","helen"],
+        "facts": ["t65d","t65e"],
+        "summary": "Филоктет поражает Париса отравленной стрелой. Раненый велит отнести его к Эноне. Помня о гибели сына, она отказывается его лечить."
+      }
+    ],
+    "questions": [
+      {"key":"q-t65d","sources":["t65d"]},
+      {"key":"q-t65e","sources":["t65e"]}
+    ]
+  },
+  {
+    "id": "helenus-secret",
+    "title": "Тайна Гелена",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "helenus-secret-t",
+        "book": "t",
+        "people": ["helenus","deiphobus","helen","odysseus","athena"],
+        "facts": ["old:t:helenus","t65g"],
+        "summary": "Деифоб берёт Елену в жёны. Обиженный Гелен покидает город и попадает в плен. От него греки узнают о тайном ходе и палладии."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:helenus","sources":["old:t:helenus"]},
+      {"key":"q-t65g","sources":["t65g"]}
+    ]
+  },
+  {
+    "id": "diomedes-glint",
+    "title": "Блеск клинка",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "diomedes-glint-t",
+        "book": "t",
+        "people": ["diomedes","odysseus"],
+        "facts": ["t66e","t66f"],
+        "summary": "Одиссей хочет присвоить славу похитителя святыни. Лунный блик предупреждает Диомеда об ударе, и теперь Одиссею приходится идти впереди."
+      }
+    ],
+    "questions": [
+      {"key":"q-t66e","sources":["t66e"]},
+      {"key":"q-t66f","sources":["t66f"]}
+    ]
+  },
+  {
+    "id": "empty-shore",
+    "title": "Исчезновение флота",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "empty-shore-t",
+        "book": "t",
+        "people": ["eos","deiphobus","priam","cassandra","antenor"],
+        "facts": ["t68a","t68b","t68c"],
+        "summary": "Стража замечает исчезновение огней. Деифоб празднует уход греков, Кассандра указывает на оставленный предмет, а Антенор предлагает проверить берег."
+      }
+    ],
+    "questions": [
+      {"key":"q-t68a","sources":["t68a"]},
+      {"key":"q-t68b","sources":["t68b"]},
+      {"key":"q-t68c","sources":["t68c"]}
+    ]
+  },
+  {
+    "id": "sinon-role",
+    "title": "Убедительный перебежчик",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "sinon-role-t",
+        "book": "t",
+        "people": ["sinon","odysseus"],
+        "facts": ["old:t:sinon"],
+        "summary": "Объяснять появление коня остаётся Синон. Одиссей рассчитывает, что в неприязнь родственника к нему легко поверят."
+      }
+    ],
+    "questions": [
+      {"key":"old:t:sinon","sources":["old:t:sinon"]}
+    ]
+  },
+  {
+    "id": "horse-air",
+    "title": "Открытая пасть",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "horse-air-t",
+        "book": "t",
+        "people": ["epeius","laocoon","athena","priam"],
+        "facts": ["t70a","t70b"],
+        "summary": "Конь посвящён Афине. Через открытую пасть и каналы в корпусе к спрятавшимся людям поступает воздух."
+      }
+    ],
+    "questions": [
+      {"key":"q-t70a","sources":["t70a"]},
+      {"key":"q-t70b","sources":["t70b"]}
+    ]
+  },
+  {
+    "id": "scaean-breach",
+    "title": "Проход для дара",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "scaean-breach-t",
+        "book": "t",
+        "people": ["deiphobus","priam"],
+        "facts": ["t70f"],
+        "summary": "Чтобы конь прошёл в город, троянцы расширяют проём у Скейских ворот. Брешь рассчитывают быстро заделать."
+      }
+    ],
+    "questions": [
+      {"key":"q-t70f","sources":["t70f"]}
+    ]
+  },
+  {
+    "id": "inside-horse",
+    "title": "На трёх скамьях",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "inside-horse-t",
+        "book": "t",
+        "people": ["odysseus","laocoon","epeius","neoptolemus","sinon","hermes","athena"],
+        "facts": ["t71a","t71b","t71c"],
+        "summary": "Внутри коня сидят тридцать человек. Свет проникает через отверстия, похожие на следы древоточцев. Одиссей гадает, кто подсказал ему хитрость, Афина или Гермес."
+      }
+    ],
+    "questions": [
+      {"key":"q-t71a","sources":["t71a"]},
+      {"key":"q-t71b","sources":["t71b"]},
+      {"key":"q-t71c","sources":["t71c"]}
+    ]
+  },
+  {
+    "id": "echion-ladder",
+    "title": "Первый у дверцы",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "echion-ladder-t",
+        "book": "t",
+        "people": ["epeius","odysseus","diomedes"],
+        "facts": ["t72c"],
+        "summary": "Эхеон спешит выйти прежде, чем Эпей успевает поставить лестницу, и разбивается."
+      }
+    ],
+    "questions": [
+      {"key":"q-t72c","sources":["t72c"]}
+    ]
+  },
+  {
+    "id": "sinon-fire",
+    "title": "Сигнал у могилы",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "sinon-fire-t",
+        "book": "t",
+        "people": ["sinon","achilles","odysseus","agamemnon"],
+        "facts": ["t73a","t73b"],
+        "summary": "Синон зажигает огонь на могиле Ахилла. Люди Одиссея выламывают доски в Скейском проходе и открывают остальные ворота."
+      }
+    ],
+    "questions": [
+      {"key":"q-t73a","sources":["t73a"]},
+      {"key":"q-t73b","sources":["t73b"]}
+    ]
+  },
+  {
+    "id": "aeneas-flight",
+    "title": "Три поколения в пути",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "aeneas-flight-t",
+        "book": "t",
+        "people": ["aeneas","anchises","creusaT","priam","ascanius","calchas","neoptolemus","athena"],
+        "facts": ["old:t:aeneas","old:t:creusaT","old:t:ascanius","t73d","t73e"],
+        "summary": "Эней выносит Анхиза. Рядом бегут Креуса и Асканий. Калхас останавливает преследование. На Иде Эней забирает из храма палладий, который принесёт к Тибру.",
+        "relations": [{"id":"aeneas-flight-t-detail","subject":"aeneas","object":"anchises","text":"выносит отца на плечах","source":"old:t:aeneas","p":21}]
+      }
+    ],
+    "questions": [
+      {"key":"old:t:aeneas","sources":["old:t:aeneas"]},
+      {"key":"old:t:creusaT","sources":["old:t:creusaT"]},
+      {"key":"old:t:ascanius","sources":["old:t:ascanius"]},
+      {"key":"q-t73d","sources":["t73d"]},
+      {"key":"q-t73e","sources":["t73e"]}
+    ]
+  },
+  {
+    "id": "helen-chamber",
+    "title": "Встреча супругов",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "helen-chamber-t",
+        "book": "t",
+        "people": ["menelaus","helen","nicostratus"],
+        "facts": ["t73f"],
+        "summary": "Менелай находит Елену с Никостратом. При виде жены его решимость отомстить исчезает."
+      }
+    ],
+    "questions": [
+      {"key":"q-t73f","sources":["t73f"]}
+    ]
+  },
+  {
+    "id": "cassandra-warning",
+    "title": "Предсказание для победителя",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "cassandra-warning-t",
+        "book": "t",
+        "people": ["cassandra","agamemnon","clytemnestra"],
+        "facts": ["t73g"],
+        "summary": "Агамемнон собирается увезти Кассандру. Она предрекает гибель им обоим по возвращении царя."
+      }
+    ],
+    "questions": [
+      {"key":"q-t73g","sources":["t73g"]}
+    ]
+  },
+  {
+    "id": "athena-victory",
+    "title": "Гнев победительницы",
+    "cycles": ["fall-of-troy"],
+    "versions": [
+      {
+        "id": "athena-victory-t",
+        "book": "t",
+        "people": ["athena","apollo","zeus"],
+        "facts": ["t73j"],
+        "summary": "Святотатства греков отравляют Афине радость победы. Аполлон считает, что победители не заслуживают спокойного пути домой."
+      }
+    ],
+    "questions": [
+      {"key":"q-t73j","sources":["t73j"]}
+    ]
+  },
+  {
+    "id": "iliad-anger",
+    "title": "Что движет героями",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "iliad-anger-t",
+        "book": "t",
+        "people": ["achilles"],
+        "facts": ["t75a","t75b"],
+        "summary": "Фрай предлагает представить войну без вмешательства богов и обращает внимание на ярость Ахилла, с которой начинается «Илиада»."
+      }
+    ],
+    "questions": [
+      {"key":"q-t75a","sources":["t75a"]},
+      {"key":"q-t75b","sources":["t75b"]}
+    ]
+  },
+  {
+    "id": "homer-distance",
+    "title": "Расстояние до Гомера",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "homer-distance-t",
+        "book": "t",
+        "people": [],
+        "facts": ["t76a","t76b","t76c","t76d"],
+        "summary": "Фрай различает чтение вещей и чтение письма. Между микенскими записями и поэмами лежат тёмные века. Даже для Платона Гомер был далёким предшественником."
+      }
+    ],
+    "questions": [
+      {"key":"q-t76a","sources":["t76a"]},
+      {"key":"q-t76b","sources":["t76b"]},
+      {"key":"q-t76c","sources":["t76c"]},
+      {"key":"q-t76d","sources":["t76d"]}
+    ]
+  },
+  {
+    "id": "strait-trade",
+    "title": "Сокровища и пошлины",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "strait-trade-t",
+        "book": "t",
+        "people": ["helen"],
+        "facts": ["t76e","t76f"],
+        "summary": "Датировка мешает приписать находки Шлимана Елене. Среди возможных поводов к войне Фрай рассматривает спор о торговле через пролив."
+      }
+    ],
+    "questions": [
+      {"key":"q-t76e","sources":["t76e"]},
+      {"key":"q-t76f","sources":["t76f"]}
+    ]
+  },
+  {
+    "id": "apollo-troy",
+    "title": "Аполлон и город",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "apollo-troy-t",
+        "book": "t",
+        "people": ["apollo","poseidon","laomedon"],
+        "facts": ["t78a"],
+        "summary": "В перечне богов путь Аполлона ведёт от строительства стен и кары за обман Лаомедонта к защите Трои."
+      }
+    ],
+    "questions": [
+      {"key":"q-t78a","sources":["t78a"]}
+    ]
+  },
+  {
+    "id": "sinon-family",
+    "title": "Родство участников хитрости",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "sinon-family-t",
+        "book": "t",
+        "people": ["odysseus","sinon","hermes","autolycus"],
+        "facts": ["t79a"],
+        "summary": "В перечне греков Автолик назван дедом и Одиссея, и Синона."
+      }
+    ],
+    "questions": [
+      {"key":"q-t79a","sources":["t79a"]}
+    ]
+  },
+  {
+    "id": "antigone-phthia",
+    "title": "Две Антигоны",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "antigone-phthia-t",
+        "book": "t",
+        "people": ["peleus","antigoneP","eurytionP","antigone"],
+        "facts": ["t79b"],
+        "summary": "Фрай различает дочь Эдипа и дочь Эвритиона. Женой Пелея стала фтийская царевна."
+      }
+    ],
+    "questions": [
+      {"key":"q-t79b","sources":["t79b"]}
+    ]
+  },
+  {
+    "id": "antenor-plot",
+    "title": "Заговор в перечне троянцев",
+    "cycles": [],
+    "versions": [
+      {
+        "id": "antenor-plot-t",
+        "book": "t",
+        "people": ["antenor","agamemnon","paris","antimachus","menelaus","odysseus","palamedes"],
+        "facts": ["t80a","t80b"],
+        "summary": "Статьи об Антеноре и Антимахе дополняют друг друга. Парис подкупил Антимаха, а Антенор раскрыл заговор и тем заслужил пощаду."
+      }
+    ],
+    "questions": [
+      {"key":"q-t80a","sources":["t80a"]},
+      {"key":"q-t80b","sources":["t80b"]}
     ]
   }
 ]
