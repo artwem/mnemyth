@@ -1,41 +1,12 @@
 const openMenu=require('./menu.cjs');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const http = require('node:http');
-const {extname} = require('node:path');
 const {chromium} = require('playwright');
 const {profile} = require('./profile.cjs');
-const buildWorker = require('../tools/cache.cjs');
-
-const types = {'.js':'text/javascript', '.html':'text/html', '.css':'text/css',
-  '.webmanifest':'application/manifest+json', '.webp':'image/webp', '.png':'image/png', '.svg':'image/svg+xml'};
-
-function release(marker) {
-  const files = new Map();
-  const worker = buildWorker(path => {
-    let data = fs.readFileSync(path);
-    if (marker && path === 'mnem.css') data = data + '\n:root { --test-release: ' + marker + '; }';
-    files.set(path, data);
-    return data;
-  });
-  if (!marker) assert.equal(worker.source, files.get('sw.js').toString(), 'Run node tools/cache.cjs');
-  files.set('sw.js', worker.source);
-  return {...worker, files};
-}
+const {release, serve} = require('./pwa-server.cjs');
 
 async function main() {
   let current = release('');
-  let failed = false;
-  const server = http.createServer((req, res) => {
-    const path = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html';
-    if (!current.files.has(path)) return res.writeHead(404).end();
-    if (current.broken === path) {
-      failed = true;
-      return res.writeHead(503).end();
-    }
-    res.writeHead(200, {'Content-Type': types[extname(path)], 'Cache-Control':'no-store'});
-    res.end(current.files.get(path));
-  });
+  const server = serve(() => current);
   const browser = await chromium.launch();
   try {
     await new Promise(resolve => server.listen(0, 'localhost', resolve));
@@ -146,7 +117,7 @@ async function main() {
       await registration.update();
     });
     await page.waitForFunction(() => window.updateState === 'redundant');
-    assert(failed, 'Missing simulated HTTP 503');
+    assert(current.failed, 'Missing simulated HTTP 503');
     await offline(good, 'second');
     assert.deepEqual(await profile(page), before);
     console.log('Failed update preserved working offline release');

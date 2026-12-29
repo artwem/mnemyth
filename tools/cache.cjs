@@ -1,17 +1,26 @@
 const fs = require('node:fs');
 const {createHash} = require('node:crypto');
 
+function assetPaths(source) {
+  return JSON.parse(source.match(/const paths = (\[[^;]+\]);/)[1]);
+}
+
+// Normalize Git line endings only for text. Images must retain their original bytes.
+function assetContent(path, bytes) {
+  const text = /\.(js|html|css|webmanifest|svg)$/.test(path);
+  return text ? bytes.toString().replaceAll('\r\n', '\n') : bytes;
+}
+
 function buildWorker(read = fs.readFileSync) {
   const source = read('sw.js').toString();
   const header = /^const CACHE = '[^']*';/;
   if (!header.test(source)) throw Error('Missing CACHE declaration in sw.js');
   const template = source.replace(header, "const CACHE = '';");
-  const paths = JSON.parse(template.match(/const paths = (\[[^;]+\]);/)[1]);
+  const paths = assetPaths(template);
   const hash = createHash('sha256');
   for (const path of ['sw.js', ...paths]) {
     const bytes = path === 'sw.js' ? template : read(path);
-    // Git can check out text with CRLF on Windows and LF on the deployment host.
-    const content = path.endsWith('.png') ? bytes : bytes.toString().replaceAll('\r\n', '\n');
+    const content = assetContent(path, bytes);
     hash.update(JSON.stringify([path, Buffer.byteLength(content)]));
     hash.update(content);
   }
@@ -20,6 +29,8 @@ function buildWorker(read = fs.readFileSync) {
 }
 
 module.exports = buildWorker;
+module.exports.assetPaths = assetPaths;
+module.exports.assetContent = assetContent;
 if (require.main === module) {
   require('./reference.cjs')();
   const {source, cache} = buildWorker();
