@@ -1,4 +1,4 @@
-"""Check the four reviewed atlas entries against the local editions and story bank."""
+"""Check reviewed atlas entries against the local editions and story bank."""
 import csv
 import json
 import re
@@ -9,31 +9,50 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 ATLAS = ROOT / 'docs/atlas'
-PLACES = {'Дельфы', 'Олимп', 'Офрис', 'Парнас'}
+FOUR = {'Дельфы', 'Олимп', 'Офрис', 'Парнас'}
+REGISTERS = {
+    'four.csv': (FOUR, None, 353),
+    'delos.csv': ({'Делос'}, None, 13),
+    **{f'athens-{b}.csv': ({'Афины'}, b, count)
+       for b, count in zip('mhtk', (33, 81, 38, 82))},
+}
+PLACES = set().union(*(places for places, _, _ in REGISTERS.values()))
 ROLES = {'сцена', 'путь', 'намерение', 'образ', 'пересказ',
          'упоминание', 'заголовок', 'справка'}
 
 
 def rows(file):
     with (ATLAS / file).open(encoding='utf-8-sig', newline='') as stream:
-        return [r for r in csv.DictReader(stream) if r['Название'] in PLACES]
+        return list(csv.DictReader(stream))
 
 
 def address(row):
     return tuple(row[k] for k in ('Название', 'Книга', 'Файл OPS', 'Абзац p'))
 
 
-source = rows('hits.csv')
+source = [r for r in rows('hits.csv') if r['Название'] in PLACES]
 hits = {address(r): int(r['Совпадения']) for r in source}
-review = rows('four.csv')
-assert len(source) == len(hits) == len(review) == 353
+assert len(source) == len(hits)
+review = []
+for file, (places, book, size) in REGISTERS.items():
+    expected = [address(r) for r in source if r['Название'] in places
+                and (book is None or r['Книга'] == book)]
+    part = rows(file)
+    assert len(part) == size and Counter(map(address, part)) == Counter(expected), file
+    review.extend(part)
+    print(file, size, dict(Counter(r['Роль'] for r in part)),
+          dict(Counter(r['Привязка'] for r in part)))
 assert Counter(map(address, review)) == Counter(hits.keys())
 episodes = json.loads((ROOT / 'data/episodes.json').read_text(encoding='utf-8'))
 versions = {(e['id'], v['book'], v['id']) for e in episodes for v in e['versions']}
 for r in review:
     assert None not in r and None not in r.values(), r
     key = address(r)
-    assert r['Роль'] in ROLES and r['Основание'].strip(), key
+    assert r['Основание'].strip(), key
+    if r['Роль'] == 'омоним':
+        assert r['Название'] == 'Афины' and r['Привязка'] == 'нет ключа', key
+    else:
+        assert r['Роль'] in ROLES, key
     assert int(r['Совпадения']) == hits[key], key
     if r['Привязка'] == 'нет ключа':
         assert not r['Эпизод'] and not r['Версия'], key
@@ -42,7 +61,7 @@ for r in review:
         assert (r['Эпизод'], r['Книга'], r['Версия']) in versions, key
 
 # Atlas coordinates count every p, including empty elements and captions.
-forms = {word: r['Название'] for r in rows('index.csv')
+forms = {word: r['Название'] for r in rows('index.csv') if r['Название'] in PLACES
          for word in r['Формы в поиске'].split(', ')}
 actual = Counter()
 for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')]:
