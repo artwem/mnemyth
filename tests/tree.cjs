@@ -54,6 +54,8 @@ async function check(browser,width,colorScheme){
   assert.equal(await scale(),initialScale);
   await click('[data-olive=zeus]');
   assert.match(await page.innerText('.olive-detail'),/Зевс/);
+  const brief=page.locator('.olive-brief');
+  assert.match(await brief.innerText(),/спасённый Реей/);
   const links=page.locator('.olive-lines path');
   assert(await links.count()>0);
   const fitFamily=map.getByText('Вписать связи');
@@ -68,6 +70,7 @@ async function check(browser,width,colorScheme){
   }));
   await fitted();
   assert(await page.isVisible('.olive-detail.compact'));
+  assert(await brief.isHidden());
   await map.press('+');
   assert.equal(await links.count(),50);
   await map.press('Home');
@@ -81,7 +84,11 @@ async function check(browser,width,colorScheme){
   assert.equal(await page.locator('[data-olive]').count(),3);
   await page.check('.olive-key input:first-of-type');
   await fitted();
+  const beforeBrief=await scale();
   await click('.olive-reopen');
+  assert(await brief.isVisible());
+  assert.equal(await scale(),beforeBrief);
+  await fitted();
   assert(!await page.isVisible('.olive-detail.compact'));
   await click('.olive-key summary');
   await page.fill('.olive-search input','Ахилл');
@@ -89,6 +96,7 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('[data-olive=achilles][aria-pressed=true]');
   await click('.olive-search button');
   await page.waitForSelector('.olive-full');
+  assert.match(await brief.innerText(),/морской нимфы/);
   await page.keyboard.press('Escape');
   await click('.olive-head button');
   await click('#goBack');

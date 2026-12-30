@@ -188,7 +188,7 @@ function renderOlive(saved,el,button){
       if(!current&&occupied.some(([a,b])=>Math.abs(a-x)<Math.max(62,d+10)&&Math.abs(b-y)<d+15))continue;
       occupied.push([x,y]);visible.add(n);
       if(!n.btn){
-        const b=button('',()=>select(n.o.id,true,false),'olive-node');
+        const b=button('',()=>state.id===n.o.id?showBrief():select(n.o.id,true,false),'olive-node');
         b.dataset.olive=n.o.id;
         b.setAttribute('aria-label',n.o.name);
         b.innerHTML=portrait(n.o)+'<span>'+esc(n.o.name.split(' (')[0])+'</span>';
@@ -216,6 +216,15 @@ function renderOlive(saved,el,button){
       }
     }
   }
+  function revealSelection(){
+    if(root.classList.contains('olive-full'))root.scrollTop=0;
+    else root.scrollIntoView({block:'start'});
+  }
+  function showBrief(){
+    state.compact=false;
+    paint();
+    revealSelection();
+  }
   function select(id,move=true,focus=true){
     const n=nodes.get(id);
     layout=null;
@@ -231,9 +240,10 @@ function renderOlive(saved,el,button){
       head.innerHTML=portrait(o)+'<div><b>'+esc(o.name)+'</b><small>'+esc(o.role)+'</small></div>';
       head.append(button('Карточка',()=>go(id)),button('×',()=>select(null)));
       head.lastChild.setAttribute('aria-label','Снять выделение');
-      const compact=button(o.name,()=>select(id),'olive-reopen');
+      const compact=button(o.name,showBrief,'olive-reopen');
       head.insertBefore(compact,head.lastChild);
       detail.append(head);
+      if(o.note)detail.append(el('p',o.note,'olive-brief'));
       const list=el('div',null,'olive-family');
       for(const [k,label,ids] of [[0,'Родители',o.parents],[0,'Дети',o.kids],[1,'Пары',o.partners],
         [2,'Другие связи',o.related.map(([i])=>i)]]){
@@ -255,7 +265,7 @@ function renderOlive(saved,el,button){
     }
     canvas.style.opacity=n?'.45':'1';
     paint();
-    if(n&&move&&!root.classList.contains('olive-full'))root.scrollIntoView({block:'start'});
+    if(n&&move)revealSelection();
   }
   kinds.forEach(([label,color],i)=>{
     const line=el('label',label),check=el('input');
