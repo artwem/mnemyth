@@ -94,36 +94,41 @@ function renderOlive(saved,el,button){
   const root=$('v-great');
   root.innerHTML=`<div class="olive-search"><input type="search" placeholder="Найти персонажа" aria-label="Найти на Великом Древе">
     <button class="control" aria-label="На весь экран">${glyph(21)}</button><div class="olive-hits" hidden></div></div>
-    <div class="olive-port" tabindex="0" aria-label="Великое Древо. Стрелки перемещают карту, плюс и минус меняют масштаб">
+    <div class="olive-map"><div class="olive-port" tabindex="0" aria-label="Великое Древо. Стрелки перемещают карту, плюс и минус меняют масштаб">
       <div class="olive-title" hidden>Великое древо</div><canvas aria-hidden="true"></canvas><svg class="olive-lines" aria-hidden="true"></svg><div class="olive-nodes"></div>
       <div class="olive-mini" hidden><i></i></div>
       <div class="olive-actions"><button aria-label="Отдалить">−</button><button>Целиком</button><button aria-label="Приблизить">+</button></div>
     </div>
-    <div class="olive-detail" hidden></div>
+    <aside class="olive-detail" hidden></aside></div>
     <details class="olive-key"><summary>Связи на древе</summary></details>`;
   const q=s=>root.querySelector(s),port=q('.olive-port'),canvas=q('canvas'),lines=q('.olive-lines'),
     layer=q('.olive-nodes'),mini=q('.olive-mini'),detail=q('.olive-detail'),key=q('details');
   const nodes=olivePositions(L),state={x:.5,y:.5,z:1,id:null,layers:[true,true,false],...saved};
   const kinds=[['Родители и дети','#ffda84'],['Пары','#ff9381'],['Другие связи','#86e5e0']];
+  const groups=o=>[[0,o.parents,id=>kinship.term(id,'отец','мать','родитель')],
+    [0,o.kids,id=>kinship.term(id,'сын','дочь','ребёнок')],
+    [1,o.partners,()=> 'пара'],[2,o.related.map(([i])=>i),(_,i)=>o.related[i][1]]];
+  const dash=['','7 4','2 4'];
   root.snapshot=()=>({...state,layers:[...state.layers]});
   paintOlive(canvas);
   const title=q('.olive-title');
   const fit=()=>Math.min(port.clientWidth,port.clientHeight-58);
   const maxZoom=()=>Math.max(1,canvas.width/fit());
-  let links=[],linked=new Set(),size,left,top;
+  const roles=new Map();
+  let links=[],linked=new Set(),size,left,top,centerX,centerY;
   // Keep the map coordinates, separating overlapping portraits only in the selection.
   function focusLayout(w,h){
     const focus=nodes.get(state.id),all=[focus,...linked];
     const xs=all.map(n=>n.x),ys=all.map(n=>n.y);
     const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-    const side=Math.min(canvas.width,(w-88)/Math.max(.001,x1-x0),(h-100)/Math.max(.001,y1-y0));
+    const side=Math.min(canvas.width,(w-88)/Math.max(.001,x1-x0),(h-158)/Math.max(.001,y1-y0));
     const cx=(x0+x1)/2,cy=(y0+y1)/2;
     if(all.length<=2)return {points:new Map(all.map(n=>[n,n])),cx,cy,side,step:76};
     const points=new Map();
     // A dense branch (Zeus has 50 immediate neighbours) needs room for every portrait.
     // Preserve the direction of each connection where possible.
     const rings=Math.ceil((Math.sqrt(1+4*linked.size/3)-1)/2);
-    const step=Math.min(104,(Math.min(w,h)-18)/(2*rings+1));
+    const step=Math.min(104,(Math.min(w,h-58)-18)/(2*rings+1));
     points.set(focus,{x:cx,y:cy});
     const angle=n=>Math.atan2(n.y-focus.y,n.x-focus.x);
     const ordered=[...linked].sort((a,b)=>angle(a)-angle(b));
@@ -168,7 +173,13 @@ function renderOlive(saved,el,button){
     else if(!state.fitting){
       state.x=Math.min(1,Math.max(0,state.x));state.y=Math.min(1,Math.max(0,state.y));
     }
-    left=w/2-state.x*size;top=h/2-state.y*size;
+    centerX=w/2;centerY=h/2;
+    if(current){
+      if(state.compact)centerY+=29;
+      else if(detail.offsetWidth===w)centerY+=58-detail.offsetHeight/2;
+      else centerX-=(detail.offsetWidth+12)/2;
+    }
+    left=centerX-state.x*size;top=centerY-state.y*size;
     canvas.style.transform='translate('+left+'px,'+top+'px) scale('+size/canvas.width+')';
     mini.hidden=state.z<=1||state.compact;
     Object.assign(mini.firstChild.style,{left:Math.max(0,-left/size*100)+'%',top:Math.max(0,-top/size*100)+'%',
@@ -188,7 +199,7 @@ function renderOlive(saved,el,button){
       if(!current&&occupied.some(([a,b])=>Math.abs(a-x)<Math.max(62,d+10)&&Math.abs(b-y)<d+15))continue;
       occupied.push([x,y]);visible.add(n);
       if(!n.btn){
-        const b=button('',()=>state.id===n.o.id?showBrief():select(n.o.id,true,false),'olive-node');
+        const b=button('',()=>state.id===n.o.id?showBrief():select(n.o.id),'olive-node');
         b.dataset.olive=n.o.id;
         b.setAttribute('aria-label',n.o.name);
         b.innerHTML=portrait(n.o)+'<span>'+esc(n.o.name.split(' (')[0])+'</span>';
@@ -198,21 +209,47 @@ function renderOlive(saved,el,button){
       if(!b.isConnected)layer.append(b);
       b.style.cssText='left:'+x+'px;top:'+y+'px;width:'+d+'px;height:'+d+'px';
       b.classList.toggle('small',!!current&&current.step*size/current.side<70);
-      b.title=n.o.name;
+      const role=roles.get(n);
+      if(b.dataset.role!==(role||'')){
+        b.dataset.role=role||'';
+        const label=b.lastElementChild;
+        label.textContent=n.o.name.split(' (')[0];
+        if(role)label.append(el('small',role));
+        b.title=role?n.o.name+' — '+role:n.o.name;
+        b.setAttribute('aria-label',b.title);
+      }
       b.setAttribute('aria-pressed',String(n.o.id===state.id));
     }
     for(const b of [...layer.children])if(!visible.has(nodes.get(b.dataset.olive)))b.remove();
     lines.replaceChildren();
-    if(state.id){
-      const [x,y]=xy(nodes.get(state.id));
-      for(const [n,k] of links){
-        // Draw the entire edge even if one end lies outside the viewport.
-        const [u,v]=xy(n);
-        const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-        path.setAttribute('d',`M${x} ${y} Q${(x+u)/2+18} ${(y+v)/2-12} ${u} ${v}`);
-        path.setAttribute('stroke',kinds[k][1]);
-        if(k)path.setAttribute('stroke-dasharray',k===1?'7 4':'2 4');
-        lines.append(path);
+    function connect(a,b,k){
+      const [x,y]=xy(a),[u,v]=xy(b),mid=(y+v)/2;
+      // Spread the exits around the portrait on dense rings.
+      const inset=current&&linked.size>10?(u-x)*.24:0;
+      const curve=Math.abs(y-v)<1
+        ?`Q${(x+u)/2} ${mid-Math.min(size*175/3000,Math.abs(u-x)*.45)}`
+        :`C${x+inset} ${mid} ${u-inset} ${mid}`;
+      const path=document.createElementNS(lines.namespaceURI,'path');
+      path.setAttribute('d',`M${x} ${y} ${curve} ${u} ${v}`);
+      path.setAttribute('stroke',kinds[k][1]);
+      if(k)path.setAttribute('stroke-dasharray',dash[k]);
+      lines.append(path);
+    }
+    if(current){
+      // Keep the entire edge when one end lies outside the viewport.
+      for(const [n,k] of links)connect(nodes.get(state.id),n,k);
+    }else{
+      const seen=new Set();
+      for(const a of visible)for(const [k,ids] of groups(a.o)){
+        if(!state.layers[k])continue;
+        for(const id of ids){
+          const b=nodes.get(id);
+          if(!visible.has(b))continue;
+          const key=[a.o.id,id].sort().join('|')+'|'+k;
+          if(seen.has(key))continue;
+          seen.add(key);
+          connect(a,b,k);
+        }
       }
     }
   }
@@ -221,47 +258,47 @@ function renderOlive(saved,el,button){
     else root.scrollIntoView({block:'start'});
   }
   function showBrief(){
-    state.compact=false;
-    paint();
-    revealSelection();
+    select(state.id);
   }
-  function select(id,move=true,focus=true){
+  function select(id,move=true){
     const n=nodes.get(id);
     layout=null;
     if(move||!n)state.fitting=state.compact=false;
     if(!n&&state.id){state.x=state.y=.5;state.z=1}
     state.id=n?id:null;
-    links=[];linked.clear();detail.replaceChildren();detail.hidden=!n;
+    links=[];linked.clear();roles.clear();detail.replaceChildren();detail.hidden=!n;
     if(n){
       const o=n.o;
-      if(move&&focus){state.center=true;state.z=Math.max(2.4,state.z)}
-      if(move&&!focus)state.fitting=true;
+      if(move){state.center=true;state.z=Math.max(2.4,state.z)}
       const head=el('div',null,'olive-head');
       head.innerHTML=portrait(o)+'<div><b>'+esc(o.name)+'</b><small>'+esc(o.role)+'</small></div>';
-      head.append(button('Карточка',()=>go(id)),button('×',()=>select(null)));
+      head.append(button('×',()=>select(null)));
       head.lastChild.setAttribute('aria-label','Снять выделение');
       const compact=button(o.name,showBrief,'olive-reopen');
       head.insertBefore(compact,head.lastChild);
       detail.append(head);
-      if(o.note)detail.append(el('p',o.note,'olive-brief'));
+      const body=el('div',null,'olive-body');
+      detail.append(body);
+      if(o.note)body.append(el('p',o.note,'olive-brief'));
+      body.append(button('Полная карточка ↗',()=>go(id),'olive-card'));
       const list=el('div',null,'olive-family');
-      for(const [k,label,ids] of [[0,'Родители',o.parents],[0,'Дети',o.kids],[1,'Пары',o.partners],
-        [2,'Другие связи',o.related.map(([i])=>i)]]){
+      for(const [k,ids,role] of groups(o)){
         if(!state.layers[k])continue;
-        const group=el('details');
-        for(const target of ids){
+        for(const [i,target] of ids.entries()){
           const other=nodes.get(target);
           if(!other)continue;
           links.push([other,k]);linked.add(other);
-          group.append(button(other.o.name,()=>select(target)));
-        }
-        if(group.childElementCount){
-          group.prepend(el('summary',label+' · '+group.childElementCount));
-          list.append(group);
+          const label=role(target,i);
+          roles.set(other,roles.has(other)?roles.get(other)+', '+label:label);
+          const row=button(other.o.name,()=>select(target));
+          row.style.setProperty('--tone',kinds[k][1]);
+          row.append(el('small',label));
+          list.append(row);
         }
       }
       compact.textContent+=' · '+linked.size;
-      detail.append(list);
+      body.append(el('strong','Связи · '+linked.size),list);
+      detail.scrollTop=0;
     }
     canvas.style.opacity=n?'.45':'1';
     paint();
@@ -270,11 +307,11 @@ function renderOlive(saved,el,button){
   kinds.forEach(([label,color],i)=>{
     const line=el('label',label),check=el('input');
     check.type='checkbox';check.checked=state.layers[i];
-    line.style.setProperty('--tone',color);
+    line.insertAdjacentHTML('afterbegin',`<svg width="32" height="8" aria-hidden="true"><path d="M0 4H32" stroke="${color}" stroke-width="3" stroke-dasharray="${dash[i]||'none'}"/></svg>`);
     check.onchange=()=>{state.layers[i]=check.checked;select(state.id,false)};
     line.prepend(check);key.append(line);
   });
-  key.append(el('p','Ветви оливы служат фоном. Выберите портрет, чтобы увидеть связи. Приблизьте древо, чтобы увидеть больше имён.'));
+  key.append(el('p','Линии соединяют видимые портреты. Выберите персонажа, чтобы оставить только его связи. Приблизьте древо, чтобы увидеть больше имён.'));
   const input=q('input'),hits=q('.olive-hits');
   function find(id){
     input.value='';hits.hidden=true;select(id);
@@ -294,13 +331,13 @@ function renderOlive(saved,el,button){
     if(e.key==='Enter'&&!hits.hidden)hits.querySelector('button')?.click();
     if(e.key==='Escape'){hits.hidden=true;e.stopPropagation()}
   };
-  function zoom(z,x=port.clientWidth/2,y=(port.clientHeight-58)/2){
+  function zoom(z,x=centerX,y=centerY){
     const min=state.id?Math.min(1,layout.side/fit()):1;
     const next=Math.max(min,Math.min(maxZoom(),z));
     if(state.id&&next<state.z)state.compact=true;
     state.fitting=false;
-    state.x+=(x-port.clientWidth/2)/size*(1-state.z/next);
-    state.y+=(y-(port.clientHeight-58)/2)/size*(1-state.z/next);
+    state.x+=(x-centerX)/size*(1-state.z/next);
+    state.y+=(y-centerY)/size*(1-state.z/next);
     state.z=next;paint();
   }
   function move(dx,dy){state.fitting=false;state.x-=dx/size;state.y-=dy/size;paint()}

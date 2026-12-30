@@ -796,7 +796,7 @@ body:has(#readerTools[open]){overflow:hidden}
 .olive-node .portrait{display:block;width:100%;border-radius:50%;border:2px solid #e6ba71;box-shadow:0 0 0 2px #332011,0 3px 10px #000a}
 .olive-node span:last-child{position:absolute;left:50%;top:95%;transform:translateX(-50%);border-radius:6px;background:#011817e8;padding:2px 4px;
   font:500 12px/1.1 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70px}
-.olive-node.dim{opacity:.42}
+.olive-node span:last-child small{display:block;color:#fff4d8;font-size:11px;overflow:hidden;text-overflow:ellipsis}
 .olive-node[aria-pressed=true]{z-index:1}
 .olive-node[aria-pressed=true] .portrait{box-shadow:0 0 0 3px #fff3bd,0 0 24px #ffd06e}
 .olive-port:after{content:'';position:absolute;inset:auto 0 0;height:58px;background:linear-gradient(transparent,#041e1e 40%)}
@@ -805,19 +805,32 @@ body:has(#readerTools[open]){overflow:hidden}
 .olive-actions button:not(:nth-child(2)){font-size:21px}
 .olive-mini{position:absolute;top:9px;right:9px;width:50px;height:50px;background:#092721d9;border:1px solid #dcb271;pointer-events:none}
 .olive-mini i{position:absolute;background:#fbc77666;border:1px solid var(--gold)}
-.olive-head{display:flex;align-items:center;gap:6px;padding:8px 0}
-.olive-brief{margin:0 0 12px;font-size:.94em;line-height:1.45}
+.olive-map{position:relative}
+.olive-detail{position:absolute;top:12px;right:12px;width:min(300px,44%);max-height:calc(100% - 88px);overflow:auto;overscroll-behavior:contain;
+  background:#062321f7;border:1px solid #aa905e;border-radius:16px;box-shadow:0 4px 16px #0005;color:#fff4d8;line-height:1.35}
+.olive-detail button{background:none;color:var(--gold);border:none;min-height:44px;cursor:pointer}
+.olive-head{display:flex;align-items:center;gap:8px;padding:10px 6px 6px 12px}
+.olive-body{padding:0 14px 12px}
+.olive-card{display:block;padding:0;text-align:left}
+.olive-brief{margin:4px 0 0;font-size:15px;line-height:1.4}
 .olive-head div{flex:1;min-width:0;overflow-wrap:anywhere}
-.olive-head small{display:block;color:var(--mut)}
+.olive-head small{display:block;color:#dacfb8}
 .olive-head button{min-width:44px;min-height:44px;padding:5px}
-.olive-family summary,.olive-key summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--acc);border-top:1px solid var(--line)}
-.olive-family button{margin:2px;min-height:44px}
+.olive-key summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--acc);border-top:1px solid var(--line)}
+.olive-family button{display:flex;align-items:center;gap:7px;width:100%;padding:6px 0;text-align:left;overflow-wrap:anywhere;border-top:1px solid #ffffff25}
+.olive-family button:before{content:'';flex:none;width:8px;height:8px;background:var(--tone);border-radius:50%}
+.olive-family small{margin-left:auto;text-align:right;color:#fff4d8;max-width:56%}
 .olive-key label{display:flex;gap:8px;align-items:center;min-height:44px}
-.olive-key label:before{content:'';background:var(--tone);height:4px;width:20px;border:1px solid #0004}
+.olive-key label svg{background:#041e1e;padding:3px;border-radius:4px;height:14px}
+.olive-lines path{stroke-linecap:round;filter:drop-shadow(0 1px 1px #041e1e)}
 #v-great.olive-full{position:fixed;inset:0;z-index:55;padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));background:var(--bg);overflow:auto}
-.olive-full .olive-port{height:calc(100dvh - 150px)}
-.olive-full:has(.olive-detail:not([hidden])) .olive-port{height:calc(100dvh - 235px)}
-.olive-full:has(.olive-detail:not(.compact) .olive-brief) .olive-port{height:max(260px,100dvh - 340px)}
+.olive-full .olive-port{height:max(320px,100dvh - 150px)}
+.olive-map:has(.olive-detail:not([hidden],.compact)) .olive-mini{top:auto;bottom:12px}
+@media(max-width:700px){
+  .olive-detail:not(.compact){top:auto;bottom:0;right:0;width:100%;max-height:43%}
+  .olive-map:has(.olive-detail:not([hidden],.compact)) .olive-actions{top:8px;bottom:auto;left:8px;transform:none}
+  .olive-map:has(.olive-detail:not([hidden],.compact)) .olive-mini{display:none}
+}
 body:has(.olive-full){overflow:hidden}
 
 /* Хронология и галереи */
@@ -870,8 +883,10 @@ body:has(.portrait-browser[open]){overflow:hidden}
 #personaltree .pedigree>.focus{min-width:0;width:min(180px,90%);overflow-wrap:anywhere}
 #treeMatches:empty{display:none}
 
-.olive-head .olive-reopen,.olive-detail.compact :is(.olive-family,.olive-brief),.olive-detail.compact .olive-head>:not(.olive-reopen,:last-child){display:none}
-.olive-detail.compact .olive-reopen{display:block;flex:1;background:var(--soft);border:none;border-radius:12px;color:var(--acc);cursor:pointer}
+.olive-head .olive-reopen,.olive-detail.compact .olive-body,.olive-detail.compact .olive-head>:not(.olive-reopen,:last-child){display:none}
+.olive-detail.compact{top:6px;left:8px;right:auto;width:auto;max-width:calc(100% - 16px)}
+.olive-detail.compact .olive-head{padding:0 4px}
+.olive-detail.compact .olive-reopen{display:block;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:bold}
 .olive-node.small span:last-child{display:none}
 .olive-node.small:is(:hover,:focus-visible) span:last-child{display:block;top:-18px;max-width:126px}
 .olive-node.small:is(:hover,:focus-visible){z-index:3}

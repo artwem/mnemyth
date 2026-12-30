@@ -23,6 +23,14 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('[data-olive=zeus]');
   await fit();
   const map=page.locator('.olive-port');
+  const links=page.locator('.olive-lines path');
+  assert(await map.locator('path[d*=" C"]').count()>0);
+  assert(await map.locator('path[d*=" Q"]').count()>0);
+  await click('.olive-key summary');
+  await page.uncheck('.olive-key input:first-of-type');
+  assert.equal(await map.locator('path:not([stroke-dasharray])').count(),0);
+  await page.check('.olive-key input:first-of-type');
+  await click('.olive-key summary');
   const scale=()=>map.locator('canvas').evaluate(c=>new DOMMatrix(c.style.transform).a);
   const initialScale=await scale();
   assert(await map.getByLabel('Отдалить').isDisabled());
@@ -56,7 +64,11 @@ async function check(browser,width,colorScheme){
   assert.match(await page.innerText('.olive-detail'),/Зевс/);
   const brief=page.locator('.olive-brief');
   assert.match(await brief.innerText(),/спасённый Реей/);
-  const links=page.locator('.olive-lines path');
+  assert(await page.locator('.olive-family button').filter({hasText:/Реямать/}).count());
+  assert(await page.locator('.olive-family button').filter({hasText:/Афинадочь/}).count());
+  const panel=await page.locator('.olive-detail').boundingBox();
+  const mapBox=await map.boundingBox();
+  assert(Math.abs(panel.y+panel.height-mapBox.y-mapBox.height)<1);
   assert(await links.count()>0);
   const fitFamily=map.getByText('Вписать связи');
   await fitFamily.click();
@@ -65,7 +77,7 @@ async function check(browser,width,colorScheme){
     const nodes=[...port.querySelectorAll('[data-olive]')];
     return nodes.length===51&&nodes.every(n=>{
       const r=n.getBoundingClientRect();
-      return r.left>=area.left&&r.right<=area.right&&r.top>=area.top&&r.bottom<=area.bottom-58;
+      return r.left>=area.left&&r.right<=area.right&&r.top>=area.top+52&&r.bottom<=area.bottom-58;
     });
   }));
   await fitted();
@@ -87,9 +99,11 @@ async function check(browser,width,colorScheme){
   const beforeBrief=await scale();
   await click('.olive-reopen');
   assert(await brief.isVisible());
-  assert.equal(await scale(),beforeBrief);
-  await fitted();
+  assert(await scale()>beforeBrief);
   assert(!await page.isVisible('.olive-detail.compact'));
+  await page.locator('.olive-family button').filter({hasText:/Реямать/}).click();
+  await page.waitForSelector('[data-olive=rhea][aria-pressed=true]');
+  assert(await page.locator('.olive-family button').filter({hasText:/Зевссын/}).count());
   await click('.olive-key summary');
   await page.fill('.olive-search input','Ахилл');
   await page.press('.olive-search input','Enter');
@@ -98,7 +112,7 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('.olive-full');
   assert.match(await brief.innerText(),/морской нимфы/);
   await page.keyboard.press('Escape');
-  await click('.olive-head button');
+  await click('.olive-card');
   await click('#goBack');
   await page.waitForSelector('[data-olive=achilles][aria-pressed=true]');
   await click('#treeTabs [data-tab=parts]');

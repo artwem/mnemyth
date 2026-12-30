@@ -212,5 +212,5 @@ const kinship=(()=>{
         why:'«'+B[book]+'» · '+name(child)+'. Родители — '+name(knownParent)+' и '+name(answer)+'.'};
     });
   }
-  return {path,graph,connections,explain,generations,questions};
+  return {path,graph,connections,explain,generations,questions,term};
 })();
