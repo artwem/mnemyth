@@ -13,10 +13,19 @@ FOUR = {'Дельфы', 'Олимп', 'Офрис', 'Парнас'}
 REGISTERS = {
     'four.csv': (FOUR, None, 353),
     'delos.csv': ({'Делос'}, None, 13),
-    **{f'athens-{b}.csv': ({'Афины'}, b, count)
-       for b, count in zip('mhtk', (33, 81, 38, 82))},
-    **{f'thebes-{b}.csv': ({'Фивы'}, b, count)
-       for b, count in zip('mhtk', (23, 64, 4, 90))},
+}
+for slug, place, sizes in [
+    ('athens', 'Афины', (33, 81, 38, 82)),
+    ('thebes', 'Фивы', (23, 64, 4, 90)),
+    ('argos', 'Аргос', (3, 14, 10, 37)),
+    ('troy', 'Троя', (8, 25, 282, 188)),
+]:
+    for book, size in zip('mhtk', sizes, strict=True):
+        REGISTERS[f'{slug}-{book}.csv'] = ({place}, book, size)
+
+SENSES = {
+    'Аргос': {'город', 'владения', 'имя', 'неясно'},
+    'Троя': {'город', 'область', 'имя', 'название', 'неясно'},
 }
 # One paragraph compares two cities. Keep it as one pair in hits.csv.
 THEBES_EXCEPTIONS = {
@@ -62,8 +71,13 @@ for r in review:
     assert r['Основание'].strip(), key
     if r['Название'] == 'Фивы':
         assert r['Место'] == THEBES_EXCEPTIONS.get(key[1:], 'Беотия'), key
+    if r['Название'] in SENSES:
+        assert r['Место'] in SENSES[r['Название']], key
+        assert (r['Место'] == 'имя') == (r['Роль'] == 'омоним'), key
+        if r['Место'] == 'название':
+            assert r['Роль'] in {'заголовок', 'справка'}, key
     if r['Роль'] == 'омоним':
-        assert r['Название'] == 'Афины' and r['Привязка'] == 'нет ключа', key
+        assert r['Название'] in {'Афины', 'Троя', 'Аргос'} and r['Привязка'] == 'нет ключа', key
     else:
         assert r['Роль'] in ROLES, key
     assert int(r['Совпадения']) == hits[key], key
@@ -74,7 +88,8 @@ for r in review:
         assert (r['Эпизод'], r['Книга'], r['Версия']) in versions, key
 
 # Atlas coordinates count every p, including empty elements and captions.
-forms = {word: r['Название'] for r in rows('index.csv') if r['Название'] in PLACES
+index = [r for r in rows('index.csv') if r['Название'] in PLACES]
+forms = {word: r['Название'] for r in index
          for word in r['Формы в поиске'].split(', ')}
 actual = Counter()
 for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')]:
@@ -89,6 +104,13 @@ for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')
                     if word in forms:
                         actual[forms[word], book, path[4:], str(i)] += 1
 assert actual == hits, (actual - Counter(hits), Counter(hits) - actual)
+totals = Counter()
+for (place, book, _, _), count in actual.items():
+    totals[place, book] += count
+for r in index:
+    for book in 'mhtk':
+        assert totals[r['Название'], book] == int(r[book]), (r['Название'], book)
+    assert sum(int(r[b]) for b in 'mhtk') == int(r['Всего']), r['Название']
 print(len(review), 'pairs,', len({k[1:] for k in hits}), 'paragraphs,', actual.total(), 'matches')
 for field in ('Роль', 'Привязка'):
     print(field, dict(Counter(r[field] for r in review)))
