@@ -56,7 +56,9 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     const out=row();
     for(const id of x.people)if(D[id])out.append(button(D[id].name,e=>preview(id,e.currentTarget),'control quick-person'));
     const refs=x.refs||[x.ref].filter(Boolean);
-    for(const ref of refs.filter((r,i)=>refs.findIndex(v=>v.b===r.b&&v.anchor===r.anchor)===i))out.append(button('Книга · '+ref.c+' ↗',()=>{
+    const samePlace=(a,b)=>a.b===b.b&&a.f===b.f&&a.anchor===b.anchor&&(!x.pilot||a.p===b.p);
+    for(const ref of refs.filter((r,i)=>refs.findIndex(v=>samePlace(v,r))===i))out.append(button(
+      x.pilot?edition(ref.b)+' · '+ref.c+' · § '+ref.p+' ↗':'Книга · '+ref.c+' ↗',()=>{
       const origin=tab,y=scrollY;
       openRef(ref);
       $('studyReturn')?.remove();
@@ -281,8 +283,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     mark.textContent='Просмотр учтён';
     article.querySelector('.story-status').textContent=progress().info(key).status;
   }
-  function card(x,info){
-    const article=el('article',null,'mnem-panel learn-card');
+  function favoriteButton(x,withTitle=false){
     const star=button('',async()=>{
       await persist(next=>{
         const others=next.stars.filter(k=>k!==x.key);
@@ -291,10 +292,16 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       update();
     });
     function update(){
-      star.textContent=state.stars.includes(x.key)?'★':'☆';star.setAttribute('aria-label','В избранное · '+x.title);
+      star.textContent=(state.stars.includes(x.key)?'★':'☆')+(withTitle?' '+x.title:'');
+      star.setAttribute('aria-label','В избранное · '+x.title);
       star.setAttribute('aria-pressed',state.stars.includes(x.key));
     }
     update();
+    return star;
+  }
+  function card(x,info){
+    const article=el('article',null,'mnem-panel learn-card');
+    const star=favoriteButton(x);
     article.append(row(el('small',edition(x.book)+' · '+x.topic),star,button('В коллекцию',()=>editCollections(x.key))),heading(x.title));
     const status=el('span',info.status,'story-status');
     const mark=button('Отметить просмотр',()=>recordView(article),'control mark-view');
@@ -578,6 +585,30 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(!round.q)return 'Итоги тренировки';
     return 'Продолжить тренировку · '+training.position(round);
   }
+  function showHints(r,q,multi){
+    const hints=q.hints||['Первая буква ответа · '+q.choices[0].trim()[0]];
+    for(const hint of hints.slice(0,r.hint))study.append(note(hint));
+    if(q.mask&&r.hint>hints.length)study.append(note(q.mask));
+    if(r.result!==null||r.view!=='recall')return;
+    if(!multi)study.append(note('Вспомни ответ, затем сверь себя.'),
+      action('Показать ответ',()=>{r.view='self';render()}));
+    if(r.hint<hints.length||q.mask&&r.hint===hints.length){
+      const label=!r.hint?'Подсказка':r.hint<hints.length?'Ещё подсказка':'Первая буква и длина';
+      study.append(button(label,()=>{r.hint++;render()}));
+    }else if(multi&&r.hint===1){
+      study.append(button(q.labels?'Соединить первую пару':'Поставить первое событие',()=>{
+        const first=q.choices[0];
+        const index=r.picked.indexOf(first);
+        if(q.labels&&index>=0){
+          // При перестановке не сдвигаем ответы у остальных пар.
+          r.picked[index]=r.picked[0];
+          r.picked[0]=first;
+        }else r.picked=[first,...r.picked.filter(v=>v!==first)];
+        r.hint++;
+        render();
+      }));
+    }
+  }
   function play(){
     const r=round,q=r.q,exit=button('Завершить',()=>{round=null;render();scrollTo(0,0)});
     if(r.free)study.append(note('Свободный режим · без записи'));
@@ -631,12 +662,8 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       if(!done)study.append(submit);
     }
     if(!multi&&!list){
-      const hints=q.hints||['Первая буква ответа · '+q.choices[0].trim()[0]];
-      for(const hint of hints.slice(0,r.hint))study.append(note(hint));
+      showHints(r,q,false);
       if(!done&&r.view==='recall'){
-        study.append(note('Вспомни ответ, затем сверь себя.'),
-          action('Показать ответ',()=>{r.view='self';render()}));
-        if(r.hint<hints.length)study.append(button(r.hint?'Ещё подсказка':'Подсказка',()=>{r.hint++;render()}));
         study.append(button('Показать варианты',()=>{r.view='choices';render()}),
           note('После подсказки или показа вариантов ступень не растёт.'));
         return;
@@ -652,6 +679,10 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     if(multi){
       study.append(note(q.labels?'Подбери пары по порядку':'Выбери события от первого к последнему'));
+      if(q.hints){
+        showHints(r,q,true);
+        if(!done)study.append(note('После подсказки ступень не растёт.'));
+      }
       r.picked.forEach((v,i)=>study.append(el('p',(q.labels?.[i]||i+1)+' · '+v)));
       if(q.labels&&!done&&q.labels[r.picked.length])study.append(heading(q.labels[r.picked.length]));
     }
@@ -664,7 +695,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       b.disabled=done;study.append(b);
     }
     if(multi&&!done){
-      if(r.picked.length)study.append(button('Отменить шаг',()=>{r.picked.pop();render()}));
+      if(r.picked.length>(r.hint===2?1:0))study.append(button('Отменить шаг',()=>{r.picked.pop();render()}));
       if(r.picked.length===q.choices.length)study.append(action('Проверить',()=>answer(checkSelection(q,r.picked))));
     }
     if(done){
@@ -672,12 +703,17 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       if(!r.free)comparePair(state.reviews[q.key]?.confusion);
       if(r.result&&!r.free&&!q.retry){
         if(!r.guessed)study.append(button('Я угадал',guessed));
-        if(r.guessed||r.hint||r.view==='choices')study.append(note('Ступень не повышена.'));
+        if(q.pilot&&r.hint&&!r.guessed&&r.view!=='choices')study.append(note('Вспомнил с подсказкой. Ступень сохранена.'));
+        else if(r.guessed||r.hint||r.view==='choices')study.append(note('Ступень не повышена.'));
         else if(r.previous?.due>r.at)study.append(note('Досрочный ответ. Срок повторения сохранён.'));
         else if(r.hard)study.append(note('До повторения — половина обычного интервала.'));
       }
       if(multi&&!r.result)q.choices.forEach((v,i)=>study.append(el('p',(q.labels?.[i]||i+1)+' · '+v)));
       study.append(el('p',q.why),links(q),...episodeButtons('question',q.key));
+      if(q.pilot){
+        const related=pilot.facts.filter(f=>(q.refs||[q.ref]).includes(f.ref)&&visible(f));
+        study.append(note('В избранное'),row(...related.map(f=>favoriteButton(f,true))));
+      }
       if(q.source)study.append(button('Связанный факт',()=>openFacts({single:q.source,question:true})));
       study.append(action(r.queue.length?'Дальше →':'Итоги',advance));
     }
