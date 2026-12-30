@@ -14,7 +14,11 @@ PELOP = {'Микены', 'Тиринф', 'Арголида', 'Спарта', 'К
          'Троисена', 'Пилос', 'Крит', 'Авлида'}
 ROUTES = {'Итака', 'Иолк', 'Колхида', 'Лемнос', 'Фессалия', 'Понт',
           'Пелион', 'Италия', 'царство Аида', 'Тартар', 'Стикс'}
+WORLD = {'Греция', 'Европа', 'Азия', 'Малая Азия', 'Эгейское море',
+         'Черное море', 'Средиземноморье', 'Океан', 'Земля'}
 REGISTERS = {
+    **{f'world-{b}.csv': (WORLD, b, count)
+       for b, count in zip('mhtk', (145, 109, 80, 226), strict=True)},
     'four.csv': (FOUR, None, 353),
     'delos.csv': ({'Делос'}, None, 13),
     **{f'pelop-{b}.csv': (PELOP, b, count)
@@ -33,6 +37,15 @@ for slug, place, sizes in [
 
 CITY = {'город', 'владения', 'неясно'}
 SENSES = {
+    'Греция': {'страна', 'название'},
+    'Европа': {'часть света', 'имя', 'часть света + имя'},
+    'Азия': {'часть света', 'область', 'имя', 'часть света + имя'},
+    'Малая Азия': {'область'},
+    'Эгейское море': {'море'},
+    'Черное море': {'море'},
+    'Средиземноморье': {'область'},
+    'Океан': {'вода', 'имя', 'вода + имя'},
+    'Земля': {'мир', 'имя', 'мир + имя', 'стихия', 'область', 'почва'},
     'Итака': {'остров', 'владения'},
     'Иолк': {'город', 'владения', 'гавань'},
     'Колхида': {'страна', 'владения'},
@@ -68,6 +81,14 @@ THEBES_EXCEPTIONS = {
 }
 # The same paragraph can name a deity and describe a physical place.
 MIXED = {
+    ('Европа', 'm', 'ch1-18.xhtml', '12'),
+    ('Европа', 'h', 'ch2-14.xhtml', '2'),
+    ('Азия', 'h', 'ch2-14.xhtml', '2'),
+    ('Океан', 'h', 'ch1-12.xhtml', '170'),
+    ('Океан', 'h', 'ch1-35.xhtml', '27'),
+    *(('Океан', 'k', f'ch1-{ch}.xhtml', str(i))
+      for ch, i in [(5, 6), (5, 57), (7, 86), (11, 19)]),
+    *(('Земля', 'k', 'ch1-5.xhtml', str(i)) for i in (4, 5, 10)),
     ('Тартар', 'm', 'ch1-4.xhtml', '17'),
     ('Тартар', 'm', 'ch1-5.xhtml', '45'),
     ('Тартар', 'm', 'ch1-5.xhtml', '48'),
@@ -99,13 +120,13 @@ for file, (places, book, size) in REGISTERS.items():
                 and (book is None or r['Книга'] == book)]
     part = rows(file)
     assert len(part) == size and Counter(map(address, part)) == Counter(expected), file
-    if places in (PELOP, ROUTES):
+    if places in (PELOP, ROUTES, WORLD):
         assert list(map(address, part)) == expected, file
     review.extend(part)
     print(file, size, dict(Counter(r['Роль'] for r in part)),
           dict(Counter(r['Привязка'] for r in part)))
 assert Counter(map(address, review)) == Counter(hits.keys())
-assert {address(r) for r in review if r['Название'] in ROUTES and '+' in r['Место']} == MIXED
+assert {address(r) for r in review if r['Название'] in ROUTES | WORLD and '+' in r['Место']} == MIXED
 episodes = json.loads((ROOT / 'data/episodes.json').read_text(encoding='utf-8'))
 versions = {(e['id'], v['book'], v['id']) for e in episodes for v in e['versions']}
 for r in review:
@@ -131,6 +152,21 @@ for r in review:
         assert r['Привязка'] in {'эпизод', 'контекст'}, key
         assert (r['Эпизод'], r['Книга'], r['Версия']) in versions, key
 
+
+# A phrase and its embedded word each have their own row at the same address.
+def senses(place):
+    return {address(r)[1:]: r['Место'] for r in review if r['Название'] == place}
+
+
+minor = senses('Малая Азия')
+assert len(minor) == 39
+assert {k: v for k, v in senses('Азия').items() if v == 'область'} == minor
+pont = senses('Понт')
+shared = pont.keys() & senses('Черное море').keys()
+assert Counter(k[0] for k in shared) == {'h': 8, 'k': 5}
+assert all(pont[k] == 'море' for k in shared)
+assert hits['Черное море', 'k', 'ch2.xhtml', '379'] == 3
+
 # Atlas coordinates count every p, including empty elements and captions.
 index = [r for r in rows('index.csv') if r['Название'] in PLACES]
 forms = {word: r['Название'] for r in index
@@ -141,6 +177,7 @@ phrases = re.compile(r'(?<![а-яёА-ЯЁa-zA-Z0-9-])(?:' + '|'.join(
 ) + r')(?![а-яёА-ЯЁa-zA-Z0-9-])')
 assert {r['Название'] for r in index} == PLACES
 actual = Counter()
+landing = Counter()
 for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')]:
     with ZipFile(next((ROOT / 'books').glob(prefix + '*.epub'))) as epub:
         for path in epub.namelist():
@@ -149,11 +186,15 @@ for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')
             doc = ET.fromstring(epub.read(path))
             for i, p in enumerate(doc.findall('.//{*}p'), 1):
                 text = ''.join(p.itertext()).replace('\u0301', '').replace('\xad', '')
-                for phrase in phrases.findall(text):
+                # In h 20 §39 a parenthetical dash separates Неприветливого and моря.
+                for phrase in phrases.findall(text.replace(' – ', ' ')):
                     actual[forms[phrase], book, path[4:], str(i)] += 1
                 for word in re.findall('[а-яёa-z0-9-]+', text, re.I):
                     if word in forms:
                         actual[forms[word], book, path[4:], str(i)] += 1
+                        if (book, path, i) == ('t', 'OPS/ch1-11.xhtml', 89):
+                            landing[word] += 1
+assert landing == {'Эллада': 2, 'Греция': 2}
 assert actual == hits, (actual - Counter(hits), Counter(hits) - actual)
 totals = Counter()
 for (place, book, _, _), count in actual.items():
