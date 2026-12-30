@@ -10,9 +10,13 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 ATLAS = ROOT / 'docs/atlas'
 FOUR = {'Дельфы', 'Олимп', 'Офрис', 'Парнас'}
+PELOP = {'Микены', 'Тиринф', 'Арголида', 'Спарта', 'Коринф', 'Пелопоннес',
+         'Троисена', 'Пилос', 'Крит', 'Авлида'}
 REGISTERS = {
     'four.csv': (FOUR, None, 353),
     'delos.csv': ({'Делос'}, None, 13),
+    **{f'pelop-{b}.csv': (PELOP, b, count)
+       for b, count in zip('mhtk', (32, 185, 134, 211), strict=True)},
 }
 for slug, place, sizes in [
     ('athens', 'Афины', (33, 81, 38, 82)),
@@ -23,7 +27,18 @@ for slug, place, sizes in [
     for book, size in zip('mhtk', sizes, strict=True):
         REGISTERS[f'{slug}-{book}.csv'] = ({place}, book, size)
 
+CITY = {'город', 'владения', 'неясно'}
 SENSES = {
+    'Микены': CITY | {'имя', 'область'},
+    'Спарта': CITY | {'имя'},
+    'Тиринф': CITY,
+    'Коринф': CITY,
+    'Троисена': CITY,
+    'Пилос': CITY,
+    'Арголида': {'область', 'владения'},
+    'Пелопоннес': {'область'},
+    'Крит': {'остров', 'владения'},
+    'Авлида': {'город', 'гавань', 'название'},
     'Аргос': {'город', 'владения', 'имя', 'неясно'},
     'Троя': {'город', 'область', 'имя', 'название', 'неясно'},
 }
@@ -59,6 +74,8 @@ for file, (places, book, size) in REGISTERS.items():
                 and (book is None or r['Книга'] == book)]
     part = rows(file)
     assert len(part) == size and Counter(map(address, part)) == Counter(expected), file
+    if places == PELOP:
+        assert list(map(address, part)) == expected, file
     review.extend(part)
     print(file, size, dict(Counter(r['Роль'] for r in part)),
           dict(Counter(r['Привязка'] for r in part)))
@@ -77,7 +94,8 @@ for r in review:
         if r['Место'] == 'название':
             assert r['Роль'] in {'заголовок', 'справка'}, key
     if r['Роль'] == 'омоним':
-        assert r['Название'] in {'Афины', 'Троя', 'Аргос'} and r['Привязка'] == 'нет ключа', key
+        assert r['Название'] == 'Афины' or r.get('Место') == 'имя', key
+        assert r['Привязка'] == 'нет ключа', key
     else:
         assert r['Роль'] in ROLES, key
     assert int(r['Совпадения']) == hits[key], key
