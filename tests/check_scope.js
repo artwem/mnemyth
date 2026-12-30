@@ -92,8 +92,24 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;
   const people=context.L=context.peopleForBook(book);
   const D=context.D=Object.fromEntries(people.map(person=>[person.id,person]));
+  assert.match(D.cerberus.note,({m:/Цербер/,h:/шарф/,t:/на плече/,k:/без оружия/})[book]||/шарф/);
+  if(!book||book==='h'){
+    for(const [id,detail] of Object.entries({orthrus:/оглянуться/,hydra:/Иолай/,chimera:/свинец/,
+      sphinx:/Люди добрые/,nemean:/когтями/,ladon:/исчезли/}))assert.match(D[id].note,detail);
+  }
+  if(book==='m')assert.match(D.hydra.note,/десять/);
+  if(book==='k')assert.match(D.chimera.note,/стрелами/);
+  if(book==='t'){
+    assert.match(D.hydra.note,/Парис/);
+    assert.equal(D.iolaus.note,'');
+    assert.match(D.protesilaus.note,/Иолаем/);
+  }
   for(const person of people){
     if(book){
+      assert(!('bookNotes' in person||'noteRef' in person));
+      for(const match of names.matches(person.note)){
+        assert(match.ids.some(id=>D[id]),book+' '+person.id+' '+match.word);
+      }
       assert.ok(person.refs.length>0,person.id);
       for(const row of [...person.refs,...person.nameForms])assert.equal(row.b,book,person.id);
     }

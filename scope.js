@@ -13,33 +13,13 @@ function peopleForBook(book){
     h:{ajax:['telamon','periboeaT'],medusa:['poseidon'],tros:['dardanus']},
     t:Object.fromEntries(['moirai','clotho','lachesis','atropos','moros'].map(id=>[id,['erebus','nyx']]))
   };
-  const notes={
-    k:{thanatos:'У Куна Танат олицетворяет смерть и назван сыном Ночи.',
-      harmonia:'Кун называет жену Кадма дочерью Ареса и Афродиты.',
-      prometheus:'Сын Япета и Фемиды. Передал Ио пророчество своей матери.',
-      hesperides:'Дочери Атласа, хранительницы сада с золотыми яблоками.',
-      bellerophon:'Сын Главка и внук Сизифа. Победил Химеру, оседлав Пегаса.',
-      antiopeT:'Дочь Асопа, мать Зета и Амфиона.',
-      periphetes:'Сын Гефеста. Тесей забрал его железную палицу.',
-      moirai:'Богини судьбы. Их решения обязательны даже для Зевса.',
-      clotho:'Прядёт нить, определяя срок жизни человека.',
-      lachesis:'Не глядя вынимает жребий для человека.',
-      atropos:'Записывает в свиток судьбу, назначенную её сёстрами.',
-      teucer:'Сын Теламона и брат Аякса Великого.',oeagrus:'Вместе с Каллиопой назван родителем Орфея.',
-      orpheus:'Сын речного бога Эагра и музы Каллиопы. Спустился к Аиду за Эвридикой.',
-      eros1:'В рассказе о начале мира Эрос возникает из Хаоса.',eros2:'В рассказе об Афродите Эрот — её сын и посланник.',
-      gaia:'Земля, возникшая из Хаоса.',nyx:'Ночь. В рассказе о начале мира Кун называет её Нюктой.',
-      tethys:'В рассказе о происхождении мира супругу Океана Кун называет Фетидой.'},
-    h:{ajax:'В статье о Теламоне матерью Аякса названа Перибея.',medusa:'В статье о Медузе её отцом назван Посейдон.',tros:'В указателе Трой назван сыном Дардана.',hippolytus:'Сын Тесея и амазонки Антиопы.'},
-    t:{ajax:'Сын Теламона и Главки, дочери Кихрея.',tros:'Трой назван сыном Эрихтония.',moros:'В списке персонажей Морос — сын Никты и Эреба.',hippolytus:'Мать Ипполита — Антиопа или Ипполита.',meleager:'Возможный отец Мелеагра — Арес.'}
-  };
-  const scoped=source.map(o=>{
-    const refs=o.refs.filter(r=>r.b===book);
-    const parents=(variants[book]?.[o.id]||o.parents).filter(inside);
-    const alt=o.alt.filter(a=>a.scope?.includes(book)&&a.parents.some(inside))
-      .map(a=>({parents:a.parents.filter(inside),note:'Вариант происхождения в книге «'+B[book]+'».'}))
-      .filter(a=>a.parents.length!==parents.length||a.parents.some(id=>!parents.includes(id)));
-    const note=notes[book]?.[o.id]??o.note.split(/(?<=[.!?])\s+/).filter(sentence=>{
+  // A scene belongs to its edition, even if everyone in it appears elsewhere.
+  function noteForBook(o,noteRef,bookNotes){
+    const scene=bookNotes?.find(n=>n.b===book);
+    if(scene)return scene.note;
+    if(noteRef)return noteRef.b===book?o.note:'';
+    // Shared notes without an edition keep the sentence-level name filter.
+    return o.note.split(/(?<=[.!?])\s+/).filter(sentence=>{
       if(book==='k'&&/Фра[яйею]/.test(sentence))return false;
       if(/«(?:Миф|Геро|Тро)/.test(sentence)&&!sentence.includes('«'+B[book].slice(0,3)))return false;
       for(const {ids} of referenceNames.matches(sentence)){
@@ -47,6 +27,14 @@ function peopleForBook(book){
       }
       return true;
     }).join(' ');
+  }
+  const scoped=source.map(({noteRef,bookNotes,...o})=>{
+    const refs=o.refs.filter(r=>r.b===book);
+    const parents=(variants[book]?.[o.id]||o.parents).filter(inside);
+    const alt=o.alt.filter(a=>a.scope?.includes(book)&&a.parents.some(inside))
+      .map(a=>({parents:a.parents.filter(inside),note:'Вариант происхождения в книге «'+B[book]+'».'}))
+      .filter(a=>a.parents.length!==parents.length||a.parents.some(id=>!parents.includes(id)));
+    const note=noteForBook(o,noteRef,bookNotes);
     const role=book==='k'?({
       oeagrus:'речной бог, отец Орфея',cephalus:'охотник, муж Прокриды',
       lachesis:'вынимает жребий',atropos:'ведёт свиток судьбы',periphetes:'великан с железной палицей'

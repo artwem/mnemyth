@@ -129,6 +129,12 @@ async function check(browser,width,colorScheme){
   await family.filter({hasText:'Стероп'}).click();
   assert((await family.allTextContents()).includes('Бронтбрат'));
   if(width===375){
+    for(const [book,detail] of [['',/шарф/],['m',/Цербер/],['h',/шарф/],['t',/на плече/],['k',/без оружия/]]){
+      await page.selectOption('#book',book);
+      await page.fill('.olive-search input','Кербер');
+      await page.press('.olive-search input','Enter');
+      assert.match(await brief.innerText(),detail);
+    }
     await page.selectOption('#book','h');
     await page.fill('.olive-search input','Бронт');
     await page.press('.olive-search input','Enter');

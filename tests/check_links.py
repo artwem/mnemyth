@@ -15,9 +15,20 @@ people = {o['id']: o for o in data['people']}
 locations = data['sourceLocations']
 assert len(people) == len(data['people'])
 used = set()
+scenes = defaultdict(list)
 inverse = defaultdict(set)
 for i, o in people.items():
     assert o['group'] in data['groups'], i
+    assert o['note'].strip() and o['note'].casefold().rstrip('.') != o['role'].casefold(), i
+    editions = set()
+    for scene in ([o['noteRef']] if 'noteRef' in o else []) + o.get('bookNotes', []):
+        book = scene['b']
+        assert book in ('m', 'h', 't', 'k') and book not in editions, i
+        assert not o['refs'] or book in o['fryBooks'], i
+        if 'note' in scene:
+            assert scene['note'].strip() and book in o['fryBooks'], i
+        editions.add(book)
+        scenes[book, scene['f']].append((i, scene['p']))
     for field, reverse in [('parents', 'kids'), ('kids', 'parents'), ('partners', 'partners')]:
         assert len(o[field]) == len(set(o[field])), (i, field)
         for j in o[field]:
@@ -72,6 +83,9 @@ def verify_book(book, file):
         for rid, r in locations.items():
             if r['b'] == book:
                 files[r['f']].append((rid, r))
+        for b, name in scenes:
+            if b == book:
+                files.setdefault(name, [])
         paragraphs = {}
         for name, refs in files.items():
             root = ET.fromstring(archive.read('OPS/' + name))
@@ -81,6 +95,8 @@ def verify_book(book, file):
                     starts[node.get('id')] = len(rows)
                 if node.tag.endswith('}p') and 'p1' in node.get('class', '').split():
                     rows.append(node)
+            for person, p in scenes[book, name]:
+                assert 0 < p <= len(rows) and ''.join(rows[p - 1].itertext()).strip(), (person, name, p)
             for rid, r in refs:
                 a, p = r['anchor'], r['p']
                 assert 0 < p <= len(rows) and p - starts[a] == r['sectionP'] > 0, rid
@@ -98,7 +114,8 @@ def verify_book(book, file):
         for r in data['index']:
             if r['b'] == book:
                 assert r['name'].casefold() in paragraphs[r['rid']], r['rid']
-        print(book, len(paragraphs), 'verified locations')
+        count = sum(len(rows) for (b, _), rows in scenes.items() if b == book)
+        print(book, len(paragraphs), 'verified locations,', count, 'note anchors')
 
 kun = {i for i, o in people.items() if 'k' in o['fryBooks']}
 assert kun == {r['match'] for r in data['index'] if r['b'] == 'k'}
