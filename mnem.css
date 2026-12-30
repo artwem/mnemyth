@@ -787,7 +787,7 @@ body:has(#readerTools[open]){overflow:hidden}
 .olive-search>button{display:grid;place-items:center;min-width:46px;min-height:46px;border-radius:12px;font-size:22px}
 .olive-hits{position:absolute;top:100%;width:100%;background:var(--card);border-radius:12px;padding:8px;box-shadow:0 6px 20px #0004;max-height:48dvh;overflow:auto}
 .olive-hits button{width:100%;text-align:left;min-height:44px}
-.olive-port{position:relative;isolation:isolate;overflow:hidden;background:#041e1e;border-radius:18px;touch-action:none;user-select:none;cursor:grab;
+.olive-port{position:relative;isolation:isolate;overflow:hidden;background:#041e1e;border-radius:0 0 18px 18px;touch-action:none;user-select:none;cursor:grab;
   height:clamp(365px,calc(100dvh - 330px),680px);color:var(--gold)}
 .olive-port:active{cursor:grabbing}
 .olive-port canvas{position:absolute;transform-origin:0 0;width:3000px;height:3000px;pointer-events:none}
@@ -816,17 +816,29 @@ body:has(#readerTools[open]){overflow:hidden}
 .olive-head div{flex:1;min-width:0;overflow-wrap:anywhere}
 .olive-head small{display:block;color:#dacfb8}
 .olive-head button{min-width:44px;min-height:44px;padding:5px}
-.olive-key summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--acc);border-top:1px solid var(--line)}
 .olive-family button{display:flex;align-items:center;gap:7px;width:100%;padding:6px 0;text-align:left;overflow-wrap:anywhere;border-top:1px solid #ffffff25}
 .olive-family button:before{content:'';flex:none;width:8px;height:8px;background:var(--tone);border-radius:50%}
 .olive-family small{margin-left:auto;text-align:right;color:#fff4d8;max-width:56%}
-.olive-key label{display:flex;gap:8px;align-items:center;min-height:44px}
-.olive-key label svg{background:#041e1e;padding:3px;border-radius:4px;height:14px}
+.olive-key{display:flex;flex-wrap:wrap;gap:0 16px;padding:6px 12px;border-radius:18px 18px 0 0;background:#102927;
+  color:#fff5d8;border-bottom:1px solid #e4c89150;font:14px/1.2 system-ui}
+.olive-key label{display:flex;gap:5px;align-items:center;min-height:36px;cursor:pointer}
+.olive-key label:first-child{color:var(--gold);font-weight:bold}
+.olive-key input[type=checkbox]{margin:0;width:16px;height:16px;flex:none;accent-color:var(--gold);color-scheme:dark;cursor:pointer}
+.olive-key svg{flex:none}
+.olive-key input:not(:checked)+svg{opacity:.35}
+.olive-key label:not(:first-child):has(input:not(:checked)){color:#b4c6bf}
 .olive-lines path{stroke-linecap:round;filter:drop-shadow(0 1px 1px #041e1e)}
 #v-great.olive-full{position:fixed;inset:0;z-index:55;padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));background:var(--bg);overflow:auto}
-.olive-full .olive-port{height:max(320px,100dvh - 150px)}
+#v-great.olive-full{display:flex;flex-direction:column}
+.olive-full .olive-map{flex:1 0 320px}
+.olive-full .olive-port{position:absolute;inset:0;height:auto}
+.olive-full .olive-map+p{display:none}
 .olive-map:has(.olive-detail:not([hidden],.compact)) .olive-mini{top:auto;bottom:12px}
 @media(max-width:700px){
+  .olive-key{display:grid;grid-template-columns:1fr 1.15fr;gap:0 6px;padding:5px 8px;font-size:12px}
+  .olive-key label{gap:4px}
+  .olive-key svg{width:22px}
+  #v-great:not(.olive-full) .olive-map:has(.olive-detail:not([hidden])) .olive-port{height:clamp(365px,100dvh - 250px,720px)}
   .olive-detail:not(.compact){top:auto;bottom:0;right:0;width:100%;max-height:43%}
   .olive-map:has(.olive-detail:not([hidden],.compact)) .olive-actions{top:8px;bottom:auto;left:8px;transform:none}
   .olive-map:has(.olive-detail:not([hidden],.compact)) .olive-mini{display:none}

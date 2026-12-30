@@ -94,21 +94,49 @@ function renderOlive(saved,el,button){
   const root=$('v-great');
   root.innerHTML=`<div class="olive-search"><input type="search" placeholder="Найти персонажа" aria-label="Найти на Великом Древе">
     <button class="control" aria-label="На весь экран">${glyph(21)}</button><div class="olive-hits" hidden></div></div>
+    <div class="olive-key" role="group" aria-label="Легенда связей"><label><input type="checkbox">Все связи</label></div>
     <div class="olive-map"><div class="olive-port" tabindex="0" aria-label="Великое Древо. Стрелки перемещают карту, плюс и минус меняют масштаб">
       <div class="olive-title" hidden>Великое древо</div><canvas aria-hidden="true"></canvas><svg class="olive-lines" aria-hidden="true"></svg><div class="olive-nodes"></div>
       <div class="olive-mini" hidden><i></i></div>
       <div class="olive-actions"><button aria-label="Отдалить">−</button><button>Целиком</button><button aria-label="Приблизить">+</button></div>
     </div>
     <aside class="olive-detail" hidden></aside></div>
-    <details class="olive-key"><summary>Связи на древе</summary></details>`;
+    <p class="muted">Выберите портрет, чтобы увидеть его связи. «Вписать связи» покажет всех вместе. Приблизьте древо, чтобы прочитать имена.</p>`;
   const q=s=>root.querySelector(s),port=q('.olive-port'),canvas=q('canvas'),lines=q('.olive-lines'),
-    layer=q('.olive-nodes'),mini=q('.olive-mini'),detail=q('.olive-detail'),key=q('details');
-  const nodes=olivePositions(L),state={x:.5,y:.5,z:1,id:null,layers:[true,true,false],...saved};
-  const kinds=[['Родители и дети','#ffda84'],['Пары','#ff9381'],['Другие связи','#86e5e0']];
-  const groups=o=>[[0,o.parents,id=>kinship.term(id,'отец','мать','родитель')],
-    [0,o.kids,id=>kinship.term(id,'сын','дочь','ребёнок')],
-    [1,o.partners,()=> 'пара'],[2,o.related.map(([i])=>i),(_,i)=>o.related[i][1]]];
-  const dash=['','7 4','2 4'];
+    layer=q('.olive-nodes'),mini=q('.olive-mini'),detail=q('.olive-detail'),key=q('.olive-key');
+  const nodes=olivePositions(L),state={x:.5,y:.5,z:1,id:null,...saved};
+  state.layers=Object.assign([true,true,true,true,false],saved?.layers);
+  const kinds=[['Родители и дети','#ffda84'],['Пары','#ff9381'],['Другие связи','#86e5e0'],
+    ['Братья и сёстры','#a8d1ff'],['Другие версии родства','#e4bcff']];
+  const dash=['','7 4','2 4','10 4 2 4','4 5'];
+  // Reverse records in the directory quote the original role, not the target's.
+  const inverse={
+    eros1:{chaos:'предшествует Эроту, не родитель'},athena:{erichthoniusA:'воспитанник'},
+    hephaestus:{pandora:'создана Гефестом'},chiron:{achilles:'ученик',jason:'ученик'},
+    amphitryon:{heracles:'воспитанник'},bellerophon:{pegasus:'крылатый конь'},
+    polybus:{oedipus:'приёмный сын'},meropeO:{oedipus:'приёмный сын'},
+    ganymede:{zeus:'возлюбленный'},patroclus:{achilles:'ближайший друг'}
+  };
+  function relations(o){
+    if(nodes.get(o.id).relations)return nodes.get(o.id).relations;
+    const rows=[];
+    const add=(id,k,label)=>rows.push([id,k,label]);
+    const parent=id=>kinship.term(id,'отец','мать','родитель');
+    const child=id=>kinship.term(id,'сын','дочь','ребёнок');
+    for(const id of o.parents)add(id,0,parent(id));
+    for(const id of o.kids)add(id,0,child(id));
+    for(const id of o.partners)add(id,1,'пара');
+    for(const {id,label} of kinship.siblings(o))add(id,3,label);
+    for(const [id,label] of o.related){
+      const reverse=label.startsWith('связанный персонаж: ');
+      add(id,2,reverse?inverse[o.id]?.[id]||'другая связь':label);
+    }
+    const alt=new Set(o.alt.flatMap(a=>a.parents));
+    for(const id of alt)if(!o.parents.includes(id))add(id,4,parent(id)+' по другой версии');
+    for(const id of o.altKids)if(!o.kids.includes(id))add(id,4,child(id)+' по другой версии');
+    nodes.get(o.id).relations=rows;
+    return rows;
+  }
   root.snapshot=()=>({...state,layers:[...state.layers]});
   paintOlive(canvas);
   const title=q('.olive-title');
@@ -121,14 +149,14 @@ function renderOlive(saved,el,button){
     const focus=nodes.get(state.id),all=[focus,...linked];
     const xs=all.map(n=>n.x),ys=all.map(n=>n.y);
     const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-    const side=Math.min(canvas.width,(w-88)/Math.max(.001,x1-x0),(h-158)/Math.max(.001,y1-y0));
+    const side=Math.min(canvas.width,(w-88)/Math.max(.001,x1-x0),(h-88)/Math.max(.001,y1-y0));
     const cx=(x0+x1)/2,cy=(y0+y1)/2;
     if(all.length<=2)return {points:new Map(all.map(n=>[n,n])),cx,cy,side,step:76};
     const points=new Map();
     // A dense branch (Zeus has 50 immediate neighbours) needs room for every portrait.
     // Preserve the direction of each connection where possible.
     const rings=Math.ceil((Math.sqrt(1+4*linked.size/3)-1)/2);
-    const step=Math.min(104,(Math.min(w,h-58)-18)/(2*rings+1));
+    const step=Math.min(104,(Math.min(w,h)-18)/(2*rings+1));
     points.set(focus,{x:cx,y:cy});
     const angle=n=>Math.atan2(n.y-focus.y,n.x-focus.x);
     const ordered=[...linked].sort((a,b)=>angle(a)-angle(b));
@@ -150,7 +178,12 @@ function renderOlive(saved,el,button){
   function paint(){
     const w=port.clientWidth,h=port.clientHeight-58;
     if(w<120||h<120)return;
-    const current=state.id&&(layout??=focusLayout(w,h));
+    detail.classList.toggle('compact',!!state.compact);
+    const bottom=state.id&&!state.compact&&detail.offsetWidth===w;
+    const freeW=state.id&&!state.compact&&!bottom?w-detail.offsetWidth-12:w;
+    const freeH=bottom?h-detail.offsetHeight:state.compact?h-58:h;
+    if(layout&&(layout.w!==freeW||layout.h!==freeH))layout=null;
+    const current=state.id&&(layout??={...focusLayout(freeW,freeH),w:freeW,h:freeH});
     const min=state.id?Math.min(1,current.side/fit()):1;
     if(state.center&&current){
       const p=current.points.get(nodes.get(state.id));
@@ -160,7 +193,6 @@ function renderOlive(saved,el,button){
       state.x=current.cx;state.y=current.cy;state.z=current.side/fit();
     }
     reset.textContent=state.id?'Вписать связи':'Целиком';
-    detail.classList.toggle('compact',!!state.compact);
     state.z=Math.max(min,Math.min(state.z,maxZoom()));
     size=fit()*state.z;
     minus.disabled=state.z<=min;
@@ -173,12 +205,7 @@ function renderOlive(saved,el,button){
     else if(!state.fitting){
       state.x=Math.min(1,Math.max(0,state.x));state.y=Math.min(1,Math.max(0,state.y));
     }
-    centerX=w/2;centerY=h/2;
-    if(current){
-      if(state.compact)centerY+=29;
-      else if(detail.offsetWidth===w)centerY+=58-detail.offsetHeight/2;
-      else centerX-=(detail.offsetWidth+12)/2;
-    }
+    centerX=freeW/2;centerY=freeH/2+(bottom||state.compact?58:0);
     left=centerX-state.x*size;top=centerY-state.y*size;
     canvas.style.transform='translate('+left+'px,'+top+'px) scale('+size/canvas.width+')';
     mini.hidden=state.z<=1||state.compact;
@@ -240,16 +267,14 @@ function renderOlive(saved,el,button){
       for(const [n,k] of links)connect(nodes.get(state.id),n,k);
     }else{
       const seen=new Set();
-      for(const a of visible)for(const [k,ids] of groups(a.o)){
+      for(const a of visible)for(const [id,k] of relations(a.o)){
         if(!state.layers[k])continue;
-        for(const id of ids){
-          const b=nodes.get(id);
-          if(!visible.has(b))continue;
-          const key=[a.o.id,id].sort().join('|')+'|'+k;
-          if(seen.has(key))continue;
-          seen.add(key);
-          connect(a,b,k);
-        }
+        const b=nodes.get(id);
+        if(!visible.has(b))continue;
+        const key=[a.o.id,id].sort().join('|')+'|'+k;
+        if(seen.has(key))continue;
+        seen.add(key);
+        connect(a,b,k);
       }
     }
   }
@@ -282,19 +307,18 @@ function renderOlive(saved,el,button){
       if(o.note)body.append(el('p',o.note,'olive-brief'));
       body.append(button('Полная карточка ↗',()=>go(id),'olive-card'));
       const list=el('div',null,'olive-family');
-      for(const [k,ids,role] of groups(o)){
-        if(!state.layers[k])continue;
-        for(const [i,target] of ids.entries()){
-          const other=nodes.get(target);
-          if(!other)continue;
-          links.push([other,k]);linked.add(other);
-          const label=role(target,i);
-          roles.set(other,roles.has(other)?roles.get(other)+', '+label:label);
-          const row=button(other.o.name,()=>select(target));
-          row.style.setProperty('--tone',kinds[k][1]);
-          row.append(el('small',label));
-          list.append(row);
-        }
+      for(const [target,k,label] of relations(o)){
+        const other=nodes.get(target);
+        if(!state.layers[k]||!other)continue;
+        links.push([other,k]);linked.add(other);
+        roles.set(other,roles.has(other)?roles.get(other)+', '+label:label);
+      }
+      for(const [other,label] of roles){
+        const row=button(other.o.name,()=>select(other.o.id));
+        const [,k]=links.find(([n])=>n===other);
+        row.style.setProperty('--tone',kinds[k][1]);
+        row.append(el('small',label));
+        list.append(row);
       }
       compact.textContent+=' · '+linked.size;
       body.append(el('strong','Связи · '+linked.size),list);
@@ -304,15 +328,26 @@ function renderOlive(saved,el,button){
     paint();
     if(n&&move)revealSelection();
   }
-  kinds.forEach(([label,color],i)=>{
+  const all=key.querySelector('input');
+  const boxes=kinds.map(([label,color],i)=>{
     const line=el('label',label),check=el('input');
     check.type='checkbox';check.checked=state.layers[i];
     line.insertAdjacentHTML('afterbegin',`<svg width="32" height="8" aria-hidden="true"><path d="M0 4H32" stroke="${color}" stroke-width="3" stroke-dasharray="${dash[i]||'none'}"/></svg>`);
-    check.onchange=()=>{state.layers[i]=check.checked;select(state.id,false)};
     line.prepend(check);key.append(line);
+    return check;
   });
-  key.append(el('p','Линии соединяют видимые портреты. Выберите персонажа, чтобы оставить только его связи. Приблизьте древо, чтобы увидеть больше имён.'));
-  const input=q('input'),hits=q('.olive-hits');
+  function syncLayers(){
+    all.checked=state.layers.every(Boolean);
+    all.indeterminate=!all.checked&&state.layers.some(Boolean);
+  }
+  syncLayers();
+  key.onchange=e=>{
+    if(e.target===all)for(const box of boxes)box.checked=all.checked;
+    state.layers=boxes.map(box=>box.checked);
+    syncLayers();
+    select(state.id,false);
+  };
+  const input=q('.olive-search input'),hits=q('.olive-hits');
   function find(id){
     input.value='';hits.hidden=true;select(id);
     port.focus({preventScroll:true});
@@ -345,7 +380,7 @@ function renderOlive(saved,el,button){
   minus.onclick=()=>zoom(state.z/1.5);
   plus.onclick=()=>zoom(state.z*1.5);
   reset.onclick=()=>{
-    if(state.id){state.compact=state.fitting=true;paint()}
+    if(state.id){state.compact=false;state.fitting=true;paint()}
     else{state.z=1;select(null)}
   };
   port.onkeydown=e=>{

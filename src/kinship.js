@@ -79,6 +79,30 @@ const kinship=(()=>{
     laocoon eurysaces phoenixA polyphemus polyphemusLap alcinous antaeus orion telephus amphiaraus alcmaeon
     triptolemus`.split(/\s+/));
   const term=(id,m,f,neutral)=>male.has(id)?m:female.has(id)?f:neutral;
+  function siblings(o){
+    if(o.k==='g')return [];
+    const found=new Map();
+    // Both links to the common parent must exist in the same edition.
+    for(const book of bookScope?[bookScope]:Object.keys(B)){
+      const people=graph(book),person=people.get(o.id);
+      if(!person)continue;
+      for(const parent of person.parents){
+        if(!o.parents.includes(parent))continue;
+        for(const id of people.get(parent).kids){
+          const other=D[id];
+          if(!other||id===o.id||other.k==='g'||!other.parents.includes(parent)||
+            o.parents.includes(id)||o.kids.includes(id))continue;
+          const common=person.parents.filter(p=>o.parents.includes(p)&&other.parents.includes(p)&&people.get(id).parents.includes(p));
+          if(!found.has(id)||found.get(id).length<common.length)found.set(id,common);
+        }
+      }
+    }
+    return [...found].map(([id,common])=>{
+      const role=term(id,'брат','сестра','брат или сестра');
+      const via=common.length>1?'':term(common[0],' по отцу',' по матери','');
+      return {id,label:role+via,rank:(D[id].role===o.role?4:0)+common.length};
+    }).sort((a,b)=>b.rank-a.rank);
+  }
   function explain(route){
     const {ids,up,down}=route,a=ids[0],b=ids.at(-1),parent=ids[up];
     const name=id=>D[id].name;
@@ -212,5 +236,5 @@ const kinship=(()=>{
         why:'«'+B[book]+'» · '+name(child)+'. Родители — '+name(knownParent)+' и '+name(answer)+'.'};
     });
   }
-  return {path,graph,connections,explain,generations,questions,term};
+  return {path,graph,connections,explain,generations,questions,term,siblings};
 })();

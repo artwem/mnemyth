@@ -37,7 +37,7 @@ for(const root of [$('personaltree'),$('overviewcontent')]){
   });
 }
 function closeFamily(o){
-  const siblings=unique(o.parents.flatMap(id=>D[id].kids)).filter(id=>id!==o.id&&D[id].k!=='g');
+  const siblings=kinship.siblings(o).map(s=>s.id);
   function group(title,ids){
     if(!ids.length)return '';
     return `<details class="near-kin" ${ids.length<=4?'open':''}>
