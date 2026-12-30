@@ -9,9 +9,10 @@ function peopleForBook(book){
       harmonia:['ares','aphrodite'],prometheus:['iapetus','themis'],hesperides:['atlas'],
       bellerophon:['glaucusS'],antiopeT:['asopus'],periphetes:['hephaestus'],
       charon:[],laertes:[],moirai:[],clotho:[],lachesis:[],atropos:[],
-      hypnos:['nyx'],thanatos:['nyx'],eris:['nyx'],nemesis:['nyx']},
+      hypnos:['nyx'],thanatos:['nyx'],eris:['nyx'],nemesis:['nyx'],
+      sisyphus:['aeolusWind'],athamas:['aeolusWind']},
     h:{ajax:['telamon','periboeaT'],medusa:['poseidon'],tros:['dardanus']},
-    t:Object.fromEntries(['moirai','clotho','lachesis','atropos','moros'].map(id=>[id,['erebus','nyx']]))
+    t:{protesilaus:[],...Object.fromEntries(['moirai','clotho','lachesis','atropos','moros'].map(id=>[id,['erebus','nyx']]))}
   };
   // A scene belongs to its edition, even if everyone in it appears elsewhere.
   function noteForBook(o,noteRef,bookNotes){
@@ -39,12 +40,17 @@ function peopleForBook(book){
       oeagrus:'речной бог, отец Орфея',cephalus:'охотник, муж Прокриды',
       lachesis:'вынимает жребий',atropos:'ведёт свиток судьбы',periphetes:'великан с железной палицей'
     }[o.id]??o.role):o.role;
-    return {...o,role,parents,alt,refs,note,kids:[],altKids:[],fryBooks:[book],books:[book],
+    const name=book==='t'?({argosDog:'Аргос (пёс)',protesilaus:'Протесилай (Иолай)'}[o.id]??o.name):o.name;
+    return {...o,name,role,parents,alt,refs,note,kids:[],altKids:[],fryBooks:[book],books:[book],
       partners:o.partners.filter(inside),related:o.related.filter(([id])=>inside(id)),
       nameForms:o.nameForms.filter(a=>a.b===book),nameNote:'',fryNote:'',
       fryCheck:(book==='k'||o.fryCheck==='parents')&&parents.length&&refs.some(r=>/родство|статья/.test(r.type))?'parents':''};
   });
   const byId=new Map(scoped.map(o=>[o.id,o]));
+  if(book==='t'){
+    byId.get('protesilaus').related.push(['iphiclusP','брат']);
+    byId.get('iphiclusP').related.push(['protesilaus','брат']);
+  }
   for(const o of scoped){
     for(const id of o.parents)byId.get(id).kids.push(o.id);
     for(const id of new Set(o.alt.flatMap(a=>a.parents)))byId.get(id).altKids.push(o.id);

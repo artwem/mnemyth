@@ -219,7 +219,7 @@ function followName(source,ids,fromBook){
 }
 document.addEventListener('click',event=>{
   const note=event.target.closest('[data-note-name]');
-  if(note)followName(note,referenceNames.lookup(note.dataset.noteName),false);
+  if(note)followName(note,referenceNames.lookup(note.dataset.noteName,note.dataset.noteBook),false);
   const search=event.target.closest('[data-mentions]');
   if(search)findMentions(search);
 });
@@ -256,7 +256,8 @@ async function findMentions(control){
         if(!box.isConnected||seq!==searchSeq)return;
         if(!row.p||!rowAllowed(row,read))continue;
         const {file,p,text}=row,chapter=row.chapter?.name||file;
-        for(const {word,ids,index} of referenceNames.matches(text)){
+        const passage=b.exact?{book,file,p}:undefined;
+        for(const {word,ids,index} of referenceNames.matches(text,undefined,passage)){
           if(!ids.includes(id))continue;
           const start=Math.max(0,index-36),end=index+word.length+48;
           const excerpt=(start?'…':'')+text.slice(start,end)+(end<text.length?'…':'');
@@ -273,10 +274,10 @@ async function findMentions(control){
   }catch(error){status.textContent=error.message}
   finally{control.disabled=false}
 }
-function appendText(parent,text){
+function appendText(parent,text,passage){
   if(!linkNames){parent.append(document.createTextNode(text));return}
   let last=0;
-  for(const {word,ids,index} of referenceNames.matches(text,id=>D[id])){
+  for(const {word,ids,index} of referenceNames.matches(text,id=>D[id],passage)){
     parent.append(document.createTextNode(text.slice(last,index)));
     const link=button(word,()=>followName(link,ids,true),'name-link');
     if(ids.length>1)link.setAttribute('aria-haspopup','dialog');
@@ -357,7 +358,7 @@ async function renderPicture(n,parent,b,file){
     trigger.replaceWith(el('span',alt+' · не удалось загрузить изображение','muted'));
   }
 }
-function renderNode(n,parent,b,file,para){if(n.nodeType===3){appendText(parent,n.nodeValue);return}if(n.nodeType!==1)return;let name=n.localName.toLowerCase();if(name==='img'||name==='image'||name==='svg'){
+function renderNode(n,parent,b,file,para){if(n.nodeType===3){appendText(parent,n.nodeValue,b.exact?{book:b.key,file,p:para.n}:undefined);return}if(n.nodeType!==1)return;let name=n.localName.toLowerCase();if(name==='img'||name==='image'||name==='svg'){
   const images=name==='svg'?tags(n,'image'):[n];
   for(const image of images)para.images.push(renderPicture(image,parent,b,file));
   return;

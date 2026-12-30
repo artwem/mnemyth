@@ -143,6 +143,34 @@ async function checkBookSearch(p){
  assert.equal(await p.inputValue('#q'),'Одиссей');
  console.log('Directory, book source and back OK');
 }
+async function checkNamesakes(p){
+ await p.click('.primary-nav [data-tab=home]');
+ await p.selectOption('#book','');
+ for(const [rid,word,title] of [
+   ['m-id136-11',/^Ариадна$/i,null],
+   ['h-id32-210',/^Алкиона$/i,null],
+   ['h-id117-45',/^Ливии$/i,'Ливия'],
+   ['t-id79-57',/^Иолай$/i,'Протесилай'],
+   ['t-id30-33',/^Аргос$/i,'Аргус (пёс)'],
+   ['t-id59-169',/^Феба$/i,'Аполлон'],
+   ['k-id31-67',/^Эола$/i,'Эол (хранитель ветров)']
+ ]){
+   await p.evaluate(id=>showRef(id),rid);
+   await p.click('#readRef');
+   const paragraph=p.locator('#readerContent .target[data-para="'+rid.split('-').at(-1)+'"]');
+   await paragraph.waitFor();
+   const link=paragraph.locator('.name-link').filter({hasText:word});
+   if(!title){
+     assert.match(await paragraph.innerText(),new RegExp(word.source.slice(1,-1),'i'));
+     assert.equal(await link.count(),0);
+     continue;
+   }
+   await link.first().click();
+   assert.equal(await p.innerText('#sheetTitle'),title);
+   await p.click('#sheetClose');
+ }
+ console.log('Exact EPUB namesakes OK');
+}
 async function checkStudy(browser,width=375,colorScheme='light'){
  const context=await browser.newContext({viewport:{width,height:810},colorScheme});
  context.setDefaultTimeout(4000);
@@ -457,6 +485,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  console.log('Round, restore and book filters OK');
  await checkEdition(p);
  await checkBookSearch(p);
+ await checkNamesakes(p);
  await checkStudy(browser);
  assert.deepEqual(errors,[]);
  }finally{await browser.close()}

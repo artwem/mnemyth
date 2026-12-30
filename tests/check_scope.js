@@ -18,6 +18,24 @@ ${read('learning.js')}
 vm.runInContext(['pilot','origins','continuation','cycles','data/training'].map(f=>read(f+'.js')).join('\n'),context);
 const reviewedKeys=new Set(vm.runInContext('catalog.questions.map(q=>q.key)',context));
 const names = vm.runInContext('referenceNames',context);
+const passage=(book,chapter,p,text)=>[...names.matches(text,undefined,{book,file:'OPS/ch'+chapter+'.xhtml',p})]
+  .flatMap(hit=>[...hit.ids]);
+assert.deepEqual(passage('m','1-23',11,'Ариадна'),[]);
+assert.deepEqual(passage('m','1-23',1,'Идмон'),[]);
+assert.deepEqual(passage('h','1-13',210,'Кеик и Алкиона'),['ceyx']);
+assert.deepEqual(passage('h','1-13',2,'к западу от Ливии'),[]);
+assert.deepEqual(passage('h','1-37',45,'внук Ливии'),['libya']);
+assert.deepEqual(passage('t','1-13',169,'Феба'),['apollo']);
+assert.deepEqual(passage('t','1-9',33,'Аргос'),['argosDog']);
+assert.deepEqual(passage('t','1-3',17,'Аргос'),[]);
+assert.deepEqual(passage('t','1-22',57,'Иолай Ификла'),['protesilaus','iphiclusP']);
+assert.deepEqual(passage('t','1-22',10,'Ификла'),['iphicles']);
+assert.deepEqual(passage('k','1-13',27,'Иолаем'),['iolaus']);
+assert.deepEqual(passage('k','1-12',67,'Эола'),['aeolusWind']);
+assert.deepEqual(passage('m','1-21',2,'Эол'),['aeolus']);
+assert.deepEqual([...names.lookup('Феба')],['phoebe']);
+assert.equal(DATA.index.find(x=>x.rid==='t-id79-57').match,'protesilaus');
+assert.equal(DATA.index.find(x=>x.rid==='k-id31-67').match,'aeolusWind');
 const text = 'Полифем, Немейский лев, зевса, Зевса и Незевса';
 const matches = [...names.matches(text)];
 assert.deepEqual(matches.map(m=>m.word),['Полифем','Немейский лев','Зевса']);
@@ -92,6 +110,12 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;
   const people=context.L=context.peopleForBook(book);
   const D=context.D=Object.fromEntries(people.map(person=>[person.id,person]));
+  const misplaced={
+    m:['ariadne','oenone','idmon','clite','omphale'],
+    h:['hypermnestra','peneus','pelopia','eurypylus','alcyone'],
+    t:['phoebe','iolaus','argosShip'],k:['aeolus']
+  };
+  for(const id of misplaced[book]||[])assert(!D[id],book+' '+id);
   assert.match(D.cerberus.note,({m:/Цербер/,h:/шарф/,t:/на плече/,k:/без оружия/})[book]||/шарф/);
   if(!book||book==='h'){
     for(const [id,detail] of Object.entries({orthrus:/оглянуться/,hydra:/Иолай/,chimera:/свинец/,
@@ -101,14 +125,17 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   if(book==='k')assert.match(D.chimera.note,/стрелами/);
   if(book==='t'){
     assert.match(D.hydra.note,/Парис/);
-    assert.equal(D.iolaus.note,'');
+    assert.match(D.argosDog.note,/завыл/);
+    assert(!D.iphiclusP.kids.includes('protesilaus'));
+    assert(D.protesilaus.related.some(([id,label])=>id==='iphiclusP'&&label==='брат'));
     assert.match(D.protesilaus.note,/Иолаем/);
   }
   for(const person of people){
     if(book){
+      assert(person.note.trim(),book+' '+person.id);
       assert(!('bookNotes' in person||'noteRef' in person));
       for(const match of names.matches(person.note)){
-        assert(match.ids.some(id=>D[id]),book+' '+person.id+' '+match.word);
+        assert(names.lookup(match.word,book).some(id=>D[id]),book+' '+person.id+' '+match.word);
       }
       assert.ok(person.refs.length>0,person.id);
       for(const row of [...person.refs,...person.nameForms])assert.equal(row.b,book,person.id);
@@ -127,6 +154,9 @@ for(const book of ['', 'm', 'h', 't', 'k']){
     assert.ok(D.hesioneO && !D.hesione);
   }
   if(book==='h'){
+    assert.match(D.libya.note,/Кадм/);
+    assert.match(D.hero.note,/Леандра/);
+    assert(D.leander.partners.includes('hero'));
     assert.ok(D.ajax.parents.includes('periboeaT'));
     assert.ok(!D.ajax.parents.includes('glauce'));
     assert.ok(D.medusa.parents.includes('poseidon'));
@@ -137,6 +167,7 @@ for(const book of ['', 'm', 'h', 't', 'k']){
     assert.ok(D.moirai.parents.includes('erebus'));
   }
   if(book==='k'){
+    for(const id of ['sisyphus','athamas'])assert(D.aeolusWind.kids.includes(id));
     assert.deepEqual([...D.harmonia.parents],['ares','aphrodite']);
     assert.deepEqual([...D.prometheus.parents],['iapetus','themis']);
     assert.deepEqual([...D.hesperides.parents],['atlas']);

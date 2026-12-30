@@ -135,6 +135,13 @@ async function check(browser,width,colorScheme){
       await page.press('.olive-search input','Enter');
       assert.match(await brief.innerText(),detail);
     }
+    for(const [book,name,detail] of [['t','Иолай',/Протесилай/],['t','Аргос',/завыл/],
+      ['h','Геро',/Леандра/],['h','Ливия',/Кадм/],['k','Эол',/ветрами/]]){
+      await page.selectOption('#book',book);
+      await page.fill('.olive-search input',name);
+      await page.press('.olive-search input','Enter');
+      assert.match(await brief.innerText(),detail);
+    }
     await page.selectOption('#book','h');
     await page.fill('.olive-search input','Бронт');
     await page.press('.olive-search input','Enter');
