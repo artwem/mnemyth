@@ -16,7 +16,13 @@ ROUTES = {'Итака', 'Иолк', 'Колхида', 'Лемнос', 'Фесс�
           'Пелион', 'Италия', 'царство Аида', 'Тартар', 'Стикс'}
 WORLD = {'Греция', 'Европа', 'Азия', 'Малая Азия', 'Эгейское море',
          'Черное море', 'Средиземноморье', 'Океан', 'Земля'}
+STRAITS = {'Аттика', 'Беотия', 'Фтия', 'Саламин', 'Эгина', 'Скирос', 'Эвбея',
+           'Фракия', 'Геллеспонт', 'Босфор', 'Пропонтида', 'Симплегады',
+           'Троада', 'Фригия', 'Лидия', 'Иония', 'Ликия', 'Скамандр', 'Дардан',
+           'Ида (Фригия)', 'Скейские ворота', 'Ахейский лагерь', 'Равнина Илиона'}
 REGISTERS = {
+    **{f'straits-{b}.csv': (STRAITS, b, count)
+       for b, count in zip('mhtk', (45, 100, 219, 192), strict=True)},
     **{f'world-{b}.csv': (WORLD, b, count)
        for b, count in zip('mhtk', (145, 109, 80, 226), strict=True)},
     'four.csv': (FOUR, None, 353),
@@ -37,6 +43,23 @@ for slug, place, sizes in [
 
 CITY = {'город', 'владения', 'неясно'}
 SENSES = {
+    **{name: {'область'} for name in ('Аттика', 'Беотия', 'Фтия', 'Фракия',
+                                    'Троада', 'Фригия', 'Лидия', 'Иония')},
+    'Ликия': {'страна'},
+    'Эвбея': {'остров'},
+    'Скирос': {'остров'},
+    'Саламин': {'остров', 'имя'},
+    'Эгина': {'остров', 'имя', 'остров + имя'},
+    'Босфор': {'пролив'},
+    'Геллеспонт': {'пролив'},
+    'Пропонтида': {'море'},
+    'Симплегады': {'скалы'},
+    'Ида (Фригия)': {'гора'},
+    'Дардан': {'город', 'имя', 'город + имя'},
+    'Скамандр': {'река', 'имя', 'река + имя'},
+    'Скейские ворота': {'ворота'},
+    'Ахейский лагерь': {'лагерь'},
+    'Равнина Илиона': {'равнина'},
     'Греция': {'страна', 'название'},
     'Европа': {'часть света', 'имя', 'часть света + имя'},
     'Азия': {'часть света', 'область', 'имя', 'часть света + имя'},
@@ -81,6 +104,13 @@ THEBES_EXCEPTIONS = {
 }
 # The same paragraph can name a deity and describe a physical place.
 MIXED = {
+    ('Дардан', 't', 'ch1-3.xhtml', '7'),
+    ('Скамандр', 't', 'ch1-13.xhtml', '91'),
+    ('Скамандр', 'k', 'ch1-26.xhtml', '24'),
+    ('Эгина', 'h', 'ch1-37.xhtml', '119'),
+    ('Эгина', 't', 'ch1-4.xhtml', '108'),
+    ('Эгина', 't', 'ch1-22.xhtml', '37'),
+    ('Эгина', 'k', 'ch1-11.xhtml', '72'),
     ('Европа', 'm', 'ch1-18.xhtml', '12'),
     ('Европа', 'h', 'ch2-14.xhtml', '2'),
     ('Азия', 'h', 'ch2-14.xhtml', '2'),
@@ -111,7 +141,8 @@ def address(row):
     return tuple(row[k] for k in ('Название', 'Книга', 'Файл OPS', 'Абзац p'))
 
 
-source = [r for r in rows('hits.csv') if r['Название'] in PLACES]
+catalog = rows('hits.csv')
+source = [r for r in catalog if r['Название'] in PLACES]
 hits = {address(r): int(r['Совпадения']) for r in source}
 assert len(source) == len(hits)
 review = []
@@ -120,13 +151,13 @@ for file, (places, book, size) in REGISTERS.items():
                 and (book is None or r['Книга'] == book)]
     part = rows(file)
     assert len(part) == size and Counter(map(address, part)) == Counter(expected), file
-    if places in (PELOP, ROUTES, WORLD):
+    if places in (PELOP, ROUTES, WORLD, STRAITS):
         assert list(map(address, part)) == expected, file
     review.extend(part)
     print(file, size, dict(Counter(r['Роль'] for r in part)),
           dict(Counter(r['Привязка'] for r in part)))
 assert Counter(map(address, review)) == Counter(hits.keys())
-assert {address(r) for r in review if r['Название'] in ROUTES | WORLD and '+' in r['Место']} == MIXED
+assert {address(r) for r in review if r['Название'] in ROUTES | WORLD | STRAITS and '+' in r['Место']} == MIXED
 episodes = json.loads((ROOT / 'data/episodes.json').read_text(encoding='utf-8'))
 versions = {(e['id'], v['book'], v['id']) for e in episodes for v in e['versions']}
 for r in review:
@@ -167,6 +198,28 @@ assert Counter(k[0] for k in shared) == {'h': 8, 'k': 5}
 assert all(pont[k] == 'море' for k in shared)
 assert hits['Черное море', 'k', 'ch2.xhtml', '379'] == 3
 
+assert {k: v for k, v in senses('Дардан').items() if v != 'имя'} == {
+    ('t', 'ch1-3.xhtml', '7'): 'город + имя',
+    ('t', 'ch1-3.xhtml', '14'): 'город',
+}
+river = senses('Скамандр')
+assert river['k', 'ch1-26.xhtml', '34'] == 'река'
+assert river['k', 'ch1-26.xhtml', '36'] == river['t', 'ch1-13.xhtml', '92'] == 'имя'
+assert senses('Саламин')['t', 'ch2-18.xhtml', '2'] == 'имя'
+
+
+def catalog_addresses(name):
+    return {address(r)[1:] for r in catalog if r['Название'] == name}
+
+
+assert catalog_addresses('Ида (Крит)') & senses('Ида (Фригия)').keys() == {
+    ('m', 'ch2-122.xhtml', '2')}
+bridges = catalog_addresses('Мост через Скамандр')
+assert len(bridges) == 2 and all(river[k] == 'река' for k in bridges)
+plain = senses('Равнина Илиона').keys()
+assert plain - senses('Троя').keys() == {('t', 'ch1-3.xhtml', '14')}
+assert plain <= senses('Троя').keys() | catalog_addresses('Дардания')
+
 # Atlas coordinates count every p, including empty elements and captions.
 index = [r for r in rows('index.csv') if r['Название'] in PLACES]
 forms = {word: r['Название'] for r in index
@@ -178,6 +231,11 @@ phrases = re.compile(r'(?<![а-яёА-ЯЁa-zA-Z0-9-])(?:' + '|'.join(
 assert {r['Название'] for r in index} == PLACES
 actual = Counter()
 landing = Counter()
+# In Troy the gloss names the river. Kun indexes Ксанфа for the river,
+# but omits standalone Ксанф even when the god speaks (26 §§24–38).
+river_aliases = {('t', 'ch1-12.xhtml', 166), ('k', 'ch1-7.xhtml', 103),
+                 ('k', 'ch1-23.xhtml', 11)}
+excluded = Counter()
 for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')]:
     with ZipFile(next((ROOT / 'books').glob(prefix + '*.epub'))) as epub:
         for path in epub.namelist():
@@ -191,9 +249,18 @@ for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')
                     actual[forms[phrase], book, path[4:], str(i)] += 1
                 for word in re.findall('[а-яёa-z0-9-]+', text, re.I):
                     if word in forms:
+                        location = book, path[4:], i
+                        if word in {'Ксанф', 'Ксанфа'} and location not in river_aliases:
+                            excluded[book, 'Ксанф'] += 1
+                            continue
+                        if word == 'Ида' and location == ('m', 'ch1-5.xhtml', 158):
+                            excluded[book, word] += 1
+                            continue
                         actual[forms[word], book, path[4:], str(i)] += 1
                         if (book, path, i) == ('t', 'OPS/ch1-11.xhtml', 89):
                             landing[word] += 1
+assert excluded == {('m', 'Ида'): 1, ('h', 'Ксанф'): 7,
+                    ('t', 'Ксанф'): 6, ('k', 'Ксанф'): 10}
 assert landing == {'Эллада': 2, 'Греция': 2}
 assert actual == hits, (actual - Counter(hits), Counter(hits) - actual)
 totals = Counter()
