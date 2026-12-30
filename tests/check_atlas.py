@@ -12,11 +12,15 @@ ATLAS = ROOT / 'docs/atlas'
 FOUR = {'Дельфы', 'Олимп', 'Офрис', 'Парнас'}
 PELOP = {'Микены', 'Тиринф', 'Арголида', 'Спарта', 'Коринф', 'Пелопоннес',
          'Троисена', 'Пилос', 'Крит', 'Авлида'}
+ROUTES = {'Итака', 'Иолк', 'Колхида', 'Лемнос', 'Фессалия', 'Понт',
+          'Пелион', 'Италия', 'царство Аида', 'Тартар', 'Стикс'}
 REGISTERS = {
     'four.csv': (FOUR, None, 353),
     'delos.csv': ({'Делос'}, None, 13),
     **{f'pelop-{b}.csv': (PELOP, b, count)
        for b, count in zip('mhtk', (32, 185, 134, 211), strict=True)},
+    **{f'routes-{b}.csv': (ROUTES, b, count)
+       for b, count in zip('mhtk', (69, 165, 83, 248), strict=True)},
 }
 for slug, place, sizes in [
     ('athens', 'Афины', (33, 81, 38, 82)),
@@ -29,6 +33,17 @@ for slug, place, sizes in [
 
 CITY = {'город', 'владения', 'неясно'}
 SENSES = {
+    'Итака': {'остров', 'владения'},
+    'Иолк': {'город', 'владения', 'гавань'},
+    'Колхида': {'страна', 'владения'},
+    'Лемнос': {'остров'},
+    'Фессалия': {'область', 'владения'},
+    'Понт': {'область', 'море', 'имя'},
+    'Пелион': {'гора'},
+    'Италия': {'страна'},
+    'царство Аида': {'мир', 'владения', 'название'},
+    'Тартар': {'мир', 'имя', 'мир + имя'},
+    'Стикс': {'река', 'имя', 'река + имя'},
     'Микены': CITY | {'имя', 'область'},
     'Спарта': CITY | {'имя'},
     'Тиринф': CITY,
@@ -50,6 +65,16 @@ THEBES_EXCEPTIONS = {
     ('k', 'ch1-22.xhtml', '95'): 'Египет',
     ('k', 'ch1-20.xhtml', '14'): 'город Эстиона',
     **{('k', 'ch1-21.xhtml', str(i)): 'город Эстиона' for i in (26, 27, 31, 32)},
+}
+# The same paragraph can name a deity and describe a physical place.
+MIXED = {
+    ('Тартар', 'm', 'ch1-4.xhtml', '17'),
+    ('Тартар', 'm', 'ch1-5.xhtml', '45'),
+    ('Тартар', 'm', 'ch1-5.xhtml', '48'),
+    ('Тартар', 'k', 'ch1-5.xhtml', '25'),
+    ('Стикс', 'm', 'ch1-9.xhtml', '23'),
+    ('Стикс', 't', 'ch1-7.xhtml', '92'),
+    ('Стикс', 't', 'ch1-21.xhtml', '46'),
 }
 PLACES = set().union(*(places for places, _, _ in REGISTERS.values()))
 ROLES = {'сцена', 'путь', 'намерение', 'образ', 'пересказ',
@@ -74,12 +99,13 @@ for file, (places, book, size) in REGISTERS.items():
                 and (book is None or r['Книга'] == book)]
     part = rows(file)
     assert len(part) == size and Counter(map(address, part)) == Counter(expected), file
-    if places == PELOP:
+    if places in (PELOP, ROUTES):
         assert list(map(address, part)) == expected, file
     review.extend(part)
     print(file, size, dict(Counter(r['Роль'] for r in part)),
           dict(Counter(r['Привязка'] for r in part)))
 assert Counter(map(address, review)) == Counter(hits.keys())
+assert {address(r) for r in review if r['Название'] in ROUTES and '+' in r['Место']} == MIXED
 episodes = json.loads((ROOT / 'data/episodes.json').read_text(encoding='utf-8'))
 versions = {(e['id'], v['book'], v['id']) for e in episodes for v in e['versions']}
 for r in review:
@@ -109,6 +135,11 @@ for r in review:
 index = [r for r in rows('index.csv') if r['Название'] in PLACES]
 forms = {word: r['Название'] for r in index
          for word in r['Формы в поиске'].split(', ')}
+# Count phrases independently of single words, including both names of Styx.
+phrases = re.compile(r'(?<![а-яёА-ЯЁa-zA-Z0-9-])(?:' + '|'.join(
+    re.escape(form) for form in forms if ' ' in form
+) + r')(?![а-яёА-ЯЁa-zA-Z0-9-])')
+assert {r['Название'] for r in index} == PLACES
 actual = Counter()
 for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')]:
     with ZipFile(next((ROOT / 'books').glob(prefix + '*.epub'))) as epub:
@@ -118,6 +149,8 @@ for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')
             doc = ET.fromstring(epub.read(path))
             for i, p in enumerate(doc.findall('.//{*}p'), 1):
                 text = ''.join(p.itertext()).replace('\u0301', '').replace('\xad', '')
+                for phrase in phrases.findall(text):
+                    actual[forms[phrase], book, path[4:], str(i)] += 1
                 for word in re.findall('[а-яёa-z0-9-]+', text, re.I):
                     if word in forms:
                         actual[forms[word], book, path[4:], str(i)] += 1
