@@ -963,7 +963,7 @@ function dismissAtlasPanel(navigating=false){
   else if(tab==='library'){
     searchOrigin=policy===visibility.value?origin:null;
     backToSearch.hidden=!searchOrigin;
-  }else if(policy!==visibility.value&&['cards','personal','parts','overview','kin'].includes(tab))show(tab);
+  }else if(policy!==visibility.value&&['cards','personal','parts','overview','kin','great'].includes(tab))show(tab);
   $('findAtlas').focus({preventScroll:true});
   scrollTo(0,y);
 }

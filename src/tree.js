@@ -55,10 +55,11 @@ function closeFamily(o){
       <div class="treebranches">${children}</div>`:''}</div>`;
 }
 function pedigree(o){
-  const side=(dir,title)=>`<div class="lineage"><h3>${title}</h3>
+  const side=(dir,title)=>`<div class="lineage lineage-${dir}"><h3>${title}</h3>
     ${o[dir].length?lineageContent(o.id,dir,[o.id]):'<p class="muted">Нет записей в справочнике.</p>'}</div>`;
-  return `<div class="familydiagram pedigree">${node(o.id,true)}
+  return `<div class="familydiagram pedigree">
     ${mode!=='kids'?side('parents','Предки'):''}
+    ${node(o.id,true)}
     ${mode!=='parents'?side('kids','Потомки'):''}</div>`;
 }
 function renderDiagram(){
@@ -88,6 +89,18 @@ function renderParts(){
   menu.replaceChildren(...groups.map(([id,title])=>new Option(title,id)));
   menu.value=branch;
   function draw(){
+    const roots=$('branchRoots');
+    roots.hidden=directory.restricted();
+    roots.innerHTML=roots.hidden?'':groups.map(([id,title])=>{
+      const first=bygroup[id].find(o=>!o.parents.some(p=>D[p].group===id))||bygroup[id][0];
+      return `<button data-group="${id}" aria-pressed="${branch===id}">${portrait(first)}${esc(title)}</button>`;
+    }).join('');
+    roots.onclick=e=>{
+      const b=e.target.closest('button');
+      if(b){menu.value=b.dataset.group;menu.onchange()}
+    };
+    const current=roots.querySelector('[aria-pressed=true]');
+    if(current)roots.scrollLeft=current.offsetLeft-roots.offsetLeft;
     directory.historyOfGroup();
     $('branchcontent').innerHTML=directory.restricted()?'':branchBody(branch);
   }

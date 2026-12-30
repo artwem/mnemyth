@@ -116,6 +116,7 @@ async function checkBookSearch(p){
  await p.waitForSelector('.episode[open][data-episode=escape-polyphemus]');
  await p.getByLabel('Закрыть эпизод').click();
  await p.click('.primary-nav [data-tab=facts]');
+ await p.click('.story-navigation button:has-text("Факты")');
  await p.fill('#v-facts input','Сокровища, которые сдули надежду');
  await p.click('[data-fact=o4] button:has-text("Эпизод")');
  await p.click('[data-next=return-aeolus-k]');
@@ -186,6 +187,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.locator('#importEPUB').setInputFiles('books/'+fs.readdirSync('books').find(x=>x.startsWith('M')));
  await p.getByText('Точные ссылки',{exact:true}).waitFor();
  await click('.primary-nav [data-tab=facts]');
+ await click('.story-navigation button:has-text("Факты")');
  await p.locator('#v-facts input').fill('Пена у Китиры');
  await click('[data-fact="old:m:aphrodite"] button:has-text("Книга")');
  await p.check('#chapterRead');
@@ -234,6 +236,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.goto(require('node:url').pathToFileURL(process.cwd()+'/index.html').href);
  const click=async selector=>p.locator(selector).first().click();
  await click('.primary-nav [data-tab=facts]');
+ await click('.story-navigation button:has-text("Факты")');
  await click('#v-facts button:has-text("Случайный")');
  const currentFact=()=>p.locator('#v-facts [data-fact]').getAttribute('data-fact');
  const before=await currentFact();
@@ -292,6 +295,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  assert.deepEqual(await marks.locator('button:first-child').allTextContents(),[saved[0].label]);
  console.log('Bookmark failure, retry and reload OK');
  await click('.primary-nav [data-tab=facts]');
+ await click('.story-navigation button:has-text("Факты")');
  await click('.learn-card button:has-text("Книга")');
  await p.locator('#learnTools').waitFor({state:'attached'});
  await p.check('#chapterRead');
@@ -335,6 +339,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await Promise.all([p.waitForEvent('load'),p.locator('.backup input').setInputFiles(path)]);
  assert.deepEqual((await profile(p)).learning,data.learning);
  await click('.primary-nav [data-tab=facts]');
+ await click('.story-navigation button:has-text("Факты")');
  await click('#v-facts button:has-text("Без спойлеров")');
  await p.locator('#v-facts button:has-text("Без спойлеров · выкл")').waitFor();
  for(const b of ['h','m','k','t','']){
@@ -347,6 +352,8 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  }
  await openMenu(p,'study');
  await click('.primary-nav [data-tab=facts]');
+ await click('.story-navigation button:has-text("Факты")');
+ await click('.story-navigation button:has-text("Подборки")');
  await click('#v-facts button:has-text("Коллекции")');
  await click('#v-facts button:has-text("Одиссей и Тесей · 50")');
  assert.match(await p.locator('#v-facts').innerText(),/Историй · 50/);
@@ -395,6 +402,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('#v-study button:has-text("Без спойлеров")');
  await p.locator('#v-study button:has-text("Без спойлеров · выкл")').waitFor();
  await click('.primary-nav [data-tab=facts]');
+ await click('.story-navigation button:has-text("Факты")');
  await p.locator('#v-facts input').fill('Серп, который нельзя');
  await click('[data-fact="m19d"] button:has-text("Книга")');
  await p.getByText('Перерождение пяти',{exact:true}).filter({visible:true}).first().waitFor();

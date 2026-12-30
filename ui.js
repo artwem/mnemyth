@@ -29,6 +29,7 @@ const glyph=i=>`<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 2
 document.querySelectorAll('.navicon').forEach((span,i)=>span.innerHTML=glyph([0,2,15,16,20][i]));
 $('findAtlas').innerHTML=glyph(4);
 document.querySelector('header [data-tab=favorites]').innerHTML=glyph(5);
+for(const [i,b] of [...$('treeTabs').children].entries())b.insertAdjacentHTML('afterbegin',glyph([10,15,1,18,2,19][i]));
 const sections=$('sections');
 sections.querySelectorAll(':scope > button').forEach((item,i)=>{
   item.insertAdjacentHTML('afterbegin',glyph([17,18,22,23,19,21][i]));
@@ -177,6 +178,7 @@ function refreshFilters(count){
 }
 $('openFilters').onclick=()=>{
   originalFilters=cardFilters();
+  if(alpha)$('alpha').textContent=$('v-cards').classList.contains('portrait-mode')?'По иллюстрациям':'По родам';
   filtersPanel.showModal();
 };
 function cancelFilters(){
@@ -192,7 +194,7 @@ filtersPanel.onchange=()=>{
 };
 $('alpha').onclick=()=>{
   alpha=!alpha;
-  $('alpha').textContent=alpha?'По родам':'По алфавиту';
+  $('alpha').textContent=alpha?($('v-cards').classList.contains('portrait-mode')?'По иллюстрациям':'По родам'):'По алфавиту';
   refreshFilters(filteredCards().length);
 };
 $('clear').onclick=()=>{
@@ -239,6 +241,7 @@ function restoreLink(saved){
 function saveScreen(push=false,link=document.activeElement){
   if(tab==='cards')cardsY=window.scrollY;
   const state={session,depth,tab,selected,mode,profileTab,tree:treeState(),y:window.scrollY,bookScope,
+    olive:tab==='great'?$('v-great').snapshot():null,
     order:tab==='personal'?profileOrder:null,
     saved:tab==='favorites'?window.savedNavigation.snapshot():null,
     stories:tab==='facts'?window.storyNavigation.snapshot():null,
@@ -288,7 +291,7 @@ window.addEventListener('popstate',event=>{
   }
   if(prev.saved)window.savedNavigation.restore(prev.saved);
   if(prev.stories)window.storyNavigation.restore(prev.stories);
-  show(prev.tab);
+  show(prev.tab,prev.olive);
   if(prev.stories)window.storyNavigation.expand(prev.stories);
   restoreTree(prev.tree);
   if(prev.comparison)directory.restoreComparison(prev.comparison);
@@ -326,7 +329,7 @@ function treePerson(o){
     </div>
     <input type="search" id="treeName" aria-label="Найти персонажа для древа" placeholder="Найти по имени" autocomplete="off">
     <div id="treeMatches"></div>
-    <p class="muted">Нажми на имя в схеме, чтобы открыть карточку и сменить центр.</p>`;
+`;
   const field=$('treeName'),results=$('treeMatches');
   field.oninput=()=>{
     const text=norm(field.value);

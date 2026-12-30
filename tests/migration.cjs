@@ -24,7 +24,10 @@ async function check(browser,width,colorScheme) {
   await page.getByText('Перенести данные',{exact:true}).click();
   await page.waitForFunction(()=>window.mnemTab);
   assert.deepEqual(await profile(page),{...legacy,collections:[]});
-  const facts = () => page.click('.primary-nav [data-tab=facts]');
+  const facts = async () => {
+      await page.click('.primary-nav [data-tab=facts]');
+      await page.click('.story-navigation button:has-text("Факты")');
+    };
   await facts();
   const card = page.locator('[data-fact]').first();
   const key = await card.getAttribute('data-fact');
@@ -37,6 +40,7 @@ async function check(browser,width,colorScheme) {
   await page.locator('#editCollections [aria-pressed=true]').waitFor();
   await fits();
   await page.locator('#editCollections').getByText('Готово').click();
+  await page.getByRole('button',{name:'Подборки',exact:true}).click();
   await page.getByRole('button',{name:'Коллекции',exact:true}).click();
   await fits();
   await page.getByText('Моя · '+name).click();

@@ -145,11 +145,18 @@ async function check(browser,width,colorScheme){
       return {x:parseFloat(style.backgroundPositionX),y:parseFloat(style.backgroundPositionY),
         label:e.parentElement.innerText,category:e.parentElement.querySelector('.k-o')?.innerText};
     }).sort((a,b)=>a.y-b.y||a.x-b.x));
-  assert.deepEqual(portraits.map(p=>p.label),names.map(name=>name+'\nОлимпийцы'));
+  assert.deepEqual(portraits.map(p=>p.label),names);
   assert(portraits.every(p=>p.category==='Олимпийцы'));
   assert.equal(new Set(portraits.map(p=>[p.x,p.y].join())).size,12);
   await fit();
   await click('#out [data-person=hades]');
+  const frame=page.locator('.portrait-browser .picture-frame');
+  await frame.locator('[data-art=hades]').waitFor();
+  await frame.press('ArrowRight');
+  await frame.press('ArrowLeft');
+  await frame.press('+');
+  await page.locator('.portrait-browser').getByText('150%').waitFor();
+  await click('.portrait-browser button:has-text("О персонаже")');
   const thumbnail=page.locator('.person-row [data-art=cronus]:visible').first();
   await thumbnail.waitFor();
   assert.deepEqual(await thumbnail.evaluate(e=>[e.clientWidth,e.clientHeight,getComputedStyle(e).borderRadius]),
@@ -158,6 +165,7 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('.enlarged [data-art=hades]');
   await page.keyboard.press('Escape');
   await tab('parts');
+  await click('#treeTabs [data-tab=parts]');
   await page.waitForSelector('#branchmenu');
   await tab('facts');
   await page.waitForSelector('[data-fact]');

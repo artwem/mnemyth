@@ -58,18 +58,19 @@ async function main() {
       await tab.click('#centerTree');
       await tab.waitForSelector('#personaltree .focus[data-person=cronus]');
       await tab.click('.primary-nav [data-tab=facts]');
-      await tab.locator('#v-facts').getByText('Галерея',{exact:true}).click();
-      await tab.click('[data-picture=athena]');
+      await tab.locator('#v-facts').getByText('Иллюстрации',{exact:true}).click();
+      await tab.locator('[data-picture]').first().click();
       const frame=tab.locator('.picture-frame');
       await frame.press('ArrowLeft');
-      const last=await frame.locator('[data-art=hyades]').evaluate(decodeSheet);
-      assert.equal(last,url+'icons/groups-3.webp');
+      const last=await frame.locator('[data-art]').evaluate(decodeSheet);
+      assert.equal(last,url+'icons/events-76.webp');
       await frame.press('ArrowRight');
-      await frame.locator('[data-art=athena]').waitFor();
-      await frame.press('ArrowRight');
-      await tab.locator('.picture-frame [data-art=zeus]').waitFor();
-      await tab.locator('.picture-frame').press('+');
+      assert.equal(await frame.locator('[data-art]').evaluate(decodeSheet),url+'icons/events-01.webp');
+      await frame.press('+');
       await tab.locator('.picture-viewer').getByText('150%').waitFor();
+      await tab.click('.primary-nav [data-tab=parts]');
+      await tab.click('#treeTabs [data-tab=great]');
+      await tab.waitForSelector('[data-olive=zeus]');
       await openMenu(tab,'library');
       if(!marker)await tab.locator('#importEPUB').setInputFiles({
         name:'test.epub',mimeType:'application/epub+zip',

@@ -23,6 +23,25 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     try{localStorage.setItem(preference,view)}catch{}
     renderCards();
   };
+  $('v-cards').addEventListener('click',e=>{
+    const link=e.target.closest('.entries-gallery .tile');
+    if(!link)return;
+    e.stopPropagation();
+    const tiles=[...link.closest('.entries-gallery').querySelectorAll('[data-person]')];
+    const items=new Map(tiles.map(b=>[b.dataset.person,D[b.dataset.person]]));
+    const filters={picture:link.dataset.person};
+    const dialog=el('dialog',null,'portrait-browser');
+    dialog.setAttribute('aria-label','Портреты');
+    const row=(...children)=>{const box=el('div',null,'learn-row');box.append(...children);return box};
+    const card=button('О персонаже',()=>{
+      dialog.close();
+      go(filters.picture,'card',link);
+    });
+    document.body.append(dialog);
+    dialog.onclose=()=>dialog.remove();
+    dialog.showModal();
+    pictureViewer({feed:dialog,filters,el,button,row,items,card,toGrid:()=>dialog.close()});
+  });
   function entries(people){
     const describe=view==='cards'&&!restricted();
     const items=people.map(o=>{
@@ -35,11 +54,15 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
   }
   function renderPeople(){
     const people=filteredCards();
+    if(view==='gallery'&&!alpha&&!norm($('q').value)){
+      const position=new Map(art.map((id,i)=>[id,i]));
+      people.sort((a,b)=>position.get(a.id)-position.get(b.id));
+    }
     refreshFilters(people.length);
     $('count').textContent=`Найдено: ${people.length} из ${L.length}`;
     if(!people.length){
       $('out').replaceChildren(el('p','Ничего не найдено. Попробуйте другое имя или сбросьте фильтры.','noresults'));
-    }else if(alpha||norm($('q').value))$('out').innerHTML=entries(people);
+    }else if(view==='gallery'||alpha||norm($('q').value))$('out').innerHTML=entries(people);
     else $('out').innerHTML=groups.map(([id,title])=>{
       const members=people.filter(o=>o.group===id);
       return members.length?`<section><h2>${esc(title)} <small>· ${members.length}</small></h2>${entries(members)}</section>`:'';
@@ -78,6 +101,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     $('q').placeholder=restricted()?'Имя':'Имя или роль';
     box.hidden=!type;
     box.replaceChildren();
+    $('v-cards').classList.toggle('portrait-mode',view==='gallery'&&!type);
     views.hidden=!!type&&!['g','m'].includes(type);
     for(const b of views.children)b.setAttribute('aria-pressed',String(b.dataset.view===view));
     if(!type)return renderPeople();
@@ -222,7 +246,11 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       const a=first.select.value,b=second.select.value;
       if(!a||!b)return;
       if(a===b)result.append(el('p','Выбери двух разных персонажей.'));
-      else result.append(kinship.render(a,b,episodes(),eventButton));
+      else{
+        const route=kinship.render(a,b,episodes(),eventButton);
+        for(const link of route.querySelectorAll('ol [data-person]'))link.insertAdjacentHTML('afterbegin',portrait(D[link.dataset.person]));
+        result.append(route);
+      }
     }
     panel.snapshot=()=>[first.snapshot(),second.snapshot()];
     panel.restore=([a,b])=>{
@@ -430,5 +458,5 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     }
     biography(o,box,events);
   }
-  return {mount,comparisonState,restoreComparison,restricted,candidates,renderEntries,matchNames,comparison,treeTools,renderKin,historyOfGroup};
+  return {olive:saved=>renderOlive(saved,el,button),mount,comparisonState,restoreComparison,restricted,candidates,renderEntries,matchNames,comparison,treeTools,renderKin,historyOfGroup};
 }
