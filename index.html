@@ -73,7 +73,7 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 .hide-proof .fry-ui,.hide-proof .proof,.hide-proof .verified,.hide-proof .located,.hide-proof .unverified,.hide-proof .checkmark,.hide-proof .previous{display:none!important}.auditbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 16px}.previous{display:inline-block;font-size:12px;line-height:1.35;border:1px solid currentColor;border-radius:4px;padding:2px 6px;margin:3px 4px 3px 0;color:var(--t)}.refrow{padding:9px 0;border-top:1px solid var(--line);font-size:13px}.refrow:first-child{border-top:0}.refbutton{font:inherit;text-align:left;background:transparent;color:var(--acc);border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;line-height:1.5}.refbutton:hover{color:var(--ink)}.refkind{display:block;color:var(--mut);margin-top:3px}.refquote{font-size:14px;color:var(--ink);border-left:3px solid var(--line);padding-left:12px;margin:10px 0;overflow-wrap:anywhere}.refcode{font:12px/1.5 monospace;overflow-wrap:anywhere;color:var(--mut)}.refhead{display:flex;align-items:center;gap:12px;justify-content:space-between}.refhead h2{flex:1;margin:0}dialog{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:20px;max-width:min(620px,calc(100vw - 24px));width:620px;max-height:85vh;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.45)}.nameforms{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.nameforms span{color:var(--mut)}.nameforms b{color:var(--ink)}.proof{max-width:100%;overflow-wrap:anywhere}.proof summary{line-height:1.5}.ref-list{margin-top:10px}.refpath{font-size:15px;line-height:1.5}.auditbar .muted{font-size:13px}@media(max-width:600px){.auditbar{gap:4px 10px}dialog{padding:15px}.refrow{padding:10px 0}.refbutton{font-size:14px}}
 </style><link href="icons/m-48.png" rel="icon" sizes="48x48" type="image/png"/><link href="manifest.webmanifest" rel="manifest"/><link href="icons/m-180.png" rel="apple-touch-icon"/><meta content="#f9f4e9" name="theme-color"/><meta content="yes" name="apple-mobile-web-app-capable"/><meta content="default" name="apple-mobile-web-app-status-bar-style"/><meta content="MNEMYTH" name="apple-mobile-web-app-title"/><link href="mnem.css" rel="stylesheet"/></head><body class="hide-proof"><div aria-hidden="true" class="key"></div><header><div class="titleline"><h1><button class="brand" data-tab="home" aria-label="Главная">MNEMYTH</button></h1><select aria-label="Книга для всех разделов" id="book"><option value="">Все книги</option><option value="m">Мифы</option><option value="h">Герои</option><option value="t">Троя</option><option value="k">Кун</option></select><button class="control icon-action" id="findAtlas" aria-label="Поиск по справочнику"></button>
 <button class="control icon-action" data-tab="favorites" aria-label="Избранное"></button>
-<button class="control icon-action" id="focusAtlas" aria-label="Скрыть панели"></button></div><span id="meta" hidden></span></header><main>
+<button class="control icon-action" id="quickTheme" aria-label="Сменить тему"></button></div><span id="meta" hidden></span></header><main>
 <div id="v-home" hidden>
 <div id="homeSearchSlot">
 <div id="atlasFields">
@@ -127,20 +127,28 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <div class="learn-row"><select id="entryKind" aria-label="Тип записи">
 <option value="">Персонажи</option><option value="places">Места</option><option value="objects">Предметы</option><option value="m">Существа и великаны</option><option value="events">События</option><option value="g">Группы</option>
 </select><span id="directoryPolicy"></span></div>
+<div id="personEntries"><div class="tools"><div class="searchrow"><input aria-label="Поиск по именам и сфере влияния" autocomplete="off" id="q" placeholder="Имя или роль" type="search"/><button class="control" id="openFilters" aria-haspopup="dialog" aria-controls="filtersPanel" aria-label="Фильтры"></button><div class="suggest" hidden="" id="suggest"></div></div></div>
+<div id="cardfilters">
+  <div id="leg" role="group" aria-label="Категории персонажей"></div>
+</div></div>
 <div id="directoryViews" role="group" aria-label="Вид справочника">
 <button data-view="gallery">Галерея</button><button data-view="cards">Карточки</button><button data-view="list">Список</button>
 </div>
-<div id="otherEntries" hidden></div><div id="personEntries"><div class="tools"><div class="searchrow"><input aria-label="Поиск по именам и сфере влияния" autocomplete="off" id="q" placeholder="Имя или роль" type="search"/><button class="control" id="clear">Сбросить</button><div class="suggest" hidden="" id="suggest"></div></div></div>
-<div id="cardfilters">
-  <div id="leg" role="group" aria-label="Категории персонажей"></div>
+<div id="otherEntries" hidden></div>
+<div id="personResults">
+  <span class="count" id="count" aria-live="polite"></span>
+<details id="recent" hidden><summary>Недавние</summary><div id="recentList"></div></details>
+<div id="out"></div></div></div>
+<dialog id="filtersPanel" aria-labelledby="filtersTitle">
+  <div class="home-line"><h2 id="filtersTitle">Фильтры</h2><button id="closeFilters" aria-label="Закрыть">×</button></div>
   <div class="filter-options">
     <label class="illustrated"><input type="checkbox" id="pictured"> С портретами</label>
     <label class="illustrated"><input type="checkbox" id="multipleKinds" aria-label="Выбирать несколько категорий"> Несколько категорий</label>
   </div>
   <div class="filters"><select aria-label="Род" id="group"><option value="">Все роды</option></select><select aria-label="Степень сверки" class="fry-ui" id="verify"><option value="">Все записи</option><option value="parents">Есть основание для родства</option><option value="refs">Найден источник / упоминание</option><option value="previous">Требует повторной сверки</option><option value="none">Без привязки к книге</option></select><button class="control" id="alpha">По алфавиту</button></div>
-  <span class="count" id="count" aria-live="polite"></span>
-</div><details id="recent" hidden><summary>Недавние</summary><div id="recentList"></div></details>
-<div id="out"></div></div></div>
+  <div class="filter-actions"><button class="control" id="clear">Сбросить</button>
+    <button class="control primary" id="applyFilters"></button></div>
+</dialog>
 <div hidden="" id="v-personal"><div id="profile"></div><div id="personaltree"></div></div>
 <div hidden="" id="v-parts"><select id="branchmenu" aria-label="Выберите род"></select><div id="treeTools"></div><div id="groupHistory"></div><div id="branchArea"><div class="stickyanchor" id="branchcontent"></div></div></div>
 <div hidden id="v-kin"></div>
@@ -159,6 +167,7 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
   <button id="openCollections">Коллекции</button>
   <button id="openStats" data-tab="stats">Статистика</button>
   <button id="settings">Настройки</button>
+  <button id="focusAtlas">Скрыть панели</button>
 </dialog>
 <dialog aria-labelledby="refTitle" id="refDialog"><div class="refhead"><h2 id="refTitle">Отсылка к книге</h2><button aria-label="Закрыть отсылку" class="control" id="closeRef" type="button">×</button></div><div id="refBody"></div><div class="toolbar"><button class="control primary" id="readRef" type="button">Открыть в читалке →</button></div></dialog><footer><dialog id="options" aria-labelledby="optionsTitle"><div class="home-line"><h2 id="optionsTitle">Настройки</h2><button id="closeOptions" aria-label="Закрыть">✕</button></div>
 <div id="settingsIndex"></div>
@@ -188,6 +197,7 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <script src="src/reference.js"></script>
 <script>
 'use strict';
+let cardsY=0,profileOrder=[];
 let L=DATA.people,D=Object.fromEntries(L.map(o=>[o.id,o])),bookScope='';
 const G=DATA.groups,K={p:'Первобоги',t:'Титаны и титаниды',o:'Олимпийцы',n:'Младшие божества и нимфы',m:'Существа и великаны',h:'Смертные',r:'Герои',g:'Группы'},B={m:'Мифы',h:'Герои',t:'Троя',k:'Кун'};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=s=>String(s??'').toLowerCase().replace(/ё/g,'е').trim(),unique=a=>[...new Set(a)],sort=(a,b)=>a.name.localeCompare(b.name,'ru'),names=ids=>ids.map(id=>D[id]?.name||'').join(' и '),blank='<span class="muted">Не указано в справочнике</span>';
@@ -244,10 +254,7 @@ $('leg').onclick=e=>{
   const button=e.target.closest('[data-kind]');
   if(button)selectKind(button.dataset.kind);
 };
-$('multipleKinds').onchange=()=>{
-  if(!$('multipleKinds').checked&&on.size>1)selectKind('');
-};
-function resetFilters(){$('multipleKinds').checked=false;$('entryKind').value='';$('pictured').checked=false;on=new Set(Object.keys(K));$('q').value='';$('group').value='';$('verify').value='';$('suggest').hidden=true;renderLegend()}
+function resetFilters(){cardsY=0;profileOrder=[];$('multipleKinds').checked=false;$('entryKind').value='';$('pictured').checked=false;on=new Set(Object.keys(K));$('q').value='';$('group').value='';$('verify').value='';$('suggest').hidden=true;renderLegend()}
 function show(t){
   if(window.directory?.restricted()&&(['overview','kin'].includes(t)||(t==='personal'&&standaloneTree())))t='parts';
   if(t==='sources'&&!auditOn)t='cards';
@@ -282,9 +289,21 @@ function record(id){window.trackRecent?.(id);selected=id}
 $('meta').textContent=`${L.length} персонажей и групп · Мифы / Герои / Троя / Кун`;
 for(let [id,t] of groups){$('group').add(new Option(t,id));$('jump').add(new Option(t,id))}
 renderLegend();
-$('q').addEventListener('input',()=>{renderCards();if($('v-cards').getBoundingClientRect().top<0)$('v-cards').scrollIntoView()});$('q').addEventListener('keydown',e=>{if(e.key==='Escape')$('suggest').hidden=true;if(e.key==='Enter'){let a=tab==='cards'?filteredCards():match(false);if(a.length){e.preventDefault();go(a[0].id,tab==='cards'?'card':'tree')}}});
-$('pictured').onchange=renderCards;$('clear').onclick=()=>{resetFilters();if(tab==='cards')renderCards()};$('verify').onchange=renderCards;$('group').onchange=renderCards;$('alpha').onclick=()=>{alpha=!alpha;$('alpha').textContent=alpha?'По родам':'По алфавиту';renderCards()};
-document.addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b){switchSection(b.dataset.tab);return}b=e.target.closest('[data-person]');if(b){go(b.dataset.person,b.dataset.act);return}if(!e.target.closest('.tools'))$('suggest').hidden=true});
+$('q').addEventListener('input',()=>{renderCards();if($('v-cards').getBoundingClientRect().top<0)$('v-cards').scrollIntoView()});
+$('q').addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('suggest').hidden=true;
+  if(e.key==='Enter'){
+    e.preventDefault();
+    $('out').querySelector('.tile[data-person]')?.click();
+  }
+});
+document.addEventListener('click',e=>{
+  const section=e.target.closest('[data-tab]');
+  if(section)return switchSection(section.dataset.tab);
+  const person=e.target.closest('[data-person]');
+  if(person)return go(person.dataset.person,person.dataset.act,person.closest('#out,#otherEntries')?person:undefined);
+  if(!e.target.closest('.tools'))$('suggest').hidden=true;
+});
 function renderIndex(){
   const t=norm($('idxq').value),b=$('idxbook').value;
   if(bookScope==='m'){

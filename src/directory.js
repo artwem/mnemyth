@@ -35,6 +35,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
   }
   function renderPeople(){
     const people=filteredCards();
+    refreshFilters(people.length);
     $('count').textContent=`Найдено: ${people.length} из ${L.length}`;
     if(!people.length){
       $('out').replaceChildren(el('p','Ничего не найдено. Попробуйте другое имя или сбросьте фильтры.','noresults'));
@@ -72,7 +73,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
   function renderEntries(){
     $('directoryPolicy').replaceChildren(policy(renderCards));
     const type=kind.value,box=$('otherEntries');
-    $('personEntries').hidden=!!type;
+    $('personResults').hidden=$('personEntries').hidden=!!type;
     $('recent').hidden=restricted()||!$('recentList').querySelector('[data-person]');
     $('q').placeholder=restricted()?'Имя':'Имя или роль';
     box.hidden=!type;

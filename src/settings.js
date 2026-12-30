@@ -12,6 +12,7 @@ function installSettings({load,save,openReading,closeReading,renderSettings}){
     catch{$('styleStatus').textContent='Оформление доступно только до перезагрузки.'}
   }
   let olympus=read('olympus')==='true';
+  const quick=$('quickTheme');
   function applyTheme(){
     const theme=load('theme',null);
     const dark=theme?theme==='dark':scheme.matches;
@@ -20,20 +21,22 @@ function installSettings({load,save,openReading,closeReading,renderSettings}){
     root.dataset.palette=blue?'olympus':root.dataset.theme;
     palette.value=blue?'olympus':theme||'system';
     document.querySelector('meta[name=theme-color]').content=dark?'#181e25':blue?'#edf4fa':'#f9f4e9';
+    quick.innerHTML=glyph(dark?26:25);
+    quick.setAttribute('aria-label',dark?'Включить светлую тему':'Включить тёмную тему');
     $('theme').textContent=dark?'☀ Светлая':'☾ Ночная';
     $('theme').setAttribute('aria-label',$('theme').textContent);
   }
   async function change(value){
     const previous=olympus;
-    olympus=value==='olympus';
-    palette.disabled=$('theme').disabled=true;
-    if(await save('theme',value==='system'?null:olympus?'light':value))write('olympus',String(olympus));
+    if(value!=='dark')olympus=value==='olympus';
+    palette.disabled=quick.disabled=$('theme').disabled=true;
+    if(await save('theme',value==='system'?null:value==='olympus'?'light':value))write('olympus',String(olympus));
     else olympus=previous;
-    palette.disabled=$('theme').disabled=false;
+    palette.disabled=quick.disabled=$('theme').disabled=false;
     applyTheme();
   }
   palette.onchange=()=>change(palette.value);
-  $('theme').onclick=()=>change(root.dataset.theme==='dark'?'light':'dark');
+  quick.onclick=$('theme').onclick=()=>change(root.dataset.theme==='dark'?(olympus?'olympus':'light'):'dark');
   scheme.addEventListener('change',applyTheme);
   applyTheme();
   for(const select of document.querySelectorAll('#options [data-style]')){

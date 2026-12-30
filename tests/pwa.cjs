@@ -44,7 +44,9 @@ async function main() {
       await tab.fill('#homeSearch','печень орёл');
       await tab.waitForSelector('#globalResults [data-key=prometheus]');
       await tab.click('.primary-nav [data-tab=cards]');
+      await tab.click('#openFilters');
       await tab.check('#pictured');
+      await tab.click('#applyFilters');
       await tab.click('#out [data-person=poseidon]');
       await tab.click('[data-zoom=poseidon]');
       const sheet = await tab.locator('.enlarged [data-art=poseidon]').evaluate(decodeSheet);

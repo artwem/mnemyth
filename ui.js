@@ -22,13 +22,16 @@ const symbols=[
 'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
 'M4 5h16v15H4zM8 5v8l4-3 4 3V5',
 'M3 3v18h18M8 16v-4m5 4V5m5 11V9',
-'M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v3'];
+'M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v3',
+'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'];
 const glyph=i=>`<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[i]}"/></svg>`;
 document.querySelectorAll('.navicon').forEach((span,i)=>span.innerHTML=glyph([0,2,15,16,20][i]));
-document.querySelectorAll('header .icon-action').forEach((button,i)=>button.innerHTML=glyph([4,5,21][i]));
+$('findAtlas').innerHTML=glyph(4);
+document.querySelector('header [data-tab=favorites]').innerHTML=glyph(5);
 const sections=$('sections');
 sections.querySelectorAll(':scope > button').forEach((item,i)=>{
-  item.insertAdjacentHTML('afterbegin',glyph([17,18,22,23,19][i]));
+  item.insertAdjacentHTML('afterbegin',glyph([17,18,22,23,19,21][i]));
   item.insertAdjacentHTML('beforeend',glyph(6));
 });
 $('moreMenu').onclick=()=>sections.showModal();
@@ -42,7 +45,7 @@ sections.addEventListener('click',event=>{
 function focusAtlas(active){
   document.body.classList.toggle('atlas-focus',active);
   $('exitAtlas').hidden=!active;
-  $(active?'exitAtlas':'focusAtlas').focus({preventScroll:true});
+  $(active?'exitAtlas':'moreMenu').focus({preventScroll:true});
 }
 $('focusAtlas').onclick=()=>focusAtlas(true);
 $('exitAtlas').onclick=()=>focusAtlas(false);
@@ -75,7 +78,7 @@ function episodeArt(episode,zoom=false){
   return zoom?artwork(item):portrait(item);
 }
 function artwork(o){
-  return portraitIndex.has(o.id)?`<button class="zoom-art" data-zoom="${o.id}" data-title="${esc(o.name)}" aria-label="Увеличить изображение · ${esc(o.name)}">${portrait(o)}</button>`:portrait(o);
+  return portraitIndex.has(o.id)?`<button class="zoom-art" data-zoom="${o.id}" data-title="${esc(o.name)}" aria-label="Увеличить изображение · ${esc(o.name)}">${portrait(o)}${glyph(21)}</button>`:portrait(o);
 }
 document.addEventListener('click',event=>{
   const source=event.target.closest('[data-zoom]');
@@ -162,6 +165,48 @@ function restoreFilters(filters){
   $('pictured').checked=filters.pictured;
   renderLegend();
 }
+const filtersPanel=$('filtersPanel');
+let originalFilters;
+const plurals=new Intl.PluralRules('ru');
+function refreshFilters(count){
+  const n=[$('pictured').checked,$('multipleKinds').checked,$('group').value,$('verify').value,alpha].filter(Boolean).length;
+  $('openFilters').innerHTML=glyph(19)+(n?'<span>'+n+'</span>':'');
+  $('openFilters').setAttribute('aria-label',n?'Фильтры, активно '+n:'Фильтры');
+  const unit={one:'результат',few:'результата',many:'результатов'}[plurals.select(count)];
+  $('applyFilters').textContent='Показать '+count+' '+unit;
+}
+$('openFilters').onclick=()=>{
+  originalFilters=cardFilters();
+  filtersPanel.showModal();
+};
+function cancelFilters(){
+  restoreFilters(originalFilters);
+  filtersPanel.close();
+  renderCards();
+}
+$('closeFilters').onclick=cancelFilters;
+filtersPanel.oncancel=e=>{e.preventDefault();cancelFilters()};
+filtersPanel.onchange=()=>{
+  if(!$('multipleKinds').checked&&on.size>1)on=new Set(Object.keys(K));
+  refreshFilters(filteredCards().length);
+};
+$('alpha').onclick=()=>{
+  alpha=!alpha;
+  $('alpha').textContent=alpha?'По родам':'По алфавиту';
+  refreshFilters(filteredCards().length);
+};
+$('clear').onclick=()=>{
+  resetFilters();
+  alpha=false;
+  $('alpha').textContent='По алфавиту';
+  refreshFilters(filteredCards().length);
+};
+$('applyFilters').onclick=()=>{
+  filtersPanel.close();
+  renderLegend();
+  renderCards();
+  window.scrollTo(0,0);
+};
 function returnLink(link){
   if(!link||!link.closest('#v-'+tab))return;
   const top=link.getBoundingClientRect().top;
@@ -192,7 +237,9 @@ function restoreLink(saved){
   }
 }
 function saveScreen(push=false,link=document.activeElement){
+  if(tab==='cards')cardsY=window.scrollY;
   const state={session,depth,tab,selected,mode,profileTab,tree:treeState(),y:window.scrollY,bookScope,
+    order:tab==='personal'?profileOrder:null,
     saved:tab==='favorites'?window.savedNavigation.snapshot():null,
     stories:tab==='facts'?window.storyNavigation.snapshot():null,
     link:returnLink(link),episode:window.episodeNavigation?.snapshot(),
@@ -215,7 +262,7 @@ function switchSection(t,story){
   if(fromTree&&t==='parts')branch=D[selected].group;
   if(t==='library'&&$('reader'))$('reader').hidden=true;
   show(t);
-  window.scrollTo(0,0);
+  window.scrollTo(0,t==='cards'&&push?cardsY:0);
   saveScreen(push);
 }
 function previousScreen(){
@@ -229,6 +276,8 @@ window.addEventListener('popstate',event=>{
   if(prev?.session!==session||prev.bookScope!==bookScope){
     depth=0;show('home');saveScreen();return;
   }
+  if(tab==='cards')cardsY=window.scrollY;
+  profileOrder=prev.order||[];
   depth=prev.depth;mode=prev.mode;profileTab=prev.profileTab;selected=prev.selected;
   if(prev.tab==='personal')record(selected);
   if(prev.tree)branch=prev.tree.branch;
@@ -255,7 +304,12 @@ function go(id,act='card',origin){
   if(tab==='personal'&&selected===id&&act===profileTab&&standaloneTree())return;
   const push=tab!=='personal'||id!==selected||!!origin||$('atlasSearchPanel').open||
     standaloneTree()||(['tree','close'].includes(act)&&personalDiagram());
-  if(push){saveScreen(false,origin);depth++}
+  if(push){
+    saveScreen(false,origin);
+    depth++;
+    const results=origin?.closest('#out,#otherEntries');
+    profileOrder=results?[...results.querySelectorAll('.tile[data-person]')].map(b=>b.dataset.person):[];
+  }
   profileTab=act;
   mode='family';
   record(id);
@@ -293,6 +347,44 @@ function standaloneTree(){
 function personalDiagram(){
   return standaloneTree()||profileTab==='pedigree';
 }
+function mountPager(){
+  if(!profileOrder.length)return;
+  const allowed=new Set(directory.candidates().map(o=>o.id));
+  const order=profileOrder.filter(id=>allowed.has(id));
+  const index=order.indexOf(selected);
+  if(index<0||order.length<2)return;
+  const identity=$('profile').querySelector('.identity');
+  identity.insertAdjacentHTML('afterend',`<div class="profile-pager">
+    <button aria-label="Предыдущий персонаж" ${index===0?'disabled':''}>${glyph(7)}</button>
+    <span aria-live="polite">${index+1} / ${order.length}</span>
+    <button aria-label="Следующий персонаж" ${index===order.length-1?'disabled':''}>${glyph(6)}</button>
+  </div>`);
+  const pager=identity.nextElementSibling;
+  function step(delta){
+    const id=order[index+delta];
+    if(!id)return;
+    record(id);
+    show('personal');
+    window.scrollTo(0,0);
+    saveScreen();
+    const buttons=$('profile').querySelectorAll('.profile-pager button');
+    const target=buttons[delta===1?1:0];
+    (target?.disabled?buttons[delta===1?0:1]:target)?.focus({preventScroll:true});
+  }
+  pager.firstElementChild.onclick=()=>step(-1);
+  pager.lastElementChild.onclick=()=>step(1);
+  let start;
+  identity.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
+  identity.ontouchcancel=()=>{start=null};
+  identity.ontouchend=e=>{
+    if(!start)return;
+    const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+    start=null;
+    if(Math.abs(dx)<48||Math.abs(dx)<2*Math.abs(dy))return;
+    if(e.cancelable)e.preventDefault();
+    step(dx<0?1:-1);
+  };
+}
 function renderPersonal(){
   const o=D[selected];
   if(directory.restricted()&&profileTab!=='books')profileTab='card';
@@ -301,6 +393,7 @@ function renderPersonal(){
     $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
       <div class="identity">${artwork(o)}<div><h2>${esc(o.name)}</h2>${esc(K[o.k])}</div></div>
       <div class="directory-card"></div>`;
+    mountPager();
     directory.mount(o,$('profile').querySelector('.directory-card'));
   }
   $('goBack').onclick=previousScreen;

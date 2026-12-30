@@ -172,15 +172,15 @@ footer summary{cursor:pointer;padding:9px 0}
 #leg button{
   display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;flex:1 0 29%;
   font:inherit;font-size:.875rem;line-height:1.2;padding:4px 2px;cursor:pointer;
-  background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--ink)
+  background:var(--card);border:1px solid var(--line);border-radius:999px;color:var(--ink)
 }
 #leg button:not(#allKinds)::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
 #leg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 #leg button[aria-pressed=true]::before{outline:1px solid currentColor}
 .filter-options{display:flex;justify-content:space-between;gap:0 6px;flex-wrap:wrap}
-#cardfilters .filters{margin:0}
-#cardfilters .filters>*{min-width:0;flex:1 1 125px;min-height:44px}
-#cardfilters>.count{display:block;margin:6px 0;color:var(--mut);text-align:left}
+#filtersPanel .filters{margin:0}
+#filtersPanel .filters>*{min-width:0;flex:1 1 125px;min-height:44px}
+#personResults>.count{display:block;margin:6px 0;color:var(--mut);text-align:left}
 #out section>h2{font-size:1.2rem;margin:16px 0 8px}
 #out section>h2 small{color:var(--mut);font:normal .85rem system-ui}
 @media(min-width:700px){#leg button{flex-basis:auto}}
@@ -189,9 +189,6 @@ footer summary{cursor:pointer;padding:9px 0}
 .identity h2{color:var(--ink);font-size:32px;margin:0 0 4px}
 .identity .seal{width:64px;height:64px;font-size:31px}
 .identity svg{width:34px;height:34px}
-.profile-tabs{margin-bottom:16px}
-.profile-tabs button{border-bottom:2px solid transparent;color:var(--mut)}
-.profile-tabs [aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
 #profile .note{font:17px/1.55 system-ui}
 #profile h3{margin:18px 0 4px}
 #profile .relgrid{display:block}
@@ -384,8 +381,25 @@ dialog.book-search{width:min(640px,96vw);max-width:96vw;padding:0 16px 14px;max-
 :is(#bookList,#favList) .mnem-book{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:var(--control-gap)}
 :is(#bookList,#favList) .mnem-book>div:first-child{overflow-wrap:anywhere}
 #bookList .mnem-book>div:only-child{grid-column:1/-1}
-#v-cards>h2{margin-bottom:12px}
-#v-cards .searchrow #clear{min-height:48px}
+#v-cards>h2{margin-bottom:10px}
+#v-cards>.learn-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+#v-cards>.learn-row :is(select,span){width:100%;min-width:0}
+#v-cards>.learn-row select{border-radius:11px;padding-inline:8px}
+#personEntries:not([hidden]){display:contents}
+#v-cards .tools{padding:6px 0;margin:4px 0;border:none}
+#openFilters{min-height:48px;min-width:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:4px}
+#openFilters span{background:var(--acc);color:var(--bg);border-radius:50%;min-width:20px;line-height:20px}
+#filtersPanel{width:min(100%,480px);max-width:100%;margin:auto auto 0;max-height:88dvh;
+  border:1px solid var(--line);border-radius:20px 20px 0 0;background:var(--bg);color:var(--ink);
+  padding:12px 16px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+#filtersPanel::backdrop{background:#121c25a6}
+#filtersPanel h2{margin:0}
+#closeFilters{font-size:26px;width:44px}
+#filtersPanel .filter-options{display:grid;margin:6px 0}
+#filtersPanel .filters,.filter-actions{display:flex;flex-wrap:wrap;gap:8px}
+.filter-actions{margin-top:16px}
+.filter-actions button{min-height:46px;border-radius:14px;flex:auto;white-space:normal}
+body:has(#filtersPanel[open]){overflow:hidden}
 #treeTabs,#readTabs{gap:var(--control-gap)}
 #treeTabs{gap:4px;padding-bottom:0;border:0;margin-bottom:12px}
 #treeTabs button{flex:1 0 auto;min-height:44px;padding:6px 4px}
@@ -559,7 +573,9 @@ header .brand{color:var(--acc);letter-spacing:.03em;min-height:44px}
 header::after,#styleSample::after{content:'';display:block;height:6px;margin-bottom:12px;opacity:.72;
   background:center/18px 6px repeat-x url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='6'%3E%3Cpath d='M0 5H8V1H4V3M18 5H11V1H16' fill='none' stroke='%23b57d40'/%3E%3C/svg%3E")}
 .primary-nav{grid-template-columns:1fr 1.36fr .94fr 1fr .8fr}
+.bottom-tab{font-size:clamp(11px,3.2vw,13px)}
 .bottom-tab.active{background:var(--soft);border-radius:14px}
+.collection-list>.control,#favList>.control{background:none;border:0;border-radius:0;border-bottom:1px solid var(--line);margin:0;padding:12px 4px}
 #moreMenu svg{stroke-width:4}
 #sections{width:min(92vw,420px);max-height:85dvh;margin:auto auto max(16px,env(safe-area-inset-bottom));
   border:1px solid var(--line);border-radius:22px;padding:12px 18px;background:var(--bg);color:var(--ink)}
@@ -605,28 +621,37 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
 
 /* Справочник */
 #directoryViews:not([hidden]){
-  display:flex;padding:3px;margin:12px 0;background:var(--soft);border-radius:13px;
+  display:flex;padding:3px;margin:8px 0;background:var(--soft);border-radius:13px;
 }
 #directoryViews button{
   flex:1;min-width:0;min-height:44px;padding:4px 2px;border:none;border-radius:10px;
   background:none;color:var(--ink);font:600 14px system-ui;cursor:pointer;
 }
 #directoryViews [aria-pressed=true]{background:var(--acc);color:var(--bg)}
-.entries-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:10px}
+.entries-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:0 16px}
 .entries-cards .tile,.entries-list .tile{
   display:grid;width:100%;text-align:left;align-content:center;
   grid-template-columns:1fr auto;gap:3px 10px;padding:9px 4px;min-height:48px;
   border-bottom:1px solid var(--line);
 }
 .entries-cards .tile{
-  grid-template-columns:clamp(54px,18vw,82px) 1fr auto;padding:10px;
-  border:1px solid var(--line);border-radius:14px;background:var(--card);
+  grid-template-columns:clamp(54px,18vw,82px) minmax(0,1fr) auto;padding:10px 0;
+  border-radius:0;
 }
 .entries-cards .portrait{grid-row:1/4}
 .entry-role{font-size:.87rem;line-height:1.35;color:var(--mut)}
 .entries-cards svg,.entries-list svg{grid-column:-2;grid-row:1/4;color:var(--mut);width:16px}
-.profile-tabs{gap:4px;flex-wrap:wrap}
-.profile-tabs button{flex:1 0 auto;padding-inline:3px}
+.profile-tabs{gap:4px;flex-wrap:wrap;border:0;margin-bottom:10px}
+.profile-tabs button,.saved-tabs button,.story-navigation button{border:1px solid var(--line);border-radius:999px;background:var(--card);min-height:44px}
+.profile-tabs button[aria-pressed=true]{color:var(--bg);background:var(--acc);border-color:var(--acc)}
+.zoom-art{position:relative}
+.zoom-art>svg{position:absolute;bottom:6%;right:6%;width:clamp(20px,24%,34px);height:auto;padding:clamp(3px,4%,6px);border-radius:50%;background:#011617bd;color:white}
+.identity:has(+.profile-pager){margin-bottom:0;touch-action:pan-y pinch-zoom}
+.profile-pager{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);font:500 14px system-ui;font-variant-numeric:tabular-nums;margin:2px 0}
+.profile-pager button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--acc);cursor:pointer}
+.profile-pager button:disabled{opacity:.35;cursor:default}
+.profile-pager button:enabled:hover{background:var(--soft)}
+.profile-tabs button{flex:1 0 auto;padding-inline:3px;color:var(--mut)}
 .person-sheet:not(.episode){margin:auto auto 0;border-radius:18px 18px 0 0}
 .person-sheet .identity{padding:8px 12px;gap:12px}
 .person-sheet .identity>*:first-child{width:64px}
@@ -673,8 +698,8 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
 #shelf small,.saved-place{color:var(--acc)}
 #shelf summary{cursor:pointer;padding:14px 0}
 #shelf .control,#readerTools .control{white-space:normal;overflow-wrap:anywhere;min-height:44px}
-#bookList .mnem-book{border:1px solid var(--line);border-left:4px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;background:var(--bg)}
-#bookList .last-book{border-left-color:var(--acc)}
+#bookList .mnem-book{border-bottom:1px solid var(--line);padding:12px 4px}
+#bookList .last-book{border-left:3px solid var(--acc);padding-left:10px}
 #bookList b{display:block;margin:5px 0}
 .book-import{display:inline-flex;align-items:center;gap:6px;position:relative;cursor:pointer;margin:4px 0}
 .book-import input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
