@@ -15,7 +15,7 @@ ${read('src/kinship.js')}
 ${read('quiz.js')}
 ${read('learning.js')}
 `, context);
-vm.runInContext(['pilot','origins','continuation','cycles','data/training'].map(f=>read(f+'.js')).join('\n'),context);
+vm.runInContext(['pilot','origins','continuation','cycles','data/hints-reference','data/hints-mask','data/hints-m','data/hints-h','data/hints-k','data/hints-t','data/training'].map(f=>read(f+'.js')).join('\n'),context);
 const reviewedKeys=new Set(vm.runInContext('catalog.questions.map(q=>q.key)',context));
 const names = vm.runInContext('referenceNames',context);
 const passage=(book,chapter,p,text)=>[...names.matches(text,undefined,{book,file:'OPS/ch'+chapter+'.xhtml',p})]
@@ -64,6 +64,10 @@ assert.equal(kinship.path(cyclic,'a','a'),null);
 
 const tree=DATA.tree,treeBank=kinship.questions();
 assert.equal(treeBank.length,2);
+for(const q of treeBank){
+  assert.equal(q.hints.length,2);
+  assert.ok(q.mask.startsWith(q.choices[0][0]));
+}
 assert.equal(new Set(treeBank.map(q=>q.key)).size,2);
 for(const q of treeBank){
   assert(!reviewedKeys.has(q.key));
@@ -209,6 +213,13 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   assert.deepEqual(new Set(legacy.map(q=>q.level)),new Set([1,2,3]));
   if(!book)assert.equal(pool.length,272);
   for(const q of legacy){
+    assert.equal(q.hints?.length,2,q.key);
+    assert.ok(q.hints.every(h=>h.trim()&&!h.includes('undefined')),q.key);
+    assert.equal(Boolean(q.mask),q.category==='roman',q.key);
+    if(q.category==='roman'&&book==='k'){
+      if(q.id==='atropos')assert.match(q.hints[1],/свитке/);
+      if(q.id==='lachesis')assert.match(q.hints[1],/жребий/);
+    }
     assert.ok(!reviewedKeys.has(q.key),q.key);
     assert.ok(['family','roman'].includes(q.category));
     assert.equal(new Set(q.choices).size,4,q.key);

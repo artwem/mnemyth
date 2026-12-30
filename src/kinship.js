@@ -230,6 +230,9 @@ const kinship=(()=>{
       const name=id=>people.get(id).name.split(' (')[0];
       const choices=[answer,...distractors].map(name);
       return {key:key+':'+book,kind:'tree',book,ref,
+        mask:nameMask(choices[0]),
+        hints:book==='h'?['Вспомни семью саламинского царя.','У Тевкра другая мать. Различи двух женщин в доме Теламона.']:
+          ['Вспомни, где Теламон нашёл приют после изгнания.','Как звали дочь царя Кихрея?'],
         chapters:[chapterKey(book,ref.f,ref.anchor)],people:[child,knownParent,answer],
         episode:key,level:2,topic:'Восстановить древо',question:'«'+B[book]+'». '+question,
         child:name(child),known:name(knownParent),choices,

@@ -168,11 +168,6 @@ const pilotHints={
   x30:['В обеих историях царевна старалась помочь чужеземцу.','Сопоставь догадку о женихе с догадкой о мести.']
 };
 for(const q of pilot.questions){
-  q.pilot=true;
   const id=q.key.replace(/^q-/,'');
   if(!q.hints)q.hints=pilotHints[id];
-  if(['a3','s7','x14','x15','x16','x17','x18','x19','x20'].includes(id)){
-    const word=q.choices[0].split(' ').at(-1);
-    q.mask=word[0]+' _'.repeat(word.length-1);
-  }
 }

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const data = require('../tools/reference.cjs')();
 const ctx=vm.createContext({B:{m:'Мифы',h:'Герои',k:'Кун',t:'Троя'}});
-vm.runInContext(['learning','pilot','origins','continuation','cycles','data/training'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=catalog;this.sample=pilot;',ctx);
+vm.runInContext(['learning','pilot','origins','continuation','cycles','data/hints-reference','data/hints-mask','data/hints-m','data/hints-h','data/hints-k','data/hints-t','data/training'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+';this.result=catalog;this.sample=pilot;',ctx);
 const {facts,questions}=ctx.result;
 require('./episodes.cjs')(ctx.result,data.people,ctx.availableStory,ctx.chapterKey);
 for(const [id,attributes] of Object.entries(data.directory.attributes)){
@@ -26,6 +26,24 @@ for(const [kun,fry,subject] of ctx.result.parallels){
 }
 assert.equal(new Set(facts.map(f=>f.title)).size,facts.length,'Повтор заголовка факта');
 assert.equal(questions.length,2723);
+const prompts=new Map(questions.map(q=>[q.key,q]));
+const authored=vm.runInContext('storyHints',ctx);
+for(const [key,entry] of Object.entries(authored)){
+  assert.ok(prompts.has(key),key);
+  assert.equal(typeof entry==='string',prompts.get(key).kind==='hint',key);
+}
+for(const q of questions){
+  const interactive=['order','match','list'].includes(q.kind);
+  assert.equal(q.hints?.length,interactive?1:2,q.key);
+  assert.equal(new Set(q.hints).size,q.hints.length,q.key);
+  assert.ok(q.hints.every(h=>h.trim()&&!/undefined|Первая буква ответа/.test(h)),q.key);
+  if(q.kind==='hint')assert.ok(q.question.includes('?'),q.key);
+  if(q.mask)assert.ok(!interactive&&q.mask.includes('_'),q.key);
+  for(const answer of q.answers||[q.choices[0]]){
+    const word=' '+answer.toLowerCase()+' ';
+    assert.ok(q.hints.every(h=>!(' '+h.toLowerCase().replace(/[^а-яё0-9]+/g,' ')+' ').includes(word)),q.key);
+  }
+}
 const reverse=questions.filter(q=>q.kind==='reverse');
 const lists=questions.filter(q=>q.kind==='list');
 assert.equal(reverse.length,8);

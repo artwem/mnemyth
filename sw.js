@@ -1,9 +1,9 @@
-const CACHE = 'mnem-1ce4eb664edc418ca872b110b4f79e3bae915259cbaf7fdb390f84ed586b6a34';
+const CACHE = 'mnem-81a97134bcfe61c98dd6b585d637573cdd424e78aae16b84fa747b9b41914051';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 // Keep this list in JSON format for tools/cache.cjs.
 const paths = [
-  "index.html", "data/reference.js", "src/reference.js", "src/search.js", "src/episodes.js", "src/stories.js", "src/directory.js", "src/kinship.js", "src/pair.js", "src/tree.js", "src/olive.js", "src/chapters.js", "src/storage.js", "src/reader.js", "src/saved.js", "src/settings.js", "mnem.js", "ui.js", "icons/temple.svg", "quiz.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "src/training.js", "study.js", "cycles.js", "data/training.js", "scope.js", "mnem.css",
+  "index.html", "data/reference.js", "src/reference.js", "src/search.js", "src/episodes.js", "src/stories.js", "src/directory.js", "src/kinship.js", "src/pair.js", "src/tree.js", "src/olive.js", "src/chapters.js", "src/storage.js", "src/reader.js", "src/saved.js", "src/settings.js", "mnem.js", "ui.js", "icons/temple.svg", "quiz.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "src/training.js", "study.js", "cycles.js", "data/hints-reference.js", "data/hints-mask.js", "data/hints-m.js", "data/hints-h.js", "data/hints-k.js", "data/hints-t.js", "data/training.js", "scope.js", "mnem.css",
   "data/portraits.js",
   "icons/batch-01.webp", "icons/batch-02.webp", "icons/batch-03.webp", "icons/batch-04.webp", "icons/batch-05.webp",
   "icons/batch-06.webp", "icons/batch-07.webp", "icons/batch-08.webp", "icons/batch-09.webp", "icons/batch-10.webp",

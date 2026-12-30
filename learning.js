@@ -123,6 +123,11 @@ function chapterKey(b,file,anchor){return [b,file.replace(/^OPS\//,''),anchor||'
 function availableStory(item,scope,done,safe){
   return (!scope||scope===item.book)&&(!safe||item.chapters?.every(c=>done.includes(c)));
 }
+const storyHints=Object.create(null);
+function nameMask(answer){
+  return answer.split(' (')[0].replace(/^(?:От|К|С|Со|На|В|Во|Для|Про|Из|У|За|О|Об|Под|По|Через|Над) /,'')
+    .split(' ').map(word=>word[0]+' _'.repeat(word.length-1)).join('  ·  ');
+}
 function legacyBank(){
   const pool=quizPool();
   return pool.map(x=>{
@@ -132,7 +137,11 @@ function legacyBank(){
     const relatives=x.category==='family'?others.filter(y=>D[y.id].parents.some(id=>D[x.id].parents.includes(id))):[];
     const wrong=[...new Set([...mix(relatives),...mix(near),...mix(others)].map(y=>y.answer))].slice(0,3);
     const key=x.category+':'+x.id+':'+x.answer;
-    return {...x,key,people:[x.id],episode:x.id,episodes:[x.id,x.category+':'+x.answer],topic:({family:'Родство',roman:'Римские имена'})[x.category],
+    const family=x.category==='family';
+    const hints=family
+      ?D[x.id].parents.map((id,i)=>(i?'Второй':'Один из родителей')+' — '+parentHints[id]+'.')
+      :(bookScope==='k'&&kunRomanHints[x.id])||romanHints[x.id];
+    return {...x,key,hints,mask:family?null:nameMask(x.answer),people:[x.id],episode:x.id,episodes:[x.id,x.category+':'+x.answer],topic:({family:'Родство',roman:'Римские имена'})[x.category],
       choices:[x.answer,...wrong],why:x.fact};
   });
 }

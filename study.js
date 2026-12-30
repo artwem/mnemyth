@@ -7,6 +7,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     return updateProfile(data=>change(data.learning??=empty()),quiet);
   }
   const chapterQuestions=[...catalog.questions,...kinship.questions()];
+  const factByRef=new Map(catalog.facts.map(f=>[f.ref,f]));
   const study=$('v-study'),feed=$('v-facts');
   let scope=null,bank=[],facts=[],filters={plots:true},round=null,stats=false,mode='Все',limit=5,level='',topic='',focus=null,readerOrigin=null;
   let free=false;
@@ -52,13 +53,14 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       if(tab==='home')show('home');
     });
   }
-  function links(x){
+  function links(x,precise=false){
     const out=row();
-    for(const id of x.people)if(D[id])out.append(button(D[id].name,e=>preview(id,e.currentTarget),'control quick-person'));
+    const people=x.category==='family'?[x.id,...D[x.id].parents]:x.people;
+    for(const id of people)if(D[id])out.append(button(D[id].name,e=>preview(id,e.currentTarget),'control quick-person'));
     const refs=x.refs||[x.ref].filter(Boolean);
-    const samePlace=(a,b)=>a.b===b.b&&a.f===b.f&&a.anchor===b.anchor&&(!x.pilot||a.p===b.p);
+    const samePlace=(a,b)=>a.b===b.b&&a.f===b.f&&a.anchor===b.anchor&&(!precise||a.p===b.p);
     for(const ref of refs.filter((r,i)=>refs.findIndex(v=>samePlace(v,r))===i))out.append(button(
-      x.pilot?edition(ref.b)+' · '+ref.c+' · § '+ref.p+' ↗':'Книга · '+ref.c+' ↗',()=>{
+      (precise?edition(ref.b)+' · '+ref.c+' · § '+ref.p:'Книга · '+ref.c)+' ↗',()=>{
       const origin=tab,y=scrollY;
       openRef(ref);
       $('studyReturn')?.remove();
@@ -472,7 +474,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   function nextQuestion(){
     const q=round.queue.shift();
     delete round.pending;
-    Object.assign(round,{q,order:q?mix(q.choices):[],picked:[],hint:0,result:null,view:"recall",guessed:false,hard:false,previous:null,at:null});
+    Object.assign(round,{q,order:q?mix(q.choices):[],picked:[],excluded:null,hint:0,result:null,view:"recall",guessed:false,hard:false,previous:null,at:null});
   }
   function advance(){
     nextQuestion();
@@ -585,17 +587,25 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(!round.q)return 'Итоги тренировки';
     return 'Продолжить тренировку · '+training.position(round);
   }
-  function showHints(r,q,multi){
-    const hints=q.hints||['Первая буква ответа · '+q.choices[0].trim()[0]];
+  function showHints(r,q){
+    const interactive=['order','match','list'].includes(q.kind);
+    const hints=q.hints;
     for(const hint of hints.slice(0,r.hint))study.append(note(hint));
     if(q.mask&&r.hint>hints.length)study.append(note(q.mask));
     if(r.result!==null||r.view!=='recall')return;
-    if(!multi)study.append(note('Вспомни ответ, затем сверь себя.'),
+    if(!interactive)study.append(note('Вспомни ответ, затем сверь себя.'),
       action('Показать ответ',()=>{r.view='self';render()}));
     if(r.hint<hints.length||q.mask&&r.hint===hints.length){
       const label=!r.hint?'Подсказка':r.hint<hints.length?'Ещё подсказка':'Первая буква и длина';
       study.append(button(label,()=>{r.hint++;render()}));
-    }else if(multi&&r.hint===1){
+    }else if(q.kind==='list'&&r.hint===1){
+      study.append(button('Исключить неверный вариант',()=>{
+        r.excluded=r.order.find(v=>!q.answers.includes(v));
+        r.picked=r.picked.filter(v=>v!==r.excluded);
+        r.hint++;
+        render();
+      }));
+    }else if(interactive&&r.hint===1){
       study.append(button(q.labels?'Соединить первую пару':'Поставить первое событие',()=>{
         const first=q.choices[0];
         const index=r.picked.indexOf(first);
@@ -608,6 +618,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
         render();
       }));
     }
+    if(interactive)study.append(note('После подсказки ступень не растёт.'));
   }
   function play(){
     const r=round,q=r.q,exit=button('Завершить',()=>{round=null;render();scrollTo(0,0)});
@@ -638,6 +649,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     if(r.saving){study.append(note('Сохраняю ответ…'));exit.disabled=true;return}
     if(list){
+      showHints(r,q);
       const size=q.answers.length;
       const count=note('Выбери '+size+' ответа в любом порядке · '+r.picked.length+' из '+size);
       count.setAttribute('aria-live','polite');
@@ -645,6 +657,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       const submit=action('Проверить',()=>answer(checkSelection(q,r.picked)));
       submit.disabled=r.picked.length!==size;
       for(const value of r.order){
+        if(value===r.excluded)continue;
         const selected=r.picked.includes(value);
         const correct=q.answers.includes(value);
         const label=done?(correct?'✓ ':selected?'✗ ':'')+value+(correct&&!selected?' · пропущено':''):value;
@@ -662,7 +675,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       if(!done)study.append(submit);
     }
     if(!multi&&!list){
-      showHints(r,q,false);
+      showHints(r,q);
       if(!done&&r.view==='recall'){
         study.append(button('Показать варианты',()=>{r.view='choices';render()}),
           note('После подсказки или показа вариантов ступень не растёт.'));
@@ -679,10 +692,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     if(multi){
       study.append(note(q.labels?'Подбери пары по порядку':'Выбери события от первого к последнему'));
-      if(q.hints){
-        showHints(r,q,true);
-        if(!done)study.append(note('После подсказки ступень не растёт.'));
-      }
+      showHints(r,q);
       r.picked.forEach((v,i)=>study.append(el('p',(q.labels?.[i]||i+1)+' · '+v)));
       if(q.labels&&!done&&q.labels[r.picked.length])study.append(heading(q.labels[r.picked.length]));
     }
@@ -703,18 +713,18 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       if(!r.free)comparePair(state.reviews[q.key]?.confusion);
       if(r.result&&!r.free&&!q.retry){
         if(!r.guessed)study.append(button('Я угадал',guessed));
-        if(q.pilot&&r.hint&&!r.guessed&&r.view!=='choices')study.append(note('Вспомнил с подсказкой. Ступень сохранена.'));
+        if(r.hint&&!r.guessed&&r.view!=='choices')study.append(note('Вспомнил с подсказкой. Ступень сохранена.'));
         else if(r.guessed||r.hint||r.view==='choices')study.append(note('Ступень не повышена.'));
         else if(r.previous?.due>r.at)study.append(note('Досрочный ответ. Срок повторения сохранён.'));
         else if(r.hard)study.append(note('До повторения — половина обычного интервала.'));
       }
       if(multi&&!r.result)q.choices.forEach((v,i)=>study.append(el('p',(q.labels?.[i]||i+1)+' · '+v)));
-      study.append(el('p',q.why),links(q),...episodeButtons('question',q.key));
-      if(q.pilot){
-        const related=pilot.facts.filter(f=>(q.refs||[q.ref]).includes(f.ref)&&visible(f));
+      study.append(el('p',q.why),links(q,true),...episodeButtons('question',q.key));
+      if(q.source){
+        const related=[...new Set(q.refs||[q.ref])].map(ref=>factByRef.get(ref)).filter(f=>f&&visible(f));
         study.append(note('В избранное'),row(...related.map(f=>favoriteButton(f,true))));
+        study.append(button('Связанный факт',()=>openFacts({single:q.source,question:true})));
       }
-      if(q.source)study.append(button('Связанный факт',()=>openFacts({single:q.source,question:true})));
       study.append(action(r.queue.length?'Дальше →':'Итоги',advance));
     }
   }

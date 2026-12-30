@@ -449,7 +449,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  const question=await p.locator('#v-study h2').first().textContent();
  await reveal(p);
  await click('.learn-answer');
- await click('#v-study .learn-row:last-of-type button');
+ await click('#v-study button.quick-person');
  await click('#fullCard');
  await click('#goBack');
  await p.locator('#v-study').waitFor();
