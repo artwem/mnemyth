@@ -15,6 +15,17 @@ REGISTERS = {
     'delos.csv': ({'Делос'}, None, 13),
     **{f'athens-{b}.csv': ({'Афины'}, b, count)
        for b, count in zip('mhtk', (33, 81, 38, 82))},
+    **{f'thebes-{b}.csv': ({'Фивы'}, b, count)
+       for b, count in zip('mhtk', (23, 64, 4, 90))},
+}
+# One paragraph compares two cities. Keep it as one pair in hits.csv.
+THEBES_EXCEPTIONS = {
+    ('h', 'ch1-13.xhtml', '14'): 'Египет + Беотия',
+    ('h', 'ch1-37.xhtml', '22'): 'Египет',
+    ('h', 'ch2-76.xhtml', '2'): 'Египет',
+    ('k', 'ch1-22.xhtml', '95'): 'Египет',
+    ('k', 'ch1-20.xhtml', '14'): 'город Эстиона',
+    **{('k', 'ch1-21.xhtml', str(i)): 'город Эстиона' for i in (26, 27, 31, 32)},
 }
 PLACES = set().union(*(places for places, _, _ in REGISTERS.values()))
 ROLES = {'сцена', 'путь', 'намерение', 'образ', 'пересказ',
@@ -49,6 +60,8 @@ for r in review:
     assert None not in r and None not in r.values(), r
     key = address(r)
     assert r['Основание'].strip(), key
+    if r['Название'] == 'Фивы':
+        assert r['Место'] == THEBES_EXCEPTIONS.get(key[1:], 'Беотия'), key
     if r['Роль'] == 'омоним':
         assert r['Название'] == 'Афины' and r['Привязка'] == 'нет ключа', key
     else:
