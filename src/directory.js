@@ -141,10 +141,10 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       return (!bookScope||bookScope===r.b)&&(full||readable(r));
     });
   }
-  function eventButton(e){
+  function eventButton(e,version=''){
     return button('Эпизод · '+e.title,event=>{
       event.currentTarget.closest('dialog')?.close();
-      learning.openEpisode(e.id,readOnly());
+      learning.openEpisode(e.id,readOnly(),version);
     });
   }
   function biography(o,box,events){
@@ -205,15 +205,16 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
   }
   function renderKin(){
     const root=$('v-kin');
-    root.replaceChildren(button('← Назад',previousScreen));
+    root.replaceChildren();
     const panel=el('section',null,'tree-lookup'),result=el('div');
-    panel.append(el('h2','Как связаны'),el('p','Выбери двух персонажей. Родство и общие события проверяются отдельно по каждой книге.','muted'));
+    const controls=el('div',null,'pair-search');
+    panel.append(controls);
     panel.id='kinLookup';
     const people=[...L].sort(sort);
     function picker(label,value){
       const input=el('input'),select=el('select');
       input.type='search';
-      input.placeholder=label;
+      input.placeholder=label==='Первый персонаж'?'Первое имя':'Второе имя';
       input.setAttribute('aria-label','Поиск · '+label);
       select.setAttribute('aria-label',label);
       function filter(){
@@ -224,14 +225,21 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
         if(matches.length===1)select.selectedIndex=1;
       }
       input.oninput=()=>{filter();update()};
-      select.onchange=update;
+      function choosePerson(){
+        update();
+        if(result.querySelector('.kinship')){
+          input.blur();
+          panel.scrollIntoView({block:'start'});
+        }
+      }
+      select.onchange=choosePerson;
       input.onkeydown=e=>{
         if(e.key==='Enter'&&select.options.length>1){
           select.selectedIndex=1;
-          update();
+          choosePerson();
         }
       };
-      panel.append(input,select);
+      controls.append(input,select);
       function restore({query,id}){
         input.value=query;
         filter();
@@ -241,24 +249,25 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       return {select,restore,snapshot:()=>({query:input.value,id:select.value})};
     }
     const first=picker('Первый персонаж',selected),second=picker('Второй персонаж','');
-    function update(){
+    function update(saved){
       result.replaceChildren();
       const a=first.select.value,b=second.select.value;
-      if(!a||!b)return;
-      if(a===b)result.append(el('p','Выбери двух разных персонажей.'));
-      else{
-        const route=kinship.render(a,b,episodes(),eventButton);
-        for(const link of route.querySelectorAll('ol [data-person]'))link.insertAdjacentHTML('afterbegin',portrait(D[link.dataset.person]));
-        result.append(route);
-      }
+      if(!a||!b)result.append(el('p','Выбери двух персонажей, чтобы увидеть их связь.','muted'));
+      else if(a===b)result.append(el('p','Выбери двух разных персонажей.'));
+      else result.append(pairResult(a,b,episodes(),{el,button,eventButton,openRef},saved));
     }
-    panel.snapshot=()=>[first.snapshot(),second.snapshot()];
-    panel.restore=([a,b])=>{
+    panel.snapshot=()=>[first.snapshot(),second.snapshot(),result.firstChild?.snapshot?.()];
+    panel.restore=([a,b,saved])=>{
       first.restore(a);
       second.restore(b);
-      update();
+      update(saved);
     };
-    panel.append(button('Поменять местами',()=>panel.restore(panel.snapshot().reverse())),result);
+    const swap=button('⇄',()=>panel.restore([second.snapshot(),first.snapshot()]));
+    swap.setAttribute('aria-label','Поменять местами');
+    swap.title='Поменять местами';
+    controls.append(swap);
+    panel.append(result,button('← Назад',previousScreen));
+    update();
     root.append(panel);
   }
   function comparison(a,b){
@@ -310,7 +319,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       connections.append(el('summary','Родство и общие события'));
       connections.ontoggle=()=>{
         if(connections.open&&!connections.querySelector('.kinship'))
-          connections.append(kinship.render(a.id,b.id,index,eventButton));
+          connections.append(pairResult(a.id,b.id,index,{el,button,eventButton,openRef}));
       };
       box.append(connections);
     }

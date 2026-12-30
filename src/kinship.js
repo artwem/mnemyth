@@ -12,82 +12,181 @@ const kinship=(()=>{
     }
     return paths;
   }
-  function path(people,a,b){
-    if(!people.has(a)||!people.has(b)||a===b)return null;
+  function paths(people,a,b){
+    if(!people.has(a)||!people.has(b)||a===b)return [];
     const left=ancestors(a,people),right=ancestors(b,people);
-    let best=null;
+    const routes=[];
     for(const [ancestor,up] of left){
       const other=right.get(ancestor);
       if(!other)continue;
       const ids=up.concat(other.slice(0,-1).reverse());
-      if(!best||ids.length<best.ids.length)best={ids,up:up.length-1,down:other.length-1};
+      routes.push({ids,up:up.length-1,down:other.length-1});
     }
-    return best;
+    const shortest=Math.min(...routes.map(r=>r.ids.length));
+    return routes.filter(r=>r.ids.length===shortest);
+  }
+  function path(people,a,b){
+    return paths(people,a,b)[0]||null;
   }
   const versions=new Map();
   function graph(book){
     if(!versions.has(book))versions.set(book,new Map(peopleForBook(book).map(p=>[p.id,p])));
     return versions.get(book);
   }
-  function explain({ids,up,down}){
-    if(!up||!down)return (ids.length===2?'Родитель и ребёнок':'Прямое родство')+' · '+D[ids[up]].name+' — '+(ids.length===2?'родитель':'предок');
-    const label=up===1&&down===1?'Братья или сёстры. ':
-      up===2&&down===2?'Двоюродные братья или сёстры. ':'';
-    return label+'Общий предок — '+D[ids[up]].name+'.';
+  // A person's name is not a reliable way to choose a Russian kinship term.
+  // Leave groups and unclassified entries neutral.
+  const female=new Set(`gaia nyx nemesis tethys phoebe theia rhea themis mnemosyne aphrodite metis styx clymene selene eos leto
+    asteria amphitrite hestia demeter hera maia semele athena artemis persephone hebe eileithyia harmonia
+    hemera eris apate philotes clotho lachesis atropos alecto tisiphone megaera ceto eurybia doris thetis
+    galatea symaethis pleione alcyone celeano electraP meropeP sterope taygete perseis circe pasiphae hecate
+    nike bia iris electraO medusa stheno euryale callirhoe echidna scylla charybdis peitho eurynome aglaia
+    euphrosyne thaliaC calliope clio euterpe thaliaM melpomene terpsichore erato polyhymnia urania eunomia
+    dike eirene psyche hedone pandora pyrrha orseis creusaA endeis psamathe aegina metope philyra nepheleIx io
+    memphis libya telephassa hypermnestra danae cassiopeia andromeda gorgophone alcmene nicippe megara
+    deianira iole hippolyta otrera penthesilea antiopeA cyrene creusaN enarete eurymede stheneboea philonoe
+    laodamiaB tyro alcimede clymeneM chloris alcestis nephele helle idyia medea chalciope oreithyia atalanta
+    althaea periboeaO deipyle argia europa ino autonoe agave jocasta antigone ismene antiopeT ariadne phaedra
+    naucrate praxithea aethra dia scyllaN dioneT niobe hippodamia axioche aerope pelopia leda helen
+    clytemnestra hermione iphigenia electraA chrysothemis idaea batea cleopatraT hesione hecuba cassandra
+    polyxena creusaT andromache oenone theano deidamia chione anticlea penelope periboeaN laodamiaP liriope
+    daphne galateaP coronis hygieia panacea epione thalassa harmoniaN salamisN glauce polymela eriope
+    callirhoeT theophane chryseis cressida tecmesa antigoneP polydoraP admeta laonome molione auge astyocha
+    arete historis creusaC meliaIo myceneIo chariclo clymeneA themisto arisbe nausicaa eriphyle procris procne
+    philomela periboeaT`.split(/\s+/));
+  const male=new Set(`tartarus erebus eros1 uranus pontus hypnos thanatos nereus oceanus coeus crius hyperion iapetus cronus
+    helios atlas prometheus epimetheus menoetius hades poseidon zeus apollo hermes dionysus ares hephaestus
+    triton phobos deimos eros2 aether charon moros morpheus geras brontes steropes arges briareus cottus gyes
+    thaumas phorcys acis faunus aeetes persesSun phaethon astraeus pallasT persesT kratos zelus boreas
+    zephyrus notus eurus eosphorus chrysaor geryon typhon argusPan pan priapus deucalion hellen aeolus dorus
+    xuthus ion achaeus asopus aeacus peleus telamon phocus chiron ixion phlegyas centaurus pholus silenus
+    inachus epaphus belus agenor danaus aegyptus lynceusD abas acrisius proetus perseus cepheus persesP
+    alcaeus electryon sthenelusP amphitryon heracles iphicles iolaus eurystheus creonT hyllus eurytus
+    alexiares anicetus augeas diomedesT hypseus peneus aristaeus actaeon sisyphus glaucusS bellerophon iobates
+    hippolochus glaucusT sarpedonT orpheus linus cretheus salmoneus aeson phylacus jason pelias neleus nestor
+    antiochus periclymenus acastus pheres admetus eumelus athamas phrixus absyrtus argusA mermerus pheresJ
+    medus zetes calais tiphys poeas philoctetes schoeneus hippomenes megareus parthenopaeus oeneus thestius
+    meleager tydeus diomedes adrastus cadmus phoenix cilix polydorus melicertes learchus echion pentheus
+    labdacus laius menoeceus oedipus eteocles polynices thersander haemon tiresias amphion zethus minos
+    rhadamanthus sarpedonC androgeus deucalionC idomeneus glaucusM minotaur daedalus icarus erichthoniusA
+    pandionA erechtheus cecrops pandionB aegeus pittheus theseus hippolytus acamas demophon pirithous nisus
+    tantalus pelops oenomaus atreus thyestes chrysippus catreus aegisthus agamemnon menelaus tyndareus oebalus
+    castor pollux orestes scamander simoeis teucerK dardanus ilusOld idaeus erichthoniusT tros ilus assaracus
+    ganymede capys anchises aeneas laomedon priam dymas hector paris helenus deiphobus polites troilus
+    polydorusT ascanius eetion astyanax antenor acamasT agenorT pandarus tithonus memnon emathion achilles
+    patroclus menoetiusH actorH lycomedes neoptolemus molossus ajax teucer ajaxL oileus laertes arcesius
+    autolycus odysseus icarius telemachus calchas sinon epeius protesilaus iphiclusP palamedes nauplius
+    narcissus cephissus pygmalion asclepius machaon podalirius cephalus cychreus hymenaeus idmon chryses
+    laocoon eurysaces phoenixA polyphemus polyphemusLap alcinous antaeus orion telephus amphiaraus alcmaeon
+    triptolemus`.split(/\s+/));
+  const term=(id,m,f,neutral)=>male.has(id)?m:female.has(id)?f:neutral;
+  function explain(route){
+    const {ids,up,down}=route,a=ids[0],b=ids.at(-1),parent=ids[up];
+    const name=id=>D[id].name;
+    if(!up||!down){
+      const child=up?a:b,depth=up+down;
+      const older=depth===1?term(parent,'отец','мать','родитель'):
+        depth===2?term(parent,'дедушка','бабушка','предок'):'предок';
+      const younger=depth===1?term(child,'сын','дочь','ребёнок'):
+        depth===2?term(child,'внук','внучка','потомок'):'потомок';
+      return name(parent)+' — '+older+', '+name(child)+' — '+younger+'.';
+    }
+    const ancestor='Общий предок — '+name(parent)+'.';
+    if(up===down&&up<=3){
+      const title=male.has(a)&&male.has(b)?'братья':female.has(a)&&female.has(b)?'сёстры':
+        (female.has(a)&&male.has(b)||male.has(a)&&female.has(b))?'брат и сестра':'братья или сёстры';
+      const label=(up===2?'двоюродные ':up===3?'троюродные ':'')+title;
+      const via=route.half?term(parent,' по отцу',' по матери',''):'';
+      return label[0].toUpperCase()+label.slice(1)+via+'. '+(up===1?
+        (route.common.length===2?'Общие родители — '+route.common.map(name).join(' и ')+'.':
+          'Общий родитель — '+name(parent)+'.'):ancestor);
+    }
+    if(Math.min(up,down)===1&&Math.max(up,down)===2){
+      const elder=up===1?a:b,younger=up===1?b:a;
+      if((male.has(elder)||female.has(elder))&&(male.has(younger)||female.has(younger)))
+        return name(elder)+' — '+term(elder,'дядя','тётя')+', '+name(younger)+' — '+term(younger,'племянник','племянница')+'. '+ancestor;
+    }
+    return ancestor;
   }
-  function render(a,b,index,openEvent){
-    const box=document.createElement('section');
-    box.className='kinship';
-    function line(tag,text){
-      const element=document.createElement(tag);
-      element.textContent=text;
-      box.append(element);
-      return element;
+
+  // Distinguish an explicit link from merely appearing in the same episode.
+  function otherPaths(people,a,b,relations){
+    const edges=new Map([...people.keys()].map(id=>[id,[]]));
+    function add(from,to,kind,label,ref){
+      if(from===to||!edges.has(from)||!edges.has(to))return;
+      const edge={from,to,kind,label,ref};
+      for(const id of [from,to])edges.get(id).push(edge);
     }
-    line('h3','Родство');
-    const routes=new Map();
-    for(const book of bookScope?[bookScope]:Object.keys(B)){
-      const found=path(graph(book),a,b);
-      if(!found)continue;
-      const key=JSON.stringify(found);
-      if(!routes.has(key))routes.set(key,{...found,books:[]});
-      routes.get(key).books.push(B[book]);
+    for(const o of people.values()){
+      for(const id of o.partners)if(o.id<id||!people.get(id).partners.includes(o.id))
+        add(o.id,id,'pair','Супруги или возлюбленные');
+      for(const [id,label] of o.related){
+        if(label.startsWith('связанный персонаж: ')&&people.get(id).related.some(([to])=>to===o.id))continue;
+        add(o.id,id,'related',label.replace('связанный персонаж: ',''));
+      }
+      for(const id of o.parents)add(id,o.id,'family','Родитель и ребёнок');
     }
-    if(!routes.size)line('p','В пределах одной книги общего предка найти не удалось.');
-    for(const route of routes.values()){
-      line('h4',route.books.join(' · '));
-      line('p',explain(route));
-      const list=line('ol','');
-      route.ids.forEach((id,i)=>{
-        const item=document.createElement('li');
-        if(i)item.append(i<=route.up?'К родителю → ':'К ребёнку → ');
-        const link=document.createElement('button');
-        link.type='button';
-        link.className='control';
-        link.dataset.person=id;
-        link.dataset.act='tree';
-        link.textContent=D[id].name;
-        item.append(link);
-        list.append(item);
-      });
-    }
-    line('h3','Общие события');
-    let count=0;
-    for(const e of index.person.get(a)||[]){
-      const shared=e.versions.filter(v=>v.people.includes(a)&&v.people.includes(b));
-      if(!shared.length)continue;
-      count++;
-      box.append(openEvent(e));
-      for(const version of shared){
-        line('p',B[version.book]+' · '+version.summary);
-        for(const r of version.relations){
-          if([a,b].includes(r.subject)&&[a,b].includes(r.object))
-            line('p',D[r.subject].name+' → '+D[r.object].name+' · '+r.text);
+    for(const r of relations)add(r.subject,r.object,'event',r.text,r.ref);
+    const queue=[{ids:[a],steps:[]}],seen=new Set(),found=[];
+    let shortest=Infinity;
+    for(const {ids,steps} of queue){
+      if(ids.length>shortest)break;
+      const last=ids.at(-1);
+      for(const edge of edges.get(last)){
+        const next=edge.from===last?edge.to:edge.from;
+        if(ids.includes(next))continue;
+        const route={ids:[...ids,next],steps:[...steps,edge]};
+        const mixed=route.steps.some(s=>s.kind!=='family');
+        const key=next+':'+mixed;
+        if(next===b){
+          if(mixed){
+            shortest=ids.length;
+            found.push(route);
+          }
+        }else if(!seen.has(key)){
+          seen.add(key);queue.push(route);
         }
       }
     }
-    if(!count)line('p','Совместных эпизодов в доступных версиях пока нет.');
-    return box;
+    return found;
+  }
+  function connections(a,b,index){
+    const blood=new Map(),other=new Map(),shared=[],relations=new Map();
+    for(const e of index.byId.values())for(const v of e.versions){
+      if(!relations.has(v.book))relations.set(v.book,[]);
+      relations.get(v.book).push(...v.relations);
+      if(v.people.includes(a)&&v.people.includes(b))shared.push({e,v});
+    }
+    function collect(map,route,book){
+      const key=JSON.stringify(route);
+      if(!map.has(key))map.set(key,{...route,books:[]});
+      map.get(key).books.push(book);
+    }
+    for(const book of bookScope?[bookScope]:Object.keys(B)){
+      const people=graph(book);
+      if(!people.has(a)||!people.has(b))continue;
+      const routes=paths(people,a,b);
+      for(const route of routes){
+        const {up,down,ids}=route;
+        const pa=people.get(a).parents,pb=people.get(b).parents;
+        route.common=pa.filter(id=>pb.includes(id));
+        route.half=route.common.length===1&&pa.length===2&&pb.length===2;
+        route.context=[];
+        if(ids.length===2){
+          const child=up?a:b;
+          route.context=people.get(child).parents.filter(id=>id!==ids[up]);
+        }else if(up===1&&down===1){
+          route.context=route.common.length>1?route.common.slice(1):
+            [pa.find(id=>id!==ids[1]),pb.find(id=>id!==ids[1])];
+        }
+        collect(blood,route,book);
+        if(up===1&&down===1)break;
+      }
+      for(const found of otherPaths(people,a,b,relations.get(book)||[])){
+        // Avoid long detours when a shorter family connection exists.
+        if(!routes.length||found.ids.length<=Math.max(3,routes[0].ids.length))collect(other,found,book);
+      }
+    }
+    return {blood:[...blood.values()],other:[...other.values()].sort((a,b)=>a.ids.length-b.ids.length),shared};
   }
   // Generations relative to the selected group. Leave cycles unnumbered.
   function generations(members){
@@ -113,5 +212,5 @@ const kinship=(()=>{
         why:'«'+B[book]+'» · '+name(child)+'. Родители — '+name(knownParent)+' и '+name(answer)+'.'};
     });
   }
-  return {path,graph,render,generations,questions};
+  return {path,graph,connections,explain,generations,questions};
 })();

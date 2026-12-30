@@ -111,33 +111,81 @@ function renderOlive(saved,el,button){
   const fit=()=>Math.min(port.clientWidth,port.clientHeight-58);
   const maxZoom=()=>Math.max(1,canvas.width/fit());
   let links=[],linked=new Set(),size,left,top;
+  // Keep the map coordinates, separating overlapping portraits only in the selection.
+  function focusLayout(w,h){
+    const focus=nodes.get(state.id),all=[focus,...linked];
+    const xs=all.map(n=>n.x),ys=all.map(n=>n.y);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const side=Math.min(canvas.width,(w-88)/Math.max(.001,x1-x0),(h-100)/Math.max(.001,y1-y0));
+    const cx=(x0+x1)/2,cy=(y0+y1)/2;
+    if(all.length<=2)return {points:new Map(all.map(n=>[n,n])),cx,cy,side,step:76};
+    const points=new Map();
+    // A dense branch (Zeus has 50 immediate neighbours) needs room for every portrait.
+    // Preserve the direction of each connection where possible.
+    const rings=Math.ceil((Math.sqrt(1+4*linked.size/3)-1)/2);
+    const step=Math.min(104,(Math.min(w,h)-18)/(2*rings+1));
+    points.set(focus,{x:cx,y:cy});
+    const angle=n=>Math.atan2(n.y-focus.y,n.x-focus.x);
+    const ordered=[...linked].sort((a,b)=>angle(a)-angle(b));
+    let remaining=linked.size;
+    for(let i=1;i<=rings;i++){
+      const count=Math.round(remaining*i/((rings+i)*(rings-i+1)/2));
+      const row=[];
+      for(let j=count-1;j>=0;j--)row.unshift(ordered.splice(Math.floor(j*remaining/count),1)[0]);
+      const offset=angle(row[0]);
+      row.forEach((n,j)=>{
+        const theta=offset+2*Math.PI*j/count;
+        points.set(n,{x:cx+Math.cos(theta)*step*i/side,y:cy+Math.sin(theta)*step*i/side});
+      });
+      remaining-=count;
+    }
+    return {points,cx,cy,side,step};
+  }
+  let layout;
   function paint(){
     const w=port.clientWidth,h=port.clientHeight-58;
-    if(!w||h<=0)return;
-    state.z=Math.min(state.z,maxZoom());
+    if(w<120||h<120)return;
+    const current=state.id&&(layout??=focusLayout(w,h));
+    const min=state.id?Math.min(1,current.side/fit()):1;
+    if(state.center&&current){
+      const p=current.points.get(nodes.get(state.id));
+      state.x=p.x;state.y=p.y;state.center=false;
+    }
+    if(state.fitting&&current){
+      state.x=current.cx;state.y=current.cy;state.z=current.side/fit();
+    }
+    reset.textContent=state.id?'Вписать связи':'Целиком';
+    detail.classList.toggle('compact',!!state.compact);
+    state.z=Math.max(min,Math.min(state.z,maxZoom()));
     size=fit()*state.z;
-    minus.disabled=state.z<=1;
+    minus.disabled=state.z<=min;
     plus.disabled=state.z>=maxZoom();
     const gap=(h-size)/2;
     title.hidden=!!state.id||gap<64;
     title.style.height=title.hidden?'0':gap+'px';
     const bound=(x,d)=>Math.min(1-Math.min(.5,d/size/2),Math.max(Math.min(.5,d/size/2),x));
-    state.x=bound(state.x,w);state.y=bound(state.y,h);
+    if(!state.id){state.x=bound(state.x,w);state.y=bound(state.y,h)}
+    else if(!state.fitting){
+      state.x=Math.min(1,Math.max(0,state.x));state.y=Math.min(1,Math.max(0,state.y));
+    }
     left=w/2-state.x*size;top=h/2-state.y*size;
     canvas.style.transform='translate('+left+'px,'+top+'px) scale('+size/canvas.width+')';
-    mini.hidden=state.z<=1;
+    mini.hidden=state.z<=1||state.compact;
     Object.assign(mini.firstChild.style,{left:Math.max(0,-left/size*100)+'%',top:Math.max(0,-top/size*100)+'%',
       width:Math.min(100,w/size*100)+'%',height:Math.min(100,h/size*100)+'%'});
     const visible=new Set(),occupied=[];
-    const xy=n=>[left+n.x*size,top+n.y*size];
-    const order=state.id?new Set([nodes.get(state.id),...linked,...nodes.values()]):nodes.values();
+    const xy=n=>{
+      const p=current?current.points.get(n):n;
+      return [left+p.x*size,top+p.y*size];
+    };
+    const order=state.id?current.points.keys():nodes.values();
     for(const n of order){
       if(!n)continue;
       const [x,y]=xy(n);
       if(x< -45||x>w+45||y< -40||y>h+40)continue;
-      if(!n.anchor&&state.z<1.45&&n.o.id!==state.id)continue;
-      const d=n.o.id===state.id?52:Math.min(54,Math.max(35,Math.min(w,h)*.11+state.z*1.6));
-      if(occupied.some(([a,b])=>Math.abs(a-x)<Math.max(62,d+10)&&Math.abs(b-y)<d+15))continue;
+      if(!current&&!n.anchor&&state.z<1.45)continue;
+      const d=current?Math.min(n.o.id===state.id?55:46,Math.max(12,current.step*size/current.side-(n.o.id===state.id?5:10))):Math.min(54,Math.max(35,Math.min(w,h)*.11+state.z*1.6));
+      if(!current&&occupied.some(([a,b])=>Math.abs(a-x)<Math.max(62,d+10)&&Math.abs(b-y)<d+15))continue;
       occupied.push([x,y]);visible.add(n);
       if(!n.btn){
         const b=button('',()=>select(n.o.id,true,false),'olive-node');
@@ -149,7 +197,8 @@ function renderOlive(saved,el,button){
       const b=n.btn;
       if(!b.isConnected)layer.append(b);
       b.style.cssText='left:'+x+'px;top:'+y+'px;width:'+d+'px;height:'+d+'px';
-      b.classList.toggle('dim',!!state.id&&!linked.has(n)&&n.o.id!==state.id);
+      b.classList.toggle('small',!!current&&current.step*size/current.side<70);
+      b.title=n.o.name;
       b.setAttribute('aria-pressed',String(n.o.id===state.id));
     }
     for(const b of [...layer.children])if(!visible.has(nodes.get(b.dataset.olive)))b.remove();
@@ -157,7 +206,7 @@ function renderOlive(saved,el,button){
     if(state.id){
       const [x,y]=xy(nodes.get(state.id));
       for(const [n,k] of links){
-        if(!visible.has(n))continue;
+        // Draw the entire edge even if one end lies outside the viewport.
         const [u,v]=xy(n);
         const path=document.createElementNS('http://www.w3.org/2000/svg','path');
         path.setAttribute('d',`M${x} ${y} Q${(x+u)/2+18} ${(y+v)/2-12} ${u} ${v}`);
@@ -169,15 +218,21 @@ function renderOlive(saved,el,button){
   }
   function select(id,move=true,focus=true){
     const n=nodes.get(id);
+    layout=null;
+    if(move||!n)state.fitting=state.compact=false;
+    if(!n&&state.id){state.x=state.y=.5;state.z=1}
     state.id=n?id:null;
     links=[];linked.clear();detail.replaceChildren();detail.hidden=!n;
     if(n){
       const o=n.o;
-      if(move){state.x=n.x;state.y=n.y;if(focus)state.z=Math.max(2.4,state.z)}
+      if(move&&focus){state.center=true;state.z=Math.max(2.4,state.z)}
+      if(move&&!focus)state.fitting=true;
       const head=el('div',null,'olive-head');
       head.innerHTML=portrait(o)+'<div><b>'+esc(o.name)+'</b><small>'+esc(o.role)+'</small></div>';
       head.append(button('Карточка',()=>go(id)),button('×',()=>select(null)));
       head.lastChild.setAttribute('aria-label','Снять выделение');
+      const compact=button(o.name,()=>select(id),'olive-reopen');
+      head.insertBefore(compact,head.lastChild);
       detail.append(head);
       const list=el('div',null,'olive-family');
       for(const [k,label,ids] of [[0,'Родители',o.parents],[0,'Дети',o.kids],[1,'Пары',o.partners],
@@ -195,6 +250,7 @@ function renderOlive(saved,el,button){
           list.append(group);
         }
       }
+      compact.textContent+=' · '+linked.size;
       detail.append(list);
     }
     canvas.style.opacity=n?'.45':'1';
@@ -229,16 +285,22 @@ function renderOlive(saved,el,button){
     if(e.key==='Escape'){hits.hidden=true;e.stopPropagation()}
   };
   function zoom(z,x=port.clientWidth/2,y=(port.clientHeight-58)/2){
-    const next=Math.max(1,Math.min(maxZoom(),z));
+    const min=state.id?Math.min(1,layout.side/fit()):1;
+    const next=Math.max(min,Math.min(maxZoom(),z));
+    if(state.id&&next<state.z)state.compact=true;
+    state.fitting=false;
     state.x+=(x-port.clientWidth/2)/size*(1-state.z/next);
     state.y+=(y-(port.clientHeight-58)/2)/size*(1-state.z/next);
     state.z=next;paint();
   }
-  function move(dx,dy){state.x-=dx/size;state.y-=dy/size;paint()}
+  function move(dx,dy){state.fitting=false;state.x-=dx/size;state.y-=dy/size;paint()}
   const [minus,reset,plus]=q('.olive-actions').children;
   minus.onclick=()=>zoom(state.z/1.5);
   plus.onclick=()=>zoom(state.z*1.5);
-  reset.onclick=()=>{state.z=1;select(null)};
+  reset.onclick=()=>{
+    if(state.id){state.compact=state.fitting=true;paint()}
+    else{state.z=1;select(null)}
+  };
   port.onkeydown=e=>{
     const action={ArrowLeft:()=>move(70,0),ArrowRight:()=>move(-70,0),ArrowUp:()=>move(0,70),
       ArrowDown:()=>move(0,-70),'+':plus.onclick,'-':minus.onclick,'0':reset.onclick,Home:reset.onclick}[e.key];
@@ -286,10 +348,10 @@ function renderOlive(saved,el,button){
   full.onclick=()=>{
     const active=root.classList.toggle('olive-full');
     full.setAttribute('aria-label',active?'Выйти из полноэкранного режима':'На весь экран');
-    full.innerHTML=active?'×':glyph(21);paint();
+    full.innerHTML=active?'×':glyph(21);layout=null;paint();
   };
   root.onkeydown=e=>{if(e.key==='Escape'&&root.classList.contains('olive-full'))full.click()};
-  const observer=new ResizeObserver(paint);
+  const observer=new ResizeObserver(()=>{layout=null;paint()});
   observer.observe(port);
   root.dispose=()=>{observer.disconnect();root.classList.remove('olive-full');root.replaceChildren();root.snapshot=root.dispose=root.onkeydown=null};
   select(state.id,false);

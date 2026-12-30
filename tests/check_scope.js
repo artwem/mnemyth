@@ -140,6 +140,23 @@ for(const book of ['', 'm', 'h', 't', 'k']){
     assert.ok(D.polyphemus.refs.some(r=>r.anchor==='id122'));
     assert.ok(D.polyphemusLap.refs.every(r=>r.anchor==='id62'));
   }
+  if(!book){
+    const empty={byId:new Map()};
+    for(const [a,b] of [['aglaia','zeus'],['zeus','aglaia']]){
+      const {blood}=kinship.connections(a,b,empty);
+      assert.equal(kinship.explain(blood[0]),'Зевс — отец, Аглая — дочь.');
+      assert.deepEqual([...blood[0].context],['eurynome']);
+      assert.deepEqual([...blood[0].books],['m']);
+    }
+    const episode={versions:[{book:'m',people:['zeus','aglaia'],relations:[]}]};
+    const pair=kinship.connections('zeus','aglaia',{byId:new Map([['example',episode]])});
+    assert.equal(pair.shared.length,1);
+    assert(!pair.other.some(path=>path.steps.some(edge=>edge.kind==='event')));
+    assert(pair.other.some(path=>path.ids.join('/')==='zeus/hephaestus/aglaia'));
+    assert.equal(kinship.connections('glauce','periboeaT',empty).blood.length,0);
+    const cousins=kinship.connections('achilles','ajax',empty).blood;
+    assert.deepEqual([...cousins].map(row=>row.ids[row.up]),['aeacus','endeis']);
+  }
   const pool=context.quizPool();
   const legacy=context.legacyBank();
   assert.deepEqual(new Set(legacy.map(q=>q.level)),new Set([1,2,3]));
