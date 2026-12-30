@@ -438,7 +438,7 @@ body:has(#filtersPanel[open]){overflow:hidden}
 html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #featured,#practice,.tile,.zoom-art{border:none;background:none;color:inherit;font:inherit;cursor:pointer;padding:0;min-width:0}
 .portrait{display:inline-grid;flex:none;place-items:center;width:44px;aspect-ratio:1;border-radius:12%;background:#021717 var(--sheet) var(--x) var(--y)/var(--art-width) var(--height) no-repeat}
-.portrait.initial{border-radius:50%;background:var(--soft);color:var(--acc);font:1.4rem Georgia,serif}
+.portrait.initial{background:var(--soft);color:var(--acc);font:1.4rem Georgia,serif}
 .hero,.identity{background:#011617;color:#f2e7d0;padding:14px;border-radius:16px;margin:14px 0}
 #featured{display:flex;flex-direction:row-reverse;width:100%;text-align:left;gap:8px;align-items:center;justify-content:space-between;font-size:.94rem;line-height:1.4;overflow-wrap:anywhere}
 #featured .portrait,.identity>.portrait,.zoom-art{width:44%;max-width:210px;border-radius:12%;flex:none}
@@ -450,7 +450,8 @@ html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 #daily{background:var(--soft);padding:16px;border-radius:14px}
 #v-cards .entries-gallery,#homeList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;overflow-wrap:anywhere;padding-bottom:10px}
-.tile .portrait,.zoom-art .portrait,.enlarged .portrait{width:100%;border-radius:12px;font-size:2rem}
+.tile .portrait,.zoom-art .portrait,.enlarged .portrait{width:100%;font-size:2rem}
+.portrait[data-art^="episode-"]{border-radius:12px}
 .tile b{font:normal 1.1rem/1.2 Georgia,serif}
 .tile small{color:var(--c);font-size:.8rem;line-height:1.25}
 #homeList small{display:none}
@@ -692,6 +693,7 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
 #v-facts .picture-viewer button{min-width:44px;min-height:44px;padding-inline:6px}
 .picture-frame{width:min(100%,52dvh,460px);aspect-ratio:1;overflow:hidden;border-radius:12px;touch-action:none;cursor:grab;user-select:none;line-height:0}
 .picture-frame .portrait{display:block;width:100%;border-radius:0}
+.portrait-browser .picture-frame{border-radius:12%}
 
 /* Библиотека и локальное чтение */
 #shelf h2{margin:0}

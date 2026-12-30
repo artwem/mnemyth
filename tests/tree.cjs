@@ -82,6 +82,8 @@ async function check(browser,width,colorScheme){
   assert(await links.count()>0);
   const fitFamily=map.getByText('Вписать связи');
   await fitFamily.click();
+  assert(await page.locator('.olive-node .portrait,.olive-head .portrait').evaluateAll(nodes=>
+    nodes.length>1&&nodes.every(n=>getComputedStyle(n).borderRadius==='50%'&&n.offsetWidth===n.offsetHeight)));
   const fitted=async()=>assert(await map.evaluate(port=>{
     const area=port.getBoundingClientRect();
     const panel=port.parentElement.querySelector('.olive-detail').getBoundingClientRect();

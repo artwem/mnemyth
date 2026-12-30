@@ -22,7 +22,9 @@ async function check(browser,width,colorScheme){
   const back=async()=>{await click('#goBack');await page.waitForSelector('#v-cards')};
   await cards();
   const view=name=>click('#directoryViews [data-view='+name+']');
+  const radius=selector=>page.locator(selector).first().evaluate(e=>getComputedStyle(e).borderRadius);
   assert(await page.isVisible('.entries-cards .entry-role'));
+  assert.equal(await radius('.entries-cards .portrait'),'12%');
   await view('list');
   assert.equal(await page.locator('#out .portrait').count(),0);
   await page.reload();
@@ -52,6 +54,10 @@ async function check(browser,width,colorScheme){
   await page.check('#pictured');
   await page.click('#applyFilters');
   await view('gallery');
+  assert.equal(await radius('.entries-gallery .portrait'),'12%');
+  await page.locator('.entries-gallery .tile').first().click();
+  assert.equal(await radius('.portrait-browser .picture-frame'),'12%');
+  await page.keyboard.press('Escape');
   assert.deepEqual((await kinds()).sort(),['Олимпийцы','Первобоги']);
   assert.equal(await page.locator('#out .initial').count(),0);
   await view('cards');

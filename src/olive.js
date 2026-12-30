@@ -7,55 +7,164 @@ function paintOlive(canvas){
   c.scale(3,3);
   let seed=147;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  const bg=c.createRadialGradient(500,435,40,500,500,630);
-  bg.addColorStop(0,'#28514a');bg.addColorStop(.6,'#10332f');bg.addColorStop(1,'#021819');
+  const bg=c.createRadialGradient(490,400,20,500,450,535);
+  bg.addColorStop(0,'#2c5346');bg.addColorStop(.7,'#0d3431');bg.addColorStop(1,'#041e1e');
   c.fillStyle=bg;c.fillRect(0,0,1000,1000);
-  for(let i=0;i<2200;i++){
-    c.fillStyle='rgba(255,215,132,'+rand()*.65+')';
-    c.beginPath();c.arc(rand()*1000,rand()*1000,rand()**5*2+.4,0,7);c.fill();
+  const tau=Math.PI*2;
+  function circle(x,y,r){
+    c.beginPath();c.arc(x,y,r,0,tau);
+  }
+  for(let i=0;i<920;i++){
+    c.fillStyle='rgba(255,221,152,'+rand()*.53+')';
+    circle(rand()*1000,rand()*1000,rand()**5*1.6+.35);c.fill();
   }
   c.save();
-  c.translate(500,460);
-  for(let r of [391,405,410,447]){
+  c.translate(500,475);
+  for(const r of [425,433,467]){
     c.strokeStyle='#e7c38450';c.lineWidth=1;
-    c.beginPath();c.arc(0,0,r,0,7);c.stroke();
+    circle(0,0,r);c.stroke();
   }
-  for(let i=0;i<96;i++){
-    c.rotate(Math.PI/48);c.fillStyle='#ffe2a894';c.fillRect(0,410,1,i%4?7:22);
+  for(let i=0;i<120;i++){
+    c.rotate(tau/120);c.fillStyle='#ffe2a872';
+    if(i%10)c.fillRect(0,434,1,i%5?5:13);
+    else c.fill(new Path2D('M0 435 L5 450 L0 465 L-5 450Z'));
   }
   c.restore();
-  function limb(x,y,angle,length,w,n,root=false){
-    const u=x+Math.sin(angle)*length,v=y-Math.cos(angle)*length;
-    const bend=(rand()-.5)*length*.65;
-    const a=(x+u)/2+Math.cos(angle)*bend,b=(y+v)/2+Math.sin(angle)*bend;
-    c.lineCap='round';
-    for(const [color,factor,shift] of [['#46331c',1,0],['#c9934f',.82,0],['#765029',.52,.07],['#f5d490',.13,-.25],['#e3b976',.09,.16]]){
-      if(w<2&&factor<.75)continue;
-      c.beginPath();c.moveTo(x+w*shift,y);c.quadraticCurveTo(a+w*shift,b,u+w*shift*.5,v);
-      c.lineWidth=Math.max(.65,w*factor);c.strokeStyle=color;c.stroke();
+
+  // An olive sprig has paired, lance-shaped leaves with a lighter folded edge.
+  const leaf=new Path2D('M0 0 Q12 -10 32 0 Q11 9 0 0');
+  const fold=new Path2D('M0 0 Q12 -10 32 0 Q17 -2 0 0');
+  const greens=['#315b46','#4f704c','#688052','#859056','#a59b5e'];
+  function sprig(x,y,angle,scale){
+    c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale);
+    c.strokeStyle='#bba566';c.lineWidth=1.3;
+    c.stroke(new Path2D('M0 0 Q33 10 69 -8'));
+    for(let i=0;i<9;i++){
+      const t=i/9;
+      c.save();c.translate(66*t+3*t*t,20*t-28*t*t);
+      c.rotate(.28-.77*t+(i%2?1:-1)*(.5+rand()*.68));
+      const s=.68+rand()*.6;c.scale(s,s);
+      c.fillStyle=greens[Math.floor(rand()*greens.length)];c.fill(leaf);
+      c.fillStyle='#eee2a338';c.fill(fold);
+      c.restore();
     }
-    if(n===0){
-      if(!root)for(let j=0;j<7;j++){
-        c.fillStyle=['#a88a47','#dbb86c','#8d995d','#516e4c','#e4c67f'][Math.floor(rand()*5)];
-        c.beginPath();c.ellipse(u+rand()*30-15,v+rand()*22-11,4+rand()*7,1.8,rand()*3,0,7);c.fill();
-      }
-      return;
+    if(rand()<.38){
+      c.fillStyle='#292e29';c.strokeStyle='#a79657';
+      c.beginPath();c.ellipse(20,9,6,4,.65,0,tau);c.fill();c.stroke();
+      c.fillStyle='#e3c781';circle(18,7,1.3);c.fill();
     }
-    for(const side of [-1,1]){
-      const next=angle*.83+side*(.21+rand()*.62)+(root?Math.sign(angle)*.48:0);
-      limb(u,v,next,length*(.63+rand()*.2),w*.64,n-1,root);
+    c.restore();
+  }
+
+  // The width at each end follows the tangent of the cubic. Grain and rim
+  // follow the same curve as the wood, including on the long twisting roots.
+  function wood(x,y,a,b,d,e,u,v,w,end=0){
+    const l=Math.hypot(b-y,a-x),r=Math.hypot(v-e,u-d);
+    const nx=(y-b)/l,ny=(a-x)/l,mx=(e-v)/r,my=(u-d)/r;
+    function edge(t,reverse=false){
+      const p=[x+nx*w*t,y+ny*w*t],q=[u+mx*end*t,v+my*end*t];
+      const A=[a+nx*w*t*.85,b+ny*w*t*.85],B=[d+mx*(w*.22+end*.78)*t,e+my*(w*.22+end*.78)*t];
+      if(reverse){c.lineTo(...q);c.bezierCurveTo(...B,...A,...p)}
+      else{c.moveTo(...p);c.bezierCurveTo(...A,...B,...q)}
+    }
+    c.beginPath();edge(-.5);edge(.5,true);c.fillStyle='#55442d';c.fill();
+    for(const [t,f,color] of [[-.35,.25,'#916438'],[.32,.26,'#342f24'],[-.44,.065,'#d7ad64'],[.07,.08,'#b48447']]){
+      c.beginPath();edge(t-f/2);edge(t+f/2,true);c.fillStyle=color;c.fill();
     }
   }
-  for(let i=-4;i<=4;i++)limb(500,792,Math.sign(i||1)*(Math.PI-Math.abs(i)*.35),70,28,5,true);
-  for(let i=0;i<36;i++){
-    const offset=i*2.7;
-    c.lineWidth=6+rand()*5;
-    c.strokeStyle=['#7b542c','#bd8743','#edc272','#936638','#e4ab5c'][i%5];
-    c.beginPath();c.moveTo(407+offset*2,826+rand()*10);
-    c.bezierCurveTo(600-offset,730,363+offset,688,451+offset*.55,589);
-    c.stroke();
+  function twig(x,y,angle,len,w,depth){
+    const u=x+len*Math.cos(angle),v=y+len*Math.sin(angle);
+    const bow=(rand()-.5)*len*.6;
+    wood(x,y,x+(u-x)*.34-bow*Math.sin(angle),y+(v-y)*.34+bow*Math.cos(angle),
+      x+(u-x)*.68,y+(v-y)*.68,u,v,w,w*.45);
+    if(depth){
+      for(const side of [-1,1])twig(u,v,angle+side*(.35+rand()*.72),len*(.56+.22*rand()),w*.56,depth-1);
+    }else{
+      for(const side of [-1,1])sprig(u,v,angle+side*rand(),.58+rand()*.36);
+    }
   }
-  for(let i=-4;i<=4;i++)limb(474,605,i*.35,141+rand()*42,34-Math.abs(i)*4,7);
+  // Place the main boughs by hand so the crown stays inside the medallion.
+  const crown=[
+    [467,570,403,456,222,606,155,466,54],
+    [408,530,334,485,292,485,273,392,28],
+    [490,484,390,362,269,478,184,337,58],
+    [340,410,258,379,350,330,268,266,25],
+    [505,457,439,384,445,267,361,204,53],
+    [447,344,421,309,372,337,348,282,22],
+    [521,364,566,298,431,243,477,147,31],
+    [498,428,561,337,546,247,625,183,46],
+    [570,280,564,234,532,220,555,166,19],
+    [521,517,586,373,757,490,819,337,59],
+    [657,421,685,380,652,318,731,258,31],
+    [756,400,769,361,735,358,770,317,15],
+    [540,585,648,506,739,631,849,473,53],
+    [664,550,735,535,710,458,778,453,25]
+  ];
+  c.save();
+  c.translate(500,460);c.scale(.87,.86);c.translate(-500,-460);
+  for(const [x,y,a,b,d,e,u,v,w] of crown){
+    wood(x,y,a,b,d,e,u,v,w,9);
+    const direction=Math.atan2(v-e,u-d);
+    for(const k of [-1,0,1])twig(u,v,direction+k*1.07,43+rand()*18,9,2);
+  }
+
+  c.restore();
+
+  wood(483,531,480,451,398,417,282,387,38);
+  wood(521,517,505,398,709,497,770,343,37);
+  wood(523,537,470,434,599,401,619,217,27);
+  wood(468,469,462,407,409,293,376,239,21);
+  // Broad roots, with a second tier of fine, sweeping tips.
+  for(const side of [-1,1]){
+    for(let i=0;i<6;i++){
+      const x=500+side*(85+i*50),y=911-i*32-rand()*12;
+      const base=505+side*(20+i*3);
+      wood(base,707,base+side*(45+i*9),828-i*10,x-side*67,y-36,x,y,72-i*5);
+    }
+  }
+  // Continuous ridges sweep across the trunk from the crown into the roots.
+  function ridge(path,fill){
+    c.fillStyle=fill;c.fill(new Path2D(path));
+  }
+  ridge('M228 830 C532 771 387 721 418 597 C432 542 494 486 397 425 Q460 441 492 473 Q507 411 566 352 Q516 431 536 489 Q572 426 672 423 C559 455 567 531 538 581 Q565 546 645 542 C457 635 579 778 775 817 Q603 766 541 802 Q501 835 507 931 Q442 809 416 808 Q342 793 228 830','#483b29');
+  ridge('M125 773 C330 741 406 806 476 724 C511 682 502 629 436 585 C502 613 550 671 487 750 C396 833 291 751 125 773','#966838');
+  ridge('M186 789 C349 734 422 807 492 715 Q457 820 314 782 Q276 774 186 789','#bf9553');
+  ridge('M360 888 C581 753 291 632 542 425 C377 635 600 709 360 888','#a6743e');
+  ridge('M330 894 C524 746 337 679 478 497 C371 689 560 747 330 894','#d1aa60');
+  ridge('M690 852 C608 812 489 775 475 704 C455 601 585 502 496 373 C617 492 493 623 517 713 Q547 785 690 852','#76502f');
+  ridge('M740 850 C531 787 427 710 594 555 C486 679 541 782 740 850','#ba8849');
+  ridge('M623 846 Q509 792 518 700 Q527 788 623 846','#d4ac66');
+  ridge('M532 870 C521 789 445 805 440 666 C425 779 502 814 532 870','#886739');
+  ridge('M500 929 C488 822 409 790 445 740 Q439 786 490 816 Q517 846 500 929','#a37740');
+  ridge('M500 899 Q494 828 463 804 Q508 822 500 899','#d1a353');
+  ridge('M354 856 Q455 774 457 717 Q484 804 354 856','#62492e');
+  ridge('M518 541 Q535 445 668 423 Q561 451 518 541','#c19353');
+  ridge('M437 668 C474 526 690 527 800 503 C694 563 498 510 437 668','#946b3e');
+  ridge('M434 694 Q455 555 662 543 Q465 566 434 694','#cda059');
+  ridge('M463 635 C484 494 337 586 202 475 C343 558 488 484 463 635','#986639');
+  ridge('M456 599 C422 502 336 588 221 490 C347 564 422 493 456 599','#d5a25c');
+  ridge('M464 557 Q483 448 339 372 Q515 427 464 557','#ae8147');
+  ridge('M493 576 C454 477 558 424 570 278 C597 426 481 490 493 576','#835932');
+  ridge('M493 533 Q500 477 562 378 Q536 452 493 533','#d5b16b');
+  ridge('M424 781 C431 690 394 656 431 584 Q409 643 428 680 Q448 731 424 781','#c69953');
+  ridge('M455 736 C478 633 377 620 486 484 Q424 580 451 642 Q469 710 455 736','#382e21');
+  ridge('M537 751 Q477 653 561 589 Q495 653 537 751','#3b3124');
+  ridge('M420 815 Q493 753 460 692 Q504 758 420 815','#2b3021');
+  ridge('M549 704 C589 811 707 742 854 780 Q658 769 614 800 Q556 786 549 704','#886239');
+  ridge('M547 727 C611 815 765 724 863 793 C749 741 614 841 547 727','#ce9f57');
+  ridge('M496 906 C522 796 427 776 496 693 Q458 752 497 793 Q529 831 496 906','#432f20');
+  ridge('M519 511 Q535 443 656 429 Q550 453 519 511','#cfab6e');
+  ridge('M487 513 Q428 404 290 400 Q433 397 487 513','#d9af62');
+  ridge('M459 619 C444 521 301 590 212 492 Q270 546 373 543 Q465 545 459 619','#5b4127');
+  ridge('M558 465 C685 399 617 372 726 267 C640 364 716 403 558 465','#6e4d2e');
+  ridge('M570 451 Q664 411 668 351 Q668 420 570 451','#cba467');
+  ridge('M524 488 Q587 407 616 245 Q576 395 524 488','#775133');
+  ridge('M459 588 Q435 552 257 523 Q430 534 459 588','#9d713b');
+  for(const side of [-1,1]){
+    twig(500+side*221,533,side===1 ? .36 : 2.86,60,8,1);
+    sprig(500+side*241,536,side===1 ? .98 : 2.2,.83);
+  }
+
 }
 
 function olivePositions(people){
