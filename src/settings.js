@@ -20,7 +20,6 @@ function installSettings({load,save,openReading,closeReading,renderSettings}){
     root.dataset.theme=dark?'dark':'light';
     root.dataset.palette=blue?'olympus':root.dataset.theme;
     palette.value=blue?'olympus':theme||'system';
-    document.querySelector('meta[name=theme-color]').content=dark?'#181e25':blue?'#edf4fa':'#f9f4e9';
     quick.innerHTML=glyph(dark?26:25);
     quick.setAttribute('aria-label',dark?'Включить светлую тему':'Включить тёмную тему');
     $('theme').textContent=dark?'☀ Светлая':'☾ Ночная';
