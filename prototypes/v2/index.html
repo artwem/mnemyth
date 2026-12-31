@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MNEMYTH · Сценарий 2.0</title>
+<link rel="stylesheet" href="base.css">
+<script>
+  const variant = new URLSearchParams(location.search).get('variant');
+  if (['hellas', 'gallery', 'agora'].includes(variant)) {
+    document.documentElement.dataset.variant = variant;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = variant + '.css';
+    document.head.append(link);
+  }
+</script>
+<body>
+<header></header>
+<main tabindex="-1"></main>
+<nav aria-label="Разделы"></nav>
+<dialog aria-labelledby="sheet-title"></dialog>
+<script src="../../data/reference.js"></script>
+<script src="../../data/portraits.js"></script>
+<script src="sample.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

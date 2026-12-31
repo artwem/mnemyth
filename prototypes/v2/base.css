@@ -1,0 +1,81 @@
+:root {
+  color-scheme:light dark;
+  --bg:#f8f4eb; --surface:#fffcf6; --ink:#29231e; --muted:#706258; --accent:#963d23;
+  --wash:color-mix(in srgb,var(--accent) 10%,var(--surface));
+  --line:color-mix(in srgb,var(--muted) 24%,transparent);
+  font-family:Arial,sans-serif;
+  background:var(--bg); color:var(--ink);
+}
+@media (prefers-color-scheme:dark) {
+  :root {--bg:#12191b; --surface:#1c2527; --ink:#f3ebdd; --muted:#b9afa2; --accent:#e9aa69}
+}
+* {box-sizing:border-box}
+body {margin:auto; max-width:42rem; height:100dvh; display:grid; grid-template-rows:auto minmax(0,1fr) auto; overflow-wrap:anywhere}
+button,select,input {font:inherit; color:inherit; background:none; border:none; min-width:0}
+button,select,a {cursor:pointer; min-height:44px; padding:6px; border-radius:10px}
+button:active,button:hover:enabled {background-color:var(--wash)}
+:focus-visible {outline:3px solid var(--accent); outline-offset:-3px}
+main:focus {outline:none}
+svg {width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; vertical-align:middle}
+header,nav,.sheet-head {display:flex; align-items:center}
+header {padding:calc(5px + env(safe-area-inset-top)) 8px 5px}
+.brand {margin:0 auto 0 6px; letter-spacing:.075em; font: bold 1.15rem Georgia,serif}
+header button,[data-do=save] {width:44px; color:var(--accent)}
+nav {background:var(--surface); padding:6px 0 calc(6px + env(safe-area-inset-bottom)); border-top:1px solid var(--line)}
+nav button {flex:auto; padding:0 2px; font-size:.75rem; color:var(--muted)}
+nav svg {display:block; width:42px; padding:2px; height:28px; margin:0 auto 2px; border-radius:18px}
+[aria-current] {font-weight:bold; color:var(--accent)}
+[aria-current] svg,.switch,[data-do=save],dialog>button {background:var(--wash)}
+[aria-pressed=true] svg,.filled svg {fill:currentColor}
+main {overflow:auto; min-width:0; padding:10px 4% 28px; scrollbar-width:thin}
+h1,h2,.feature strong {font-family:Georgia,serif; line-height:1.12}
+h1 {margin:6px 0 14px; font-size:1.8rem}
+h2 {margin:21px 0 10px; font-size:1.35rem}
+p {font-size:1.1rem; line-height:1.48; margin:14px 0}
+small {display:block; color:var(--muted); font-size:.92rem; margin-top:4px; line-height:1.32}
+.field,.switch,select {display:flex; align-items:center; background:var(--surface); border-radius:12px; width:100%}
+.field {padding-left:12px; border:1px solid var(--muted); color:var(--accent)}
+input {flex:1; height:49px; padding:0 10px; font-size:1.05rem; color:var(--ink)}
+input::placeholder {color:var(--muted)}
+#examples button,a,.sheet-head button {color:var(--accent)}
+select,.switch,#results {margin-top:12px}
+.switch {padding:3px; background:var(--wash)}
+.switch button {flex:1}
+.switch [aria-pressed=true] {background:var(--surface); color:var(--accent); font-weight:bold}
+.portrait {display:block; width:54px; aspect-ratio:1; background-color:#031a1c; border-radius:9px; flex:none}
+.row,.feature,.identity {display:flex; align-items:center; gap:12px; width:100%; text-align:left}
+.row {padding:9px 4px; line-height:1.25; border-bottom:1px solid var(--line); border-radius:0}
+.row i {margin-left:auto; color:var(--accent); font:1.5rem Georgia}
+.feature {padding:0 10px 0 0; overflow:hidden; background:var(--surface); line-height:1.4}
+.feature .portrait {width:44%}
+.feature strong,.identity h1 {font-size:2rem; margin:0}
+.feature small,.identity small {margin-bottom:10px}
+.feature>span:last-child {padding:10px 0}
+.rail {display:flex; overflow:auto; gap:10px}
+.rail button {flex:none; width:78%; background:var(--surface); border:none; border-radius:10px; padding:8px}
+.grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(clamp(30%,6.35rem,46%),1fr)); gap:14px 10px}
+.grid .row {display:block; align-self:start; border:none; padding:0; text-align:center; font-size:.92rem}
+.grid .portrait {width:100%; margin-bottom:6px}
+.grid small,.grid i,.parents i {display:none}
+.identity .portrait {width:46%; max-width:210px}
+.parents {display:grid; grid-template-columns:1fr 1fr}
+.parents .row {gap:6px}
+.parents .portrait {width:32%}
+main[data-screen=episode]>.portrait {width:min(100%, 14rem); margin:auto}
+dialog {width:min(100%,42rem); color:inherit; background:var(--surface); padding:14px 5% calc(20px + env(safe-area-inset-bottom)); margin:auto auto 0; border:none; border-radius:20px 20px 0 0}
+dialog::backdrop {background:#08131388}
+.sheet-head {justify-content:space-between; margin-bottom:14px}
+.sheet-head h2 {margin:0}
+dialog>.portrait {width:120px; margin-bottom:10px}
+dialog>button,dialog>a {display:block; width:100%; margin-top:8px; text-align:center; padding:12px}
+dialog>.row {display:flex; text-align:left}
+.compare {display:block; max-width:1240px; padding:16px; height:auto}
+.frames {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:20px}
+.frames a {display:block; font-size:1.25rem}
+iframe {width:100%; height:670px; border:1px solid var(--line); border-radius:14px}
+@media (max-width:350px) {
+  .brand {font-size:1rem; letter-spacing:0; margin-left:0}
+  .feature {gap:8px}
+  .feature .portrait {width:38%}
+  nav button {padding:0 1px}
+}
