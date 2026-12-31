@@ -56,7 +56,7 @@ async function check(browser,width,colorScheme,size){
   await palette(colorScheme);
   assert(await ornament(),'home ornament');
   await layout('#v-home,#homeSearch,#book,.titleline');
-  await contrast(page,['.brand','#homeSearch','#practice','.bottom-tab.active','#moreMenu']);
+  await contrast(page,['.brand','#homeSearch','#surprise','.bottom-tab.active','#moreMenu']);
   await measure('#homeSearch','.bottom-tab');
   await page.keyboard.press('Tab');
   await focused('.brand');

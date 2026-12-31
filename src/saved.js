@@ -1,6 +1,6 @@
 'use strict';
 
-function installSaved({el,button,load,learning,setFavorite,renderMarks,backupPanel,recent}){
+function installSaved({el,button,load,learning,setFavorite,renderMarks,backupPanel,timeline,openMaterial}){
   const root=$('v-favorites');
   const sections={stars:'Избранное',history:'История',collections:'Коллекции',marks:'Закладки'};
   let view='stars',limit=24;
@@ -39,11 +39,28 @@ function installSaved({el,button,load,learning,setFavorite,renderMarks,backupPan
       if(!directory.restricted())list.append(button('Все коллекции →',learning.collections));
       return;
     }
-    const history=view==='history';
+    if(view==='history'){
+      const rows=timeline();
+      for(const item of rows.slice(0,limit)){
+        const link=button(item.title,()=>openMaterial(item,link));
+        if(item.type==='person'){
+          const row=el('div',null,'saved-person');
+          link.dataset.savedPerson=item.key;
+          link.className='person-row';
+          link.innerHTML=portrait(D[item.key]);
+          link.append(el('b',item.title));
+          row.append(link);
+          list.append(row);
+        }else list.append(link);
+      }
+      if(rows.length>limit)list.append(button('Показать ещё',()=>{limit+=24;render()}));
+      if(!rows.length)list.append(el('p','Нет доступных просмотров.','muted'));
+      return;
+    }
     const people=new Set(directory.candidates().map(o=>o.id));
-    const ids=(history?recent():load('favorites',[])).filter(id=>people.has(id));
-    if(!history)ids.sort((a,b)=>sort(D[a],D[b]));
-    if(ids.length)list.append(el('h3',history?'Недавние персонажи':'Персонажи'));
+    const ids=load('favorites',[]).filter(id=>people.has(id));
+    ids.sort((a,b)=>sort(D[a],D[b]));
+    if(ids.length)list.append(el('h3','Персонажи'));
     for(const id of ids){
       const o=D[id],row=el('div',null,'saved-person');
       const open=button('',()=>go(id,'card'),'person-row');
@@ -54,29 +71,26 @@ function installSaved({el,button,load,learning,setFavorite,renderMarks,backupPan
       if(!directory.restricted())info.append(el('small',o.role));
       open.append(info);
       row.append(open);
-      if(!history){
-        if(!directory.restricted()){
-          const tree=button('',()=>go(id,'tree'));
-          tree.innerHTML=glyph(15);
-          tree.title='Древо · '+o.name;
-          tree.setAttribute('aria-label',tree.title);
-          row.append(tree);
-        }
-        const remove=button('×',async()=>{if(await setFavorite(id,false))render()});
-        remove.setAttribute('aria-label','Убрать из избранного · '+directory.personName(o));
-        row.append(remove);
+      if(!directory.restricted()){
+        const tree=button('',()=>go(id,'tree'));
+        tree.innerHTML=glyph(15);
+        tree.title='Древо · '+o.name;
+        tree.setAttribute('aria-label',tree.title);
+        row.append(tree);
       }
+      const remove=button('×',async()=>{if(await setFavorite(id,false))render()});
+      remove.setAttribute('aria-label','Убрать из избранного · '+directory.personName(o));
+      row.append(remove);
       list.append(row);
     }
-    const keys=(history?state.seen:state.stars)?.filter(key=>available.has(key)).reverse()||[];
-    if(history)keys.sort((a,b)=>(state.factViews?.[b]?.at||0)-(state.factViews?.[a]?.at||0));
+    const keys=state.stars?.filter(key=>available.has(key)).reverse()||[];
     if(keys.length)list.append(el('h3','Факты · '+keys.length));
     for(const key of keys.slice(0,limit)){
       const f=available.get(key);
       list.append(button(B[f.book]+' · '+f.title,()=>switchSection('facts',{single:key,saved:true,back:true})));
     }
     if(keys.length>limit)list.append(button('Показать ещё',()=>{limit+=24;render()}));
-    if(!list.children.length)list.append(el('p',history?'Нет доступных просмотров.':'Нет доступных записей. Нажми звезду в карточке или у факта.','muted'));
+    if(!list.children.length)list.append(el('p','Нет доступных записей. Нажми звезду в карточке или у факта.','muted'));
   }
-  return {render,snapshot:()=>({view,limit}),restore(saved){view=saved.view;limit=saved.limit}};
+  return {render,history(){view='history';limit=24;switchSection('favorites')},snapshot:()=>({view,limit}),restore(saved){view=saved.view;limit=saved.limit}};
 }

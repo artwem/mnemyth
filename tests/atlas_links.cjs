@@ -15,7 +15,7 @@ async function check(browser,width,colorScheme,edition){
   await page.waitForFunction(()=>window.mnemTab);
   await page.evaluate(()=>document.documentElement.style.fontSize='20px');
   if(edition!=='missing'){
-    await page.click('#resume');
+    await openMenu(page,'library');
     if(edition==='exact'){
       await page.setInputFiles('#importEPUB',files);
       await page.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===5);
@@ -28,7 +28,8 @@ async function check(browser,width,colorScheme,edition){
     await page.click('.brand');
   }
   await openMenu.selectBook(page,'m');
-  await page.click('#openAtlas');
+  await page.click('.primary-nav [data-tab=great]');
+  await page.click('#treeAtlas');
   const atlas=page.locator('#v-atlas');
   const act=(a,v)=>atlas.locator('[data-act="'+a+'"]'+(v?'[data-value="'+v+'"]':'')).first();
   const click=(a,v)=>act(a,v).click();

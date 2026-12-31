@@ -28,7 +28,8 @@ async function checkEdition(p){
  copy.bookmarks.push({...position,label:'Старая закладка'});
  p.once('dialog',dialog=>dialog.accept());
  await Promise.all([p.waitForEvent('load'),importCopy()]);
- await p.locator('#resume:has-text("Глава из прежнего издания")').click();
+ await openMenu(p,'library');
+ await p.locator('#bookList .mnem-book:has-text("Глава из прежнего издания") .primary').click();
  await p.locator('#reader').waitFor();
  const status=p.locator('#readerStatus');
  assert.match(await status.textContent(),/нет нужной главы.*Открыто начало книги/);

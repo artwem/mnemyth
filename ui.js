@@ -215,7 +215,7 @@ $('applyFilters').onclick=()=>{
 };
 function returnLink(link){
   if(link?.dataset.placeRef)return {placeRef:link.dataset.placeRef,dialog:!!link.closest('dialog.episode')};
-  if(link?.id==='openAtlas'||link?.id==='treeAtlas')return {atlasEntry:link.id};
+  if(link?.id==='treeAtlas')return {atlasEntry:link.id};
   if(!link||!link.closest('#v-'+tab))return;
   const top=link.getBoundingClientRect().top;
   if(link.matches('[data-person]')&&link.closest('.zoom-window,#kinLookup')){
@@ -438,7 +438,7 @@ function restoreContent(prev){
   if(prev.expanded)$('profile').querySelectorAll('details').forEach((d,i)=>d.open=!!prev.expanded[i]);
   if(prev.tab==='library'&&window.readerNavigation.restore(prev.reader))return;
   if(!prev.atlas)window.scrollTo(0,prev.y);
-  if(prev.link?.atlasEntry)$(prev.link.atlasEntry==='treeAtlas'?'treeAtlas':'openAtlas').focus({preventScroll:true});
+  if(prev.link?.atlasEntry)$('treeAtlas').focus({preventScroll:true});
   if(!prev.link?.dialog)restoreLink(prev.link);
   if(prev.overlay)window.atlasPanel.open(prev.overlay);
   window.episodeNavigation.restore(prev.episode);

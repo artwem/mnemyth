@@ -23,24 +23,26 @@ async function check(browser,width,colorScheme){
     await page.evaluate(n=>document.documentElement.style.fontSize=n+'px',size);
     await fit();
     const nav=await page.locator('.primary-nav').boundingBox();
-    for(const id of ['homeSearch','practice','resume']){
-      const box=await page.locator('#'+id).boundingBox();
-      assert(box.y>=0&&box.y+box.height<nav.y);
+    for(const selector of ['#homeSearch','#featured .portrait','#featured strong']){
+      const box=await page.locator(selector).boundingBox();
+      assert(box&&box.y>=0&&box.y+box.height<=nav.y,selector);
     }
   }
-  const counts=()=>page.locator('#homeKinds button span').evaluateAll(nodes=>nodes.reduce((n,el)=>n+Number(el.textContent),0));
+  await tab('cards');
+  const counts=()=>page.locator('#out .tile').count();
   assert.equal(await counts(),739);
   await openMenu.selectBook(page,'k');
   const selectedCount=await counts();
   assert(selectedCount>0&&selectedCount<739);
-  const olympians=page.locator('#homeKinds [data-category=o]');
-  const count=Number(await olympians.locator('span').innerText());
-  await olympians.click();
+  const count=await page.locator('#out .k-o').count();
+  assert(count>0);
+  await click('#leg [data-kind=o]');
   assert.equal(await page.locator('#out .tile').count(),count);
   assert.equal(await page.locator('#out .k-o').count(),count);
-  await page.goBack();
+  await click('#allKinds');
   await openMenu.selectBook(page,'');
-  await click('#practice');
+  await tab('study');
+  await click('#v-study .primary');
   await page.waitForSelector('#v-study h2');
   const question=await page.innerText('#v-study h2');
   await click('#findAtlas');
@@ -66,7 +68,7 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('#v-study .round-progress');
   assert.equal(await page.innerText('#v-study h2'),question);
   await click('header .brand');
-  await click('#practice');
+  await tab('study');
   assert.equal(await page.innerText('#v-study h2'),question);
   await click('header .brand');
   await page.fill('#homeSearch','Аид');
@@ -239,18 +241,19 @@ async function check(browser,width,colorScheme){
   await page.waitForFunction(()=>window.mnemTab);
   await openMenu(page,'settings');
   await click('#closeOptions');
+  await page.waitForFunction(()=>!history.state.layer);
   await page.reload();
   await page.waitForFunction(()=>window.mnemTab);
   assert.deepEqual((await profile(page)).learning.done,data.learning.done);
-  assert(await counts()<739);
-  const allowed=page.locator('#homeKinds button').first();
-  if(await allowed.count()){
-    const n=Number(await allowed.locator('span').innerText());
-    await allowed.click();
-    assert.equal(await page.locator('#out .tile').count(),n);
-    await page.goBack();
-  }
   await tab('cards');
+  assert(await counts()>0&&await counts()<739);
+  await click('#galleryKinds');
+  const allowed=page.locator('#out .tile small').first();
+  const kind=(await allowed.getAttribute('class')).slice(2);
+  const n=await page.locator('#out .k-'+kind).count();
+  await click('#leg [data-kind='+kind+']');
+  assert.equal(await counts(),n);
+  await click('#allKinds');
   await click('#findAtlas');
   await page.fill('#homeSearch','Прометей');
   assert.equal(await page.inputValue('#visibility'),'read');

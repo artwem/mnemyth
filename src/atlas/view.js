@@ -98,6 +98,7 @@ function remember(el=main.getRootNode().activeElement||lastFocused) {
 function render(pos) {
   v=Atlas.select(s.books);
   main.innerHTML=s.page==='intro'?intro():toolbar()+content();
+  if(!pos&&s.page==='card'&&!restricted())navigation.visit?.(s.name);
   if (!pos) {
     scrollTo(0,0);
     (main.querySelector('input[type=search]')||main).focus({preventScroll:true});

@@ -748,6 +748,15 @@ async function exportData(status){
   }
 }
 
+let visits=[];
+try{
+  const stored=JSON.parse(localStorage.getItem('mnem-visits')||'[]');
+  visits=stored.filter(v=>typeof v?.key==='string'&&Number.isFinite(v.at));
+}catch{}
+window.trackVisit=(type,key,version='')=>{
+  visits=[{type,key,version,at:Date.now()},...visits.filter(v=>v.type!==type||v.key!==key)].slice(0,60);
+  try{localStorage.setItem('mnem-visits',JSON.stringify(visits))}catch{}
+};
 let recent=[];
 try{recent=JSON.parse(localStorage.getItem('mnem-recent')||'[]').filter(id=>D[id])}catch{}
 function renderRecent(){
@@ -756,7 +765,9 @@ function renderRecent(){
   $('recentList').innerHTML=chips(visible);
 }
 window.trackRecent=id=>{
-  if(!D[id]||recent[0]===id)return;
+  if(!D[id])return;
+  window.trackVisit('person',id);
+  if(recent[0]===id)return;
   recent=[id,...recent.filter(i=>i!==id)].slice(0,12);
   try{localStorage.setItem('mnem-recent',JSON.stringify(recent))}catch{}
   renderRecent();
@@ -844,7 +855,7 @@ for(const root of [$('personaltree'),$('branchcontent'),$('overviewcontent'),$('
 }
 const learning=createStudy({button,el,load,updateProfile:update,openRef,preview});
 $('copySettings').append(backupPanel('settings-copy'));
-const savedView=installSaved({el,button,load,learning,setFavorite,renderMarks,backupPanel,recent:()=>recent});
+const savedView=installSaved({el,button,load,learning,setFavorite,renderMarks,backupPanel,timeline,openMaterial});
 window.savedNavigation=savedView;
 let settingsPlace=null;
 const applyTheme=installSettings({load,save,renderSettings:learning.renderSettings,
@@ -1265,7 +1276,10 @@ function globalSearch(){
   suggestQueries();
   const filters=[bookScope&&B[bookScope],kind.value&&kind.selectedOptions[0].text,visibility.value!=='all'&&visibility.selectedOptions[0].text];
   $('searchFilters').querySelector('summary').textContent=['Фильтры',...filters.filter(Boolean)].join(' · ');
-  if(!query)return;
+  if(!query){
+    if(!panel.open)renderHomeIndex();
+    return;
+  }
   const {safe,done,namesOnly}=restrictions();
   $('searchPolicy').textContent=temporary?'Раскрыта только выдача этого запроса. Для перехода к сюжетам и вопросам измени режим сведений.':namesOnly?'Только имена. Сюжетные сведения скрыты.':
     safe?'Только отмеченные главы. Связи без точных источников скрыты.':'';
@@ -1365,59 +1379,132 @@ visibility.onchange=()=>{
 kind.onchange=()=>{restoreHit=null;globalSearch()};
 $('revealSearch').onclick=()=>{temporary=!temporary;searchIndex=null;globalSearch()};
 $('clearGlobal').onclick=()=>{homeInput.value='';kind.value='';resetTemporary();homeInput.focus()};
-function renderHomeIndex(){
+function homeMaterials(){
   const people=directory.candidates();
-  const counts=new Map();
-  for(const p of people)counts.set(p.k,(counts.get(p.k)||0)+1);
-  const index=$('homeKinds');
-  index.replaceChildren();
-  for(const [key,label] of Object.entries(kindLabels)){
-    if(!counts.has(key))continue;
-    const item=button(label,()=>{
-      resetFilters();
-      on=new Set([key]);
-      renderLegend();
-      switchSection('cards');
-    },'index-kind');
-    item.dataset.category=key;
-    item.append(el('span',String(counts.get(key))));
-    index.append(item);
+  const names=$('visibility').value==='names';
+  const facts=learning.daily();
+  const episodes=names?new Map():learning.episodeIndex().byId;
+  return {people,episodes,facts};
+}
+function timeline({people,episodes,facts}=homeMaterials()){
+  const byPerson=new Map(people.map(p=>[p.id,p]));
+  const byFact=new Map(facts.map(f=>[f.key,f]));
+  const state=load('learning',{});
+  const rows=[];
+  let atlas,places;
+  for(const {type,key,version,at} of visits){
+    if(type==='place'&&!directory.restricted()){
+      atlas??=Atlas.select(bookScope?[bookScope]:undefined);
+      places??=new Set(atlas.search());
+      if(places.has(key)&&atlas.card(key).mentions.length)
+        rows.push({type,key,title:key,at});
+    }
+    if(type==='episode'){
+      const episode=episodes.get(key);
+      if(episode&&(!version||episode.versions.some(v=>v.id===version)))
+        rows.push({type,key,version,title:episode.title,at});
+    }
   }
-  if(!people.length)index.append(el('p','Отметь прочитанные главы в настройках, чтобы увидеть персонажей.','muted'));
-  const allowed=new Set(people.map(p=>p.id));
-  const ids=recent.filter(id=>allowed.has(id));
-  const portraits=art.filter(id=>allowed.has(id));
-  const list=(ids.length?ids:portraits).slice(0,3);
-  $('recentTitle').parentElement.hidden=!list.length;
-  $('recentTitle').textContent=ids.length?'Недавние':'Персонажи';
-  $('homeList').innerHTML=list.map(id=>tile(D[id])).join('');
+  for(const key of recent){
+    const p=byPerson.get(key);
+    if(p)rows.push({type:'person',key,title:directory.personName(p),
+      at:visits.find(v=>v.type==='person'&&v.key===key)?.at||0});
+  }
+  for(const key of [...(state.seen||[])].reverse()){
+    const f=byFact.get(key);
+    if(f)rows.push({type:'fact',key,title:B[f.book]+' · '+f.title,at:state.factViews?.[key]?.at||0});
+  }
+  return rows.sort((a,b)=>b.at-a.at);
+}
+function openMaterial({type,key,version},link){
+  if(type==='person')go(key,'card',link);
+  if(type==='episode')learning.openEpisode(key,false,version);
+  if(type==='place')window.openGeography({name:key},link);
+  if(type==='fact')switchSection('facts',{single:key,saved:tab==='favorites',back:true});
+}
+function renderHomeIndex(){
+  const materials=homeMaterials();
+  renderHomeRecent(materials);
+  renderDaily(materials);
+  renderSurprise(materials);
+}
+function renderHomeRecent(materials){
+  const {episodes}=materials;
+  const rows=timeline(materials).slice(0,3);
+  const focus=$('homeList').contains(document.activeElement)?document.activeElement.id:null;
+  $('homeRecent').hidden=!rows.length;
+  $('homeList').replaceChildren();
+  for(const item of rows){
+    const tile=button('',()=>openMaterial(item,tile),'tile');
+    tile.id='home-'+item.type+'-'+encodeURIComponent(item.key);
+    tile.dataset.kind=item.type;
+    tile.dataset.key=item.key;
+    if(item.type==='person')tile.innerHTML=portrait(D[item.key]);
+    else {
+      if(item.type==='episode'&&!directory.restricted())tile.innerHTML=episodeArt(episodes.get(item.key));
+      if(!tile.children.length)tile.innerHTML=glyph(item.type==='place'?27:16);
+      tile.append(el('small',{place:'Место',episode:'Эпизод',fact:'Деталь'}[item.type]));
+    }
+    tile.append(el('b',item.title));
+    $('homeList').append(tile);
+  }
+  if(focus)$(focus)?.focus({preventScroll:true});
+}
+$('allHistory').onclick=()=>savedView.history();
+document.querySelector('.episode').addEventListener('close',()=>{
+  if(tab==='home'&&!$('homeContent').hidden)renderHomeRecent(homeMaterials());
+});
+function renderDaily({people,episodes,facts}){
   const now=new Date();
   const day=Math.floor((now.getTime()-now.getTimezoneOffset()*60000)/86400000);
-  const featured=portraits.length?D[portraits[day%portraits.length]]:people[0];
-  $('featured').hidden=!featured;
-  $('featured').replaceChildren();
-  if(featured){
-    $('featured').dataset.person=featured.id;
-    const role=directory.restricted()?'':esc(featured.role);
-    $('featured').innerHTML=`${portrait(featured)}<span><small>Персонаж дня</small><strong>${esc(directory.personName(featured))}</strong>${role}</span>`;
+  const pick=list=>list.length?list[day%list.length]:null;
+  const pictured=people.filter(p=>portraitIndex.has(p.id));
+  const options=pictured.length?pictured:people;
+  const candidates=new Map(options.map(p=>[p.id,p]));
+  // A detail and its story must come from the same accessible version.
+  const pairs=[];
+  for(const episode of episodes.values()){
+    for(const version of episode.versions){
+      for(const fact of version.items){
+        if(fact.fact.length>200)continue;
+        const person=fact.people.map(id=>candidates.get(id)).find(p=>p&&version.people.includes(p.id)&&
+          fact.fact.includes(p.name.split(' (')[0]));
+        if(person)pairs.push({person,episode,version,fact});
+      }
+    }
   }
-  const {done,safe}=restrictions();
-  const facts=visibility.value==='names'?[]:learning.daily().filter(f=>availableStory(f,bookScope,done,safe));
-  $('daily').hidden=!facts.length;
-  if(!facts.length){
-    $('dailyPerson').replaceChildren();
-    $('dailyTitle').textContent=$('dailyText').textContent='';
-    return;
+  const pair=pick(pairs);
+  const fallback=pair?null:pick(facts.filter(f=>f.people.some(id=>candidates.has(id))));
+  const person=pair?.person||fallback?.people.map(id=>candidates.get(id)).find(Boolean)||pick(options);
+  const detail=pair?.fact||fallback;
+  const feature=$('featured'),story=$('dailyStory');
+  feature.hidden=!person;
+  feature.replaceChildren();
+  delete feature.dataset.person;
+  if(person){
+    feature.dataset.person=person.id;
+    feature.innerHTML=portrait(person)+'<span class="daily-name"><small>Персонаж дня</small><strong>'+
+      esc(directory.personName(person))+'</strong>'+(directory.restricted()?'':esc(person.role))+'</span>';
+    if(detail)feature.append(el('span',detail.fact,'detail'));
   }
-  const item=facts[day%facts.length];
-  $('daily').open=false;
-  $('dailyTitle').textContent=item.title||item.question;
-  $('dailyText').textContent=item.fact;
-  const person=D[item.people[0]];
-  $('dailyPerson').innerHTML=person&&!directory.restricted()?personRow(person):'';
-  const link=$('dailyPerson').querySelector('[data-person]');
-  if(link)link.onclick=e=>{e.stopPropagation();preview(person.id,link)};
-  $('dailyPerson').append(button('К истории →',()=>learning.story(item.key)));
+  story.hidden=!pair;
+  story.replaceChildren();
+  story.onclick=null;
+  if(pair){
+    const {episode,version,fact}=pair;
+    if(!directory.restricted())story.innerHTML=episodeArt(episode);
+    const label=el('span');
+    label.append(el('small','Связанная история · '+B[fact.book]),episode.title);
+    story.append(label);
+    story.onclick=()=>learning.openEpisode(episode.id,false,version.id);
+  }
+}
+function renderSurprise({people,episodes,facts}){
+  const choices=[...people.map(p=>({type:'person',key:p.id})),
+    ...[...episodes.keys()].map(key=>({type:'episode',key})),
+    ...facts.map(f=>({type:'fact',key:f.key}))];
+  $('surprise').hidden=!choices.length;
+  $('surprise').onclick=!choices.length?null:()=>openMaterial(choices[Math.floor(Math.random()*choices.length)],$('surprise'));
 }
 function renderHome(){
   if(panel.open)return;
@@ -1430,23 +1517,6 @@ function renderHome(){
       scrollTo(0,y);
     });
   }else globalSearch();
-  const keys=Object.keys(books).filter(k=>!bookScope||bookScope===k);
-  const last=load('lastBook','');
-  const k=keys.includes(last)?last:keys.find(i=>positions[i])||keys[0];
-  const p=positions[k];
-  const chapter=!directory.restricted()&&typeof p?.chapter==='string'?p.chapter.trim():'';
-  $('resume').innerHTML=`<small>${(k||bookScope)==='k'?'Николай Кун':k||bookScope?'Стивен Фрай':'Библиотека'}${chapter&&k!=='k'?' · '+B[k]:''}</small><strong>${esc(chapter||((k||bookScope)==='k'?'Легенды и мифы древней Греции':B[k||bookScope])||'От Хаоса до Трои')}</strong><span>${p?'Продолжить чтение':k?'Начать читать':'Открыть библиотеку'} →</span>`;
-  $('resume').onclick=async()=>{
-    switchSection('library');
-    if(k)await resumeBook(k);
-  };
-  $('resume').classList.toggle('no-book',!k);
-  renderHomeIndex();
-  const practice=learning.home();
-  $('practice').innerHTML=glyph(17)+practice.label+' →';
-  $('practice').disabled=!practice.enabled;
-  $('practice').onclick=practice.launch;
-  $('knowledge').textContent=practice.progress;
 }
 window.mnemTab=t=>{
   if(t!=='atlas')window.geography.leave();

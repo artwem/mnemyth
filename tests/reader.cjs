@@ -95,7 +95,8 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('#bookList .saved-place:has-text("абз. 20")');
   assert((await profile(page)).positions.m.offset>0);
   await page.reload();
-  await click('resume:has-text("Продолжить")');
+  await openMenu(page,'library');
+  await click('resumeReading');
   await page.waitForSelector('#readerContent [data-para="20"]');
   await page.waitForFunction(()=>Math.abs(document.querySelector('[data-para="20"]').getBoundingClientRect().top-
     document.querySelector('.reader-nav').offsetHeight-12+15)<3);

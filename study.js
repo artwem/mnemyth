@@ -152,6 +152,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(!episode)return;
     const versions=episode.versions.filter(v=>!versionId||v.id===versionId);
     if(!versions.length)return;
+    if(!position)window.trackVisit('episode',id,versionId);
     function snapshot(){
       return {id,versionId,top:episodeDialog.scrollTop,
         expanded:[...episodeDialog.querySelectorAll('details')].map(d=>d.open)};
@@ -1007,23 +1008,6 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
   }
   window.addEventListener('scroll',()=>{if(tab==='library'&&!$('reader')?.hidden)track?.()},{passive:true});
-  function home(){
-    refresh();
-    if(round)recheckRound();
-    const all=bank.filter(visible);
-
-    if(!all.length&&directory.restricted()){
-      return {enabled:true,label:accessLabel(),launch:changeAccess,progress:'Нет доступных вопросов.'};
-    }
-    const k=knowledge(all,state.reviews);
-    const label=round?resumeLabel():!all.length?'Нет доступных вопросов':free?'Свободная тренировка':'На сегодня · '+Math.min(10,all.length);
-    const progress=k.answered?`Охват · ${percentage(k.coverage)}. Точность первой попытки · ${percentage(k.accuracy)}. Освоено ${k.mastered} из ${k.total}.`:
-      all.length?`Начни с первого раунда · ${Math.min(10,all.length)} вопр.`:'Отметь прочитанные главы для тренировки.';
-    return {progress,label,enabled:!!(round||all.length),launch(){
-      switchSection('study');
-      if(!round){mode='Все';stats=false;focus=null;topic=level='';start(all,10,false,true)}
-    }};
-  }
   function replaceRound(message){
     if(round?.saving||round?.pending!==undefined){
       switchSection('study');
@@ -1050,5 +1034,5 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     box.append(panel);
   }
   return {navigation,policyChanged:()=>sync(state,true),collections:()=>openFacts({collections:true}),savedFacts(){refresh();return facts.filter(visible)},
-    treeExercises,episodes,openEpisode,episodeState,restoreEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
+    treeExercises,episodes,openEpisode,episodeState,restoreEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,episodeIndex,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
 }

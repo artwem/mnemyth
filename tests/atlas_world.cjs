@@ -1,4 +1,5 @@
 'use strict';
+const openMenu=require('./menu.cjs');
 // Сценарии 2–7 в приложении с итоговыми иллюстрациями.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -16,12 +17,13 @@ async function check(browser,width,colorScheme,books) {
   await page.waitForFunction(()=>window.mnemTab);
   await page.evaluate(()=>document.documentElement.style.fontSize='20px');
   if(books) {
-    await page.click('#resume');
+    await openMenu(page,'library');
     await page.setInputFiles('#importEPUB',files);
     await page.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===5);
     await page.click('.brand');
   }
-  await page.click('#openAtlas');
+  await page.click('.primary-nav [data-tab=great]');
+  await page.click('#treeAtlas');
   const root=page.locator('#v-atlas');
   const action=(a,v,scope='')=>root.locator(scope+' [data-act="'+a+'"]'+(v===undefined?'':'[data-value="'+v+'"]'));
   const filter=id=>root.locator('#filter').selectOption(id);

@@ -30,7 +30,8 @@ async function check(browser,width,colorScheme){
   await page.reload();
   await page.waitForFunction(()=>window.mnemTab);
   await page.addStyleTag({content:'html {font-size:125% !important}'});
-  await click('#homeKinds [data-category=o]');
+  await cards();
+  await click('#leg [data-kind=o]');
   assert(await page.isVisible('.entries-list .tile'));
   await fit();
   await page.click('#openFilters');

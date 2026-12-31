@@ -1,4 +1,5 @@
 'use strict';
+const openMenu=require('./menu.cjs');
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -195,12 +196,13 @@ async function run(browser,width,colorScheme,books) {
     await page.waitForFunction(()=>window.mnemTab);
     await page.evaluate(()=>document.documentElement.style.fontSize='20px');
     if(books){
-      await page.click('#resume');
+      await openMenu(page,'library');
       await page.setInputFiles('#importEPUB',files);
       await page.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===5);
       await page.click('.brand');
     }
-    await page.click('#openAtlas');
+    await page.click('.primary-nav [data-tab=great]');
+    await page.click('#treeAtlas');
     const root=page.locator('#v-atlas');
     await root.getByText(/спойлеры/).waitFor();
     assert.equal(await root.locator('img').count(),0);

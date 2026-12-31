@@ -1,4 +1,5 @@
 'use strict';
+const openMenu=require('./menu.cjs');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
@@ -9,7 +10,7 @@ async function importKun(page,edition){
   assert(file,'Для --books нужен EPUB Куна в books/');
   const buffer=fs.readFileSync('books/'+file);
   if(edition==='other')buffer[10]^=1; // Меняем время ZIP только в памяти.
-  await page.click('#resume');
+  await openMenu(page,'library');
   await page.setInputFiles('#importEPUB',{name:'test.epub',mimeType:'application/epub+zip',buffer});
   await page.locator('#readerStatus').filter({hasText:edition==='exact'?'Точные отсылки доступны':'Другое издание'}).waitFor();
   await page.click('.brand');

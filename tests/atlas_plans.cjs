@@ -1,4 +1,5 @@
 'use strict';
+const openMenu=require('./menu.cjs');
 const assert = require('node:assert/strict');
 
 // Scenarios 8–10. Start on map-earth with all four verified editions.
@@ -151,11 +152,12 @@ if (require.main===module) (async()=>{
     await page.goto(require('node:url').pathToFileURL('index.html').href);
     await page.waitForFunction(()=>window.mnemTab);
     await page.evaluate(()=>document.documentElement.style.fontSize='20px');
-    await page.click('#resume');
+    await openMenu(page,'library');
     await page.setInputFiles('#importEPUB',files);
     await page.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===5);
     await page.click('.brand');
-    await page.click('#openAtlas');
+    await page.click('.primary-nav [data-tab=great]');
+    await page.click('#treeAtlas');
     await page.locator('#v-atlas').getByText(/спойлер/i).first().waitFor();
     await page.click('[data-act="start"]');
     for(const keyboard of [false,true]) await module.exports(page,keyboard,true,true);

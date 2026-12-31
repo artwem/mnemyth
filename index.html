@@ -104,21 +104,13 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 </div>
 </div>
 <div id="homeContent">
-<div class="hero">
-<button id="featured"></button>
-<button id="practice"></button>
-</div>
-<button id="resume"></button>
-<button id="openAtlas"><span>Географический атлас</span><span aria-hidden="true">→</span></button>
-<section aria-labelledby="indexTitle">
-  <div class="home-line"><h2 id="indexTitle">Указатель</h2><button data-tab="cards">Персонажи →</button></div>
-  <div id="homeKinds"></div>
+<section id="homeRecent" aria-labelledby="recentTitle" hidden>
+  <div class="home-line"><h2 id="recentTitle">Недавнее</h2><button id="allHistory">Вся история →</button></div>
+  <div id="homeList"></div>
 </section>
-<div class="home-line"><h2 id="recentTitle"></h2><button data-tab="cards">Все →</button></div>
-<div class="grid" id="homeList"></div>
-<details id="daily"><summary><span>Факт дня</span><strong id="dailyTitle"></strong></summary><p id="dailyText"></p><div id="dailyPerson"></div></details>
-<h2>Мои знания</h2>
-<p id="knowledge"></p>
+<button id="featured" hidden></button>
+<button id="dailyStory" hidden></button>
+<button id="surprise" hidden>Удивить меня</button>
 </div>
 </div>
 <dialog id="atlasSearchPanel" aria-labelledby="atlasSearchTitle">

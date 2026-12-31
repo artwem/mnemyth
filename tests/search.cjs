@@ -137,7 +137,7 @@ async function check(browser,width,colorScheme){
   assert.match(await page.innerText('#v-study h2'),/прилёта орла/);
   await page.getByRole('button',{name:'Отложить',exact:true}).click();
   await page.click('#clearGlobal');
-  assert(await page.isVisible('#practice'));
+  assert(await page.isVisible('#surprise'));
   await openMenu(page,'settings');
   await page.click('#studySettings button');
   await page.waitForSelector('#studySettings [aria-pressed=false]');

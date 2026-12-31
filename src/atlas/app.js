@@ -38,6 +38,7 @@
       return window.episodeNavigation.openAtlas(value,version);
     },
     read:(row,current)=>window.readerNavigation.openAtlas(row,()=>tab==='atlas'&&current()),
+    visit:name=>window.trackVisit('place',name),
     changed:()=>saveScreen(),
     save:saved=>saveScreen(false,null,saved),
     push:()=>{
@@ -55,5 +56,5 @@
     geography.enter(book??bookScope,name,ref);
     saveScreen(true);
   };
-  for(const id of ['openAtlas','treeAtlas']) $(id).onclick=e=>openGeography({},e.currentTarget);
+  $('treeAtlas').onclick=e=>openGeography({},e.currentTarget);
 })();

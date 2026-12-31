@@ -57,9 +57,10 @@ async function check(browser,partial){
       if(!content)assert.equal(await page.locator('#globalResults section:not([data-type=person],[data-type=place])').count(),0);
       await click('#clearGlobal');
       assert.equal(await page.isVisible('#featured'),people);
-      if(!content)assert(!await page.isVisible('#daily'));
+      if(!content)assert(!await page.isVisible('#dailyStory'));
       if(!content){
-        await click('#practice');
+        await tab('study');
+        await page.locator('#v-study').getByRole('button',{name:policy==='names'?'Изменить режим сведений':'Отметить главы'}).click();
         if(policy==='names')await page.waitForSelector('#sections');
         else await page.waitForSelector('#options');
         await page.keyboard.press('Escape');
@@ -105,7 +106,8 @@ async function check(browser,partial){
   }
   await menu.selectBook(page,'k');
   await mode('all');
-  await click('#practice');
+  await tab('study');
+  await click('#v-study .primary');
   await page.getByRole('button',{name:'Отложить',exact:true}).click();
   await mode('names');
   await tab('study');

@@ -39,7 +39,8 @@ async function check(browser,mode,partial){
     await page.click('#closeOptions');
   }
   await openMenu.selectBook(page,'k');
-  await page.click('#openAtlas');
+  await tab('great');
+  await page.click('#treeAtlas');
   await start.press('Enter');
   await atlas.locator('.earth-map').waitFor();
   await policy(mode);

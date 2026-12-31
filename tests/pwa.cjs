@@ -28,7 +28,8 @@ async function main() {
       const tab = await context.newPage();
       const response = await tab.goto(url);
       assert(response.fromServiceWorker());
-      await tab.click('#openAtlas');
+      await tab.click('.primary-nav [data-tab=great]');
+      await tab.click('#treeAtlas');
       await tab.click('#v-atlas [data-act=start]');
       await tab.locator('#v-atlas .earth-map img').evaluate(img=>img.decode());
       await tab.evaluate(async()=>{
@@ -50,14 +51,17 @@ async function main() {
       await sky.waitFor();
       assert(await sky.evaluate(el=>getComputedStyle(el).minHeight==='44px'));
       await tab.goBack();
-      await tab.waitForSelector('#openAtlas');
+      await tab.waitForSelector('#treeAtlas');
+      await tab.goBack();
+      await tab.waitForSelector('#homeSearch');
       await tab.click('header [data-tab=favorites]');
       await tab.click('[data-saved=history]');
       await openMenu(tab,'settings');
       await tab.waitForSelector('#palette');
       await tab.click('#closeOptions');
       await tab.click('.primary-nav [data-tab=home]');
-      await tab.click('#practice');
+      await openMenu(tab,'study');
+      await tab.click('#v-study .primary');
       const question=await tab.locator('#v-study h2').first().innerText();
       assert(!await tab.isVisible('.primary-nav'));
       await tab.getByRole('button',{name:'Отложить',exact:true}).click();
