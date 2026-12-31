@@ -124,8 +124,9 @@ function orderedStories(timelines){
   if(remaining.size)eras.push({title:'Другие сюжеты',stories:[...remaining.values()]});
   return eras.filter(e=>e.stories.length);
 }
-function showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEpisode,openFacts,safe,index}){
+function showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEpisode,openFacts,safe,index,atlasPlaces,practice}){
   const eras=orderedStories(index.timelines);
+  const casts=new Map(index.timelines.map(t=>[t,new Set(t.branches.flatMap(b=>b.flatMap(n=>n.version.people)).filter(id=>D[id]))]));
   const era=eras.find(e=>e.title===filters.era);
   const groups=era?[era]:eras;
   const stories=groups.flatMap(e=>e.stories);
@@ -168,6 +169,53 @@ function showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEp
     cycle?.id||'',id=>change({cycle:id}));
   feed.append(search,row(themes,plots),out);
 
+  function showPlot(id){
+    openFacts({plots:true,cycle:id});
+    feed.querySelector('.selected-plot>summary')?.focus();
+  }
+  function related(section,story){
+    const shared=[];
+    for(const [other,cast] of casts){
+      if(other===story)continue;
+      const people=[...casts.get(story)].filter(id=>cast.has(id));
+      if(people.length)shared.push({other,people});
+    }
+    if(!shared.length)return;
+    const box=el('div',null,'plot-related');
+    box.append(el('h4','Связанные истории'));
+    for(const {other,people} of shared.sort((a,b)=>b.people.length-a.people.length).slice(0,3)){
+      const link=button(other.title,()=>showPlot(other.id));
+      link.dataset.related=other.id;
+      link.append(el('small','В обоих сюжетах · '+people.slice(0,3).map(id=>D[id].name).join(', ')));
+      box.append(link);
+    }
+    section.append(box);
+  }
+  function introduction(box,branch){
+    const versions=branch.map(n=>n.version);
+    const intro=el('p',versions[0].summary,'plot-intro');
+    const tools=el('div',null,'plot-tools');
+    const people=[...new Set(versions.flatMap(v=>v.people))].filter(id=>D[id]);
+    if(people.length){
+      const participants=el('details',null,'plot-people');
+      participants.append(el('summary','Участники · '+people.length));
+      const names=row();
+      for(const id of people){
+        const link=button(D[id].name,()=>preview(id,link));
+        link.dataset.participant=id;
+        names.append(link);
+      }
+      participants.append(names);
+      tools.append(participants);
+    }
+    if(!safe){
+      atlasPlaces(tools,{versions});
+      const points=tools.querySelectorAll('[data-place-ref]');
+      if(points.length)points[0].parentElement.querySelector('summary').textContent='Карта · '+points.length;
+    }
+    box.firstElementChild.after(intro,tools);
+  }
+
   function draw(){
     filters.plotQuery=search.value;
     const q=norm(search.value);
@@ -193,9 +241,10 @@ function showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEp
         section.open=!!cycle||!whole;
         if(!whole)section.classList.add('search-match');
         if(cycle)section.classList.add('selected-plot');
+        const introductions=[];
         let cover;
         for(const branch of story.branches){
-          let list,started=false;
+          let list,box,previous;
           for(const {episode,version,period,gap} of branch){
             if(!whole&&!norm(period).includes(q)&&!matches(episode,version)){list=null;continue}
             included.add(episode.id);
@@ -206,16 +255,47 @@ function showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEp
               section.append(cover);
               if(story.era&&!safe)section.append(note(story.era));
             }
-            if(!started){section.append(el('h3',edition(version.book)));started=true}
-            if(gap)section.append(note('Часть событий скрыта'));
-            if(!list||gap){list=el('ol');section.append(list)}
+            if(!box){
+              box=el('section',null,'plot-branch');
+              box.dataset.book=version.book;
+              box.append(el('h3',edition(version.book)));
+              if(whole)introductions.push(()=>introduction(box,branch));
+              section.append(box);
+            }
+            if(gap)box.append(note('Часть событий скрыта'));
+            if(!list||gap){list=el('ol');box.append(list)}
             const item=el('li');
+            if(whole&&previous&&!gap){
+              const edge=index.transitions.get(version.id)?.find(e=>e.from.version===previous&&e.to.version===version);
+              if(edge){
+                const label={order:'Порядок событий',cause:'Прямая причина',influence:'Влияние'}[edge.kind];
+                const reason=el('p',null,'plot-transition');
+                reason.dataset.kind=edge.kind;
+                reason.append(el('strong',label),' · '+edge.reason);
+                item.append(reason);
+              }
+            }
             if(period)item.append(note(period));
             item.append(eventButton(episode,version));
             list.append(item);
+            previous=version;
           }
         }
-        if(cover)group.append(section);
+        if(cover){
+          if(whole){
+            // Restore the same controls before history applies detail states and focus.
+            const loaded=filters.loadedPlots??=[];
+            function expand(){
+              if(!loaded.includes(story.id))loaded.push(story.id);
+              for(const add of introductions)add();
+              related(section,story);
+              practice(section,story.branches.flatMap(b=>b.map(n=>n.version)),index);
+            }
+            if(section.open||loaded.includes(story.id))expand();
+            else cover.addEventListener('click',expand,{once:true});
+          }else section.append(button('Весь сюжет',()=>showPlot(story.id)));
+          group.append(section);
+        }
       }
       if(group.children.length>1)out.append(group);
     }

@@ -110,7 +110,7 @@ async function check(browser,partial){
       assert.deepEqual((await options.allTextContents()).slice(1).sort(),[...data.plots.values()].map(p=>p.title).sort());
       if(partial&&policy==='read'&&book==='h'){
         const plot=feed.locator('.plot[data-cycle=theseus]');
-        await plot.locator('summary').click();
+        await plot.locator(':scope > summary').click();
         assert.match(await plot.innerText(),/Часть событий скрыта/);
         await plot.locator('[data-plot=asterion-labyrinth-h]').click();
         assert.deepEqual(await dialog.locator('[data-next]').evaluateAll(ns=>ns.map(n=>n.dataset.next)),['minos-substitute-h']);

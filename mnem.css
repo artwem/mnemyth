@@ -848,11 +848,11 @@ body:has(.olive-full){overflow:hidden}
 #v-facts>input[type=search]{border-radius:12px;min-height:46px;font-size:16px}
 .story-era h2{margin:12px 0 6px;font-size:1.45rem}
 .story-era .plot{padding:0;border-bottom:1px solid var(--line);margin:0}
-.story-era summary{display:grid;grid-template-columns:52px minmax(0,1fr) 18px;align-items:center;gap:12px;cursor:pointer;padding:7px 0;list-style:none}
-.story-era summary::-webkit-details-marker{display:none}
-.story-era summary b{font:500 1.15rem/1.2 Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
-.story-era summary svg{width:17px;color:var(--acc)}
-.plot[open] summary svg{transform:rotate(90deg)}
+.story-era .plot>summary{display:grid;grid-template-columns:52px minmax(0,1fr) 18px;align-items:center;gap:12px;cursor:pointer;padding:7px 0;list-style:none}
+.story-era .plot>summary::-webkit-details-marker{display:none}
+.story-era .plot>summary b{font:500 1.15rem/1.2 Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
+.story-era .plot>summary svg{width:17px;color:var(--acc)}
+.plot[open]>summary svg{transform:rotate(90deg)}
 .story-era .portrait{display:block;width:100%;border-radius:10px}
 .story-event{display:grid;align-items:center;grid-template-columns:62px minmax(0,1fr);gap:10px;text-align:left;width:100%;border:none;padding:6px;background:var(--card);border-radius:12px}
 .plot li>p{margin:6px 0;font-size:.88rem}
@@ -986,6 +986,33 @@ button:disabled,select:disabled{opacity:.6;cursor:default}
 .story-extra .portrait{display:block;width:100%}
 .story-event{overflow-wrap:anywhere;white-space:normal}
 .story-results h2{margin:8px 0}
-.story-era .selected-plot summary{grid-template-columns:min(32%,132px) minmax(0,1fr) 18px}
+.story-era .selected-plot>summary{grid-template-columns:min(32%,132px) minmax(0,1fr) 18px}
 .story-results .story-era{margin-block:12px}
 #v-facts .picture-frame{width:min(100%,47dvh,460px)}
+dialog.episode{
+  inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;
+  padding:0;border:0;border-radius:0;overflow-wrap:anywhere;scroll-padding-block:6rem 24px
+}
+.episode .sheet-bar,.episode .sheet-content{max-width:680px;margin:auto;padding-inline:16px}
+.episode .sheet-bar{padding-block:calc(10px + env(safe-area-inset-top)) 10px;touch-action:auto}
+.episode .sheet-bar:before{display:none}
+.episode .sheet-bar h2{font-size:1.28rem}
+.episode .sheet-content{padding-block:16px calc(24px + env(safe-area-inset-bottom))}
+.episode .sheet-content>.zoom-art{display:block;width:min(56%,240px);margin:auto}
+.episode [data-version]{margin-block:16px;line-height:1.55}
+.episode [data-version] h3,.episode [data-version] h4{margin:1em 0 .4em}
+.episode [data-version] p{margin:0 0 .8em}
+.episode details,.story-practice{border-top:1px solid var(--line);margin-top:12px}
+.episode summary,.story-practice summary{cursor:pointer;min-height:48px;padding-block:12px;color:var(--acc);font-weight:600}
+.episode .control,.story-practice button{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-height:44px}
+.story-practice button{width:100%;text-align:left}
+.plot-intro{line-height:1.5;margin:6px 0}
+.plot-tools{display:flex;flex-wrap:wrap;gap:0 16px}
+.plot-tools details{min-width:0}
+.plot-tools details[open]{flex-basis:100%}
+.plot-tools summary{min-height:44px;padding:10px 0;color:var(--acc);cursor:pointer;overflow-wrap:anywhere}
+.plot-people button{width:auto}
+.plot-related small{display:block;font-weight:400;line-height:1.45}
+.plot-related button,.plot-tools [data-place-ref]{margin-bottom:6px}
+.plot-transition strong{color:var(--acc)}
+.plot li>.plot-transition{line-height:1.45;margin:12px 0 8px}

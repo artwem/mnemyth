@@ -212,7 +212,7 @@ $('applyFilters').onclick=()=>{
   window.scrollTo(0,0);
 };
 function returnLink(link){
-  if(link?.dataset.placeRef)return {placeRef:link.dataset.placeRef,dialog:!!link.closest('dialog.episode')};
+  if(link?.dataset.placeRef&&!link.closest('#v-facts'))return {placeRef:link.dataset.placeRef,dialog:!!link.closest('dialog.episode')};
   if(link?.id==='treeAtlas')return {atlasEntry:link.id};
   if(!link||!link.closest('#v-'+tab))return;
   const top=link.getBoundingClientRect().top;
@@ -548,7 +548,7 @@ function mountPager(){
     step(dx<0?1:-1);
   };
 }
-function atlasPlaces(box,{person,version}){
+function atlasPlaces(box,{person,version,versions=[version]}){
   // A chapter can contain several sections with different reading permissions.
   if(directory.restricted())return;
   const list=document.createElement('details');
@@ -575,7 +575,7 @@ function atlasPlaces(box,{person,version}){
   }else{
     for(const {name,mentions} of AtlasData.entries){
       for(const row of mentions){
-        if(row.version===version.id&&row.book===version.book&&row.role!=='омоним')add(name,row);
+        if(row.role!=='омоним'&&versions.some(v=>row.version===v.id&&row.book===v.book))add(name,row);
       }
     }
   }

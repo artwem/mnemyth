@@ -16,12 +16,15 @@ async function check(browser,width,colorScheme){
   const fit=async()=>assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
   const feed=page.locator('#v-facts'),dialog=page.locator('.episode[open]');
   const press=name=>feed.getByRole('button',{name,exact:true}).click();
-  const close=()=>dialog.getByLabel('Закрыть эпизод').click();
+  const close=async()=>{
+    await dialog.getByLabel('Закрыть эпизод').click();
+    await dialog.waitFor({state:'hidden'});
+  };
   const cards=feed.locator('[data-fact]');
   const click=async s=>{
     if(s.startsWith('[data-plot=')){
       const plot=page.locator(s).first().locator('xpath=ancestor::details');
-      if(!await plot.evaluate(d=>d.open))await plot.locator('summary').click();
+      if(!await plot.evaluate(d=>d.open))await plot.locator(':scope > summary').click();
     }
     await page.click(s);
   };

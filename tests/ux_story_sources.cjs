@@ -5,7 +5,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const menu=require('./menu.cjs');
 
-async function check(browser,edition){
+async function check(browser,edition,protectedMode){
   const page=await browser.newPage({offline:true,colorScheme:'light',viewport:{width:375,height:670},reducedMotion:'reduce'});
   page.setDefaultTimeout(6000);
   const errors=[];
@@ -19,7 +19,30 @@ async function check(browser,edition){
     await page.setInputFiles('#importEPUB',{name:'test.epub',mimeType:'application/epub+zip',buffer});
     await page.locator('#readerStatus').filter({hasText:edition==='exact'?'Точные отсылки доступны':'Другое издание'}).waitFor();
   }
-  await menu.selectBook(page,'k');
+  if(protectedMode){
+    await menu(page,'settings');
+    await page.click('#readingSettings [data-book=k]');
+    await page.locator('.chapter-checklist').getByLabel('ТЕСЕЙ[149]',{exact:true}).check();
+    await page.locator('#chapterProgress [aria-live]').filter({hasText:'Прочитано 1 из'}).waitFor();
+    await page.click('#chapterProgress button:has-text("Готово")');
+    await page.click('#closeOptions');
+    await page.click('#moreMenu');
+    await page.selectOption('#contextVisibility','read');
+    await page.waitForSelector('#sections',{state:'hidden'});
+    await page.click('.brand');
+    await page.fill('#homeSearch','лабиринт');
+    const hits=page.locator('#globalResults .search-hit');
+    const hit=hits.and(page.locator('[data-key=labyrinth-thread]'));
+    await hit.waitFor();
+    assert.equal(await hits.first().getAttribute('data-key'),'labyrinth-thread');
+    assert.match(await hits.nth(1).innerText(),/Тесей.*Два дара Ариадны/s);
+    await hit.click();
+    await page.locator('.episode[open] [data-version=labyrinth-thread-k]').waitFor();
+    assert.equal(await page.locator('.episode[open] [data-version]').count(),1);
+    await page.goBack();
+    await hit.and(page.locator(':focus')).waitFor();
+    assert.equal(await page.inputValue('#homeSearch'),'лабиринт');
+  }else await menu.selectBook(page,'k');
   await page.click('.primary-nav [data-tab=facts]');
   const plot=page.locator('.plot[data-cycle=theseus]');
   const scene=plot.locator('[data-plot=labyrinth-thread-k]');
@@ -27,7 +50,7 @@ async function check(browser,edition){
   const details=dialog.locator('[data-version=labyrinth-thread-k] details').filter({hasText:'Детали и источники'});
   const source=details.getByLabel(/Кун .*абзац 37$/);
   const center=locator=>locator.evaluate(e=>e.scrollIntoView({block:'center'}));
-  await plot.locator('summary').click();
+  await plot.locator(':scope > summary').click();
   await center(scene);
   const top=await page.evaluate(()=>scrollY);
   console.log(edition,'Событие',Math.round((await scene.boundingBox()).y));
@@ -60,6 +83,7 @@ async function check(browser,edition){
 (async()=>{
   const browser=await chromium.launch();
   try{
-    for(const edition of process.argv.includes('--books')?['missing','other','exact']:['missing'])await check(browser,edition);
+    const editions=process.argv.includes('--books')?['missing','other','exact']:['missing'];
+    for(const mode of [false,true])for(const edition of editions)await check(browser,edition,mode);
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

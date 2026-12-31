@@ -179,6 +179,7 @@ async function check(browser,width,colorScheme){
   await dialog.getByText(/Детали и источники/).click();
   assert.equal(await dialog.locator('details button[aria-label]').count(),4);
   page.once('dialog',d=>d.accept());
+  await dialog.getByText('Проверить себя',{exact:true}).click();
   await dialog.locator('[data-task=q-o1]').click();
   await page.click('#v-study button:has-text("Показать варианты")');
   await page.locator('#v-study .learn-answer').first().click();

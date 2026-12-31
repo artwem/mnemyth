@@ -42,7 +42,7 @@ async function check(browser){
     await page.locator('#v-facts').getByRole('button',{name:'Сюжеты',exact:true}).click();
     const link=page.locator('[data-plot='+version+']');
     const plot=link.locator('xpath=ancestor::details');
-    if(!await plot.evaluate(d=>d.open))await plot.locator('summary').click();
+    if(!await plot.evaluate(d=>d.open))await plot.locator(':scope > summary').click();
     await link.click();
   };
   await search(['Кун','Троя']);

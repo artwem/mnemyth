@@ -35,10 +35,11 @@ function createEpisodes(records,catalog,stories={cycles:[]}){
       const versions=record.versions.filter(v=>v.items.every(allowed));
       if(!versions.length)continue;
       const keys=new Set(versions.flatMap(v=>v.facts));
-      const tasks=record.questions.filter(q=>q.sources.every(key=>keys.has(key)))
-        .map(q=>questions.get(q.key)).filter(allowed);
+      const taskSources=new Map(record.questions.filter(q=>q.sources.every(key=>keys.has(key)))
+        .map(q=>[q.key,q.sources]));
+      const tasks=[...taskSources.keys()].map(key=>questions.get(key)).filter(allowed);
       const people=[...new Set(versions.flatMap(v=>v.people))];
-      const episode={id:record.id,title:record.title,cycles:record.cycles,versions,people,tasks};
+      const episode={id:record.id,title:record.title,cycles:record.cycles,versions,people,tasks,taskSources};
       if(versions.length>1&&versions.length===record.versions.length)episode.difference=record.difference;
       byId.set(record.id,episode);
       for(const key of keys)index(fact,key,episode);

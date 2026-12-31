@@ -132,6 +132,25 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     return (episodeIndex()[type].get(key)||[]).map(e=>
       button('Эпизод · '+e.title,()=>openEpisode(e.id)));
   }
+  function practice(container,versions,index=episodeIndex()){
+    const keys=new Set(versions.flatMap(v=>v.facts));
+    const tasks=new Map();
+    for(const version of versions){
+      const episode=index.fact.get(version.facts[0]).find(e=>e.versions.includes(version));
+      for(const q of episode.tasks){
+        if(visible(q)&&episode.taskSources.get(q.key).every(key=>keys.has(key)))tasks.set(q.key,q);
+      }
+    }
+    if(!tasks.size)return;
+    const panel=el('details',null,'story-practice');
+    panel.append(el('summary','Проверить себя'));
+    for(const q of tasks.values()){
+      const link=button(q.question,()=>launchQuestion(q.key));
+      link.dataset.task=q.key;
+      panel.append(row(link));
+    }
+    container.append(panel);
+  }
   const episodeDialog=el('dialog',null,'person-sheet episode');
   episodeDialog.setAttribute('aria-labelledby','episodeTitle');
   episodeDialog.oncancel=e=>{e.preventDefault();previousScreen()};
@@ -154,11 +173,12 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(!versions.length)return;
     if(!position)window.trackVisit('episode',id,versionId);
     function snapshot(){
-      return {id,versionId,top:episodeDialog.scrollTop,
+      return {id,versionId,focus:focusState(document.activeElement),top:episodeDialog.scrollTop,
         expanded:[...episodeDialog.querySelectorAll('details')].map(d=>d.open)};
     }
     function resume(saved,history){
       openEpisode(saved.id,readChaptersOnly,saved.versionId,history,saved);
+      restoreFocus(saved.focus);
     }
     const bar=el('div',null,'sheet-bar'),body=el('div',null,'sheet-content');
     const title=heading(episode.title);
@@ -175,9 +195,6 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     episodeDialog.dataset.episode=id;
     body.insertAdjacentHTML('beforeend',episodeArt(episode,true));
     currentEpisode=()=>({...snapshot(),readChaptersOnly,trail});
-    function leave(fn){
-      return ()=>{episodeDialog.close();fn()};
-    }
     function source(ref){
       const b=button('§ '+ref.p+' ↗',()=>{
         openRef(ref);
@@ -193,6 +210,38 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       return b;
     }
     if(!versionId&&episode.difference)body.append(note('Различие версий · '+episode.difference));
+    const labels={cause:'Прямая причина',order:'Порядок событий',influence:'Влияние'};
+    const evidence={direct:'По тексту',inference:'Вывод',alternative:'Другой вариант',tradition:'Общая традиция'};
+    for(const v of versions){
+      const section=el('section');
+      section.dataset.version=v.id;
+      section.append(el('h3',edition(v.book)),el('p',v.summary),row(...v.people.filter(key=>D[key]).map(key=>
+        button(D[key].name,e=>{
+          preview(key,e.currentTarget);
+        }))));
+      for(const link of v.links){
+        section.append(el('strong',labels[link.kind]),el('p',link.text),
+          row(note(evidence[link.basis]),...link.refs.filter((r,i,refs)=>!i||r.p!==refs[0].p||r.f!==refs[0].f).map(source)));
+      }
+      for(const r of v.relations){
+        section.append(row(el('span',D[r.subject].name+' → '+D[r.object].name+' · '+r.text),source(r.ref)));
+      }
+      for(const edge of index.transitions.get(v.id)||[]){
+        const forward=edge.from.version===v;
+        const target=forward?edge.to:edge.from;
+        const jump=button((forward?'Далее → ':'Ранее · ')+target.episode.title,()=>{
+          openEpisode(target.episode.id,readChaptersOnly,target.version.id,[...trail,snapshot()]);
+        });
+        jump.dataset.next=target.version.id;
+        section.append(el('h4',labels[edge.kind]),el('p',edge.reason),jump);
+      }
+      const details=el('details');
+      details.append(el('summary','Детали и источники · '+v.items.length));
+      for(const f of v.items)details.append(row(button(f.title,()=>openFacts({single:f.key,back:true})),source(f.ref)));
+      section.append(details);
+      if(!readChaptersOnly)atlasPlaces(section,{version:v});
+      body.append(section);
+    }
     for(const item of [...DATA.directory.objects,...DATA.directory.places]){
       const facts=versions.flatMap(v=>v.items.filter(f=>item.facts.includes(f.key)));
       if(!facts.length)continue;
@@ -203,47 +252,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       for(const f of facts)article.append(row(note(edition(f.book)),source(f.ref)));
       body.append(article);
     }
-    const labels={cause:'Прямая причина',order:'Порядок событий',influence:'Влияние'};
-    const evidence={direct:'По тексту',inference:'Вывод',alternative:'Другой вариант',tradition:'Общая традиция'};
-    for(const v of versions){
-      const section=el('section');
-      section.dataset.version=v.id;
-      section.append(el('h3',edition(v.book)),row(...v.people.filter(key=>D[key]).map(key=>
-        button(D[key].name,e=>{
-          preview(key,e.currentTarget);
-        }))),el('p',v.summary));
-      for(const link of v.links){
-        section.append(el('strong',labels[link.kind]),el('p',link.text),
-          row(note(evidence[link.basis]),...link.refs.filter((r,i,refs)=>!i||r.p!==refs[0].p||r.f!==refs[0].f).map(source)));
-      }
-      for(const r of v.relations){
-        section.append(row(el('span',D[r.subject].name+' → '+D[r.object].name+' · '+r.text),source(r.ref)));
-      }
-      const details=el('details');
-      details.append(el('summary','Детали и источники · '+v.items.length));
-      for(const f of v.items)details.append(row(button(f.title,()=>openFacts({single:f.key,back:true})),source(f.ref)));
-      section.append(details);
-      if(!readChaptersOnly)atlasPlaces(section,{version:v});
-      for(const edge of index.transitions.get(v.id)||[]){
-        const forward=edge.from.version===v;
-        const target=forward?edge.to:edge.from;
-        const jump=button((forward?'Далее → ':'Ранее · ')+target.episode.title,()=>{
-          openEpisode(target.episode.id,readChaptersOnly,target.version.id,[...trail,snapshot()]);
-        });
-        jump.dataset.next=target.version.id;
-        section.append(el('h4',labels[edge.kind]),el('p',edge.reason),jump);
-      }
-      body.append(section);
-    }
-    const tasks=episode.tasks.filter(q=>visible(q)&&(!versionId||q.book===versions[0].book));
-    if(tasks.length){
-      body.append(el('h3','Проверить себя'));
-      for(const q of tasks){
-        const b=button(q.question,leave(()=>launchQuestion(q.key)));
-        b.dataset.task=q.key;
-        body.append(row(b));
-      }
-    }
+    practice(body,versions,index);
     if(position)body.querySelectorAll('details').forEach((d,i)=>d.open=position.expanded[i]);
     if(!episodeDialog.open)openLayer(episodeDialog);
     close.focus({preventScroll:true});
@@ -410,7 +419,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     if(readOnly()&&!facts.some(visible))feed.append(accessAction());
     if(plots){
-      showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEpisode,openFacts,safe:readOnly(),index:episodeIndex()});
+      showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEpisode,openFacts,atlasPlaces,practice,safe:readOnly(),index:episodeIndex()});
       if(!filters.picture)feed.querySelector('.story-views').append(safety());
       return;
     }
