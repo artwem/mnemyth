@@ -316,7 +316,12 @@ function renderOlive(saved,el,button){
     }
     centerX=freeW/2;centerY=freeH/2+(bottom||state.compact?58:0);
     left=centerX-state.x*size;top=centerY-state.y*size;
-    canvas.style.transform='translate('+left+'px,'+top+'px) scale('+size/canvas.width+')';
+    const scale=size/canvas.width;
+    canvas.style.transform='translate('+left+'px,'+top+'px) scale('+scale+')';
+    // The SVG uses screen coordinates, so scale overview strokes with the canvas.
+    const clarity=Math.max(0,Math.min(1,(scale-.145)/(.32-.145)));
+    lines.style.strokeWidth=current?'':String(4*scale);
+    lines.style.opacity=current?'1':String(.22+.63*clarity);
     mini.hidden=state.z<=1||state.compact;
     Object.assign(mini.firstChild.style,{left:Math.max(0,-left/size*100)+'%',top:Math.max(0,-top/size*100)+'%',
       width:Math.min(100,w/size*100)+'%',height:Math.min(100,h/size*100)+'%'});

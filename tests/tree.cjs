@@ -43,6 +43,12 @@ async function check(browser,width,colorScheme){
   await parents.check();
   const scale=()=>map.locator('canvas').evaluate(c=>new DOMMatrix(c.style.transform).a);
   const initialScale=await scale();
+  const lineStyle=()=>map.locator('.olive-lines').evaluate(svg=>{
+    const style=getComputedStyle(svg);
+    return {width:parseFloat(style.strokeWidth),opacity:Number(style.opacity)};
+  });
+  const far=await lineStyle();
+  assert(far.width<.6&&far.opacity===.22);
   assert(await map.getByLabel('Отдалить').isDisabled());
   await click('.olive-search button');
   const treeTitle=map.locator('.olive-title');
@@ -62,15 +68,20 @@ async function check(browser,width,colorScheme){
   for(const d of [44,70,95])await fingers('touchMove',d);
   await fingers('touchEnd',0);
   assert(await scale()>initialScale*2);
+  const closer=await lineStyle();
+  assert(closer.width>far.width&&closer.opacity>far.opacity);
   assert(await treeTitle.isHidden());
   for(let i=0;i<8;i++)await map.press('+');
   assert.equal(await scale(),1);
+  assert.deepEqual(await lineStyle(),{width:4,opacity:.85});
   assert(await map.getByLabel('Приблизить').isDisabled());
   await map.press('Home');
   assert.equal(await treeTitle.isVisible(),gap>=64);
   await click('.olive-search button');
   assert.equal(await scale(),initialScale);
+  assert.deepEqual(await lineStyle(),far);
   await click('[data-olive=zeus]');
+  assert.equal((await lineStyle()).opacity,1);
   assert.match(await page.innerText('.olive-detail'),/Зевс/);
   const brief=page.locator('.olive-brief');
   assert.match(await brief.innerText(),/спасённый Реей/);
