@@ -172,7 +172,7 @@ async function session(browser){
       await press('Проверить');
     }else{
       await press('Показать ответ');
-      await press(i===1?'Не вспомнил':'Вспомнил');
+      await press(i===1?'Забыл':'Вспомнил');
     }
     await press(i===5?'Итоги':'Дальше →');
   }

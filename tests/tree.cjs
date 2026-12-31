@@ -417,7 +417,7 @@ async function check(browser,width,colorScheme){
     const tools=page.locator('#treeTools');
     await tools.getByText('Восстановить древо').press('Enter');
     await tools.getByText(name+' · Аякс Великий').press('Enter');
-    const study=page.locator('#v-study');
+    const study=page.locator('#v-study:not([inert])');
     await study.locator('.tree-question .missing').waitFor();
     assert(!(await study.innerText()).includes(answer));
     await study.getByText('Показать варианты').press('Enter');

@@ -1,7 +1,11 @@
 const openMenu=require('./menu.cjs');
 async function reveal(page){
+ await page.locator('#v-study:not([inert])').waitFor();
  const button=page.getByRole('button',{name:'Показать варианты',exact:true});
- if(await button.isVisible())await button.click();
+ if(await button.isVisible()){
+   await button.click();
+   await page.locator('.learn-answer:enabled').first().waitFor();
+ }
 }
 const {profile,failOnce}=require('./profile.cjs');
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
@@ -204,12 +208,14 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  assert.equal(await due.innerText(),'Начать · 1');
  assert.match(await p.locator('#v-study').innerText(),/Освоено 1 из/);
  await due.click();
+ await p.locator('#v-study .round-progress').waitFor();
  assert.match(await p.locator('#v-study .learn-row p').first().innerText(),/1 \/ 1$/);
  assert.equal(await p.locator('#v-study h2').first().innerText(),roman.question);
  await reveal(p);
  const answers=p.locator('.learn-answer:enabled');
  await answers.nth((await answers.allTextContents()).findIndex(x=>x!==roman.answer)).click();
  await click('#v-study button:has-text("Завершить")');
+ await due.waitFor();
  const failed=(await profile(p)).learning.reviews[roman.key];
  assert.equal(failed.stage,5);
  assert.equal(failed.failed,true);
@@ -232,6 +238,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.locator('#v-study').getByText(/Доступно вопросов · 2\b/).first().waitFor();
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 2\b/);
  await click('#v-study .primary');
+ await click('#v-study button:has-text("Отложить")');
  await openMenu(p,'library');
  await click('#resumeReading');
  await p.uncheck('#chapterRead');
@@ -249,6 +256,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await other.goto(p.url());
  await openMenu(other,'study');
  await other.click('#v-study .primary');
+ await other.locator('#v-study .round-progress').waitFor();
  const question=await other.locator('#v-study h2').first().innerText();
  const correct=await other.evaluate(title=>catalog.questions.find(q=>q.question===title).choices[0],question);
  await reveal(other);
@@ -256,7 +264,8 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await choices.nth((await choices.allTextContents()).findIndex(x=>x!==correct)).click();
  await other.getByText('Стоит повторить',{exact:true}).waitFor();
  await p.uncheck('#chapterRead');
- await other.getByText('Верно · 0 из 1',{exact:true}).waitFor();
+ await other.locator('#v-study').getByText(/Доступно вопросов · 0\b/).waitFor();
+ assert.equal(await other.locator('#v-study .round-progress').count(),0);
  assert.equal(await other.locator('#v-study .learn-answer').count(),0);
  assert.equal(await other.getByText(/Повторить ошибки/).count(),0);
  assert.equal(await other.evaluate(()=>document.documentElement.scrollWidth),width);
@@ -296,6 +305,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('.learn-card button');
  await openMenu(p,'study');
  await click('#v-study .primary');
+ await p.locator('#v-study .round-progress').waitFor();
  console.log((await p.locator('#v-study').innerText()).slice(0,300));
  await reveal(p);
  while(await p.locator('.learn-answer:enabled:not([aria-pressed=true])').count())await click('.learn-answer:enabled:not([aria-pressed=true])');
@@ -305,6 +315,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  const firstReview=Object.keys((await profile(p)).learning.reviews)[0];
  assert.ok(firstReview);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),375);
+ await click('#v-study button:has-text("Завершить")');
  await openMenu(p,'library');
  await p.locator('#importEPUB').setInputFiles(['K','G','M','T'].map(k=>'books/'+fs.readdirSync('books').find(x=>x.startsWith(k))));
  await p.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===5,null,{timeout:15000});
@@ -354,6 +365,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.selectOption('#v-study select[aria-label="Длина раунда"]','Infinity');
  await click('#v-study .primary');
  for(let i=0;i<30;i++){
+   await p.locator('#v-study:not([inert])').waitFor();
    if(await p.locator('#v-study h2').first().innerText().then(s=>s.includes('из ' )&&s.startsWith('Верно ·')))break;
    const next=p.locator('#v-study .primary').first();
    await reveal(p);
@@ -454,14 +466,17 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.selectOption('#v-study select[aria-label="Тематика"]','Связи между мифами');
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 3/);
  await click('#v-study .primary');
+ await p.locator('#v-study .round-progress').waitFor();
  const question=await p.locator('#v-study h2').first().textContent();
  await reveal(p);
  await click('.learn-answer');
+ await click('#v-study summary:has-text("Источники и подробности")');
  await click('#v-study button.quick-person');
  await click('#fullCard');
  await click('#goBack');
  await p.locator('#v-study').waitFor();
  assert.equal(await p.locator('#v-study h2').first().textContent(),question);
+ await click('#v-study button:has-text("Завершить")');
  await openMenu.selectBook(p,'h');
  await p.selectOption('#v-study select[aria-label="Тематика"]','Связи между мифами');
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 25\b/);
@@ -474,6 +489,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  async function missFive(){
    const questions=[];
    for(let i=1;i<=5;i++){
+     await p.locator('#v-study:not([inert])').waitFor();
      const title=await p.locator('#v-study h2').first().innerText();
      assert.ok(answers[title],title);
      questions.push(title);
@@ -484,6 +500,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
      await click('#v-study .primary');
    }
    assert.equal(new Set(questions).size,5);
+   await p.locator('#v-study:not([inert])').waitFor();
    assert.equal(await p.locator('#v-study h2').innerText(),'Верно · 0 из 5');
    return questions.sort();
  }

@@ -1,5 +1,5 @@
 'use strict';
-function createStudy({el,button,load,updateProfile,openRef,preview}){
+function createStudy({el,button,load,storedRound,updateProfile,openRef,preview}){
   const empty=()=>({done:[],stars:[],seen:[],reviews:{},safe:false});
   let state=load('learning',empty());
   // Apply only this action to the latest snapshot, including other tabs' reviews.
@@ -10,6 +10,8 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   const factByRef=new Map(catalog.facts.map(f=>[f.ref,f]));
   const study=$('v-study'),feed=$('v-facts');
   let scope=null,bank=[],facts=[],filters={plots:true},round=null,stats=false,mode='Все',limit=5,level='',topic='',focus=null,readerOrigin=null;
+  let helpSeen=false;
+  try{helpSeen=!!localStorage.getItem('mnem-help-seen')}catch{}
   let free=false,format='';
   const excluded=new Set();
   function resetPractice(){
@@ -572,27 +574,97 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(filters.question)feed.prepend(button('← К вопросу',()=>switchSection('study')));
     search.oninput=()=>{filters.search=search.value;redraw()};draw();
   }
-  function start(list,max=limit,selection=null){
+  // Keep the draft outside backup data. References must resolve in the current bank.
+  function snapshot(r){
+    const {q,queue,wrong,mistakes,saving,pending,detailsOpen,...fields}=r;
+    return {...fields,scope,settings:{focus,mode,limit,level,topic,format,excluded},
+      key:q.key,retry:!!q.retry,queue:queue.map(item=>item.key),
+      wrong:wrong.map(item=>item.key),
+      mistakes:[...mistakes].map(([key,item])=>[key,item.picked])};
+  }
+  function recover(){
+    const saved=storedRound();
+    if(!saved||saved.scope!==scope||namesOnly())return;
+    const questions=new Map(bank.map(q=>[q.key,q]));
+    const keys=[saved.key,...saved.queue,...saved.answers.map(a=>a.key)];
+    if(!keys.every(key=>questions.has(key)&&visible(questions.get(key))))return;
+    const {key,retry,queue,wrong,mistakes,...fields}=structuredClone(saved);
+    const get=key=>retry?{...questions.get(key),retry:true}:questions.get(key);
+    return {...fields,q:get(key),queue:queue.map(get),
+      wrong:wrong.map(key=>({...get(key),retry:true})),
+      mistakes:new Map(mistakes.map(([key,picked])=>[key,{q:get(key),picked}]))};
+  }
+  function resume(r){
+    ({focus,mode,limit,level,topic,format}=r.settings);
+    excluded.clear();
+    for(const kind of r.settings.excluded)excluded.add(kind);
+    free=false;round=r;
+    render();scrollTo(0,0);
+  }
+  // Match the exact revision inside the same read/write transaction as the review.
+  async function commit(r,change,finish=false){
+    if(r.free)return true;
+    let token,stale=false;
+    const ok=await updateProfile((data,row)=>{
+      if(row.practice?.token!==r.token){
+        stale=true;
+        return;
+      }
+      change?.(data.learning??=empty());
+      if(finish)delete row.practice;
+      else {
+        token=row.revision+1;
+        row.practice={...snapshot(r),token};
+      }
+    },true);
+    if(stale&&ok){
+      if(round===r){
+        round=null;render();
+        study.prepend(note('Занятие изменено в другой вкладке. Открой сохранённый результат.'));
+      }
+      return false;
+    }
+    if(ok)r.token=token;
+    return ok;
+  }
+  async function checkpoint(finish=false){
+    const r=round;
+    if(r.free){
+      if(finish)round=null;
+      render();return;
+    }
+    if(!finish)render();
+    r.saving=true;
+    study.inert=true;
+    const saved=await commit(r,null,finish||!r.q);
+    study.inert=false;
+    r.saving=false;
+    if(round!==r)return;
+    if(!saved){
+      const error=note('Не удалось сохранить занятие. Проверь доступ к хранилищу.');
+      error.role='alert';
+      study.replaceChildren(error,action('Повторить запись',()=>checkpoint(finish)),
+        button('Выйти без сохранения',()=>{round=null;render()}));
+      return;
+    }
+    if(finish){round=null;render()}
+  }
+  function start(list,max=limit,selection=null,token=storedRound()?.token??null){
     if(!list.length)return;
     const queue=dailyQueue(list,state.reviews,max);
     if(selection)for(const q of queue)selection.add(q.key);
-    round={queue,selection,free,score:0,n:0,wrong:[],mistakes:new Map()};
+    round={queue,selection,free,answers:[],score:0,n:0,wrong:[],mistakes:new Map(),token:token??undefined};
     advance();
   }
-  function nextQuestion(){
+  function advance(){
     const q=round.queue.shift();
     delete round.pending;
-    Object.assign(round,{q,order:q?mix(q.choices):[],picked:[],excluded:null,hint:0,result:null,view:"recall",guessed:false,hard:false,previous:null,at:null});
-  }
-  function advance(){
-    nextQuestion();
-    render();scrollTo(0,0);
+    Object.assign(round,{q,order:q?mix(q.choices):[],picked:[],excluded:null,hint:0,result:null,view:"recall",guessed:false,hard:false,previous:null,at:null,detailsOpen:false});
+    checkpoint();scrollTo(0,0);
   }
   function recheckRound(){
-    round.queue=round.queue.filter(visible);
-    round.wrong=round.wrong.filter(visible);
-    if(round.q&&!visible(round.q))nextQuestion();
-    if(!round.q&&!round.n)round=null;
+    if([round.q,...round.queue,...round.wrong,...Array.from(round.mistakes.values(),item=>item.q)]
+      .some(q=>q&&!visible(q)))round=null;
   }
   function sync(latest,policyChanged=false){
     latest??=empty();
@@ -608,7 +680,13 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     state=latest;
     if(changed){
-      if(readOnly())focus=null;
+      if(readOnly()){
+        focus=null;
+        if(round?.answers.length){
+          const allowed=new Set(bank.filter(visible).map(q=>q.key));
+          if(round.answers.some(a=>!allowed.has(a.key)))round=null;
+        }
+      }
       if(topic&&!bank.some(q=>q.topic===topic&&visible(q)))topic='';
       currentEpisodes=null;
       episodeDialog.close();
@@ -624,7 +702,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     r.saving=true;
     render();
     let stale=false;
-    const saved=await persist(next=>{
+    const saved=await commit(r,next=>{
       const current=next.reviews[q.key];
       // A newer answer in another tab must never be replaced.
       if(current?.history.length!==(r.previous?.history.length||0)+1||current.history.at(-1)[0]!==r.at){
@@ -632,11 +710,15 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
         return;
       }
       next.reviews[q.key]=recordReview(r.previous,true,true,r.at,r.hard);
+      r.guessed=true;
+      r.answers.at(-1).help=true;
     });
     r.saving=false;
     if(r!==round||q!==r.q)return;
     r.guessed=saved&&!stale;
+    if(!r.guessed)r.answers.at(-1).help=r.hint>0||r.view==='choices';
     render();
+    if(!saved)study.append(note('Не удалось записать исправление. Нажми «Я угадал» ещё раз.'));
     if(stale)study.append(note('Уже сохранён более новый ответ. Оценка не изменена.'));
   }
   async function answer(ok,hard=false){
@@ -645,8 +727,16 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     r.saving=true;
     r.hard=hard;r.at??=Date.now();
     for(const button of study.querySelectorAll('button'))button.disabled=true;
-    const saved=r.free||await persist(next=>{
-      if(!availableStory(q,bookScope,next.done,next.safe))throw Error('Глава недоступна');
+    const before={...r};
+    if(!r.free)r.answers=[...r.answers,{key:q.key,ok,hard,help:r.hint>0||r.view==='choices'}];
+    delete r.pending;
+    r.result=ok;r.n++;if(ok)r.score++;
+    if(!ok){
+      if(!r.mistakes.has(q.key))r.mistakes=new Map(r.mistakes).set(q.key,{q,picked:r.picked});
+      if(!q.retry)r.wrong=[...r.wrong,{...q,retry:true}];
+    }
+    const saved=r.free||await commit(r,next=>{
+      if(!availableStory(q,bookScope,next.done,next.safe||readOnly()))throw Error('Глава недоступна');
       r.previous=next.reviews[q.key];
       const review=q.retry?correction(r.previous,ok,r.at):
         recordReview(r.previous,ok,r.hint>0||r.view==='choices',r.at,r.hard);
@@ -658,30 +748,21 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
         rememberConfusion(review,pair);
       }
       next.reviews[q.key]=review;
-    },true);
-    r.saving=false;
+    });
     if(round!==r||q!==r.q)return;
-    if(!saved){
-      r.pending=ok;
-      render();
-      return;
-    }
-    delete r.pending;
-    r.result=ok;r.n++;if(ok)r.score++;
-    if(!ok){
-      if(!r.mistakes.has(q.key))r.mistakes.set(q.key,{q,picked:r.picked});
-      if(!q.retry)r.wrong.push({...q,retry:true});
-    }
+    if(!saved)Object.assign(r,before,{pending:ok});
+    r.saving=false;
+    scrollTo(0,0);
     render();
   }
   const canCompare=pair=>!state.safe&&!directory.restricted()&&pair?.every(id=>Object.hasOwn(D,id))&&pair[0]!==pair[1];
-  function comparePair(pair){
+  function comparePair(pair,parent=study){
     if(!canCompare(pair))return;
     const [a,b]=pair.map(id=>D[id]);
     const box=el('details');
     box.append(el('summary','Сравнить · '+a.name+' и '+b.name));
     box.append(directory.comparison(a,b));
-    study.append(box);
+    parent.append(box);
   }
   const training=createTrainingView({el,button,note});
   $('studyLabel').parentElement.addEventListener('click',()=>{stats=false});
@@ -697,16 +778,16 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(q.mask&&r.hint>hints.length)study.append(note(q.mask));
     if(r.result!==null||r.view!=='recall')return;
     if(!interactive)study.append(note('Вспомни ответ, затем сверь себя.'),
-      action('Показать ответ',()=>{r.view='self';render()}));
+      action('Показать ответ',()=>{r.view='self';checkpoint()}));
     if(r.hint<hints.length||q.mask&&r.hint===hints.length){
       const label=!r.hint?'Подсказка':r.hint<hints.length?'Ещё подсказка':'Первая буква и длина';
-      study.append(button(label,()=>{r.hint++;render()}));
+      study.append(button(label,()=>{r.hint++;checkpoint()}));
     }else if(q.kind==='list'&&r.hint===1){
       study.append(button('Исключить неверный вариант',()=>{
         r.excluded=r.order.find(v=>!q.answers.includes(v));
         r.picked=r.picked.filter(v=>v!==r.excluded);
         r.hint++;
-        render();
+        checkpoint();
       }));
     }else if(interactive&&r.hint===1){
       study.append(button(q.labels?'Соединить первую пару':'Поставить первое событие',()=>{
@@ -718,13 +799,13 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
           r.picked[0]=first;
         }else r.picked=[first,...r.picked.filter(v=>v!==first)];
         r.hint++;
-        render();
+        checkpoint();
       }));
     }
-    if(interactive)study.append(note('После подсказки ступень не растёт.'));
+
   }
   function play(){
-    const r=round,q=r.q,exit=button('Завершить',()=>{round=null;render();scrollTo(0,0)});
+    const r=round,q=r.q,exit=button('Завершить',()=>{checkpoint(true);scrollTo(0,0)});
     if(r.free)study.append(note('Без оценки · результаты не записываются.'));
     if(!q){
       study.append(heading('Верно · '+r.score+' из '+r.n),exit);
@@ -738,7 +819,12 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       return;
     }
     const list=q.kind==='list',multi=['match','order'].includes(q.kind),done=r.result!==null;
-    study.append(row(note((B[q.book]||q.topic)+' · '+levels[q.level]+' · '+training.position(r)),button('Отложить',()=>switchPrimary('home')),exit),training.progress(r),heading(q.question));
+    const pause=button('Отложить',()=>switchPrimary('home'));
+    const leave=button('Выйти',()=>{round=null;render();scrollTo(0,0)});
+    leave.disabled=exit.disabled=r.pending!==undefined||r.saving;
+    pause.disabled=!!r.saving;
+    study.append(row(note((B[q.book]||q.topic)+' · '+levels[q.level]+' · '+training.position(r)),pause,leave,exit),
+      training.progress(r),heading(q.question));
     if(q.kind==='tree'){
       const diagram=el('figure',null,'tree-question');
       const revealed=done||r.view==='self';
@@ -756,6 +842,47 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       return;
     }
     if(r.saving){study.append(note('Сохраняю ответ…'));exit.disabled=true;return}
+    if(done){
+      study.append(heading(r.result?'Верно':'Стоит повторить'));
+      study.append(el('strong',training.answerText(q),'recall-answer'),el('p',q.why),
+        action(r.queue.length?'Дальше →':'Итоги',advance));
+      if(r.result&&!r.free&&!q.retry){
+        if(!r.guessed)study.append(button('Я угадал',guessed));
+        if(r.hint&&!r.guessed&&r.view!=='choices')study.append(note('Вспомнил с подсказкой. Ступень сохранена.'));
+        else if(r.guessed||r.hint||r.view==='choices')study.append(note('Ступень не повышена.'));
+        else if(r.previous?.due>r.at)study.append(note('Досрочный ответ. Срок повторения сохранён.'));
+        else if(r.hard)study.append(note('До повторения — половина обычного интервала.'));
+      }
+      const person=q.people.find(id=>D[id]&&portraitIndex.has(id));
+      if(person&&!directory.restricted()&&!state.safe){
+        const art=el('figure',null,'review-art');
+        art.innerHTML=portrait(D[person]);
+        art.append(el('figcaption',D[person].name));
+        study.append(art);
+      }
+      const details=el('details',null,'review-links');
+      details.append(el('summary','Источники и подробности'));
+      details.open=!!r.detailsOpen;
+      details.ontoggle=()=>{if(details.isConnected)r.detailsOpen=details.open};
+      if(r.picked.length)details.append(note('Твой ответ · '+r.picked.join(' → ')));
+      if(list)for(const value of q.answers){
+        if(!r.picked.includes(value))details.append(note(value+' · пропущено'));
+      }
+      if(!r.free)comparePair(state.reviews[q.key]?.confusion,details);
+      details.append(links(q,true),...episodeButtons('question',q.key));
+      if(q.source){
+        const related=[...new Set(q.refs||[q.ref])].map(ref=>factByRef.get(ref)).filter(f=>f&&visible(f));
+        details.append(note('В избранное'),row(...related.map(f=>favoriteButton(f,true))));
+        details.append(button('Связанный факт',()=>openFacts({single:q.source,question:true})));
+      }
+      study.append(details);
+      return;
+    }
+    if(!r.free&&!r.hint&&r.view==='recall'&&!helpSeen){
+      study.append(note('Подсказка или показ вариантов сохранят текущую ступень при верном ответе.'));
+      helpSeen=true;
+      try{localStorage.setItem('mnem-help-seen','1')}catch{}
+    }
     if(list){
       showHints(r,q);
       const size=q.answers.length;
@@ -767,73 +894,50 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       for(const value of r.order){
         if(value===r.excluded)continue;
         const selected=r.picked.includes(value);
-        const correct=q.answers.includes(value);
-        const label=done?(correct?'✓ ':selected?'✗ ':'')+value+(correct&&!selected?' · пропущено':''):value;
-        const option=button(label,()=>{
+        const option=button(value,async()=>{
           if(r.saving||r.result!==null)return;
           if(selected)r.picked=r.picked.filter(x=>x!==value);
           else if(r.picked.length<size)r.picked.push(value);
-          render();
-          study.querySelectorAll('.learn-answer')[r.order.indexOf(value)]?.focus({preventScroll:true});
+          await checkpoint();
+          const options=[...study.querySelectorAll('.learn-answer')];
+          options.find(b=>b.textContent===value)?.focus({preventScroll:true});
         },'control learn-answer');
         option.setAttribute('aria-pressed',selected);
-        option.disabled=done||!selected&&r.picked.length===size;
+        option.disabled=!selected&&r.picked.length===size;
         study.append(option);
       }
-      if(!done)study.append(submit);
+      study.append(submit);
     }
     if(!multi&&!list){
       showHints(r,q);
-      if(!done&&r.view==='recall'){
-        study.append(button('Показать варианты',()=>{r.view='choices';render()}),
-          note('После подсказки или показа вариантов ступень не растёт.'));
+      if(r.view==='recall'){
+        study.append(button('Показать варианты',()=>{r.view='choices';checkpoint()}));
         return;
       }
       if(r.view==='self'){
         if(q.kind!=='tree')study.append(el('strong',q.choices[0],'recall-answer'));
-        if(!done){
-          study.append(action('Вспомнил',()=>answer(true)),button('С трудом',()=>answer(true,true)),
-            button('Не вспомнил',()=>answer(false)));
-          return;
-        }
+        study.append(button('Вспомнил',()=>answer(true)),button('С трудом',()=>answer(true,true)),
+          button('Забыл',()=>answer(false)));
+        return;
       }
     }
     if(multi){
       study.append(note(q.labels?'Подбери пары по порядку':'Выбери события от первого к последнему'));
       showHints(r,q);
       r.picked.forEach((v,i)=>study.append(el('p',(q.labels?.[i]||i+1)+' · '+v)));
-      if(q.labels&&!done&&q.labels[r.picked.length])study.append(heading(q.labels[r.picked.length]));
+      if(q.labels&&q.labels[r.picked.length])study.append(heading(q.labels[r.picked.length]));
     }
     if(multi||r.view==='choices')for(const v of r.order){
       if(multi&&r.picked.includes(v))continue;
-      const b=button((done?(q.choices[0]===v?'✓ ':r.picked.includes(v)?'✗ ':''):'')+v,()=>{
+      const b=button(v,()=>{
         if(r.saving)return;
-        r.picked.push(v);if(multi)render();else answer(v===q.choices[0]);
+        r.picked.push(v);if(multi)checkpoint();else answer(v===q.choices[0]);
       },'control learn-answer');
-      b.disabled=done;study.append(b);
+      study.append(b);
     }
-    if(multi&&!done){
-      if(r.picked.length>(r.hint===2?1:0))study.append(button('Отменить шаг',()=>{r.picked.pop();render()}));
+    if(multi){
+      if(r.picked.length>(r.hint===2?1:0))study.append(button('Отменить шаг',()=>{r.picked.pop();checkpoint()}));
       if(r.picked.length===q.choices.length)study.append(action('Проверить',()=>answer(checkSelection(q,r.picked))));
-    }
-    if(done){
-      study.append(heading(r.result?'Верно':'Стоит повторить'));
-      if(!r.free)comparePair(state.reviews[q.key]?.confusion);
-      if(r.result&&!r.free&&!q.retry){
-        if(!r.guessed)study.append(button('Я угадал',guessed));
-        if(r.hint&&!r.guessed&&r.view!=='choices')study.append(note('Вспомнил с подсказкой. Ступень сохранена.'));
-        else if(r.guessed||r.hint||r.view==='choices')study.append(note('Ступень не повышена.'));
-        else if(r.previous?.due>r.at)study.append(note('Досрочный ответ. Срок повторения сохранён.'));
-        else if(r.hard)study.append(note('До повторения — половина обычного интервала.'));
-      }
-      if(multi&&!r.result)q.choices.forEach((v,i)=>study.append(el('p',(q.labels?.[i]||i+1)+' · '+v)));
-      study.append(el('p',q.why),links(q,true),...episodeButtons('question',q.key));
-      if(q.source){
-        const related=[...new Set(q.refs||[q.ref])].map(ref=>factByRef.get(ref)).filter(f=>f&&visible(f));
-        study.append(note('В избранное'),row(...related.map(f=>favoriteButton(f,true))));
-        study.append(button('Связанный факт',()=>openFacts({single:q.source,question:true})));
-      }
-      study.append(action(r.queue.length?'Дальше →':'Итоги',advance));
     }
   }
   function percentage(value){
@@ -984,7 +1088,10 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   }
   function setup(all,list){
     const opts=a=>a.map(v=>[v,v]);
-    const launch=action('Начать · '+Math.min(limit,list.length),()=>start(list,limit,new Set()));
+    const saved=recover();
+    if(saved)study.append(action('Продолжить · '+training.position(saved),()=>resume(saved)));
+    const token=storedRound()?.token??null;
+    const launch=action((saved?'Начать заново · ':'Начать · ')+Math.min(limit,list.length),()=>start(list,limit,new Set(),token));
     launch.id='studyStart';launch.disabled=!list.length;
     const info=note('Доступно вопросов · '+list.length+' · Освоено '+count(list));
     info.setAttribute('aria-live','polite');
@@ -1019,7 +1126,9 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
         const label=el('label');label.append(box,name);advanced.append(label);
       }
     }
-    study.append(advanced);
+    const rules=el('details');
+    rules.append(el('summary','Как меняется ступень'),note('После самостоятельного ответа интервалы составляют 1, 3, 7, 14, 30, 60 и 120 дней. «С трудом» сокращает интервал вдвое. Подсказка, варианты или «Я угадал» отменяют повышение. Досрочный верный ответ сохраняет срок. Ошибка снижает ступень на две, до нуля.'));
+    study.append(advanced,rules);
     if(focus||topic||mode!=='Все'||format||level||excluded.size)
       study.append(button('Сбросить фильтры',()=>{resetPractice();render();$('studyStart').focus()}));
     const old=progress().forgotten(facts.filter(visible)).slice(0,5);
@@ -1031,6 +1140,12 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(tab==='stats'){
       study.append(row(heading('Мои знания'),safety(),button('Назад',previousScreen)));
       if(round)study.append(action(resumeLabel(),()=>switchSection('study')));
+      else {
+        const saved=recover();
+        if(saved)study.append(action('Продолжить тренировку · '+training.position(saved),()=>{
+          resume(saved);switchSection('study');
+        }));
+      }
       showKnowledge(bank.filter(visible));
       return;
     }

@@ -124,9 +124,10 @@ const userStorage = (() => {
         if (row.generation !== generation) { stale = row; return; }
         if (replace) {
           Object.assign(row.data, replace);
+          delete row.practice;
           row.generation++;
         } else {
-          change(row.data);
+          change(row.data,row);
         }
         row.revision++;
         return row;
@@ -136,6 +137,7 @@ const userStorage = (() => {
       if (!replace) return accept(row);
     }
     const api = {
+      get practice() { return current.practice; },
       get data() { return current.data; },
       read: async () => accept(await transaction()),
       update: change => write(change),

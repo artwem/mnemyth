@@ -59,6 +59,9 @@ async function check(browser){
       await press('Вспомнил');
     }
     await study.getByText('Вспомнил с подсказкой. Ступень сохранена.').waitFor();
+    const sources=study.getByText('Источники и подробности',{exact:true});
+    assert(!await study.locator('button').filter({hasText:' · § '}).first().isVisible(),q.key);
+    await sources.click();
     const text=await study.innerText();
     for(const ref of q.refs||[q.ref])assert.ok(text.includes(ref.c+' · § '+ref.p+' ↗'),q.key);
     if(books&&['x1','x28'].includes(q.key)){

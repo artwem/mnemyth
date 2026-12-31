@@ -60,7 +60,11 @@ async function main() {
       await tab.click('#closeOptions');
       await tab.click('.primary-nav [data-tab=home]');
       await openMenu(tab,'study');
-      await tab.click('#v-study .primary');
+      if(!marker){
+        await tab.locator('#v-study').getByRole('button',{name:/^Продолжить · 1 \/ 5/}).click();
+        await tab.locator('#v-study').getByText('Дальше →').waitFor();
+        assert.deepEqual((await profile(tab)).learning,original.learning);
+      }else await tab.click('#studyStart');
       const question=await tab.locator('#v-study h2').first().innerText();
       assert(!await tab.isVisible('.primary-nav'));
       await tab.getByRole('button',{name:'Отложить',exact:true}).click();

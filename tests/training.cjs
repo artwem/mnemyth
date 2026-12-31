@@ -10,7 +10,10 @@ async function check(browser,width,colorScheme){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const study=page.locator('#v-study');
-  const press=name=>study.getByRole('button',{name,exact:true}).click();
+  const press=async name=>{
+    await study.getByRole('button',{name,exact:true}).click();
+    await page.locator('#v-study[inert]').waitFor({state:'detached'});
+  };
   const fit=async()=>assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
   const reviews=async()=>Object.values((await profile(page)).learning?.reviews||{});
   await page.goto(pathToFileURL('index.html').href);
@@ -20,8 +23,8 @@ async function check(browser,width,colorScheme){
   await study.getByLabel('Длина раунда').selectOption('10');
   await press('Начать · 10');
   const daily=await study.locator('h2').first().innerText();
-  await press('Отложить');
-  await openMenu(page,'study');
+  await press('Выйти');
+  await study.getByRole('button',{name:/^Продолжить/}).waitFor();
   assert.match(await study.innerText(),/1 \/ 10/);
   await page.click('#openStats');
   await press('Продолжить тренировку · 1 / 10');
@@ -58,6 +61,13 @@ async function check(browser,width,colorScheme){
   await press('Показать ответ');
   await fit();
   assert.equal((await reviews()).length,0);
+  const grades=study.getByRole('button',{name:/^(Вспомнил|С трудом|Забыл)$/});
+  assert.deepEqual(await grades.allTextContents(),['Вспомнил','С трудом','Забыл']);
+  const styles=await grades.evaluateAll(buttons=>buttons.map(button=>{
+    const css=getComputedStyle(button);
+    return [css.color,css.backgroundColor,css.fontWeight,css.fontSize];
+  }));
+  assert.deepEqual(styles,[styles[0],styles[0],styles[0]]);
   await study.getByRole('button',{name:'Вспомнил',exact:true}).evaluate(b=>{b.click();b.click()});
   await study.getByText('Верно',{exact:true}).waitFor();
   assert.equal((await reviews())[0].stage,1);
@@ -96,6 +106,7 @@ async function check(browser,width,colorScheme){
   const choices=study.locator('.learn-answer');
   const wrong=(await choices.allTextContents()).find(x=>x!==answer);
   await press(wrong);
+  await study.getByText('Источники и подробности',{exact:true}).click();
   await study.locator('summary').filter({hasText:'Сравнить ·'}).click();
   assert.equal(await study.locator('details[open] .comparison button').count(),2);
   const pair=(await reviews()).find(r=>r.confusion)?.confusion;
@@ -117,7 +128,7 @@ async function check(browser,width,colorScheme){
   const prompt=()=>study.locator('h2').first().innerText();
   const original=await prompt();
   const self=async label=>{await press('Показать ответ');await press(label)};
-  await self('Не вспомнил');
+  await self('Забыл');
   for(let i=0;i<4;i++){
     await press('Дальше →');
     assert.notEqual(await prompt(),original);
@@ -144,7 +155,7 @@ async function check(browser,width,colorScheme){
   await study.locator('#freeMode').click();
   const snapshot=await profile(page);
   await study.locator('.primary').click();
-  await self('Не вспомнил');
+  await self('Забыл');
   await press('Дальше →');
   await self('Вспомнил');
   await press('Завершить');
@@ -198,7 +209,10 @@ async function check(browser,width,colorScheme){
   for(const name of ['Сарпедон','Кадм','Минос'])await press(name);
   await press('Проверить');
   await study.getByText('Стоит повторить',{exact:true}).waitFor();
+  assert.match(await study.innerText(),/Минос, Радаманф, Сарпедон/);
+  await study.locator('.review-links summary').click();
   assert.match(await study.innerText(),/Радаманф · пропущено/);
+  assert.equal(await study.locator('.learn-answer:visible').count(),0);
   assert.equal(await study.locator('.round-progress').getAttribute('value'),'1');
   await press('Итоги');
   await page.click('header .brand');

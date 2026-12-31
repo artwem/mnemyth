@@ -182,6 +182,7 @@ async function check(browser,width,colorScheme){
   await dialog.locator('[data-task=q-o1]').click();
   await page.click('#v-study button:has-text("Показать варианты")');
   await page.locator('#v-study .learn-answer').first().click();
+  await page.click('#v-study .review-links summary');
   await page.click('#v-study '+episodeButton);
   assert.equal(await dialog.getAttribute('data-episode'),'escape-polyphemus');
   await dialog.getByLabel(/абзац 31/).first().click();

@@ -1071,3 +1071,8 @@ dialog.episode{
 #v-study .advanced label{display:flex;align-items:center;gap:10px;min-height:44px}
 #v-study .advanced input{width:20px;height:20px;accent-color:var(--acc)}
 #v-study :is(button,select,input,summary){scroll-margin-block:85px}
+body[data-view=study]:has(.round-progress)>header{display:none}
+#v-study .review-art{display:flex;align-items:center;gap:12px;margin:0}
+#v-study .review-art .portrait{width:72px;height:72px}
+#v-study .review-links{flex-basis:100%;overflow-wrap:anywhere}
+#v-study .review-links summary{min-height:44px;padding-block:12px}

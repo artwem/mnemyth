@@ -859,7 +859,7 @@ for(const root of [$('personaltree'),$('overviewcontent'),$('v-kin')]){
     preview(link.dataset.person,link);
   });
 }
-const learning=createStudy({button,el,load,updateProfile:update,openRef,preview});
+const learning=createStudy({button,el,load,storedRound:()=>profile.practice,updateProfile:update,openRef,preview});
 $('copySettings').append(backupPanel('settings-copy'));
 const savedView=installSaved({el,button,load,learning,setFavorite,renderMarks,backupPanel,timeline,openMaterial});
 window.savedNavigation=savedView;

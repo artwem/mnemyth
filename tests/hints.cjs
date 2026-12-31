@@ -58,9 +58,10 @@ async function check(browser){
       b.click();
     };
     const seen=new Set();
-    let n=0;
+    let n=0,illustrations=0;
     while(n<2997){
       const title=box.querySelector('h2').textContent;
+      if(box.querySelector('.review-art'))throw Error('Иллюстрация до ответа · '+title);
       const q=byText.get(title);
       if(q)seen.add(q.key);
       click('Подсказка');
@@ -81,13 +82,19 @@ async function check(browser){
         click('Вспомнил');
       }
       if(!Array.from(box.querySelectorAll('h2')).some(h=>h.textContent==='Верно'))throw Error(title);
+      const art=box.querySelector('.review-art [data-art]');
+      if(art){
+        if(q&&!q.people.includes(art.dataset.art))throw Error('Чужая иллюстрация · '+title);
+        illustrations++;
+      }
       if(q&&!box.querySelector('button[aria-label^="В избранное ·"]'))throw Error(q.key);
       n++;
       click(n===2997?'Итоги':'Дальше →');
     }
-    return seen.size;
+    return {questions:seen.size,illustrations};
   });
-  assert.equal(count,2723);
+  assert.equal(count.questions,2723);
+  assert(count.illustrations>0);
   assert.equal(Object.keys((await profile(page)).learning.reviews).length,4);
   assert.deepEqual(errors,[]);
   console.log('All 2997 questions, lists, assistance and review links OK');

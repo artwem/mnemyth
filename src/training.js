@@ -40,5 +40,5 @@ function createTrainingView({el,button,note}){
     panel.ontoggle=()=>{if(panel.open&&!shown)page()};
     parent.append(panel);
   }
-  return {position,progress,review};
+  return {position,progress,review,answerText};
 }
