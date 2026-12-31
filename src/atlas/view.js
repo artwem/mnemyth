@@ -325,7 +325,7 @@ main.onclick=async e=>{
         el.focus({preventScroll:true});
         const status=main.querySelector('[role=status]');
         status.textContent='Открываем книгу…';
-        const error=await navigation.read(s.row,()=>s===current&&el.isConnected);
+        const error=await navigation.read(s.row,()=>s===current&&el.isConnected,status);
         if(error&&s===current) status.textContent=error+' · '+address(s.row);
         return;
       }

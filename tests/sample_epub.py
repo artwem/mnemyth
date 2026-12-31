@@ -12,11 +12,13 @@ with ZipFile(data, "w", ZIP_DEFLATED) as book:
         media-type="application/oebps-package+xml"/></rootfiles>
     </container>""")
     # Импортёр распознаёт книгу по заголовку и автору. Текст придуман для теста.
-    book.writestr("OPS/book.opf", """<package xmlns="http://www.idpf.org/2007/opf"
+    title = "Океан" if "--unknown-title" in sys.argv else "Мифы"
+    author = "Франц Кафка" if "--unknown-author" in sys.argv else "Стивен Фрай"
+    book.writestr("OPS/book.opf", f"""<package xmlns="http://www.idpf.org/2007/opf"
       version="2.0" unique-identifier="id">
       <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
         <dc:identifier id="id">urn:mnemyth:test</dc:identifier>
-        <dc:title>Мифы (тест)</dc:title><dc:creator>Стивен Фрай</dc:creator>
+        <dc:title>{title} (тест)</dc:title><dc:creator>{author}</dc:creator>
         <dc:language>ru</dc:language>
       </metadata>
       <manifest>
@@ -31,7 +33,7 @@ with ZipFile(data, "w", ZIP_DEFLATED) as book:
     </navPoint>""" if extended else ""
     book.writestr("OPS/toc.ncx", f"""<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
       <head><meta name="dtb:uid" content="urn:mnemyth:test"/></head>
-      <docTitle><text>Мифы (тест)</text></docTitle>
+      <docTitle><text>{title} (тест)</text></docTitle>
       <navMap><navPoint id="one" playOrder="1">
         <navLabel><text>Маяк</text></navLabel><content src="page.xhtml"/>
       </navPoint>{chapter}</navMap>

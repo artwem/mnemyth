@@ -200,7 +200,7 @@ footer summary{cursor:pointer;padding:9px 0}
 #reader{margin-top:0}
 body[data-view=library]:has(#reader:not([hidden])){--bg:#faf3e6;--ink:#392b21;--acc:#97411e;--mut:#775e4c;--line:#e0d1b9;--card:#fffaf0}
 [data-theme=dark] body[data-view=library]:has(#reader:not([hidden])){--bg:#29201b;--ink:#efe0cc;--acc:#f0ac86;--mut:#cbb6a5;--line:#534334;--card:#382a21}
-#v-library:has(#reader:not([hidden]))>.mnem-panel:first-child{display:none}
+#v-library:has(#reader:not([hidden]))>#shelf{display:none}
 .reader-nav{background:var(--bg);border-bottom:1px solid var(--line)}
 .reader-content{max-width:62ch}
 .reader-content h2{text-align:center}
@@ -325,7 +325,7 @@ dialog.book-search{width:min(640px,96vw);max-width:96vw;padding:0 16px 14px;max-
 #chapterProgress :is(.learn-row,p){margin:0}
 #chapterProgress h2{font-size:22px;flex:1 1 145px}
 #chapterProgress .learn-row:last-child button{flex-grow:1}
-#chapterProgress button{min-height:40px}
+#chapterProgress button,#chapterProgress select{min-height:44px;flex-shrink:0}
 .chapter-checklist{position:relative;min-height:80px;overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--line)}
 .chapter-checklist label{padding:10px 8px;overflow-wrap:anywhere}
 .chapter-checklist label+label{border-top:1px solid var(--line)}
@@ -501,7 +501,7 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 .search-options select{min-width:0;width:100%;min-height:44px;font:14px system-ui;padding-inline:5px}
 #searchPolicy{font-size:.9rem;margin:10px 0}
 #searchPolicy:empty{display:none}
-#backToSearch,#backToAtlas{width:100%;margin-bottom:6px;min-height:44px}
+#backToSearch,#backToAtlas,#studyReturn{width:100%;margin-bottom:6px;min-height:44px}
 
 #v-study .recall-answer{background:var(--soft);border-radius:12px;padding:14px;font:600 1.25rem/1.35 Georgia,serif;overflow-wrap:anywhere}
 #v-study button.control{min-height:44px}
@@ -704,6 +704,12 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
 #shelf summary{cursor:pointer;padding:14px 0}
 #shelf .control,#readerTools .control{white-space:normal;overflow-wrap:anywhere;min-height:44px}
 #bookList .mnem-book{border-bottom:1px solid var(--line);padding:12px 4px}
+#bookList .mnem-book>div:first-child,#bookList [data-progress]{grid-column:1/-1}
+#bookList .mnem-book{grid-template-columns:repeat(2,minmax(0,1fr))}
+#bookList button,#marks button{min-height:44px;overflow-wrap:anywhere;white-space:normal}
+#marks .mnem-row button:first-child{flex:1;min-width:0;text-align:left}
+#shelf .book-import{max-width:100%}
+#shelf #readerStatus{margin:8px 0;color:var(--ink)}
 #bookList .last-book{border-left:3px solid var(--acc);padding-left:10px}
 #bookList b{display:block;margin:5px 0}
 .book-import{display:inline-flex;align-items:center;gap:6px;position:relative;cursor:pointer;margin:4px 0}

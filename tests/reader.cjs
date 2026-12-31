@@ -29,7 +29,7 @@ async function check(browser,width,colorScheme){
   await page.setInputFiles('#importEPUB',{name:'test.epub',mimeType:'application/epub+zip',buffer});
   await page.waitForSelector('#librarySearch');
   await fit();
-  await click('bookList button');
+  await click('bookList .primary');
   await page.waitForSelector('#readerContent [data-para="20"]');
   await page.waitForFunction(()=>document.querySelector('.reader-nav').getBoundingClientRect().top===0);
   await page.evaluate(()=>scrollBy(0,document.querySelector('[data-para="20"]').getBoundingClientRect().top-

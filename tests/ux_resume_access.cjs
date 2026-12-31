@@ -9,8 +9,10 @@ const {profile}=require('./profile.cjs');
 async function chapter(page,read){
   await menu(page,'settings');
   await page.click('#readingSettings [data-book=k]');
-  await page.locator('.chapter-checklist').getByLabel('ТЕСЕЙ[149]',{exact:true}).setChecked(read);
+  // В режиме «По прочитанному» до отметки виден только номер главы.
+  await page.locator('.chapter-checklist input').nth(46).setChecked(read);
   await page.locator('#chapterProgress [aria-live]').filter({hasText:'Прочитано '+Number(read)+' из'}).waitFor();
+  assert.equal(await page.locator('.chapter-checklist').getByLabel('ТЕСЕЙ[149]',{exact:true}).count(),Number(read));
   await page.click('#chapterProgress button:has-text("Готово")');
   await page.click('#closeOptions');
 }

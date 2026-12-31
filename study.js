@@ -75,12 +75,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     const samePlace=(a,b)=>a.b===b.b&&a.f===b.f&&a.anchor===b.anchor&&(!precise||a.p===b.p);
     for(const ref of refs.filter((r,i)=>refs.findIndex(v=>samePlace(v,r))===i))out.append(button(
       (precise?edition(ref.b)+' · '+ref.c+' · § '+ref.p:'Книга · '+ref.c)+' ↗',()=>{
-      const origin=tab;
-      openRef(ref);
-      $('studyReturn')?.remove();
-      const back=button('← '+(origin==='study'?'К вопросу':'К фактам'),()=>{
-        back.remove();previousScreen();
-      });back.id='studyReturn';$('v-library').prepend(back);
+      openRef(ref,tab==='study'?'К вопросу':'К фактам');
     }));
     return out;
   }
@@ -263,16 +258,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     body.insertAdjacentHTML('beforeend',episodeArt(episode,true));
     currentEpisode=()=>({...snapshot(),readChaptersOnly,trail});
     function source(ref){
-      const b=button('§ '+ref.p+' ↗',()=>{
-        openRef(ref);
-        $('studyReturn')?.remove();
-        const back=button('← К эпизоду',()=>{
-          back.remove();
-          previousScreen();
-        });
-        back.id='studyReturn';
-        $('v-library').prepend(back);
-      });
+      const b=button('§ '+ref.p+' ↗',()=>openRef(ref,'К эпизоду'));
       b.setAttribute('aria-label',edition(ref.b)+' · '+ref.c+' · абзац '+ref.p);
       return b;
     }
@@ -1222,11 +1208,26 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
       next.done=remove?next.done.filter(k=>!items.includes(k)):[...new Set([...next.done,...items])];
     });
   }
+  const contents=new Map();
+  function chapterBook(key){
+    if(!contents.has(key))contents.set(key,{key,toc:chapterList(key)});
+    return contents.get(key);
+  }
+  function bookProgress(key){
+    const book=chapterBook(key),done=new Set(load('learning',state).done);
+    const count=book.toc.filter(c=>done.has(chapterKey(key,c.file,c.anchor))).length;
+    const status=!count?'Пока не отмечено':count===book.toc.length?'Прочитана вся книга':count+' из '+book.toc.length;
+    const control=button('Главы · '+status,()=>openProgress(book,control));
+    control.dataset.progress=key;
+    control.setAttribute('aria-label',control.textContent+' · '+B[key]);
+    control.setAttribute('aria-haspopup','dialog');
+    return control;
+  }
   function renderSettings(){
     const reading=$('readingSettings');
     if(!reading.children.length){
       for(const key of Object.keys(B)){
-        const book={key,toc:chapterList(key)};
+        const book=chapterBook(key);
         const control=button('',()=>openProgress(book,control));
         control.dataset.book=key;
         control.setAttribute('aria-haspopup','dialog');
@@ -1234,7 +1235,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
       }
     }
     for(const control of reading.children){
-      const key=control.dataset.book,toc=chapterList(key);
+      const key=control.dataset.book,{toc}=chapterBook(key);
       const n=toc.filter(c=>state.done.includes(chapterKey(key,c.file,c.anchor))).length;
       control.textContent=B[key]+' · '+n+' из '+toc.length;
     }
@@ -1256,38 +1257,55 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     const close=button('Готово',()=>dialog.close());
     const list=el('div',null,'chapter-checklist');
     const total=note('');total.setAttribute('aria-live','polite');
+    const target=index===-1?choose('Прочитал до главы',chapters.map((_,i)=>[i,'']),0,()=>{}):null;
     const boxes=chapters.map((k,i)=>{
       const check=el('input');check.type='checkbox';
-      const line=el('label');line.append(check,el('span',book.toc[first+i].name));
+      const line=el('label');line.append(check,el('span'));
       if(first+i===index){line.setAttribute('aria-current','location');line.append(el('small','Сейчас'))}
       check.onchange=async()=>{if(await mark([k],!check.checked))undo.hidden=false;sync()};
       list.append(line);return check;
     });
     function sync(){
-      boxes.forEach((box,i)=>box.checked=state.done.includes(chapters[i]));
-      total.textContent='Прочитано '+boxes.filter(b=>b.checked).length+' из '+chapters.length;
+      const done=new Set(state.done);
+      boxes.forEach((box,i)=>{
+        box.checked=done.has(chapters[i]);
+        const hidden=namesOnly()||readOnly()&&!box.checked;
+        const name=hidden?'Глава '+(i+1):book.toc[first+i].name;
+        box.nextElementSibling.textContent=name;
+        if(target)target.options[i].textContent=hidden?name:(i+1)+' · '+name;
+      });
+      const count=boxes.filter(b=>b.checked).length;
+      total.textContent='Прочитано '+count+' из '+chapters.length;
+      if(!count&&document.activeElement===clear)whole.focus();
+      clear.hidden=!count;
     }
     const before=keys.filter(k=>state.done.includes(k));
     const undo=button('Отменить изменения',async()=>{
       if(!await persist(next=>{next.done=next.done.filter(k=>!keys.includes(k)).concat(before)}))return;
-      sync();undo.hidden=true;
+      sync();whole.focus();undo.hidden=true;
     });
     undo.hidden=true;
-    async function bulk(items){if(await mark(items))undo.hidden=false;sync()}
+    async function bulk(items,remove=false){if(await mark(items,remove))undo.hidden=false;sync()}
+    const clear=button('Снять все отметки',()=>bulk(chapters,true));
+    const whole=button(listButton.dataset.progress?'Прочитал всю книгу':'Вся книга',()=>bulk(chapters));
     const through=button('До текущей включительно',()=>bulk(keys.slice(first,index+1)));
     through.hidden=index<first;
-    if(index===-1){
-      const target=choose('До какой главы',book.toc.map((c,i)=>[i,(i+1)+' · '+c.name]),0,()=>{});
+    if(target){
+      const label=el('label','Прочитал до главы…');label.append(target);
       through.hidden=false;
-      through.textContent='Отметить до выбранной включительно';
-      through.onclick=()=>bulk(keys.slice(0,Number(target.value)+1));
-      dialog.append(row(title,close),total,target,through,list,row(button('Вся книга',()=>bulk(chapters)),undo));
+      through.textContent='До выбранной включительно';
+      through.onclick=()=>bulk(chapters.slice(0,Number(target.value)+1));
+      dialog.append(row(title,close),total,row(whole,clear,undo),label,through,list);
     }else{
       dialog.append(row(title,close),total,note('Нажми на название главы, чтобы поставить или снять отметку о прочтении.'),list,
-        row(through,button('Вся книга',()=>bulk(chapters)),undo));
+        row(through,whole,undo));
     }
     progressUpdate=sync;
-    dialog.onclose=()=>{progressUpdate=null;dialog.remove();listButton.focus({preventScroll:true})};
+    dialog.onclose=()=>{
+      progressUpdate=null;dialog.remove();
+      const trigger=listButton.dataset.progress?document.querySelector('#bookList [data-progress="'+book.key+'"]'):listButton;
+      trigger?.focus({preventScroll:true});
+    };
     document.body.append(dialog);sync();dialog.showModal();
     const line=boxes[index-first]?.parentElement;
     if(line)list.scrollTop=line.offsetTop-(list.clientHeight-line.offsetHeight)/2;
@@ -1373,6 +1391,6 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     for(const q of available)panel.append(button(B[q.book]+' · '+q.child,()=>launchQuestion(q.key)));
     box.append(panel);
   }
-  return {navigation,surprise,materialResolver,practiceCollection,practiceSaved,policyChanged:()=>sync(state,true),collections:()=>openFacts({collections:true}),savedFacts(){refresh();return facts.filter(visible)},
+  return {navigation,surprise,materialResolver,practiceCollection,practiceSaved,bookProgress,policyChanged:()=>sync(state,true),collections:()=>openFacts({collections:true}),savedFacts(){refresh();return facts.filter(visible)},
     treeExercises,episodes,openEpisode,episodeState,restoreEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,episodeIndex,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
 }

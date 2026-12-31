@@ -61,6 +61,18 @@ async function check(browser,width,colorScheme,edition){
       await message.filter({hasText:edition==='missing'?'Добавьте книгу':'Другое издание'}).waitFor();
       assert.match(await message.innerText(),/§42/);
       assert.equal(await page.isVisible('#reader'),false);
+      if(width===375&&colorScheme==='light'){
+        const chooser=page.waitForEvent('filechooser');
+        await atlas.locator('#atlasImport').click();
+        if(edition==='other')page.once('dialog',dialog=>dialog.accept());
+        await (await chooser).setFiles(files[0]);
+        // Atlas §42 counts all paragraphs. In the reader this is the 34th p.p1.
+        await page.waitForSelector('#readerContent .target[data-para="34"]');
+        assert.equal(await page.evaluate(()=>readerNavigation.snapshot().place.file),'OPS/ch1-30.xhtml');
+        await page.waitForFunction(()=>history.state.reader?.atlas);
+        await page.click('#backToAtlas');
+        await focus('read');
+      }
     }
     await page.goBack();
     await focus('ref',key);

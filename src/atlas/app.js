@@ -56,7 +56,7 @@
       saveScreen();
       return window.episodeNavigation.openAtlas(value,version);
     },
-    read:(row,current)=>window.readerNavigation.openAtlas(row,()=>tab==='atlas'&&current()),
+    read:(row,current,status)=>window.readerNavigation.openAtlas(row,()=>tab==='atlas'&&current(),status),
     visit:name=>window.trackVisit('place',name),
     changed:()=>saveScreen(),
     save:saved=>saveScreen(false,null,saved),

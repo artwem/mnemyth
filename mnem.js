@@ -53,7 +53,7 @@ function message(t){
   x.textContent=t;
   if($('readerTools').open)$('markPlace').after(x);
   else if(!$('reader').hidden)$('readerTools').before(x);
-  else $('bookList').before(x);
+  else $('importEPUB').parentElement.before(x);
 }
 // ZIP central directory, no third-party or remote resources. Only stored/deflate entries.
 class Zip {
@@ -64,7 +64,24 @@ class Zip {
 const xml=t=>{let d=new DOMParser().parseFromString(t,'application/xml');if(d.getElementsByTagName('parsererror').length)throw Error('Не удалось разобрать XML EPUB');return d};
 const tags=(d,n)=>[...d.getElementsByTagNameNS('*',n)];
 function resolve(base,path){const u=new URL(path,'https://epub.invalid/'+base);if(u.origin!=='https://epub.invalid')return null;return decodeURIComponent(u.pathname.slice(1))}
-async function parseBook(blob){const buf=await blob.arrayBuffer(),zip=new Zip(buf);const container=xml(await zip.text('META-INF/container.xml')),opfPath=tags(container,'rootfile')[0]?.getAttribute('full-path');if(!opfPath)throw Error('Нет оглавления EPUB');const opf=xml(await zip.text(opfPath)),title=tags(opf,'title')[0]?.textContent||'',author=tags(opf,'creator')[0]?.textContent||'',t=norm(title);const key=norm(author).split(/[^а-я]+/).includes('кун')&&t.includes('легенды и мифы древней греции')?'k':!norm(author).includes('фра')?null:t.includes('троя')?'t':t.includes('герои')?'h':t.includes('миф')?'m':null;if(!key)throw Error('Выберите EPUB «Мифы», «Герои» или «Троя» Стивена Фрая либо «Легенды и мифы древней Греции» Николая Куна');const hash=crypto.subtle?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join(''):'';let manifest=new Map(tags(opf,'item').map(i=>[i.getAttribute('id'),i])),spine=tags(opf,'itemref').filter(i=>i.getAttribute('linear')!=='no').map(i=>manifest.get(i.getAttribute('idref'))).filter(Boolean).map(i=>resolve(opfPath,i.getAttribute('href'))).filter(Boolean);let ncx=[...manifest.values()].find(i=>i.getAttribute('media-type')==='application/x-dtbncx+xml'),toc=[];if(ncx){let path=resolve(opfPath,ncx.getAttribute('href')),doc=xml(await zip.text(path));for(let n of tags(doc,'navPoint')){let c=[...n.children].find(x=>x.localName==='content'),l=[...n.children].find(x=>x.localName==='navLabel');if(c){let [f,a]=c.getAttribute('src').split('#');let depth=0;for(let p=n.parentElement;p;p=p.parentElement)if(p.localName==='navPoint')depth++;toc.push({file:resolve(path,f),anchor:a||'',name:l?.textContent.trim()||f,depth})}}}if(!toc.length)toc=spine.map((f,i)=>({file:f,anchor:'',name:'Раздел '+(i+1),depth:0}));// Covers often appear in the spine but not in the NCX.
+function identifyBook(title,author){
+  const names=norm(author).split(/[^а-я]+/),words=norm(title).split(/[^а-я]+/);
+  if(names.includes('кун')&&words.join(' ').includes('легенды и мифы древней греции'))return 'k';
+  if(!names.includes('фрай'))return null;
+  if(words.includes('троя'))return 't';
+  if(words.includes('герои'))return 'h';
+  if(words.includes('миф')||words.includes('мифы'))return 'm';
+  return null;
+}
+async function parseBook(blob,storedKey){
+  const buf=await blob.arrayBuffer(),zip=new Zip(buf);
+  const container=xml(await zip.text('META-INF/container.xml'));
+  const opfPath=tags(container,'rootfile')[0]?.getAttribute('full-path');
+  if(!opfPath)throw Error('Нет оглавления EPUB');
+  const opf=xml(await zip.text(opfPath)),title=tags(opf,'title')[0]?.textContent||'';
+  const key=storedKey||identifyBook(title,tags(opf,'creator')[0]?.textContent||'');
+  if(!key)throw Error('Книга не распознана. Выберите EPUB «Мифы», «Герои» или «Троя» Стивена Фрая либо «Легенды и мифы древней Греции» Николая Куна');
+  const hash=crypto.subtle?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buf)),x=>x.toString(16).padStart(2,'0')).join(''):'';let manifest=new Map(tags(opf,'item').map(i=>[i.getAttribute('id'),i])),spine=tags(opf,'itemref').filter(i=>i.getAttribute('linear')!=='no').map(i=>manifest.get(i.getAttribute('idref'))).filter(Boolean).map(i=>resolve(opfPath,i.getAttribute('href'))).filter(Boolean);let ncx=[...manifest.values()].find(i=>i.getAttribute('media-type')==='application/x-dtbncx+xml'),toc=[];if(ncx){let path=resolve(opfPath,ncx.getAttribute('href')),doc=xml(await zip.text(path));for(let n of tags(doc,'navPoint')){let c=[...n.children].find(x=>x.localName==='content'),l=[...n.children].find(x=>x.localName==='navLabel');if(c){let [f,a]=c.getAttribute('src').split('#');let depth=0;for(let p=n.parentElement;p;p=p.parentElement)if(p.localName==='navPoint')depth++;toc.push({file:resolve(path,f),anchor:a||'',name:l?.textContent.trim()||f,depth})}}}if(!toc.length)toc=spine.map((f,i)=>({file:f,anchor:'',name:'Раздел '+(i+1),depth:0}));// Covers often appear in the spine but not in the NCX.
 const cover=spine.find(f=>/(^|\/)cover\.x?html?$/i.test(f));
 if(cover&&!toc.some(c=>c.file===cover))toc.unshift({file:cover,anchor:'',name:'Обложка',depth:0});
 if(!toc.some(c=>zip.entries.has(c.file))){
@@ -77,29 +94,80 @@ if(key==='k'&&hash===expected.k){
   if(next>0)toc.splice(next,0,{file:toc[next].file,anchor:'',name:'Геракл (продолжение)',depth:toc[next-1].depth});
 }
 return {key,hash,exact:hash===expected[key],title,zip,toc,spine,opfPath};}
-async function getBook(k){if(opened.has(k))return opened.get(k);let row=await dbOp('readonly',s=>s.get(k));if(!row)throw Error('Сначала импортируй книгу');let b=await parseBook(row.blob);opened.set(k,b);return b}
+async function getBook(k){if(opened.has(k))return opened.get(k);let row=await dbOp('readonly',s=>s.get(k));if(!row)throw Error('Сначала импортируй книгу');let b=await parseBook(row.blob,k);opened.set(k,b);return b}
 async function initBooks(){for(let k of Object.keys(B)){let row=await dbOp('readonly',s=>s.get(k));if(row)books[k]={title:row.title,exact:row.exact}}}
-const readerView=installReader({el,button,resume:resumeBook,remove:removeBook});
+const readerView=installReader({el,button,resume:resumeBook,remove:removeBook,bookProgress:key=>learning.bookProgress(key)});
 async function resumeBook(k){
   try{
     const b=await getBook(k),p=positions[k]||b.toc[0];
     await navigate(k,p.file,p.anchor,p.p,false,null,p.offset);
   }catch(error){message(error.message)}
 }
+function forgetEdition(k){
+  opened.delete(k);
+  resetSearch();
+  searchOrigin=null;
+  readingHistory=readingHistory.filter(item=>item.b!==k);
+  if(reading?.b===k){reading=null;clearChapter();$('reader').hidden=true}
+}
+const keepReading='Позиция, закладки и отметки глав сохранятся.';
 async function removeBook(k){
-  if(!confirm('Удалить локальную копию '+B[k]+'?'))return;
+  if(bookBusy||!confirm('Удалить локальный EPUB «'+B[k]+'»? '+keepReading))return;
+  bookBusy=true;
   try{
     await dbOp('readwrite',s=>s.delete(k));
     delete books[k];
-    opened.delete(k);
-    resetSearch();
-    searchOrigin=null;
-    readingHistory=readingHistory.filter(item=>item.b!==k);
-    if(reading?.b===k){reading=null;clearChapter();$('reader').hidden=true}
+    forgetEdition(k);
     renderLibrary();
+    message('Файл удалён. Позиция, закладки и отметки глав сохранены.');
+    document.querySelector('#bookList [data-progress='+k+']')?.focus();
   }catch(error){message(error.message)}
+  finally{bookBusy=false}
 }
-$('importEPUB').onchange=async e=>{if(bookBusy)return;bookBusy=true;try{for(const f of e.target.files){try{if(f.size>100*1024*1024)throw Error('Файл больше 100 МБ');message('Импорт: '+f.name);let b=await parseBook(f);await dbOp('readwrite',s=>s.put({blob:f,title:b.title,exact:b.exact},b.key));books[b.key]={title:b.title,exact:b.exact};opened.set(b.key,b);resetSearch();searchOrigin=null;if(tab==='home')globalSearch();message('Книга добавлена · '+B[b.key]+'. '+(b.exact?'Точные отсылки доступны.':'Другое издание: точные переходы отключены.'));renderLibrary();if(pending?.b===b.key&&b.exact){let r=pending;pending=null;await openRef(r)}}catch(err){message(f.name+': '+err.message)}}}finally{bookBusy=false;e.target.value=''}};
+async function importFiles(input,report,source=null){
+  const files=Array.from(input.files);
+  if(bookBusy){input.value='';report('Дождись завершения импорта.');return}
+  bookBusy=true;
+  const results=[];
+  try{
+    await libraryReady;
+    for(const file of files){
+      try{
+        if(file.size>100*1024*1024)throw Error('Файл больше 100 МБ');
+        report('Импорт · '+file.name);
+        const b=await parseBook(file),k=b.key;
+        if(source&&k!==source.b)throw Error('Это «'+B[k]+'». Для этой ссылки нужен EPUB «'+B[source.b]+'».');
+        const edition=b.exact?'Точные отсылки доступны.':'Другое издание: точные переходы отключены.';
+        const prior=await dbOp('readonly',s=>s.get(k));
+        if(prior&&!confirm('Заменить EPUB «'+B[k]+'»? '+edition+' '+keepReading+' В другом издании абзацы могут отличаться.')){
+          results.push('Замена отменена · '+B[k]);
+          continue;
+        }
+        await dbOp('readwrite',s=>s.put({blob:file,title:b.title,exact:b.exact},k));
+        forgetEdition(k);
+        books[k]={title:b.title,exact:b.exact};
+        opened.set(k,b);
+        renderLibrary();
+        if(tab==='home')globalSearch();
+        results.push('Книга добавлена · '+B[k]+'. '+edition);
+        if(source&&b.exact&&source.current()){
+          await source.open();
+          return;
+        }
+      }catch(error){results.push(file.name+' · '+error.message)}
+    }
+    report(results.join(' '));
+  }finally{bookBusy=false;input.value=''}
+}
+function sourceImport(source){
+  pending=source;
+  $('importEPUB').multiple=!source;
+  $('importLabel').textContent=source?'Добавить EPUB · '+B[source.b]:'Добавить EPUB';
+}
+$('importEPUB').onchange=e=>{
+  const source=pending;
+  return importFiles(e.target,t=>{if(tab==='library'&&source===pending)message(t)},source);
+};
 $('persistBooks').onclick=async()=>{try{let v=await navigator.storage?.persist?.();message(v?'Браузер подтвердил постоянное хранение.':'Браузер не гарантирует сохранность. Храни исходные EPUB отдельно.')}catch{message('Запрос недоступен. Храни оригиналы отдельно.')}};
 $('chapterSelect').onchange=()=>{let b=opened.get(reading.b),c=b.toc[+$('chapterSelect').value];navigate(reading.b,c.file,c.anchor)};
 $('prevChapter').onclick=()=>step(-1);$('nextChapter').onclick=()=>step(1);$('readerBack').onclick=()=>{let x=readingHistory.pop();if(x)navigate(x.b,x.file,x.anchor,x.p,false,null,x.offset)};
@@ -172,9 +240,11 @@ function renderMarks(matches){
       const label=hidden?B[m.b]+' · абз. '+m.p:m.label;
       if(matches&&!matches({title:label}))continue;
       const open=button(label,()=>{
-        if(id==='favList'){
-          switchSection('library');
-          if(!books[m.b]){message('Добавь EPUB «'+B[m.b]+'», чтобы открыть закладку.');return}
+        if(id==='favList')switchSection('library');
+        if(!books[m.b]){
+          message('Добавь EPUB «'+B[m.b]+'», чтобы открыть закладку.');
+          $('importEPUB').focus();
+          return;
         }
         navigate(m.b,m.file,m.anchor,m.p,true,null,m.offset);
       });
@@ -466,6 +536,11 @@ async function navigate(k,file,anchor='',p=null,push=true,hit=null,offset=0,from
     else show('library');
   }
   $('reader').hidden=false;
+  const back=$('studyReturn');
+  if(back){
+    $('reader').querySelector('.reader-nav').prepend(back);
+    back.focus({preventScroll:true});
+  }
   const sel=$('chapterSelect');
   sel.replaceChildren();
   b.toc.forEach((c,i)=>{let o=el('option','— '.repeat(c.depth)+c.name);o.value=i;sel.append(o)});
@@ -492,8 +567,7 @@ async function navigate(k,file,anchor='',p=null,push=true,hit=null,offset=0,from
   offset=Number.isFinite(offset)&&!missing?Math.max(0,Math.min(1,offset)):0;
   const start=target&&!p?[...content.querySelectorAll('[data-para]')].find(node=>
     node===target||target.compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING):null;
-  await savePosition({...reading,p:p||Number(start?.dataset.para||1),offset});
-  if(reading!==chapter)return false;
+  const saved=savePosition({...reading,p:p||Number(start?.dataset.para||1),offset});
   learning.reader(b,ix,!missing&&!hit&&!p&&!!anchor);
   const scrollToPlace=()=>{
     if(!readerVisible()||reading!==chapter)return;
@@ -505,11 +579,30 @@ async function navigate(k,file,anchor='',p=null,push=true,hit=null,offset=0,from
     if(p&&!target&&counter.n)message('Абзац не найден. Открыт раздел.');
   };
   if(target&&counter.images.length)Promise.all(counter.images).then(scrollToPlace);
-  else requestAnimationFrame(scrollToPlace);
-  return true;
+  else scrollToPlace();
+  await saved;
+  return reading===chapter;
 }catch(e){message(e.message);return false}}
 function step(d){if(!reading)return;let b=opened.get(reading.b),i=$('chapterSelect').selectedIndex,c=b.toc[i+d];if(c)navigate(reading.b,c.file,c.anchor)}
-async function openRef(r){if(sheet.open)sheet.close();$('refDialog').close();switchSection('library');pending=r;if(!books[r.b]){message('Импортируй «'+B[r.b]+'», чтобы открыть отсылку: '+r.path.join(' → '));$('v-library').scrollIntoView();return}if(!books[r.b].exact){message('Точное издание не совпадает. Импортируй исходный EPUB, чтобы открыть абзац.');return}pending=null;await navigate(r.b,'OPS/'+r.f,r.anchor,r.p)}
+async function openRef(r,returnLabel='Назад к источнику'){
+  if(bookScope&&bookScope!==r.b)return;
+  if(sheet.open)sheet.close();
+  $('refDialog').close();
+  switchSection('library');
+  $('studyReturn')?.remove();
+  const back=button('← '+returnLabel,previousScreen);
+  back.id='studyReturn';
+  $('v-library').prepend(back);
+  const source={b:r.b,current:()=>pending===source&&tab==='library',
+    open:()=>navigate(r.b,'OPS/'+r.f,r.anchor,r.p)};
+  sourceImport(source);
+  await libraryReady;
+  if(!source.current())return;
+  if(books[r.b]?.exact)return source.open();
+  message((books[r.b]?'Точное издание не совпадает. ':'')+
+    'Импортируй «'+B[r.b]+'», чтобы открыть абзац '+r.p+'.');
+  $('importEPUB').focus({preventScroll:true});
+}
 $('readRef').onclick=()=>{if(activeRef)openRef(activeRef)};
 const searchDialog=el('dialog',null,'book-search');
 searchDialog.setAttribute('aria-labelledby','searchTitle');
@@ -958,12 +1051,29 @@ installTreeControls(el,button);
 
 window.savePlace=rememberPosition;
 window.readerNavigation={
-  async openAtlas(row,current){
+  async openAtlas(row,current,status){
     const unavailable='Не удалось открыть абзац';
     try{
       await libraryReady;
-      if(!books[row.book])return 'Добавьте книгу в библиотеку';
-      if(!books[row.book].exact)return 'Другое издание. Для сверки нужен исходный EPUB';
+      if(!current())return unavailable;
+      if(!books[row.book]?.exact){
+        const root=status.getRootNode();
+        root.querySelector('#atlasImport')?.remove();
+        const input=$('importEPUB').cloneNode();
+        input.multiple=false;
+        input.removeAttribute('id');
+        const add=button('Добавить EPUB · '+B[row.book],()=>input.click());
+        add.id='atlasImport';
+        input.onchange=()=>importFiles(input,t=>status.textContent=t,{
+          b:row.book,current,open:async()=>{
+            root.querySelector('[data-act=read]').focus({preventScroll:true});
+            const error=await this.openAtlas(row,current,status);
+            if(error)status.textContent=error;
+          }
+        });
+        status.after(add);
+        return books[row.book]?'Другое издание. Для сверки нужен исходный EPUB':'Добавьте книгу в библиотеку';
+      }
       const target=await AtlasReader.resolve(row,await getBook(row.book),searchBlocks);
       if(!target||!current())return unavailable;
       const opened=await navigate(target.book,target.file,'',target.p,false,target.hit,0,current);
@@ -1537,6 +1647,10 @@ function renderHome(){
   }else globalSearch();
 }
 window.mnemTab=t=>{
+  sourceImport(null);
+  const back=$('studyReturn');
+  if(t!=='library')back?.remove();
+  else if(back&&$('reader').hidden)$('v-library').prepend(back);
   if(t!=='atlas')window.geography.leave();
   if(t!=='library'||$('reader').hidden)atlasReading='';
   dismissAtlasPanel(true);
@@ -1564,7 +1678,7 @@ window.mnemTab=t=>{
 function selectBook(value){
   searchIndex=null;searchOrigin=null;temporary=false;
   rememberPosition();
-  returnPoint=null;pending=null;reading=null;readingHistory=[];resetSearch();
+  returnPoint=null;sourceImport(null);reading=null;readingHistory=[];resetSearch();
   if($('reader')){
     $('reader').hidden=true;
     clearChapter();

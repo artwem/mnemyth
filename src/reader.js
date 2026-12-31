@@ -1,11 +1,11 @@
 'use strict';
 
-function installReader({el,button,resume,remove}){
+function installReader({el,button,resume,remove,bookProgress}){
   $('v-library').innerHTML=`
     <section class="mnem-panel" id="shelf">
-      <div class="home-line"><h2>Библиотека</h2><small id="bookCount"></small></div>
-      <p class="sub">Книги EPUB остаются на этом устройстве.</p>
-      <label class="book-import control">${glyph(2)} Добавить EPUB<input type="file" id="importEPUB" accept=".epub,application/epub+zip" multiple></label>
+      <div class="home-line"><h2>Мои книги</h2><small id="bookCount" title="EPUB на устройстве"></small></div>
+      <p class="sub">Отмечай прочитанное без файла. Для сверки с текстом добавь свой EPUB. Он останется на устройстве.</p>
+      <label class="book-import control">${glyph(2)} <span id="importLabel">Добавить EPUB</span><input type="file" id="importEPUB" accept=".epub,application/epub+zip" multiple></label>
       <button class="control" id="librarySearch">${glyph(4)} Поиск по книгам</button>
       <details><summary>Закладки</summary><div id="marks"></div></details>
       <div id="bookList"></div>
@@ -15,7 +15,7 @@ function installReader({el,button,resume,remove}){
     <section id="reader" class="mnem-panel" hidden>
       <div class="reader-nav">
         <div class="reading-actions">
-          <button id="toShelf" aria-label="Библиотека" title="Библиотека">${glyph(18)}</button>
+          <button id="toShelf" aria-label="Мои книги" title="Мои книги">${glyph(18)}</button>
           <button id="readerBack" aria-label="К предыдущему месту" title="К предыдущему месту">${glyph(24)}</button>
           <button id="readerSearch" aria-label="Поиск по тексту" title="Поиск по тексту (Ctrl+F)">${glyph(4)}</button>
           <button id="showMarks" aria-label="Закладки" title="Закладки">${glyph(22)}</button>
@@ -82,17 +82,22 @@ function installReader({el,button,resume,remove}){
     $('bookList').replaceChildren();
     for(const k of keys){
       const row=el('div',null,'mnem-book'),info=el('div'),p=positions[k];
-      const status=!books[k]?'Нет на устройстве':books[k].exact?'Точные ссылки':'Импортировано · другое издание';
+      row.dataset.book=k;
+      const status=!books[k]?'EPUB не добавлен':books[k].exact?'Точные ссылки':'Импортировано · другое издание';
       info.append(el('small',k==='k'?'Николай Кун':'Стивен Фрай'),
         el('b',k==='k'?'Легенды и мифы древней Греции':B[k]),el('div',status,'mnem-status'));
+      if(books[k]&&!books[k].exact)info.append(el('div','Можно открыть текст. Переходы к источникам и поиск по прочитанному отключены.','mnem-status'));
       if(p)info.append(el('div',(!directory.restricted()&&p.chapter||'Место чтения')+' · абз. '+p.p,'saved-place'));
       row.append(info);
       if(books[k]){
         if(p&&last===k)row.classList.add('last-book');
         const read=button(p?'Читать дальше':'Читать',()=>resume(k),'control primary');
         if(p&&last===k)read.id='resumeReading';
-        row.append(read,button('Удалить',()=>remove(k)));
+        const discard=button('Удалить EPUB',()=>remove(k));
+        discard.setAttribute('aria-label','Удалить EPUB · '+B[k]);
+        row.append(read,discard);
       }
+      row.append(bookProgress(k));
       $('bookList').append(row);
     }
   }

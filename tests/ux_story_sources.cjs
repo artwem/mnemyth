@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const {execFileSync}=require('node:child_process');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('playwright');
 const menu=require('./menu.cjs');
@@ -12,7 +13,7 @@ async function check(browser,edition,protectedMode){
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(pathToFileURL('index.html').href);
   await page.waitForFunction(()=>window.mnemTab);
-  if(edition!=='missing'){
+  if(['exact','other'].includes(edition)){
     const buffer=fs.readFileSync('books/'+fs.readdirSync('books').find(f=>/^Kun.*epub$/.test(f)));
     if(edition==='other')buffer[10]^=1;
     await menu(page,'library');
@@ -67,7 +68,30 @@ async function check(browser,edition,protectedMode){
     await page.locator('#readerStatus').filter({hasText:edition==='other'?/издание не совпадает/:/Импортируй/}).waitFor();
     assert.equal(await page.locator('#readerContent .target').count(),0);
   }
-  if(edition==='missing')await page.click('#studyReturn');
+  if(edition==='import'){
+    const file=prefix=>'books/'+fs.readdirSync('books').find(f=>f.startsWith(prefix)&&f.endsWith('.epub'));
+    const input=page.locator('#importEPUB');
+    assert(await input.evaluate(e=>document.activeElement===e));
+    const unknown=execFileSync('python',['tests/sample_epub.py','--unknown-title']);
+    await input.setInputFiles({name:'Kun.epub',mimeType:'application/epub+zip',buffer:unknown});
+    await page.locator('#readerStatus').filter({hasText:'Книга не распознана'}).waitFor();
+    assert(!await page.isVisible('#reader'));
+    await input.setInputFiles(file('Mif'));
+    await page.locator('#readerStatus').filter({hasText:'Для этой ссылки нужен EPUB «Кун»'}).waitFor();
+    assert.equal(await page.innerText('#bookCount'),protectedMode?'0 из 4':'0 из 1');
+    const exact=file('Kun'),buffer=fs.readFileSync(exact);
+    buffer[10]^=1;
+    await input.setInputFiles({name:'other.epub',mimeType:'application/epub+zip',buffer});
+    await page.locator('#readerStatus').filter({hasText:'Другое издание'}).waitFor();
+    assert(!await page.isVisible('#reader'));
+    page.once('dialog',d=>d.accept());
+    await input.setInputFiles(exact);
+    await page.locator('#readerContent .target[data-para="37"]').waitFor();
+    assert.equal(await page.evaluate(()=>readerNavigation.snapshot().place.file),'OPS/ch1-15.xhtml');
+    await page.waitForFunction(()=>document.querySelector('#readerContent .target').getBoundingClientRect().top<innerHeight);
+    assert(await page.locator('#studyReturn').evaluate(e=>e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().bottom<=innerHeight));
+  }
+  if(['missing','import'].includes(edition))await page.click('#studyReturn');
   else await page.goBack();
   await source.and(page.locator(':focus')).waitFor();
   assert.equal(await dialog.evaluate(e=>e.scrollTop),offset);
@@ -83,7 +107,7 @@ async function check(browser,edition,protectedMode){
 (async()=>{
   const browser=await chromium.launch();
   try{
-    const editions=process.argv.includes('--books')?['missing','other','exact']:['missing'];
+    const editions=process.argv.includes('--books')?['missing','other','exact','import']:['missing'];
     for(const mode of [false,true])for(const edition of editions)await check(browser,edition,mode);
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
