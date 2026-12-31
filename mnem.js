@@ -4,6 +4,9 @@ document.body.inert=true;
 let profile;
 try{
   profile=await userStorage.open();
+  userStorage.local=profile.local;
+  try{auditOn=profile.local.getItem('fry-atlas-v4-audit')==='1'}catch{}
+  setAudit(auditOn);
 }catch(error){
   console.warn(error);
   const retry=document.createElement('button');
@@ -701,15 +704,13 @@ new MutationObserver(refreshButtons).observe($('out'),{childList:true,subtree:tr
 function backupPanel(className){
   const backup=el('div',null,className);
   const exportStatus=el('p');exportStatus.role='status';
-  backup.append(el('h3','Сохранить данные'),el('p','Копия содержит избранное, закладки, позиции чтения, личные коллекции, результаты тренировок и настройки. Файлы EPUB не включаются.','muted'),
-    button('Скачать JSON',()=>exportData(exportStatus)),exportStatus,importControl());
+  backup.append(el('h3','Сохранить данные'),el('p','Данные хранятся на устройстве. Очистка данных браузера удалит их. Скачай JSON с историей, коллекциями, закладками, позициями, настройками, результатами и текущим занятием с оценкой. EPUB сохрани отдельно.','muted'),
+    button('Создать резервную копию',()=>exportData(exportStatus)),exportStatus,importControl());
   return backup;
 }
 function setFavorite(id,enabled){
   return update(data=>{
-    const ids=new Set(data.favorites);
-    enabled?ids.add(id):ids.delete(id);
-    data.favorites=[...ids];
+    materials.toggle(data,{type:'person',key:id},enabled);
   });
 }
 document.addEventListener('click',event=>{
@@ -717,19 +718,37 @@ document.addEventListener('click',event=>{
   if(id)setFavorite(id,!favorites.has(id));
 });
 
+function composition(data){
+  const count=value=>Object.keys(value||{}).length;
+  const parts=[];
+  if(!directory.restricted()&&!bookScope){
+    parts.push('звёзд '+(data.saved?.length??data.favorites.length+(data.learning?.stars.length||0)));
+    if(data.collections)parts.push('коллекций '+data.collections.length);
+    if('learning' in data)parts.push('вопросов с ответами '+count(data.learning?.reviews));
+  }
+  parts.push('позиций '+count(data.positions),'закладок '+data.bookmarks.length);
+  if(data.local)parts.push('история '+(['mnem-visits','mnem-recent'].some(k=>JSON.parse(data.local[k]||'[]').length)?'есть':'нет'),
+    'занятие '+(data.practice?'есть':'нет'));
+  return parts.join(', ');
+}
+
 function importControl(){
   const input=el('input');input.type='file';input.accept='.json';input.hidden=true;
   const panel=el('div'),status=el('p');status.role='status';
-  panel.append(input,button('Восстановить из JSON',()=>input.click()),status);
+  panel.append(input,button('Восстановить из файла',()=>input.click()),status);
   input.onchange=async()=>{
     const file=input.files[0];if(!file)return;
     input.value='';
     try{
       const data=JSON.parse(await file.text());
       const changes=backupChanges(data);
-      const note=data.version===1?'Копия v1 заменит только избранных персонажей, позиции и закладки.':
-        data.version===2?'В копии v2 нет личных коллекций. Они сохранятся.':'Текущий профиль будет заменён.';
-      if(!confirm(note+' Восстановить данные? Книги EPUB останутся на устройстве.'))return;
+      const current=await profile.backup();
+      const note=data.version===1?'Заменятся только избранные персонажи, позиции и закладки.':
+        data.version===2?'Коллекции, последняя книга, история просмотров и оформление устройства сохранятся. Занятие сбросится.':
+        data.version===3?'История просмотров и настройки устройства сохранятся. Занятие сбросится.':
+        'Весь профиль будет заменён без объединения.';
+      if(!confirm('Сейчас — '+composition(current)+'\nКопия v'+data.version+' — '+composition(changes)+
+        '\n'+note+' EPUB останутся на устройстве. Чтобы сначала сохранить профиль, выбери «Отмена», затем «Создать резервную копию». Восстановить данные?'))return;
       await profile.restore(changes);
       window.removeEventListener('pagehide',rememberPosition);location.reload();
     }catch{status.textContent='Не удалось восстановить данные. Проверь файл и свободное место.'}
@@ -740,7 +759,7 @@ async function exportData(status){
   status.textContent=learning.hasPendingAnswer()
     ?'Последний ответ не вошёл в копию. Вернитесь в тренировку, повторите запись и скачайте копию ещё раз.':'';
   try{
-    const data={version:3,...await profile.read()};
+    const data=await profile.backup();
     backupChanges(data);
     userStorage.download(data);
   }catch{
@@ -750,15 +769,15 @@ async function exportData(status){
 
 let visits=[];
 try{
-  const stored=JSON.parse(localStorage.getItem('mnem-visits')||'[]');
+  const stored=JSON.parse(userStorage.local.getItem('mnem-visits')||'[]');
   visits=stored.filter(v=>typeof v?.key==='string'&&Number.isFinite(v.at));
 }catch{}
 window.trackVisit=(type,key,version='')=>{
   visits=[{type,key,version,at:Date.now()},...visits.filter(v=>v.type!==type||v.key!==key)].slice(0,60);
-  try{localStorage.setItem('mnem-visits',JSON.stringify(visits))}catch{}
+  try{userStorage.local.setItem('mnem-visits',JSON.stringify(visits))}catch{}
 };
 let recent=[];
-try{recent=JSON.parse(localStorage.getItem('mnem-recent')||'[]').filter(id=>D[id])}catch{}
+try{recent=JSON.parse(userStorage.local.getItem('mnem-recent')||'[]').filter(id=>D[id])}catch{}
 function renderRecent(){
   const visible=recent.filter(id=>D[id]);
   $('recent').hidden=!!window.directory?.restricted()||!visible.length;
@@ -769,7 +788,7 @@ window.trackRecent=id=>{
   window.trackVisit('person',id);
   if(recent[0]===id)return;
   recent=[id,...recent.filter(i=>i!==id)].slice(0,12);
-  try{localStorage.setItem('mnem-recent',JSON.stringify(recent))}catch{}
+  try{userStorage.local.setItem('mnem-recent',JSON.stringify(recent))}catch{}
   renderRecent();
 };
 renderRecent();

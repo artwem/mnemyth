@@ -5,10 +5,10 @@ function installSettings({load,save,openReading,closeReading,renderSettings}){
   const scheme=matchMedia('(prefers-color-scheme: dark)');
   const palette=$('palette');
   function read(key){
-    try{return localStorage.getItem('mnem-'+key)}catch{return null}
+    try{return userStorage.local.getItem('mnem-'+key)}catch{return null}
   }
   function write(key,value){
-    try{localStorage.setItem('mnem-'+key,value)}
+    try{userStorage.local.setItem('mnem-'+key,value)}
     catch{$('styleStatus').textContent='Оформление доступно только до перезагрузки.'}
   }
   let olympus=read('olympus')==='true';

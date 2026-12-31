@@ -13,9 +13,9 @@ function referenceLevel(category,id){
   const levels=referenceLevels[category];
   return levels[1].has(id)?1:levels[3].has(id)?3:2;
 }
-function quizPool(){
+function quizPool(people=L,book=bookScope,personNames=names){
     const pool=[];
-    for(const o of L){
+    for(const o of people){
       const name=o.name.split(' (')[0];
       if(o.roman&&!o.roman.includes('(')&&!o.roman.split(', ').includes(name)){
         pool.push({category:'roman',id:o.id,level:referenceLevel('roman',o.id),answer:o.name,
@@ -24,12 +24,12 @@ function quizPool(){
           fact:o.name+' — '+o.role+'. В римской традиции встречается соответствие «'+o.roman+'».'});
       }
       if(o.fryCheck==='parents'&&o.parents.length===2){
-        const answer=names(o.parents);
+        const answer=personNames(o.parents);
         pool.push({category:'family',id:o.id,level:referenceLevel('family',o.id),answer,
-          question:o.name+'. Кто родители по основной версии '+(bookScope?'в книге «'+B[bookScope]+'»':'справочника')+'?',
+          question:o.name+'. Кто родители по основной версии '+(book?'в книге «'+B[book]+'»':'справочника')+'?',
           title:'Семья · '+o.name,
           fact:o.name+' — '+o.role+'. Родители — '+answer+'.'+(o.alt.length?' Варианты происхождения есть в карточке.':''),
-          exclude:o.alt.map(a=>names(a.parents))});
+          exclude:o.alt.map(a=>personNames(a.parents))});
       }
     }
     return pool;

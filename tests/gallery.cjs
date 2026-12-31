@@ -273,7 +273,7 @@ async function check(browser,width,colorScheme){
   await page.waitForFunction(s=>document.activeElement.matches(s),chapters);
   await click('#studySettings button');
   await page.waitForSelector('#studySettings [aria-pressed=true]');
-  const [copy]=await Promise.all([page.waitForEvent('download'),click('#copySettings button:has-text("Скачать")')]);
+  const [copy]=await Promise.all([page.waitForEvent('download'),click('#copySettings button:has-text("Создать резервную копию")')]);
   const data=JSON.parse(await require('node:fs/promises').readFile(await copy.path(),'utf8'));
   assert.deepEqual(data.learning.done,['m:ch1-4.xhtml:id3']);
   assert(data.learning.safe);

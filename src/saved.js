@@ -3,18 +3,17 @@
 function installSaved({el,button,load,learning,setFavorite,renderMarks,backupPanel,timeline,openMaterial}){
   const root=$('v-favorites');
   const sections={stars:'Избранное',history:'История',collections:'Коллекции',marks:'Закладки'};
-  let view='stars',limit=24;
+  let view='stars',limit=24,expanded=[];
   document.querySelector('header [data-tab=favorites]').addEventListener('click',()=>{
     view='stars';limit=24;
   });
   function render(){
-    const state=load('learning',{});
     const box=el('section',null,'mnem-panel');
     const back=button('← Назад',previousScreen);back.id='favoritesBack';
     const nav=el('div',null,'saved-tabs');
     for(const [key,title] of Object.entries(sections)){
       const item=button(title,()=>{
-        view=key;limit=24;render();
+        view=key;limit=24;expanded=[];render();
         root.querySelector('[aria-pressed=true]').focus({preventScroll:true});
         scrollTo(0,0);
       });
@@ -28,12 +27,32 @@ function installSaved({el,button,load,learning,setFavorite,renderMarks,backupPan
     box.append(head,nav,list);
     root.replaceChildren(box,backupPanel('backup'));
     if(view==='marks'){renderMarks();return}
-    const available=new Map(learning.savedFacts().map(f=>[f.key,f]));
+    const resolve=learning.materialResolver();
+    function materialLink(item){
+      const kind={person:'Персонаж',plot:'Сюжет',episode:'Событие',place:'Место',fact:'Деталь'};
+      const link=button(kind[item.type]+' · '+item.title,()=>{
+        if(item.type==='plot')switchSection('facts',{plots:true,cycle:item.key,back:true});
+        else openMaterial(item,link);
+      });
+      return link;
+    }
     if(view==='collections'){
       for(const group of load('collections',[])){
-        const n=group.facts.filter(key=>available.has(key)).length;
-        if(n)list.append(button(group.name+' · '+n,()=>
-          switchSection('facts',{personal:group.name,saved:true,back:true})));
+        const rows=resolve(group.items);
+        if(!rows.length)continue;
+        const label=group.name+' · '+rows.length;
+        if(rows.every(r=>r.type==='fact')){
+          list.append(button(label,()=>switchSection('facts',{personal:group.name,saved:true,back:true})));
+          continue;
+        }
+        const section=el('details',null,'fact-groups');
+        section.style.overflowWrap='anywhere';
+        section.append(el('summary',label),...rows.map(materialLink));
+        section.open=expanded.includes(group.name);
+        section.dataset.collection=group.name;
+        const train=learning.practiceCollection(group.name,rows);
+        if(train)section.append(train);
+        list.append(section);
       }
       if(!list.children.length)list.append(el('p','Нет доступных личных коллекций. В разделе «Истории» нажми «В коллекцию» у нужного факта.','muted'));
       if(!directory.restricted())list.append(button('Все коллекции →',learning.collections));
@@ -57,8 +76,8 @@ function installSaved({el,button,load,learning,setFavorite,renderMarks,backupPan
       if(!rows.length)list.append(el('p','Нет доступных просмотров.','muted'));
       return;
     }
-    const people=new Set(directory.candidates().map(o=>o.id));
-    const ids=load('favorites',[]).filter(id=>people.has(id));
+    const saved=resolve(load('saved',[]));
+    const ids=saved.filter(r=>r.type==='person').map(r=>r.key);
     ids.sort((a,b)=>sort(D[a],D[b]));
     if(ids.length)list.append(el('h3','Персонажи'));
     for(const id of ids){
@@ -83,14 +102,16 @@ function installSaved({el,button,load,learning,setFavorite,renderMarks,backupPan
       row.append(remove);
       list.append(row);
     }
-    const keys=state.stars?.filter(key=>available.has(key)).reverse()||[];
-    if(keys.length)list.append(el('h3','Факты · '+keys.length));
-    for(const key of keys.slice(0,limit)){
-      const f=available.get(key);
-      list.append(button(B[f.book]+' · '+f.title,()=>switchSection('facts',{single:key,saved:true,back:true})));
+    for(const item of saved)if(!['person','fact'].includes(item.type))list.append(materialLink(item));
+    const facts=saved.filter(r=>r.type==='fact').reverse();
+    if(facts.length)list.append(el('h3','Факты · '+facts.length));
+    for(const {key,title} of facts.slice(0,limit)){
+      list.append(button(title,()=>switchSection('facts',{single:key,saved:true,back:true})));
     }
-    if(keys.length>limit)list.append(button('Показать ещё',()=>{limit+=24;render()}));
+    if(facts.length>limit)list.append(button('Показать ещё',()=>{limit+=24;render()}));
     if(!list.children.length)list.append(el('p','Нет доступных записей. Нажми звезду в карточке или у факта.','muted'));
   }
-  return {render,history(){view='history';limit=24;switchSection('favorites')},snapshot:()=>({view,limit}),restore(saved){view=saved.view;limit=saved.limit}};
+  return {render,history(){view='history';limit=24;switchSection('favorites')},
+    snapshot:()=>({view,limit,expanded:[...root.querySelectorAll('[data-collection][open]')].map(d=>d.dataset.collection)}),
+    restore(saved){view=saved.view;limit=saved.limit;expanded=saved.expanded||[]}};
 }

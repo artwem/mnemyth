@@ -210,9 +210,10 @@ function backupChanges(data){
   const book=key=>typeof key==='string'&&Object.hasOwn(B,key);
   const position=p=>obj(p)&&book(p.b)&&typeof p.file==='string'&&p.file.trim().length>0
     &&typeof p.anchor==='string'&&Number.isSafeInteger(p.p)&&p.p>0
+    &&(p.offset===undefined||Number.isFinite(p.offset)&&p.offset>=0&&p.offset<=1)
     &&(!Object.hasOwn(p,'chapter')||typeof p.chapter==='string');
   const {version,favorites,positions,bookmarks,learning,font,links,theme,bookScope}=data;
-  check([1,2,3].includes(version)&&strings(favorites)&&obj(positions)&&Object.entries(positions).every(([k,p])=>position(p)&&p.b===k));
+  check([1,2,3,4].includes(version)&&strings(favorites)&&obj(positions)&&Object.entries(positions).every(([k,p])=>position(p)&&p.b===k));
   check(Array.isArray(bookmarks)&&bookmarks.every(p=>position(p)&&typeof p.label==='string'));
   if(version===1)return {favorites,positions,bookmarks};
   check(Number.isFinite(font)&&font>=15&&font<=30&&typeof links==='boolean'&&[null,'light','dark'].includes(theme));
@@ -235,14 +236,66 @@ function backupChanges(data){
     }
   }
   const result={favorites,positions,bookmarks,learning,font,links,theme,bookScope};
-  if(version===3){
+  if(version>=3){
     const {collections,lastBook}=data;
     check(lastBook===''||book(lastBook));
     check(Array.isArray(collections)&&collections.every(c=>obj(c)&&typeof c.name==='string'&&
       c.name.trim()===c.name&&c.name.length>0&&c.name.length<=80&&strings(c.facts)&&
       new Set(c.facts).size===c.facts.length));
     check(new Set(collections.map(c=>c.name)).size===collections.length);
-    Object.assign(result,{collections,lastBook});
+    Object.assign(result,{collections:version===3?collections.map(({name,facts})=>({name,facts})):collections,lastBook});
+  }
+  if(version===4){
+    const {saved,local,practice:r}=data;
+    check(materials.valid(data)&&obj(local)&&userStorage.validLocal(local));
+    Object.assign(result,{saved,local,practice:null});
+    if(r===null)return result;
+    const natural=n=>Number.isSafeInteger(n)&&n>=0;
+    const bool=v=>typeof v==='boolean';
+    const text=v=>typeof v==='string';
+    check(obj(r)&&natural(r.token)&&r.token<Number.MAX_SAFE_INTEGER/2&&text(r.key)&&!!r.key&&(r.scope===''||book(r.scope)));
+    check(strings(r.queue)&&strings(r.wrong)&&strings(r.order)&&strings(r.picked)&&
+      (r.selection===null||strings(r.selection))&&natural(r.hint)&&r.free===false&&
+      ['recall','self','choices'].includes(r.view)&&bool(r.retry)&&bool(r.hard)&&bool(r.guessed));
+    check(Array.isArray(r.mistakes)&&r.mistakes.every(m=>Array.isArray(m)&&m.length===2&&text(m[0])&&strings(m[1])));
+    check(Array.isArray(r.answers)&&r.answers.every(a=>obj(a)&&text(a.key)&&bool(a.ok)&&bool(a.hard)&&bool(a.help)));
+    check(r.n===r.answers.length&&r.score===r.answers.filter(a=>a.ok).length);
+    const answered=r.answers.map(a=>a.key);
+    const keys=[...answered,...r.queue];
+    if(r.result===null){check(r.at===null);keys.push(r.key)}
+    else check(bool(r.result)&&answered.at(-1)===r.key&&r.answers.at(-1).ok===r.result&&natural(r.at));
+    check(new Set(keys).size===keys.length&&keys.every(Boolean)&&
+      r.wrong.every(k=>answered.includes(k))&&r.mistakes.every(([k])=>answered.includes(k)));
+    // Validate in the saved edition, independently of the importing page's filters.
+    const people=peopleForBook(r.scope);
+    const byId=new Map(people.map(p=>[p.id,p.name]));
+    const pool=quizPool(people,r.scope,ids=>ids.map(id=>byId.get(id)).join(' и '));
+    const bank=new Map([...catalog.questions,...kinship.questions()]
+      .filter(q=>!r.scope||!q.book||r.scope===q.book).map(q=>[q.key,q]));
+    for(const q of pool)bank.set(q.category+':'+q.id+':'+q.answer,q);
+    check(keys.every(k=>bank.has(k)));
+    const question=bank.get(r.key);
+    const choices=question.choices||pool.filter(q=>q.category===question.category).map(q=>q.answer);
+    check(r.order.includes(question.choices?.[0]??question.answer)&&r.order.every(v=>choices.includes(v))&&
+      r.picked.every(v=>r.order.includes(v))&&new Set(r.order).size===r.order.length&&
+      (!question.choices||r.order.length===choices.length));
+    for(const a of r.answers)check(learning?.reviews[a.key]?.history.length);
+    if(r.result!==null)check(learning.reviews[r.key].history.some(([at,ok])=>at===r.at&&ok===r.result));
+    if(r.previous!=null)backupChanges({...data,version:2,learning:{...learning,reviews:{previous:r.previous}}});
+    const settings=r.settings;
+    check(obj(settings)&&strings(settings.excluded)&&[5,10,20,'all'].includes(settings.limit)&&
+      ['Все','Только новые','Ошибки','Пора повторить'].includes(settings.mode)&&
+      [settings.level,settings.topic,settings.format].every(text));
+    let focus=settings.focus;
+    if(focus!==null){
+      check(obj(focus)&&text(focus.key)&&text(focus.label));
+      if(focus.key==='tasks'){
+        check(strings(focus.value));
+        focus={...focus,value:new Set(focus.value)};
+      }else check(text(focus.value));
+    }
+    result.practice={...r,selection:r.selection&&new Set(r.selection),settings:{...settings,focus,
+      limit:settings.limit==='all'?Infinity:settings.limit,excluded:new Set(settings.excluded)}};
   }
   return result;
 }

@@ -65,12 +65,12 @@ function installReader({el,button,resume,remove}){
   }
   for(const key of Object.keys(preferences)){
     const select=$(key);
-    try{select.value=localStorage.getItem('mnem-reader-'+key)||preferences[key]}catch{}
+    try{select.value=userStorage.local.getItem('mnem-reader-'+key)||preferences[key]}catch{}
     select.value=preferences[key]=select.value||preferences[key];
     select.onchange=()=>{
       preferences[key]=select.value;
       preview();
-      try{localStorage.setItem('mnem-reader-'+key,select.value)}catch{}
+      try{userStorage.local.setItem('mnem-reader-'+key,select.value)}catch{}
     };
   }
   preview();

@@ -12,6 +12,7 @@ const {execFileSync} = require('node:child_process');
     async function tab() {
       const page = await context.newPage();
       page.on('pageerror',console.error); await page.goto('http://localhost/');
+      await page.addScriptTag({path:'src/materials.js'});
       await page.addScriptTag({path:'src/storage.js'});
       return page;
     }
@@ -74,10 +75,17 @@ const {execFileSync} = require('node:child_process');
       await userStorage.open();
     }), /Denied/);
     assert.deepEqual(await read(), ['athena','zeus']);
+    await b.evaluate(()=>store.local.setItem('mnem-contrast','high'));
     await a.evaluate(() => store.restore({favorites:['athena']}));
     await assert.rejects(b.evaluate(() => store.update(data => data.favorites.push('zeus'))), /восстановлены/);
     await assert.rejects(b.evaluate(() => store.restore({favorites:[]})), /восстановлены/);
-    assert.deepEqual(await a.evaluate(async () => (await userStorage.open()).data.favorites), ['athena']);
+    await assert.rejects(b.evaluate(() => store.backup()), /восстановлены/);
+    await b.evaluate(()=>store.local.setItem('mnem-contrast','normal'));
+    assert.deepEqual(await a.evaluate(async () => {
+      const current=await userStorage.open();
+      try{return [current.data.favorites,current.data.saved,current.local.getItem('mnem-contrast')]}
+      finally{current.close()}
+    }), [['athena'],[{type:'person',key:'athena'}],'high']);
     console.log('Legacy export, clean start, concurrent tabs, rollback and denied access OK');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

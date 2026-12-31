@@ -383,7 +383,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('.backup button');
  const path=await (await download).path();
  const data=JSON.parse(fs.readFileSync(path,'utf8'));
- assert.equal(data.version,3);
+ assert.equal(data.version,4);
  // The opening question can also occur in the spoiler-safe round.
  const chapterKeys=['q-n1','q-n2','q-n3','q-n4','q-n5','q-n6','q-n7','old:k:nausicaa','x1','x8','x14','x21'];
  for(const key of chapterKeys)assert.ok(data.learning.reviews[key]?.history.length,key);

@@ -5,6 +5,43 @@ const userStorage = (() => {
     font:19, links:true, theme:null, bookScope:''};
   const empty = () => ({...structuredClone(legacyDefaults), collections:[], lastBook:''});
 
+  // The committed row selects a namespace. A stale page can only write its old keys.
+  const options = {
+    'fry-atlas-v4-audit':['0','1'], 'mnem-tree':['great','personal','parts','kin','atlas','close','overview'],
+    'mnem-help-seen':['1'], 'mnem-directory-view':['gallery','list','cards'],
+    'mnem-olympus':['true','false'], 'mnem-density':['normal','compact','roomy'],
+    'mnem-contrast':['normal','high'], 'mnem-motion':['system','off'], 'mnem-ornament':['on','off'],
+    'mnem-reader-typeface':['serif','sans'], 'mnem-reader-leading':['1.4','1.65','2'],
+    'mnem-reader-measure':['46','62','80'], 'mnem-recent':null, 'mnem-visits':null
+  };
+  function validLocal(local) {
+    return Object.entries(local).every(([key,value])=>{
+      if(!Object.hasOwn(options,key)||typeof value!=='string')return false;
+      if(options[key])return options[key].includes(value);
+      const list=JSON.parse(value);
+      return Array.isArray(list)&&list.every(v=>key==='mnem-recent'?typeof v==='string':
+        ['person','episode','place'].includes(v?.type)&&typeof v.key==='string'&&
+        Number.isFinite(v.at)&&(v.version===undefined||typeof v.version==='string'));
+    });
+  }
+  function preferences(row) {
+    const prefix=row.local?'mnem-profile-'+row.namespace+'-':'';
+    return {
+      getItem(key) { return localStorage.getItem(prefix+key)??row.local?.[key]??null; },
+      setItem(key,value) { localStorage.setItem(prefix+key,value); },
+      snapshot() {
+        return Object.fromEntries(Object.keys(options).map(k=>[k,this.getItem(k)]).filter(([,v])=>v!==null));
+      }
+    };
+  }
+  function packPractice(round) {
+    if(!round)return null;
+    const {settings,selection}=round;
+    return {...round,selection:selection?[...selection]:null,settings:{...settings,
+      focus:settings.focus?.key==='tasks'?{...settings.focus,value:[...settings.focus.value]}:settings.focus,
+      limit:settings.limit===Infinity?'all':settings.limit,excluded:[...settings.excluded]}};
+  }
+
   function readLegacy() {
     const data = {version:2};
     let found = false;
@@ -105,6 +142,13 @@ const userStorage = (() => {
       const data = await initialize();
       current = await transaction(row => row || {generation:0, revision:0, data});
     }
+    if(window.materials&&!current.data.saved){
+      current=await transaction(row=>{
+        window.materials.migrate(row.data);
+        return row;
+      });
+    }
+    const local=preferences(current);
     const generation = current.generation;
     const channel = new BroadcastChannel('MNEMYTH-user');
     function accept(row) {
@@ -123,12 +167,22 @@ const userStorage = (() => {
       const row = await transaction(row => {
         if (row.generation !== generation) { stale = row; return; }
         if (replace) {
-          Object.assign(row.data, replace);
-          delete row.practice;
+          const {local:restored,practice,...fields}=replace;
+          Object.assign(row.data,fields);
+          row.local=restored??local.snapshot();
+          row.namespace=row.generation+1;
+          if(practice){
+            row.practice=practice;
+            // Do not let the next update reuse the restored token.
+            row.revision=Math.max(row.revision,practice.token);
+          }
+          else if('learning' in fields)delete row.practice;
           row.generation++;
         } else {
           change(row.data,row);
         }
+        if(replace&&!replace.local)window.materials?.migrate(row.data);
+        else window.materials?.sync(row.data);
         row.revision++;
         return row;
       });
@@ -137,6 +191,12 @@ const userStorage = (() => {
       if (!replace) return accept(row);
     }
     const api = {
+      local,
+      async backup() {
+        const row=await transaction();
+        accept(row);
+        return {version:4,...row.data,local:local.snapshot(),practice:packPractice(row.practice)};
+      },
       get practice() { return current.practice; },
       get data() { return current.data; },
       read: async () => accept(await transaction()),
@@ -147,5 +207,5 @@ const userStorage = (() => {
     channel.onmessage = () => api.read().catch(error => console.warn(error));
     return api;
   }
-  return {open, empty, download};
+  return {open, empty, download, validLocal};
 })();

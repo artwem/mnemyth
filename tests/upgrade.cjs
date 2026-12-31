@@ -102,6 +102,12 @@ async function upgrade(version,baseline){
     await page.waitForFunction(()=>navigator.serviceWorker.controller);
     assert.deepEqual(await page.evaluate(()=>caches.keys()),[current.cache]);
     const before=await seed(page,version);
+    const local=await page.evaluate(()=>({...localStorage}));
+    // Derive expectations from the installed release, independently of the migration code.
+    const facts=keys=>keys.map(key=>({type:'fact',key}));
+    const expected={...before,
+      saved:[...before.favorites.map(key=>({type:'person',key})),...facts(before.learning.stars)],
+      collections:before.collections.map(group=>({...group,items:facts(group.facts)}))};
     const hashes=await bookHashes(page);
     console.log(version+' installed, four exact EPUBs and populated profile OK');
     current=next;
@@ -109,12 +115,12 @@ async function upgrade(version,baseline){
     await page.waitForSelector('header #moreMenu');
     await page.waitForFunction(()=>window.mnemTab);
     assert.deepEqual(await page.evaluate(()=>caches.keys()),[next.cache]);
-    assert.deepEqual(await profile(page),before);
+    assert.deepEqual(await profile(page),expected);
     await context.setOffline(true);
     const tab=await context.newPage();
     assert((await tab.goto(url)).fromServiceWorker());
     await tab.waitForFunction(()=>window.mnemTab);
-    assert.deepEqual(await profile(tab),before);
+    assert.deepEqual(await profile(tab),expected);
     assert.deepEqual(await bookHashes(tab),hashes);
     assert.equal(await tab.inputValue('#book'),'k');
     assert.match(await tab.innerText('#bookContext'),/Кун · По прочитанному/);
@@ -124,7 +130,7 @@ async function upgrade(version,baseline){
     assert.deepEqual(await tab.evaluate(()=>JSON.parse(localStorage.getItem('mnem-recent'))),['zeus','athena']);
     await tab.click('header [data-tab=favorites]');
     const [download]=await Promise.all([tab.waitForEvent('download'),tab.click('.backup button')]);
-    assert.deepEqual(JSON.parse(fs.readFileSync(await download.path(),'utf8')),{version:3,...before});
+    assert.deepEqual(JSON.parse(fs.readFileSync(await download.path(),'utf8')),{version:4,...expected,local,practice:null});
     await tab.click('[data-saved=collections]');
     assert.match(await tab.innerText('#favList'),/Возвращение · 1/);
     const group=tab.locator('#favList').getByText('Возвращение · 1',{exact:true});
@@ -142,7 +148,7 @@ async function upgrade(version,baseline){
     await tab.locator('#v-facts').getByText('Удивить меня',{exact:true}).and(tab.locator(':focus')).waitFor();
     await tab.goBack();
     await group.and(tab.locator(':focus')).waitFor();
-    assert.deepEqual((await profile(tab)).collections,before.collections);
+    assert.deepEqual((await profile(tab)).collections,expected.collections);
     await tab.click('[data-saved=marks]');
     const mark=tab.locator('#favList .mnem-row button:first-child');
     assert.equal(await mark.count(),1);
@@ -150,7 +156,7 @@ async function upgrade(version,baseline){
     await tab.waitForSelector('#readerContent .target[data-para="'+before.positions.k.p+'"]');
     assert.equal(await tab.locator('#readerContent').evaluate(e=>getComputedStyle(e).fontSize),'23px');
     assert.deepEqual(errors,[]);
-    console.log('Upgrade, offline profile, EPUB bytes, v3 export and protected bookmark OK');
+    console.log('Upgrade, offline profile, EPUB bytes, v4 export and protected bookmark OK');
   }finally{await browser.close();server.close()}
 }
 async function main(){

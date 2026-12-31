@@ -11,7 +11,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
   const study=$('v-study'),feed=$('v-facts');
   let scope=null,bank=[],facts=[],filters={plots:true},round=null,stats=false,mode='Все',limit=5,level='',topic='',focus=null,readerOrigin=null;
   let helpSeen=false;
-  try{helpSeen=!!localStorage.getItem('mnem-help-seen')}catch{}
+  try{helpSeen=!!userStorage.local.getItem('mnem-help-seen')}catch{}
   let free=false,format='';
   const excluded=new Set();
   function resetPractice(){
@@ -104,7 +104,6 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
   }
   function subset(q,f){
     if(!f)return true;
-    if(f.key==='collection')return load('collections',[]).find(c=>c.name===f.value)?.facts.includes(q.source);
     if(f.key==='person')return q.people.includes(f.value);
     if(f.key==='chapter')return has(q,f.value);
     return q[f.key]===f.value;
@@ -152,6 +151,53 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
       }
     }
     return tasks;
+  }
+  // Resolve only within the current policy. Never cache titles or task lists in the profile.
+  function materialResolver(){
+    refresh();
+    let people,details,atlas;
+    function resolve({type,key,version}){
+      if(type==='person'){
+        people??=new Map(directory.candidates().map(p=>[p.id,p]));
+        if(people.has(key))return {title:directory.personName(people.get(key))};
+      }else if(namesOnly())return;
+      else if(type==='fact'){
+        details??=new Map(facts.filter(visible).map(f=>[f.key,f]));
+        const f=details.get(key);
+        if(f)return {title:B[f.book]+' · '+f.title};
+      }else if(type==='episode'){
+        const e=episodeIndex().byId.get(key);
+        const versions=e?.versions.filter(v=>!version||v.id===version);
+        if(versions?.length)return {title:e.title+(version?' · '+edition(versions[0].book):''),versions};
+      }else if(type==='plot'){
+        const story=episodeIndex().timelines.find(t=>t.id===key);
+        if(story)return {title:story.title,versions:story.branches.flatMap(b=>b.map(n=>n.version))};
+      }else if(type==='place'&&!directory.restricted()){
+        atlas??=Atlas.select(bookScope?[bookScope]:undefined);
+        const mentions=atlas.card(key)?.mentions;
+        if(mentions?.length)return {title:key,versions:mentions.flatMap(m=>
+          episodeIndex().byId.get(m.episode)?.versions.filter(v=>v.id===m.version&&v.book===m.book)||[])};
+      }
+    }
+    return items=>items.flatMap(item=>{
+      const current=resolve(item);
+      return current?[{...item,...current}]:[];
+    });
+  }
+  function relatedQuestions(rows){
+    const people=new Set(),details=new Set(),versions=new Set();
+    for(const row of rows){
+      if(row.type==='person')people.add(row.key);
+      if(row.type==='fact')details.add(row.key);
+      for(const v of row.versions||[])versions.add(v);
+    }
+    const tasks=versions.size&&storyTasks([...versions],episodeIndex());
+    return q=>details.has(q.source)||q.refs?.some(ref=>details.has(factByRef.get(ref)?.key))||
+      q.people.some(id=>people.has(id))||tasks&&tasks.has(q.key);
+  }
+  function practiceCollection(name,rows){
+    if(bank.filter(visible).some(relatedQuestions(rows)))
+      return action('Тренироваться по коллекции',()=>startSubset('collection',name,name));
   }
   function practice(container,versions,index,title){
     const tasks=storyTasks(versions,index);
@@ -281,7 +327,9 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     const list=el('div');
     function draw(){
       list.replaceChildren();
+      const resolve=materialResolver();
       for(const group of load('collections',[])){
+        if(!resolve(group.items).length)continue;
         const active=group.facts.includes(key);
         const toggle=button(group.name,()=>change(group.name,!active));
         toggle.setAttribute('aria-pressed',active);
@@ -291,17 +339,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     }
     async function change(title,add){
       if(!title)return;
-      if(await updateProfile(data=>{
-        let group=data.collections.find(c=>c.name===title);
-        if(!group&&add){
-          group={name:title,facts:[]};
-          data.collections.push(group);
-        }
-        if(!group)return;
-        if(add&&!group.facts.includes(key))group.facts.push(key);
-        if(!add)group.facts=group.facts.filter(id=>id!==key);
-        if(!group.facts.length)data.collections=data.collections.filter(c=>c!==group);
-      })){
+      if(await updateProfile(data=>materials.toggle(data,{type:'fact',key},add,title))){
         name.value='';
         draw();
       }
@@ -520,7 +558,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
         }
         if(!out.children.length){
           if(filtered)emptyResults();
-          else out.append(note(personal.length?'Для выбранных книг и глав нет коллекций.':'Открой деталь и нажми «В коллекцию», чтобы создать первую коллекцию.'),
+          else out.append(note('Нет доступных коллекций. Открой деталь и нажми «В коллекцию», чтобы создать первую коллекцию.'),
             button('К деталям',()=>openFacts()));
         }
         return;
@@ -551,9 +589,9 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
       }
       const label=filters.personal||filters.focus?.label||topicTitles[filters.topic];
       if(label||filtered||filters.pilotOnly)out.append(note((label||'Историй')+' · '+list.length));
-      if(filters.personal&&bank.some(q=>visible(q)&&list.some(f=>f.key===q.source))){
-        const name=filters.personal;
-        out.append(action('Тренироваться по коллекции',()=>startSubset('collection',name,name)));
+      if(group){
+        const train=practiceCollection(group.name,materialResolver()(group.items));
+        if(train)out.append(train);
       }
       watcher=watchStories(feed,async article=>{
         if(await recordView(article)&&article.isConnected&&filters.status==='fresh')draw(true);
@@ -574,7 +612,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     if(filters.question)feed.prepend(button('← К вопросу',()=>switchSection('study')));
     search.oninput=()=>{filters.search=search.value;redraw()};draw();
   }
-  // Keep the draft outside backup data. References must resolve in the current bank.
+  // Store question keys so restored rounds resolve against the current bank.
   function snapshot(r){
     const {q,queue,wrong,mistakes,saving,pending,detailsOpen,...fields}=r;
     return {...fields,scope,settings:{focus,mode,limit,level,topic,format,excluded},
@@ -887,7 +925,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     if(!r.free&&!r.hint&&r.view==='recall'&&!helpSeen){
       study.append(note('Подсказка или показ вариантов сохранят текущую ступень при верном ответе.'));
       helpSeen=true;
-      try{localStorage.setItem('mnem-help-seen','1')}catch{}
+      try{userStorage.local.setItem('mnem-help-seen','1')}catch{}
     }
     if(list){
       showHints(r,q);
@@ -1056,9 +1094,9 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
   const pilotSet=new Set(pilot.questions);
   function selectedQuestions(all){
     const now=Date.now();
-    const savedPeople=new Set(load('favorites',[]));
     const collection=focus?.key==='collection'&&load('collections',[]).find(c=>c.name===focus.value);
-    const saved=new Set(focus?.key==='collection'?collection?.facts:state.stars);
+    const saved=focus?.key==='saved'||focus?.key==='collection'?
+      relatedQuestions(materialResolver()(focus.key==='saved'?load('saved',[]):collection?.items||[])):null;
     const plot=focus?.key==='plot'&&episodeIndex().timelines.find(t=>t.id===focus.value);
     const tasks=plot&&storyTasks(plot.branches.flatMap(b=>b.map(n=>n.version)),episodeIndex());
     function matches(q){
@@ -1066,10 +1104,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
       if(focus.key==='plot')return tasks?.has(q.key);
       if(focus.key==='tasks')return focus.value.has(q.key);
       if(focus.key==='pilot')return pilotSet.has(q);
-      if(focus.key==='saved'||focus.key==='collection'){
-        return saved.has(q.source)||q.refs?.some(ref=>saved.has(factByRef.get(ref)?.key))||
-          focus.key==='saved'&&q.people.some(id=>savedPeople.has(id));
-      }
+      if(saved)return saved(q);
       return subset(q,focus);
     }
     return all.filter(q=>{
@@ -1095,9 +1130,10 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     }
     if(focus?.key==='tasks')group('Выбранный сюжет','tasks',[[focus.value,focus.label]]);
     if(all.some(q=>pilotSet.has(q)))group('Тематическая подборка','pilot',[['pilot','Одиссей и Тесей']]);
-    group('Сохранённое','saved',[['favorites','Избранные герои и факты']]);
-    const sources=new Set(all.flatMap(q=>[q.source,...(q.refs||[]).map(r=>factByRef.get(r)?.key)]));
-    group('Коллекции','collection',load('collections',[]).filter(c=>c.facts.some(k=>sources.has(k))).map(c=>[c.name,c.name]));
+    group('Сохранённое','saved',[['favorites','Избранные материалы']]);
+    const resolve=materialResolver();
+    group('Коллекции','collection',load('collections',[]).filter(c=>
+      all.some(relatedQuestions(resolve(c.items)))).map(c=>[c.name,c.name]));
     if(!scope)group('Книга','book',Object.entries(B).filter(([b])=>all.some(q=>q.book===b)));
     const keys=new Set(all.flatMap(q=>q.chapters||[]));
     group('Глава','chapter',Object.values(chapters).map(([b,f,a,c])=>[chapterKey(b,f,a),B[b]+' · '+c]).filter(([k])=>keys.has(k)));
@@ -1140,7 +1176,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
       const reason=mode==='Ошибки'?'В этом наборе нет вопросов с ошибками.':
         mode==='Пора повторить'?'Срок повторения ещё не наступил.':
         mode==='Только новые'?'В этом наборе нет новых вопросов.':
-        focus?.key==='saved'?'Для избранных героев и фактов нет подходящих вопросов.':
+        focus?.key==='saved'?'Для избранных материалов нет подходящих вопросов.':
         'Нет доступных вопросов с такими фильтрами.';
       study.append(note(reason+' Измени выбор или сбрось фильтры.'));
     }
@@ -1188,6 +1224,11 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
       return;
     }
     if(round){play();returnToReader(study);return}
+    if(focus?.key==='collection'){
+      const current=load('collections',[]).find(c=>c.name===focus.value);
+      if(!current||!materialResolver()(current.items).length)focus=null;
+      else focus.label=current.name;
+    }
     const all=bank.filter(visible),list=selectedQuestions(all);
     study.append(row(heading(stats?'Мои знания':'Повторение'),safety(),button(stats?'Назад':'Статистика',()=>{stats=!stats;render();scrollTo(0,0)})));
     returnToReader(study);
@@ -1365,6 +1406,6 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     for(const q of available)panel.append(button(B[q.book]+' · '+q.child,()=>launchQuestion(q.key)));
     box.append(panel);
   }
-  return {navigation,surprise,policyChanged:()=>sync(state,true),collections:()=>openFacts({collections:true}),savedFacts(){refresh();return facts.filter(visible)},
+  return {navigation,surprise,materialResolver,practiceCollection,policyChanged:()=>sync(state,true),collections:()=>openFacts({collections:true}),savedFacts(){refresh();return facts.filter(visible)},
     treeExercises,episodes,openEpisode,episodeState,restoreEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,episodeIndex,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
 }

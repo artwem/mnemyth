@@ -29,12 +29,12 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
   const views=$('directoryViews'),preference='mnem-directory-view';
   let view='gallery';
   try{
-    const saved=localStorage.getItem(preference);
+    const saved=userStorage.local.getItem(preference);
     if(saved==='list'||saved==='cards')view='list';
   }catch{}
   for(const b of views.children)b.onclick=()=>{
     view=b.dataset.view;
-    try{localStorage.setItem(preference,view)}catch{}
+    try{userStorage.local.setItem(preference,view)}catch{}
     renderCards();
   };
   function entries(people){

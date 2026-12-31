@@ -347,7 +347,7 @@ function switchPrimary(key){
   }
   if(key==='great'){
     let view;
-    try{view=localStorage.getItem('mnem-tree')}catch{}
+    try{view=userStorage.local.getItem('mnem-tree')}catch{}
     if(view==='atlas')return openGeography({},document.querySelector('.bottom-tab[data-tab=great]'));
     if(view==='overview')view='parts';
     if(view==='close')view='personal';
