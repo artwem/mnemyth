@@ -1,13 +1,17 @@
 'use strict';
 
+window.AtlasEarth = ({btn, esc, art = () => null}) => {
+
 function earthAction(s, action, value) {
   switch (action) {
     case 'earth-frame':
       s.frame = +value;
       s.zoom = s.frame ? 1 : 0;
+      s.earthCenter = '';
       break;
     case 'earth-zoom':
       s.zoom = +value;
+      s.earthCenter = s.name;
       s.frame = /^(Колхида|Фасис)/.test(s.name) ? 2 : 1;
       break;
     case 'earth-group':
@@ -26,19 +30,22 @@ const earthSketch = {
   east: 'M35 48H47V37H35L35 41.4L37 41.12L39 41L40 40.94L41.66 41.64L41.66 42.15L41.47 42.67L40.12 43.28L38.5 44.16L35 45Z'
 };
 
+// Дворец Кносса есть на плане у Куна даже без собственного совпадения в указателе.
+const {markers, widths, frames, standardParallel} = Atlas.select().graphic('map-earth');
+
 function earth(s, v) {
-  // Дворец Кносса есть на плане у Куна даже без собственного совпадения в указателе.
-  const {markers, widths, frames, standardParallel} = Atlas.select().graphic('map-earth');
   const get = label => markers.find(m => m.label === label);
   const selected = markers.find(m => m.places.includes(s.name));
   const z = selected ? s.zoom : Math.min(s.zoom, 1);
+  // Selecting a neighbouring marker changes the card but never pans the saved frame.
+  const center = z > 1 && s.earthCenter ? markers.find(m => m.places.includes(s.earthCenter)) : selected;
   const region = z ? (s.frame || 1) : 0;
   const frame = frames[region];
   const span = widths[z], dy = span * Math.cos(standardParallel * Math.PI / 180);
   const height = z < 2 ? (frame.north - frame.south) / dy * 300 : 330;
   const pairs = [['Парнас','Дельфы'],['Ираклион','Кносс'],['Микены','Аргос']];
-  const pair = pairs.find(p => p.includes(selected?.label) || (z===2 && p[1] === 'Кносс' && s.name === 'Крит'));
-  const anchor = pair ? pair.map(get) : [selected];
+  const pair = pairs.find(p => p.includes(center?.label) || (z===2 && p[1] === 'Кносс' && center.label === 'Крит'));
+  const anchor = pair ? pair.map(get) : [center];
   const mean = key => anchor.reduce((sum,m) => sum + m[key],0) / anchor.length;
   const west = z < 2 ? frame.west : mean('lon') - span/2;
   const north = z < 2 ? frame.north : mean('lat') + dy * height/600;
@@ -78,18 +85,18 @@ function earth(s, v) {
   } else if (z===2 && pair?.includes('Кносс')) {
     callout('Ида (Крит)',79,245);
     callout('Ираклион',163,85,pair);
-  } else if (z===2 && s.name==='Троя') {
+  } else if (z===2 && center.label==='Троя') {
     callout('Троя',90,110);
     callout('Ида (Троада)',201,282);
   } else if (pair) {
     const left = pair.includes('Парнас') ? 1 : 0;
     callout(pair[0],left?216:84,65);
     callout(pair[1],left?84:216,265);
-  } else if (selected.places.length>1) {
-    callout(selected.label,150,78,[selected.label]);
+  } else if (center.places.length>1) {
+    callout(center.label,150,78,[center.label]);
   } else {
-    callout(selected.label,150,78);
-    const other = visible.find(m => m!==selected && m.places.length===1);
+    callout(center.label,150,78);
+    const other = visible.find(m => m!==center && m.places.length===1);
     if (other) callout(other.label,150,250);
   }
   const dots = visible.filter(m=>z || m===selected || ['Афины','Колхида'].includes(m.label)).map(m => {
@@ -99,7 +106,8 @@ function earth(s, v) {
     return '<g transform="translate('+x(m)+' '+y(m)+')" fill="'+(active?'var(--accent)':'var(--panel)')+'">'+shape+'</g>';
   }).join('');
   const outline = 'd="'+sketch+'" transform="scale('+300/span+' '+(-300/dy)+') translate('+(-west)+' '+(-north)+')"';
-  const map = '<div class="earth-map" style="aspect-ratio:300/'+height+'">'+
+  const view = z < 2 ? ['world','aegean','east'][region] : span + ':' + center.label;
+  const map = art({id:'map-earth', view, s, v, visible}) ?? '<div class="earth-map" data-art="map-earth" data-view="'+esc(view)+'" role="group" aria-label="Земная карта · '+esc(frame.label)+'" style="aspect-ratio:300/'+height+'">'+
     '<svg aria-hidden="true" viewBox="0 0 300 '+height+'" preserveAspectRatio="none">'+
     '<defs><pattern id="earth-shade" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M1 6L5 2" stroke="var(--ink)" opacity=".16"/></pattern>'+
     '<clipPath id="earth-clip"><path '+outline+' clip-rule="evenodd"/></clipPath></defs>'+
@@ -111,10 +119,13 @@ function earth(s, v) {
   const legend = !z ? 'Столпы · Средиземное море · Левант · Чёрное море' : 'Север вверху · Условный современный берег';
   const info = s.info && selected ? '<aside class="earth-note"><strong>'+esc(selected.modern || selected.label)+'</strong> · '+esc(selected.confidence)+
     '<p>'+esc(selected.note)+'</p><small>'+[selected.source,selected.portSource].filter(Boolean).map(esc).join('<br>')+'</small></aside>' : '';
-  return '<section class="earth" aria-label="Земная карта"><h2>'+esc(z>1 ? selected.label : frame.label)+' · '+String(span).replace('.',',')+'°</h2>'+
+  return '<section class="earth" aria-label="Земная карта"><h2>'+esc(z>1 ? center.label : frame.label)+' · '+String(span).replace('.',',')+'°</h2>'+
     map+expanded+'<p class="earth-legend">'+legend+'</p>'+
     (selected ? '<p>◆ '+esc(s.name)+'</p>' : '')+
-    '<div class="earth-scales">'+frames.map((f,i)=>btn(f.label,'earth-frame',i,'aria-pressed="'+(region===i && z<2)+'"')).join('')+
+    '<div class="earth-scales" role="group" aria-label="Область и масштаб">'+frames.map((f,i)=>btn(f.label,'earth-frame',i,'aria-pressed="'+(region===i && z<2)+'"')).join('')+
     (selected ? [2,3].map(i=>btn(String(widths[i]).replace('.',',')+'°','earth-zoom',i,'aria-pressed="'+(z===i)+'"')).join('') : '')+'</div>'+
     info+'<h3>Места в кадре</h3><div class="earth-list">'+choices(visible)+'</div></section>';
 }
+
+return {earth, earthAction};
+};

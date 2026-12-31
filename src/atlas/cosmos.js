@@ -1,5 +1,7 @@
 'use strict';
 
+window.AtlasCosmos = ({btn, esc, art = () => null}) => {
+
 function cosmosAction(s, action, value) {
   if (action === 'cosmos-depth') s.deep = value === 'deep';
   else if (action === 'cosmos-path') {
@@ -23,7 +25,7 @@ function cosmos(s, v) {
   const ocean = places.some(p => p.place === 'Океан');
   if (!s.deep) return `
     <h2>Разрез мира</h2>
-    <div class="cosmos-map cosmos-world" role="group" aria-label="Схема мира">
+    ${art({id:'map-cosmos', view:'overview', s, v, ocean}) ?? `<div class="cosmos-map cosmos-world" data-art="map-cosmos" data-view="overview" role="group" aria-label="Схема мира">
       <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <pattern id="c-hatch" width="6" height="6" patternUnits="userSpaceOnUse">
@@ -44,7 +46,7 @@ function cosmos(s, v) {
       ${layer('Олимп',50,22)}${layer('Земля',50,37)}
       ${ocean ? layer('Океан',12,47,'≈') + layer('Океан',88,47,'≈') + '<span>Океан</span>' : ''}
       ${layer(realm,50,64)}${layer('Тартар',50,85)}
-    </div>
+    </div>`}
     ${btn('Приблизить царство Аида','cosmos-depth','deep')}
     <h3>Сверху вниз</h3>
     <div class="cosmos-list">${labels}</div>
@@ -94,10 +96,10 @@ function cosmos(s, v) {
   });
   return `${back}
     <h2>Царство Аида</h2>
-    <p class="meta">Первые виды царства и Тартара · Фрай, «Миф»</p>
+    <p class="meta">Условная схема без масштаба · ${esc(Atlas.books[book])}</p>
     <div class="cosmos-list" role="group" aria-label="Рассказ">${choices}</div>
     <h3>${active.title} · ${Atlas.books[book]}</h3>
-    <div class="cosmos-map cosmos-deep" role="group" aria-label="Остановки на схеме">
+    ${art({id:'map-cosmos', view:'deep', s, v, active}) ?? `<div class="cosmos-map cosmos-deep" data-art="map-cosmos" data-view="deep" role="group" aria-label="Остановки на схеме">
       <svg viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 10L50 42 100 19 118 36 190 6 260 40 300 2V0H0ZM0 300V220L60 275 120 246 230 286 300 239V300Z" fill="currentColor" opacity=".22"/>
         <path d="M82 0C165 97 -30 180 89 300M98 0C181 97 -14 180 105 300M114 0C197 97 2 180 121 300" stroke="currentColor" opacity=".38" fill="none"/>
@@ -109,7 +111,7 @@ function cosmos(s, v) {
         ${active.line ? `<path d="${active.line}" stroke="var(--accent)" stroke-width="4" fill="none"/>` : ''}
       </svg>
       ${stops.map(a=>a.sign).join('')}
-    </div>
+    </div>`}
     ${book === 'm' ? '<p>После переправы — суд и четыре исхода. Под номером 3 другой состав судей.</p><details><summary>Где Элизий?</summary><p>В «Мифе» (§78) поля помещают на Блаженных островах или внутри царства. Во втором случае на острова ведут три добродетельные жизни после перерождений.</p></details>' : ''}
     <div class="cosmos-list">${stops.map(a=>a.item).join('')}
       ${placeButton('Тартар',book === 'm' ? 'Тартар · кара Сизифа' : 'Тартар')}
@@ -118,3 +120,6 @@ function cosmos(s, v) {
     <h3>Места в выбранных книгах</h3>
     <div class="cosmos-list">${detail.filter(n => n !== 'Тартар').map(n=>placeButton(n,display(n))).join('')}</div>`;
 }
+
+return {cosmos, cosmosAction};
+};

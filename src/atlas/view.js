@@ -1,0 +1,208 @@
+'use strict';
+
+window.createAtlas = (main, navigation, {art, library, canRead, importBooks, excerpt} = {}) => {
+const all = Object.keys(Atlas.books);
+let s, v;
+const initial = book=>({page:'intro',books:book?[book]:all,frame:0,zoom:0,map:'earth',deep:false,info:false,name:'',ref:''});
+function esc(text) {
+  return String(text??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+}
+function btn(label,action,value='',attrs='') {
+  return '<button data-act="'+esc(action)+'" data-value="'+esc(value)+'" '+attrs+'>'+esc(label)+'</button>';
+}
+const pressed = yes=>'aria-pressed="'+!!yes+'"';
+
+const helpers={btn,esc,pressed,art};
+const {earth,earthAction}=AtlasEarth(helpers);
+const {cosmos,cosmosAction}=AtlasCosmos(helpers);
+const {plan,planAction}=AtlasPlans(helpers);
+const {landscape,card,routes,source,address}=AtlasCards({...helpers,canRead,library});
+function intro() {
+  return '<div class="hero"><div class="kicker">Географический атлас</div><h1>Земля и мир мифов</h1>'+
+    landscape()+'<p>Здесь есть спойлеры. Вы увидите события из всех глав выбранных книг, даже непрочитанных.</p>'+
+    filter()+btn('Открыть атлас','start','','class="primary"')+
+    (library?library()+'<p class="meta">Автономный макет · Схемы временные. Книги и выбор останутся в памяти до перезагрузки.</p>':btn('← Назад','back'))+'</div>';
+}
+function filter() {
+  return '<select aria-label="Книги атласа" id="filter">'+[['','Все четыре книги'],...Object.entries(Atlas.books)]
+      .map(([id,title])=>'<option value="'+id+'" '+(id===(s.books.length===1?s.books[0]:'')?'selected':'')+'>'+title+'</option>').join('')+'</select>';
+}
+function toolbar() {
+  const back = navigation.hasBack() ? btn('← Назад','back') : '';
+  if (['source','reader','person'].includes(s.page)) return '<nav>'+back+'</nav>';
+  return '<nav>'+back+btn('Поиск','search')+btn('Пути','routes')+btn('Справка','info','',pressed(s.info))+'</nav>'+
+    filter();
+}
+function maps() {
+  return '<nav>'+btn('Земля','map','earth',pressed(s.map==='earth'))+
+    btn('Мир мифов','map','cosmos',pressed(s.map==='cosmos'))+'</nav>'+
+    (s.name?btn('◆ '+s.name,'selected',s.name,'data-sense="'+esc(s.sense)+'"'):'')+
+    (s.map==='earth'?earth(s,v):cosmos(s,v))+(library?'<details><summary>Локальные книги</summary>'+library()+'</details>':'');
+}
+function results() {
+  const list = v.search(s.query);
+  return '<p class="meta" role="status">'+(list.length?'Найдено · '+list.length:'Ничего не найдено. Проверьте написание.')+'</p>'+
+    list.map(name=>btn(name==='Ида (Фригия)'?'Ида (Фригия) · Троада':name,'result',name,'class="result"')).join('');
+}
+function content() {
+  switch(s.page) {
+    case 'map': return maps();
+    case 'card': return card(s,v);
+    case 'plan': return plan(s,v);
+    case 'search': return '<h1>Поиск мест</h1><input type="search" aria-label="Название" value="'+esc(s.query)+'"><div id="results">'+results()+'</div>';
+    case 'routes': return routes(s,v);
+    case 'source': return source(s,v);
+    case 'reader': return '<h1>'+esc(address(s.row))+'</h1>'+s.excerpt;
+    case 'person': {
+      const p=DATA.people.find(x=>x.id===s.person);
+      return '<h1>'+esc(p.name)+'</h1><p>'+esc(p.role)+'</p>'+DATA.episodes.flatMap(e=>e.versions)
+        .filter(x=>s.books.includes(x.book)&&x.people?.includes(p.id)).slice(0,6)
+        .map(x=>'<article><small>'+Atlas.books[x.book]+'</small><p>'+esc(x.summary)+'</p></article>').join('');
+    }
+  }
+}
+function remember(el=main.getRootNode().activeElement) {
+  const matches = el?.dataset.act ? Array.from(main.querySelectorAll('button')).filter(b=>
+    b.dataset.act===el.dataset.act && b.dataset.value===el.dataset.value) : [];
+  return {search:el?.type==="search",act:el?.dataset.act,value:el?.dataset.value,index:matches.indexOf(el),y:scrollY,
+    open:Array.from(main.querySelectorAll('details'),d=>d.open)};
+}
+function render(pos) {
+  v=Atlas.select(s.books);
+  main.innerHTML=s.page==='intro'?intro():toolbar()+content();
+  if (!pos) {
+    scrollTo(0,0);
+    (main.querySelector('input[type=search]')||main).focus({preventScroll:true});
+    return;
+  }
+  main.querySelectorAll('details').forEach((d,i)=>{if(pos.open[i]) d.open=true;});
+  const candidates=Array.from(main.querySelectorAll('button')).filter(b=>b.dataset.act===pos.act&&b.dataset.value===pos.value);
+  const el=(pos.search&&main.querySelector("input[type=search]"))||candidates[pos.index]||candidates[0]||main.querySelector('#filter')||main;
+  scrollTo(0,pos.y);
+  el.focus({preventScroll:true});
+  if (el.tagName==='BUTTON') {
+    el.classList.add('restored');
+    el.onblur=()=>el.classList.remove('restored');
+    const rect=el.getBoundingClientRect();
+    if(rect.top<0||rect.bottom>innerHeight-80) el.scrollIntoView({block:'center'});
+  }
+}
+
+function snapshot(pos=remember()) {
+  return {state:s,pos};
+}
+function restore(saved) {
+  const child=s;
+  s=saved.state;
+  if(s.page==='map'&&!(s.map==='cosmos'&&s.deep)&&child?.page==='card'&&child.name===s.name&&child.ref) {
+    const previous=Atlas.select(s.books);
+    if(previous.resolve(child.ref)||previous.graphic(child.ref)) s.ref=child.ref;
+  }
+  render(saved.pos);
+}
+function go(changes,pos) {
+  navigation.save(snapshot(pos));
+  s={...s,...changes};
+  render();
+  navigation.push();
+}
+function update(pos) {
+  render(pos);
+  navigation.changed?.();
+}
+function showMap(map,locate=false) {
+  const name=s.name;
+  if(map==='earth' && locate) {
+    s.earthCenter='';
+    s.earthGroup='';
+    s.frame=1;
+  }
+  s.map=map;
+  if(map==='earth' && name==='Земля') Object.assign(s,{frame:0,zoom:0,name:'',sense:''});
+  if(map==='earth' && name==='Олимп' && (s.frame!==1||s.earthCenter&&s.earthCenter!==name))
+    Object.assign(s,{frame:1,zoom:1,earthCenter:''});
+  if(map==='earth' && name && name!=='Земля' && !s.zoom) Object.assign(s,{frame:1,zoom:1});
+  if(map==='earth' && (name.startsWith('Фасис')||name==='Колхида')) Object.assign(s,{frame:2,zoom:1});
+  update();
+}
+main.oninput=e=>{
+  if(e.target.type==='search') {
+    s.query=e.target.value;
+    main.querySelector('#results').innerHTML=results();
+    navigation.changed?.();
+  }
+};
+main.onchange=e=>{
+  if(e.target.id==='books') return importBooks(e.target);
+  if(e.target.id==='filter') {
+    s.books=e.target.value?[e.target.value]:all;
+    const next=Atlas.select(s.books);
+    if(!next.resolve(s.ref)&&!next.graphic(s.ref)) s.ref='';
+    render();
+    main.querySelector('#filter').focus();
+    navigation.changed?.();
+  }
+};
+main.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&e.target.type!=='search') navigation.back();
+});
+main.onclick=async e=>{
+  const el=e.target.closest('[data-act]');
+  if(!el) return;
+  const {act,value,sense}=el.dataset;
+  const pos=remember(el);
+  switch(act) {
+    case 'start': navigation.accepted=true; s.page='map'; return update();
+    case 'back': return navigation.back();
+    case 'search': return go({page:'search',query:''},pos);
+    case 'routes': return go({page:'routes'},pos);
+    case 'info': s.info=!s.info; return update(pos);
+    case 'plans': s.hidePlans=!s.hidePlans; return update(pos);
+    case 'person': return go({page:'person',person:value},pos);
+    case 'scene':
+      s.ref=value;
+      return update(pos);
+    case 'map': return showMap(value);
+    case 'locate':
+      go({page:'map',map:value,deep:false},pos);
+      return showMap(value,true);
+    case 'deep': return go({page:'map',map:'cosmos',deep:true},pos);
+    case 'plan': return go({page:'plan',plan:value},pos);
+    case 'selected':
+    case 'result':
+    case 'place': {
+      const place={name:value,sense:sense||'',ref:s.name===value&&s.sense===(sense||'')?s.ref:''};
+      if(s.page==='map' && !(s.map==='cosmos'&&s.deep)) Object.assign(s,place);
+      return go({...place,page:'card'},pos);
+    }
+    case 'stop':
+    case 'again':
+    case 'ref':
+    case 'panorama': {
+      const row=act==='panorama'?v.graphic(value):v.resolve(value);
+      if(!row) return;
+      s.ref=value;
+      return go({page:'source',row},pos);
+    }
+    case 'read': {
+      const current=s;
+      const text=await excerpt(s.row,esc).catch(()=>null);
+      if(s!==current) return;
+      if(text) return go({page:'reader',excerpt:text},pos);
+      main.querySelector('[role=status]').textContent='Для сверки добавьте точное издание · '+address(s.row);
+      return;
+    }
+  }
+  const action=act.startsWith('earth-')?earthAction:act.startsWith('plan-')?planAction:cosmosAction;
+  if(action(s,act,value)) update(pos);
+};
+
+return {
+  snapshot, restore,
+  enter(book) {
+    s=initial(book);
+    if(navigation.accepted) s.page='map';
+    render();
+  }
+};
+};

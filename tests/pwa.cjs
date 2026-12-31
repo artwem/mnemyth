@@ -28,6 +28,14 @@ async function main() {
       const tab = await context.newPage();
       const response = await tab.goto(url);
       assert(response.fromServiceWorker());
+      await tab.click('#openAtlas');
+      await tab.click('#v-atlas [data-act=start]');
+      await tab.click('#v-atlas [data-act=map][data-value=cosmos]');
+      const sky=tab.locator('#v-atlas [data-act=place]').first();
+      await sky.waitFor();
+      assert(await sky.evaluate(el=>getComputedStyle(el).minHeight==='44px'));
+      await tab.goBack();
+      await tab.waitForSelector('#openAtlas');
       await tab.click('header [data-tab=favorites]');
       await tab.click('[data-saved=history]');
       await openMenu(tab,'settings');

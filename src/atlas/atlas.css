@@ -1,7 +1,7 @@
-:root{font:20px/1.45 Georgia,serif;--ink:#30261c;--paper:#f6efdb;--accent:#8d361e;--line:#b8a47f;--muted:#66583f;--panel:#fffaf0;color-scheme:light}
-:root.dark{--ink:#ffefd2;--paper:#211f1c;--accent:#ffb381;--line:#87765f;--muted:#d0bea5;--panel:#312d27;color-scheme:dark}
+:root,.atlas{font:20px/1.45 Georgia,serif;--ink:#30261c;--paper:#f6efdb;--accent:#8d361e;--line:#b8a47f;--muted:#66583f;--panel:#fffaf0;color-scheme:light}
+:root.dark,.atlas.dark{--ink:#ffefd2;--paper:#211f1c;--accent:#ffb381;--line:#87765f;--muted:#d0bea5;--panel:#312d27;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:auto;max-width:38rem;padding:0 .7rem 3rem;background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
+body,.atlas{margin:auto;max-width:38rem;padding:0 .7rem 3rem;background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
 header,nav,.row{display:flex;align-items:center;gap:.32rem;flex-wrap:wrap}
 header{justify-content:space-between;border-bottom:3px double var(--line);padding:.5rem 0;color:var(--accent);font-size:.77rem}
 nav{margin:.5rem 0}
@@ -14,7 +14,7 @@ button,select,input{border:1px solid var(--line);border-radius:.32rem;background
 button:hover,summary:hover{border-color:var(--accent);color:var(--accent)}
 button[aria-pressed=true],.primary{background:var(--accent);color:var(--paper);border-color:var(--accent)}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.restored{outline:3px solid var(--accent);outline-offset:2px}
-main:focus{outline:none}
+main:focus,.atlas:focus{outline:none}
 select,input{width:100%;min-width:0}
 small,.meta{font:.81rem/1.45 system-ui;color:var(--muted)}
 summary{padding:.45rem 0;color:var(--accent);font-weight:bold}
@@ -38,3 +38,9 @@ article button,details button,.result{margin: .15rem .15rem .15rem 0}
 .itinerary button::before{content:'';position:absolute;left:-.87rem;top:calc(50% - .22rem);width:.44rem;height:.44rem;border-radius:50%;background:var(--accent)}
 .itinerary button.plan,.itinerary button.disputed{border-style:dashed}
 .itinerary button[aria-pressed=true]::before{transform:rotate(45deg);border-radius:0}
+.atlas{font-size:1rem;padding:0 .25rem 1rem;background:transparent}
+.atlas button,.atlas summary{scroll-margin-block:5rem}
+.atlas .hero{margin-top:.6rem}
+.atlas .hero h1{font-size:1.6rem}
+.atlas .hero .landscape{height:clamp(72px,14vh,180px)}
+.atlas .hero .primary{margin:.5rem 0}

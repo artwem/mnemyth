@@ -1,5 +1,6 @@
 .earth-map {
   position: relative;
+  width: 100%;
   min-height: 138px;
   background-color: color-mix(in srgb, var(--panel), #39848a 42%);
   background-image: repeating-linear-gradient(0deg,transparent 0 23px,#fffffc29 23px 24px),

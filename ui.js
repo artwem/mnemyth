@@ -211,6 +211,7 @@ $('applyFilters').onclick=()=>{
 };
 function returnLink(link){
   if(!link||!link.closest('#v-'+tab))return;
+  if(link.id==='openAtlas')return {atlasEntry:true};
   const top=link.getBoundingClientRect().top;
   if(link.matches('[data-person]')&&link.closest('.zoom-window,#kinLookup')){
     const links=$('v-'+tab).querySelectorAll('[data-person]');
@@ -238,9 +239,10 @@ function restoreLink(saved){
     link.focus({preventScroll:true});
   }
 }
-function saveScreen(push=false,link=document.activeElement){
+function saveScreen(push=false,link=document.activeElement,atlas){
   if(tab==='cards')cardsY=window.scrollY;
   const state={session,depth,tab,selected,mode,profileTab,tree:treeState(),y:window.scrollY,bookScope,
+    atlas:tab==='atlas'?(atlas||window.geography.snapshot()):null,
     olive:tab==='great'?$('v-great').snapshot():null,
     order:tab==='personal'?profileOrder:null,
     saved:tab==='favorites'?window.savedNavigation.snapshot():null,
@@ -292,12 +294,14 @@ window.addEventListener('popstate',event=>{
   if(prev.saved)window.savedNavigation.restore(prev.saved);
   if(prev.stories)window.storyNavigation.restore(prev.stories);
   show(prev.tab,prev.olive);
+  if(prev.atlas)window.geography.restore(prev.atlas);
   if(prev.stories)window.storyNavigation.expand(prev.stories);
   restoreTree(prev.tree);
   if(prev.comparison)directory.restoreComparison(prev.comparison);
   if(prev.expanded)$('profile').querySelectorAll('details').forEach((d,i)=>d.open=!!prev.expanded[i]);
   if(prev.tab==='library'&&window.readerNavigation.restore(prev.reader))return;
-  window.scrollTo(0,prev.y);
+  if(!prev.atlas)window.scrollTo(0,prev.y);
+  if(prev.link?.atlasEntry)$('openAtlas').focus({preventScroll:true});
   restoreLink(prev.link);
   if(prev.overlay)window.atlasPanel.open(prev.overlay);
   window.episodeNavigation.restore(prev.episode);

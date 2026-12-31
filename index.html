@@ -74,6 +74,7 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 </style><link href="icons/m-48.png" rel="icon" sizes="48x48" type="image/png"/><link href="manifest.webmanifest" rel="manifest"/><link href="icons/m-180.png" rel="apple-touch-icon"/><meta content="#f9f4e9" name="theme-color"/><meta content="yes" name="apple-mobile-web-app-capable"/><meta content="default" name="apple-mobile-web-app-status-bar-style"/><meta content="MNEMYTH" name="apple-mobile-web-app-title"/><link href="mnem.css" rel="stylesheet"/></head><body class="hide-proof"><div aria-hidden="true" class="key"></div><header><div class="titleline"><h1><button class="brand" data-tab="home" aria-label="Главная">MNEMYTH</button></h1><select aria-label="Книга для всех разделов" id="book"><option value="">Все книги</option><option value="m">Мифы</option><option value="h">Герои</option><option value="t">Троя</option><option value="k">Кун</option></select><button class="control icon-action" id="findAtlas" aria-label="Поиск по справочнику"></button>
 <button class="control icon-action" data-tab="favorites" aria-label="Избранное"></button>
 <button class="control icon-action" id="quickTheme" aria-label="Сменить тему"></button></div><span id="meta" hidden></span></header><main>
+<div id="v-atlas" hidden></div>
 <div id="v-home" hidden>
 <div id="homeSearchSlot">
 <div id="atlasFields">
@@ -101,6 +102,7 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <button id="practice"></button>
 </div>
 <button id="resume"></button>
+<button id="openAtlas"><span>Географический атлас</span><span aria-hidden="true">→</span></button>
 <section aria-labelledby="indexTitle">
   <div class="home-line"><h2 id="indexTitle">Указатель</h2><button data-tab="cards">Справочник →</button></div>
   <div id="homeKinds"></div>
@@ -205,7 +207,7 @@ let L=DATA.people,D=Object.fromEntries(L.map(o=>[o.id,o])),bookScope='';
 const G=DATA.groups,K={p:'Первобоги',t:'Титаны и титаниды',o:'Олимпийцы',n:'Младшие божества и нимфы',m:'Существа и великаны',h:'Смертные',r:'Герои',g:'Группы'},B={m:'Мифы',h:'Герои',t:'Троя',k:'Кун'};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=s=>String(s??'').toLowerCase().replace(/ё/g,'е').trim(),unique=a=>[...new Set(a)],sort=(a,b)=>a.name.localeCompare(b.name,'ru'),names=ids=>ids.map(id=>D[id]?.name||'').join(' и '),blank='<span class="muted">Не указано в справочнике</span>';
 let tab='cards',selected='zeus',branch='cosmos',alpha=false,on=new Set(Object.keys(K)),mode='family';
-const primaryTabs={home:'home',cards:'cards',personal:'cards',parts:'parts',great:'parts',overview:'parts',kin:'parts',facts:'facts',sources:'more',library:'more',study:'more',stats:'more',favorites:null};
+const primaryTabs={atlas:'home',home:'home',cards:'cards',personal:'cards',parts:'parts',great:'parts',overview:'parts',kin:'parts',facts:'facts',sources:'more',library:'more',study:'more',stats:'more',favorites:null};
 
 let groups=Object.entries(G),bygroup=Object.fromEntries(groups.map(([id])=>[id,L.filter(o=>o.group===id)]));
 const stamp=o=>o.fryCheck==='parents'?'<span class="verified fry-ui">Есть основание для родства</span>':o.fryCheck==='previous'?'<span class="previous fry-ui">Требует повторной сверки</span>':o.refs.length?'<span class="located fry-ui">Найден источник</span>':'<span class="unverified fry-ui">Без отсылки</span>';
@@ -269,7 +271,7 @@ function show(t,olive){
   if(t==='sources'&&!auditOn)t='cards';
   document.body.dataset.view=t;
   tab=t;
-  for(const v of ['home','cards','personal','great','parts','overview','kin','sources','library','facts','study','favorites'])
+  for(const v of ['atlas','home','cards','personal','great','parts','overview','kin','sources','library','facts','study','favorites'])
     $('v-'+v).hidden=v!==(t==='stats'?'study':t);
   const personal=t==='personal'&&standaloneTree();
   $('treeTabs').hidden=!['parts','overview','kin','great'].includes(t)&&!personal;
@@ -340,4 +342,13 @@ $('closeRef').onclick=()=>$('refDialog').close();$('refDialog').addEventListener
 document.addEventListener('click',e=>{const el=e.target.closest('[data-ref]');if(el){e.preventDefault();showRef(el.dataset.ref,el.dataset.refperson,el.dataset.refindex)}});
 let initial='';try{initial=decodeURIComponent(location.hash.slice(1))}catch{}if(D[initial]){selected=initial;}
 
-</script><script src="scope.js"></script><script src="quiz.js"></script><script src="learning.js"></script><script src="pilot.js"></script><script src="origins.js"></script><script src="continuation.js"></script><script src="cycles.js"></script><script src="data/hints-reference.js"></script><script src="data/hints-mask.js"></script><script src="data/hints-m.js"></script><script src="data/hints-h.js"></script><script src="data/hints-k.js"></script><script src="data/hints-t.js"></script><script src="data/training.js"></script><script src="src/chapters.js"></script><script src="src/episodes.js"></script><script src="src/stories.js"></script><script src="src/training.js"></script><script src="study.js"></script><script src="src/search.js"></script><script src="src/kinship.js"></script><script src="src/pair.js"></script><script src="src/directory.js"></script><script src="src/olive.js"></script><script src="src/tree.js"></script><script src="ui.js"></script><script src="src/storage.js"></script><script src="src/reader.js"></script><script src="src/saved.js"></script><script src="src/settings.js"></script><script src="mnem.js"></script></body></html>
+</script><script src="scope.js"></script><script src="quiz.js"></script><script src="learning.js"></script><script src="pilot.js"></script><script src="origins.js"></script><script src="continuation.js"></script><script src="cycles.js"></script><script src="data/hints-reference.js"></script><script src="data/hints-mask.js"></script><script src="data/hints-m.js"></script><script src="data/hints-h.js"></script><script src="data/hints-k.js"></script><script src="data/hints-t.js"></script><script src="data/training.js"></script><script src="src/chapters.js"></script><script src="src/episodes.js"></script><script src="src/stories.js"></script><script src="src/training.js"></script><script src="study.js"></script><script src="src/search.js"></script><script src="src/kinship.js"></script><script src="src/pair.js"></script><script src="src/directory.js"></script><script src="src/olive.js"></script><script src="src/tree.js"></script><script src="ui.js"></script><script src="src/storage.js"></script><script src="src/reader.js"></script><script src="src/saved.js"></script><script src="src/settings.js"></script>
+<script src="data/atlas.js"></script>
+<script src="src/atlas/model.js"></script>
+<script src="src/atlas/earth.js"></script>
+<script src="src/atlas/cosmos.js"></script>
+<script src="src/atlas/plans.js"></script>
+<script src="src/atlas/cards.js"></script>
+<script src="src/atlas/view.js"></script>
+<script src="src/atlas/app.js"></script>
+<script src="mnem.js"></script></body></html>

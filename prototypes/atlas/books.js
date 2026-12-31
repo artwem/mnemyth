@@ -23,7 +23,7 @@ async function loadBooks(files) {
 }
 
 // В макете показываем исходные абзацы, включая заголовки и примечания.
-async function excerpt(row) {
+async function excerpt(row,esc) {
   const edition = editions.get(row.book);
   if (!edition) return null;
   const target = await AtlasReader.resolve(row,edition,body=>[...body.querySelectorAll('p')]);
