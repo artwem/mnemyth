@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Атлас MNEMYTH · Графика</title>
+<style>
+:root {font:20px/1.35 Georgia,serif; --bg:#eef0ec; --ink:#1c2428; --accent:#1f5f7a}
+:root.dark {--bg:#0e181c; --ink:#e6ebe8; --accent:#8bcce5; color-scheme:dark}
+body {margin:auto; padding:16px; max-width:1100px; background:var(--bg); color:var(--ink)}
+h1,h2,p {margin:0 0 .5rem}
+h1 {font-size:1.55rem}
+h2 {font-size:1.35rem}
+header {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:1rem}
+strong {letter-spacing:.12em; color:var(--accent)}
+main {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,288px),1fr)); gap:28px}
+section {border-top:2px solid var(--accent); padding-top:12px}
+.frame {position:relative}
+img {width:100%; display:block; height:auto}
+.dark img {filter:brightness(.82)}
+svg {position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
+button {color:var(--accent); background:none; border:1px solid; padding:4px 8px; font:inherit; min-height:44px; cursor:pointer}
+button:focus-visible {outline:3px solid var(--accent); outline-offset:2px}
+.pin {position:absolute; transform:translate(-50%,-50%); width:44px; height:44px; padding:0; border:none}
+.pin:focus-visible {outline:3px double white; background:#201b17aa}
+.pin span {display:block; margin:auto; width:26px; line-height:26px; font:bold 20px/26px Georgia,serif;
+  background:#fff6dd; color:#271910; border:2px solid; border-radius:50%; box-shadow:0 0 0 2px #fff6dd}
+.pin[aria-pressed=true] span {border-radius:1px; color:white; background:#73280d; border-color:#271910}
+output {display:block; margin:.6rem 0; font-weight:bold}
+.list {display:flex; gap:6px; flex-wrap:wrap}
+.list [aria-pressed=true] {background:var(--accent); color:var(--bg)}
+.bare .pin,.bare svg {display:none}
+img.small {width:96px; filter:grayscale(1); margin-top:12px}
+label {display:flex; align-items:center; min-height:44px; gap:6px}
+input {width:20px; height:20px}
+</style>
+<header><strong>MNEMYTH</strong><button id="theme">Тёмная тема</button></header>
+<h1>Атлас · Карты и панорамы</h1>
+<label><input type="checkbox" checked>Метки и пути</label>
+<main></main>
+<script src="samples.js"></script>
+<script>
+const theme = document.querySelector('#theme')
+theme.onclick = () => {
+  const dark = document.documentElement.classList.toggle('dark')
+  theme.textContent = dark ? 'Светлая тема' : 'Тёмная тема'
+}
+document.querySelector('input').onchange = e => document.body.classList.toggle('bare', !e.target.checked)
+for (const {id, size:[w,h], title, note, alt, file, thumb, view, spots, line, sceneGroup} of atlasSamples) {
+  const section = document.createElement('section')
+  section.id = view ? `${id}-${view}` : id
+  document.querySelector('main').append(section)
+  section.innerHTML = `<h2>${title}</h2><p>${note}</p>
+    <div class="frame"><img src="${file}" width="${w}" height="${h}" alt="${alt}"></div>`
+  const frame = section.querySelector('.frame')
+  section.insertAdjacentHTML('beforeend', `<img class="small" src="${thumb}" alt="">`)
+  if (!spots) continue
+  if (line) frame.insertAdjacentHTML('beforeend', `<svg aria-hidden="true" viewBox="0 0 ${w} ${h}" fill="none" stroke-linejoin="round" stroke-dasharray="${sceneGroup ? '16 10' : 'none'}">
+    <path d="${line}" stroke="#fff6dd" stroke-width="14"/>
+    <path d="${line}" stroke="#73280d" stroke-width="7"/></svg>`)
+  section.insertAdjacentHTML('beforeend', '<output></output><div class="list"></div>')
+  function select(index) {
+    section.querySelector('output').textContent = (index+1) + ' · ' + spots[index].label
+    for (const b of section.querySelectorAll('button')) b.setAttribute('aria-pressed', Number(b.dataset.index) === index)
+  }
+  spots.forEach(({label, at}, i) => {
+    const item = document.createElement('button')
+    item.textContent = (i+1) + ' · ' + label
+    item.dataset.index = i
+    item.onclick = () => select(i)
+    section.querySelector('.list').append(item)
+    for (const [x,y] of at) {
+      const pin = item.cloneNode(false)
+      pin.onclick = item.onclick
+      pin.className = 'pin'
+      pin.setAttribute('aria-label', item.textContent)
+      pin.innerHTML = `<span>${i+1}</span>`
+      pin.style.left = x/w*100 + '%'
+      pin.style.top = y/h*100 + '%'
+      frame.append(pin)
+    }
+  })
+  select(0)
+}
+</script>
+</html>

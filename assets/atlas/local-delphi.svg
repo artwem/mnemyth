@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 700" fill="#f5e7c7" stroke="#38281f" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">
+  <defs>
+    <pattern id="shade" width="6" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0V9" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="tiles" width="13" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 0H13M4 0V8" stroke="#875b38" stroke-width="1"/>
+    </pattern>
+    <g id="cypress">
+      <path d="M0 0V-12M-1-52Q-16-3 0-7Q13-6-1-52" fill="#495247"/>
+      <path d="M-5-16L-1-35M-2-12L0-21" stroke="#efe1bd" stroke-width="1.2"/>
+    </g>
+    <g id="cliff">
+      <path d="M0 113L22 95 34 62 47 53 64 12 82 0 112 20 121 51 142 86 165 111 120 104 84 94 58 112 42 110Z" fill="#ddb783"/>
+      <path d="M0 113L22 95 34 62 47 53 64 12 82 0 69 44 72 56 52 98 58 112 42 110Z" fill="url(#shade)"/>
+      <path d="M82 0L96 26 94 44 107 62 121 97 111 83 105 85 84 58 91 91 79 74 68 89 78 53 75 40Z"/>
+      <path d="M99 19L109 45 132 86M103 35L107 50M38 85L25 103M61 65L52 79M81 22L83 38M79 85L72 98M39 98L45 88M54 56L64 45M94 64L108 83" fill="none"/>
+    </g>
+    <g id="house">
+      <path d="M-22-20H23V21H-22Z" fill="#38281f" transform="translate(-6 6)"/>
+      <path d="M-22-20H23V21H-22Z"/>
+      <path d="M-17-15H17V15H-17Z" fill="#be8047"/>
+      <path d="M-17 0H17V15H-17Z" fill="url(#shade)"/>
+      <path d="M-17-11H17M-17-6H17" stroke-width="1"/>
+    </g>
+    <g id="column">
+      <circle r="4.4" fill="#fff5df"/>
+    </g>
+    <g id="row">
+      <use href="#column"/><use href="#column" x="14"/><use href="#column" x="28"/>
+      <use href="#column" x="42"/><use href="#column" x="56"/><use href="#column" x="70"/>
+      <use href="#column" x="84"/><use href="#column" x="98"/><use href="#column" x="112"/>
+      <use href="#column" x="126"/><use href="#column" x="140"/><use href="#column" x="154"/>
+      <use href="#column" x="168"/><use href="#column" x="182"/><use href="#column" x="196"/>
+    </g>
+    <g id="end">
+      <use href="#column" y="13"/><use href="#column" y="26"/><use href="#column" y="39"/><use href="#column" y="52"/>
+    </g>
+  </defs>
+  <rect width="576" height="700" stroke="none"/>
+  <path d="M0 63L42 18 92 44 170 9 230 26 290 7 430 77 512 6 576 23V101H0" fill="#d7bb8e" stroke="none"/>
+  <use href="#cliff" x="-29" y="8"/>
+  <use href="#cliff" x="99" y="17"/>
+  <use href="#cliff" transform="translate(420 -7) scale(-1.32 1.15)"/>
+  <use href="#cliff" transform="translate(457 -4) scale(1.2 1.25)"/>
+  <use href="#cliff" x="267" y="22"/>
+  <path d="M0 149Q95 117 160 123T275 114Q346 97 433 139L419 154 241 166 57 193 0 186" fill="#ddc59b" stroke="none"/>
+  <path d="M-8 180Q76 172 114 154L248 131 293 137 342 128 415 153M0 201L75 194 171 170 276 158 324 146 395 158M30 212L103 203 194 179 289 169 322 159M228 184L317 174 374 180M0 147L68 133M507 158L548 138 576 139M498 174L540 158 576 152" fill="none" stroke="#956b45"/>
+  <path d="M450 70Q450 97 431 113L439 126 415 145Q438 178 481 163L501 143 465 134 452 119 460 84Z" fill="#73918b"/>
+  <path d="M452 93L439 115 452 138M434 147Q453 159 480 148M452 156L461 156" fill="none" stroke="#fff4d9" stroke-width="3"/>
+  <path d="M78 132L202 106 233 155 102 185Z" fill="#eed5a6" stroke-width="4"/>
+  <g transform="translate(152 135) rotate(-12)">
+    <path d="M-33 10V-13H33V10H40V16H-40V10ZM-33-13L-23-23H22L33-13Z" fill="#be8047"/>
+    <path d="M-28-10V8M-18-10V8M-8-10V8M2-10V8M12-10V8M22-10V8" stroke="#fff3d4" stroke-width="5"/>
+  </g>
+  <use href="#cypress" x="67" y="163"/><use href="#cypress" x="49" y="175"/>
+  <use href="#cypress" x="249" y="150"/><use href="#cypress" x="525" y="142"/>
+  <path d="M0 221H576M0 229H576" stroke-width="3"/>
+  <path d="M0 225H576" stroke="#be8047" stroke-width="4" stroke-dasharray="4 5"/>
+  <g stroke="#ad8053" fill="none" stroke-width="1.6">
+    <path d="M-8 288Q100 295 171 266T370 239M-6 304Q94 302 173 280T376 247M7 316Q104 319 187 292T358 257M409 252Q480 240 580 245"/>
+    <path d="M-8 531L29 511 48 478 27 399 48 357M-4 507Q43 480 16 418L17 380M-4 485Q13 462 1 437M0 590L37 559 59 522M-10 663Q58 652 92 615M0 683Q70 661 96 636"/>
+    <path d="M165 700Q294 634 421 638T585 568M231 700Q300 651 436 653T581 600M254 705Q351 666 445 671T590 620M371 700Q525 691 578 650M539 275L576 260M542 291L590 283M546 316L576 313"/>
+  </g>
+  <g transform="translate(288 462) rotate(-12)">
+    <path d="M-212-142H209V148H-212Z" fill="#ebd1a2" stroke="none"/>
+    <path d="M-212-141H209V88M209 128V149H-212V-141" fill="none" stroke-width="11"/>
+    <path d="M-212-141H209V88M209 128V149H-212V-141" fill="none" stroke="#c89d68" stroke-width="5" stroke-dasharray="16 3"/>
+    <path d="M-188-122H149V-12H-188Z"/>
+    <path d="M-188-12H149L139 2H-198Z" fill="url(#shade)"/>
+    <path d="M-144-109H77V-28H-144Z" fill="#38281f" transform="translate(-5 6)"/>
+    <rect x="-144" y="-109" width="221" height="81" stroke-width="3"/>
+    <use href="#row" x="-132" y="-101"/><use href="#row" x="-132" y="-36"/>
+    <use href="#end" x="-132" y="-101"/><use href="#end" x="64" y="-101"/>
+    <rect x="-119" y="-91" width="169" height="45" fill="#be8047"/>
+    <path d="M-119-69H50V-46H-119Z" fill="url(#shade)"/>
+    <path d="M-119-91H50V-46H-119Z" fill="url(#tiles)"/>
+    <path d="M-119-69H50" stroke-width="4"/>
+    <path d="M94-85H122V-48H94Z" fill="#c49159"/>
+    <path d="M100-79H116V-54H100Z"/>
+    <use href="#house" x="-150" y="67"/>
+    <use href="#house" x="-48" y="64"/>
+    <use href="#house" x="13" y="66"/>
+    <use href="#house" x="156" y="65"/>
+    <path d="M-184 123H-141V137H-184ZM-70 125H82V137H-70ZM168-79H188V25H168Z" fill="url(#shade)"/>
+    <use href="#cypress" x="-179" y="-42"/>
+    <use href="#cypress" x="-163" y="-54"/>
+    <use href="#cypress" x="177" y="-88"/>
+    <path d="M197 85H222V95H197ZM197 120H222V130H197Z"/>
+  </g>
+  <use href="#cypress" x="44" y="596"/><use href="#cypress" x="60" y="613"/>
+  <use href="#cypress" x="526" y="380"/><use href="#cypress" x="542" y="392"/>
+  <path d="M11 241H565V689H11ZM11 11H565V210H11Z" fill="none" stroke-width="2"/>
+</svg>
