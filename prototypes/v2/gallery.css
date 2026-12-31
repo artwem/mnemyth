@@ -1,1 +1,157 @@
-/* UX-01А · Используется общий каркас. */
+/* Пинакотека. Тёмные экспозиционные поля общие для обеих тем. */
+html[data-variant="gallery"] {
+  --bg:#f4efe4;
+  --surface:#fffaf0;
+  --ink:#142727;
+  --muted:#5e5950;
+  --accent:#82450f;
+  --wall:#061a1c;
+  --gold:#f2c680;
+  --ivory:#fff3dd;
+  --rim:#977342;
+  --plinth:#102b2b;
+  --key:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8'%3E%3Cpath fill='none' stroke='%23c09050' d='M0 .5h15v7H4V4h7M24 7.5h-5V.5h5'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme:dark) {
+  html[data-variant="gallery"] {
+    --bg:#0e2021;
+    --surface:#1d3333;
+    --ink:var(--ivory);
+    --muted:#c8bfb0;
+    --accent:var(--gold);
+  }
+}
+
+html[data-variant="gallery"] {
+  header, nav {
+    background:var(--wall);
+    color:var(--gold);
+    --accent:var(--gold);
+    --wash:var(--plinth);
+  }
+  header {border-bottom:1px solid var(--rim)}
+  nav {border-top:1px solid var(--rim)}
+  nav button {min-width:44px; color:#d5c7b2}
+  nav [aria-current] {color:var(--gold)}
+  nav [aria-current] svg, .switch [aria-pressed=true], [data-do=save][aria-pressed=true] {
+    color:var(--wall);
+    background:var(--gold);
+  }
+  header button {flex:none}
+  .brand {min-width:0}
+  main {container-type:inline-size; scrollbar-width:thin}
+  main:is([data-screen=home],[data-screen=people])::before {
+    content:"";
+    display:block;
+    height:8px;
+    background:var(--key) center;
+    margin:1px 0 12px;
+  }
+  .field, select, .switch, .switch button {border-radius:6px}
+  .field:focus-within {outline:2px solid var(--accent)}
+  .field input:focus-visible {outline:none}
+  .switch {background:var(--wall)}
+  .switch button {color:var(--ivory); --wash:var(--plinth)}
+  .switch button:hover:enabled {box-shadow:inset 0 0 0 1px var(--gold)}
+  h2 {display:flex; align-items:center; gap:12px; margin:16px 0 9px}
+  main h2::after {content:""; height:1px; background:var(--rim); flex:1}
+  .portrait {border-radius:3px; width:4.25rem}
+  .row {gap:10px; padding:9px 0}
+  .row b {font: bold 1.16rem/1.16 Georgia,serif}
+  .rail button {padding:8px; border-radius:5px}
+  .parents {gap:8px}
+  .parents .row {gap:6px}
+  .parents .portrait {width:34%}
+
+  /* Портрет на постаменте. Золотые линии остаются за пределами спрайта. */
+  .feature, .identity, .grid .row, [data-screen=search] #results>.row:first-child {
+    color:var(--ivory);
+    --muted:#e5cda9;
+    --accent:var(--gold);
+    --wash:var(--plinth);
+    background:var(--wall);
+    border-radius:5px;
+  }
+  .feature:focus-visible {outline-offset:2px; outline-color:var(--rim)}
+  .feature:is(:hover,:active)>span:last-child {background:#193939}
+  .feature {
+    display:block;
+    padding:0;
+    text-align:center;
+    font-size:1.0625rem;
+    line-height:1.33;
+  }
+  .feature .portrait, [data-screen=episode]>.portrait {
+    position:relative;
+    width:min(100%,30dvh,14rem);
+    margin:auto;
+    border-radius:0;
+    box-shadow:0 0 0 100vw var(--wall);
+    clip-path:inset(0 -100vw);
+  }
+  .feature .portrait::after, [data-screen=episode]>.portrait::after {
+    content:"";
+    position:absolute;
+    inset:6px calc(50% - 50cqw);
+    border-block:1px solid var(--rim);
+    --jewel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 62'%3E%3Cpath d='M8 0v19l7 12-7 12v19M8 19 1 31l7 12' stroke='%23977342' fill='none'/%3E%3Cpath d='m8 25 3 6-3 6-3-6Z' fill='%23f2c680'/%3E%3C/svg%3E");
+    --side:calc(25cqw - min(7.5dvh,3.5rem) - 8px);
+    background:var(--jewel) left var(--side) center / 16px 62px no-repeat,
+               var(--jewel) right var(--side) center / 16px 62px no-repeat;
+    mask:linear-gradient(to right,black calc(50% - min(15dvh,7rem) - 6px),transparent 0,
+      transparent calc(50% + min(15dvh,7rem) + 6px),black 0);
+  }
+  .feature>span:last-child {
+    display:block;
+    background:var(--plinth);
+    padding:9px 14px 14px;
+    border-top:1px solid var(--rim);
+  }
+  .feature strong, .identity h1 {color:var(--gold); font-size:2rem}
+  .feature small {margin:3px 0 6px}
+  .identity .portrait {width:52%; max-width:32dvh}
+  .identity {padding:6px; gap:4%}
+  [data-screen=profile] p, [data-screen=episode] p {margin:10px 0; line-height:1.4}
+  [data-screen=profile] h2, [data-screen=episode] h2 {margin:11px 0 3px}
+  [data-screen=profile] .row {padding-block:6px}
+  [data-screen=profile]>.row .portrait {width:3.5rem}
+  @container (width < 17rem) {
+    .identity .portrait {width:43%}
+    .identity h1 {font-size:1.8rem}
+    .parents {grid-template-columns:1fr}
+    .parents .portrait {width:3rem}
+    input {padding-inline:6px; font-size:1rem}
+    .field {padding-left:6px}
+  }
+
+  [data-do=save] {border:1px solid var(--rim); border-radius:50%}
+  [data-screen=episode] {text-align:center}
+  [data-screen=episode] p, [data-screen=episode] h2 {text-align:left}
+  [data-screen=search] #results>.row:first-child {padding:8px 12px 8px 6px}
+  [data-screen=search] #results>.row:first-child .portrait {width:32%}
+
+  .grid {grid-template-columns:repeat(auto-fit,minmax(min(6.7rem,46%),1fr)); gap:10px 8px}
+  .grid .row {height:100%; align-content:start; padding:4px 4px 8px}
+  .grid .portrait {width:100%; border-bottom:1px solid var(--rim); border-radius:0}
+  .grid b {font-size:.96rem}
+  .grid .row:is(:hover,:active) {background:var(--plinth)}
+  dialog {border-top:2px solid var(--rim); border-radius:12px 12px 0 0}
+  dialog::backdrop {background:#001011b8}
+  dialog>.portrait {width:9rem; margin-inline:auto}
+  dialog>small {text-align:center}
+  button:focus-visible {
+    outline:3px solid var(--accent);
+    outline-offset:-3px;
+    box-shadow:inset 0 0 0 5px var(--wall);
+  }
+  main>.row:focus-visible, .list .row:focus-visible, .parents .row:focus-visible,
+  [data-screen=search] .row:focus-visible {
+    outline-offset:0;
+    outline-color:var(--ink);
+    box-shadow:none;
+  }
+  .switch button:focus-visible, [data-do=save]:focus-visible {outline-color:var(--ivory)}
+  @media (prefers-reduced-motion:no-preference) {
+    button {transition:background-color .15s, color .15s}
+  }
+}
