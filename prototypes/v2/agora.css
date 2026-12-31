@@ -1,1 +1,99 @@
-/* UX-01А · Используется общий каркас. */
+html[data-variant="agora"] {
+  --bg: #f5f7f5;
+  --surface: #fff;
+  --ink: #132d30;
+  --muted: #506568;
+  --accent: #006a66;
+  --focus: #ae4314;
+  font-family: system-ui, sans-serif;
+  @media (prefers-color-scheme: dark) {
+    --bg: #10191c;
+    --surface: #1b292d;
+    --ink: #f2f6f4;
+    --muted: #adc1c2;
+    --accent: #6ce2d3;
+    --focus: #ffba78;
+  }
+
+  body { container-type: inline-size }
+  header, nav { background: var(--surface) }
+  header { padding-block: calc(3px + env(safe-area-inset-top)) 3px }
+  header button { flex: none }
+  .brand { font: 800 1.125rem system-ui; letter-spacing: .035em }
+  header:has(+ main:is([data-screen=home], [data-screen=people])) .brand::after {
+    content: "";
+    display: block;
+    margin-top: 2px;
+    height: 6px;
+    background: var(--accent);
+    clip-path: polygon(0 4px, 8px 4px, 8px 0, 18px 0, 18px 4px, 13px 4px,
+      13px 3px, 17px 3px, 17px 1px, 9px 1px, 9px 5px, 21px 5px, 21px 0,
+      31px 0, 31px 4px, 26px 4px, 26px 3px, 30px 3px, 30px 1px, 22px 1px,
+      22px 6px, 8px 6px, 8px 5px, 0 5px);
+  }
+  main { padding: 12px 4% 24px; scroll-padding-block: 4px }
+  h1, h2, .feature strong { font-family: inherit; letter-spacing: -.025em }
+  h1 { margin: 0 0 12px }
+  h2 { font-size: 1.32rem; margin: 18px 0 8px }
+  p { font-size: 1.0625rem; line-height: 1.42; margin: 12px 0 }
+  small { font-size: .9rem; margin-top: 2px }
+  :focus-visible { outline-color: var(--focus) }
+  .field { border: none; background: var(--wash) }
+  .field:focus-within { outline: 3px solid var(--focus); outline-offset: -3px }
+  input { height: 48px; font-size: 1rem; outline: none }
+  select, .switch, #results { margin-top: 8px }
+  select { padding-inline: 12px }
+  .switch [aria-pressed=true] { background: var(--accent); color: var(--surface) }
+  .switch [aria-pressed=true]:focus-visible { outline-color: var(--surface) }
+  [data-do=save] { border-radius: 50% }
+
+  .row { gap: 10px; padding: 7px 0; font-size: 1.0625rem }
+  .row i { font: 1.45rem/1 system-ui; padding-right: 4px }
+  .row b { font-weight: 650 }
+  .portrait { width: 48px; border-radius: 12px }
+  .grid { gap: 12px 9px; grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .grid .portrait { width: 100%; margin-bottom: 4px }
+  .grid .row { font-size: .9375rem }
+  .feature { background: transparent; padding: 0; gap: 12px; line-height: 1.32 }
+  .feature .portrait, .identity .portrait { width: min(49%, 210px); border-radius: 16px }
+  .feature > span:last-child { padding: 0 }
+  .feature small, .identity small { margin: 4px 0 8px }
+  .parents { gap: 8px }
+  .parents .row { border: none; background: var(--surface); padding: 6px; border-radius: 12px }
+  .parents .portrait { width: min(32%, 48px) }
+  .rail { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px }
+  .rail .row { width: auto; flex-direction: column; padding: 8px 2px; gap: 5px; text-align: center; font-size: .875rem }
+  .rail small, .rail i { display: none }
+
+  main[data-screen=episode] > .portrait, dialog > .portrait {
+    float: right;
+    width: min(40%, 180px);
+    margin: 0 0 8px 12px;
+  }
+  main[data-screen=episode] h2 { clear: both }
+  dialog { padding-inline: 4% }
+  dialog::backdrop { background: #051619aa }
+  .sheet-head button { font-weight: 600 }
+
+  nav button { min-width: 44px; line-height: 1.15; letter-spacing: -.015em }
+  [aria-current] svg { background: var(--accent); color: var(--surface) }
+  @container (width < 22rem) {
+    .grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+    .brand { font-size: 1rem; letter-spacing: 0; margin-left: 0 }
+    .feature .portrait, .identity .portrait { width: 43% }
+    .rail { display: flex }
+    .rail .row { width: 38.5% }
+    nav button { padding: 0; hyphens: auto }
+  }
+  @container (width < 18.5rem) {
+    nav { display: grid; grid-template-columns: repeat(6,1fr); row-gap: 4px }
+    nav button { grid-column: span 2 }
+    nav button:nth-child(n+4) { grid-column: span 3; display: flex; align-items: center; justify-content: center }
+    nav button:nth-child(n+4) svg { margin: 0 }
+  }
+  @container (width < 19rem) {
+    .parents { grid-template-columns: 1fr }
+    .brand { font-size: .9rem }
+    main[data-screen=episode] > .portrait { float: none; margin: auto; width: 58% }
+  }
+}
