@@ -1,0 +1,330 @@
+Ахилл	*	first	OK	person:achilles person:phoenixA person:automedon
+Ахилл	k	first	OK	person:achilles person:phoenixA person:antiochus
+Ахилл	m	first	OK	person:achilles person:thetis relation:achilles:thetis:Родитель_·_Фетида
+Ахилл	h	first	OK	person:achilles person:patroclus person:thetis
+Ахилл	t	first	OK	person:achilles person:phoenixA person:automedon
+Зевс	*	first	OK	person:zeus person:dione person:iasion
+Зевс	k	first	OK	person:zeus person:cronus person:typhon
+Зевс	m	first	OK	person:zeus person:cronus person:salmoneus
+Зевс	h	first	OK	person:zeus person:cronus person:salmoneus
+Зевс	t	first	OK	person:zeus person:cronus person:typhon
+Икар	*	first	OK	person:icarus person:icarius person:naucrate
+Икар	k	first	OK	person:icarus person:daedalus person:dionysus
+Икар	m	scope	OK	place:Галикарнас
+Икар	h	first	OK	person:icarus person:daedalus person:minosII
+Икар	t	first	OK	person:icarus person:icarius person:daedalus
+Персей	*	first	OK	person:perseus person:persesSun person:persesP
+Персей	k	first	OK	person:perseus person:cepheus person:polydectes
+Персей	m	scope	OK	—
+Персей	h	first	OK	person:perseus person:persesP person:perseis
+Персей	t	first	OK	person:perseus person:andromeda person:danae
+Одиссей	*	first	OK	person:odysseus person:autolycus person:alcinous
+Одиссей	k	first	OK	person:odysseus person:alcinous person:dolon
+Одиссей	m	scope	OK	—
+Одиссей	h	first	OK	person:odysseus person:autolycus fact:h117a
+Одиссей	t	first	OK	person:odysseus person:autolycus person:anticlus
+Ахиллес	*	first	OK	person:achilles fact:k100c fact:old:t:scamander
+Ахиллес	k	first	OK	person:achilles fact:k100c fact:k88c
+Ахиллес	m	first	OK	person:achilles relation:achilles:thetis:Родитель_·_Фетида relation:achilles:chiron:наставник
+Ахиллес	h	first	OK	person:achilles fact:old:h:chiron episode:chiron-healer
+Ахиллес	t	first	OK	person:achilles fact:old:t:scamander fact:old:t:antiochus
+Улисс	*	first	OK	person:odysseus fact:t66a fact:old:t:rhesus
+Улисс	k	first	OK	person:odysseus fact:n7 fact:old:k:eurylochus
+Улисс	m	scope	OK	—
+Улисс	h	first	OK	person:odysseus fact:h117a episode:autolycus-son
+Улисс	t	first	OK	person:odysseus fact:t66a fact:old:t:rhesus
+Геркулес	*	first	OK	person:heracles fact:t10a fact:h103a
+Геркулес	k	first	OK	person:heracles fact:k111e fact:k59c
+Геркулес	m	first	OK	person:heracles fact:m180k episode:giants-war
+Геркулес	h	first	OK	person:heracles fact:h103a fact:h78e
+Геркулес	t	first	OK	person:heracles fact:t10a fact:old:t:hesione
+Нептун	*	first	OK	person:poseidon person:triton fact:m31f
+Нептун	k	first	OK	person:poseidon fact:k122name fact:k98b
+Нептун	m	first	OK	person:poseidon person:triton fact:m31f
+Нептун	h	first	OK	person:poseidon fact:h6g fact:d2
+Нептун	t	first	OK	person:poseidon fact:t7c fact:t40d
+Паллада	*	top	OK	person:athena person:aeneas person:helenus
+Паллада	k	top	OK	person:athena person:helen person:odysseus
+Паллада	m	top	OK	person:athena person:triton person:zeus
+Паллада	h	top	OK	person:athena fact:h6g fact:d2
+Паллада	t	top	OK	person:athena person:aeneas person:helenus
+Ахилла	*	first	OK	person:achilles person:phoenixA person:automedon
+Ахилла	k	first	OK	person:achilles person:phoenixA person:antiochus
+Ахилла	m	first	OK	person:achilles person:thetis relation:achilles:thetis:Родитель_·_Фетида
+Ахилла	h	first	OK	person:achilles person:patroclus person:thetis
+Ахилла	t	first	OK	person:achilles person:phoenixA person:automedon
+Посейдоном	*	first	OK	person:poseidon person:cretanBull person:polyphemus
+Посейдоном	k	first	OK	person:poseidon person:polyphemus person:sinis
+Посейдоном	m	first	OK	person:poseidon person:polyphemus person:amphitrite
+Посейдоном	h	first	OK	person:poseidon person:cretanBull person:sinis
+Посейдоном	t	first	OK	person:poseidon person:cretanBull person:andromeda
+Пенелопе	*	first	OK	person:penelope person:periboeaN person:antinous
+Пенелопе	k	first	OK	person:penelope person:antinous person:eurymachus
+Пенелопе	m	scope	OK	—
+Пенелопе	h	scope	OK	—
+Пенелопе	t	first	OK	person:penelope person:odysseus person:palamedes
+Артемиды	*	first	OK	person:artemis person:hippolytus person:calydonian
+Артемиды	k	first	OK	person:artemis person:leto person:actaeon
+Артемиды	m	first	OK	person:artemis person:leto person:actaeon
+Артемиды	h	first	OK	person:artemis person:hippolytus person:calydonian
+Артемиды	t	first	OK	person:artemis person:hippolytus person:calydonian
+Тесея	*	first	OK	person:theseus person:demophon person:acamas
+Тесея	k	first	OK	person:theseus person:pirithous person:procrustes
+Тесея	m	scope	OK	—
+Тесея	h	first	OK	person:theseus person:demophon person:acamas
+Тесея	t	first	OK	person:theseus person:demophon person:acamas
+Ахилес	*	top	нет person:achilles	—
+Ахилес	k	top	нет person:achilles	—
+Ахилес	m	top	нет person:achilles	—
+Ахилес	h	top	нет person:achilles	—
+Ахилес	t	top	нет person:achilles	—
+Промитей	*	top	нет person:prometheus	—
+Промитей	k	top	нет person:prometheus	—
+Промитей	m	top	нет person:prometheus	—
+Промитей	h	top	нет person:prometheus	—
+Промитей	t	top	нет person:prometheus	—
+Одисей	*	top	нет person:odysseus	—
+Одисей	k	top	нет person:odysseus	—
+Одисей	m	scope	OK	—
+Одисей	h	top	нет person:odysseus	—
+Одисей	t	top	нет person:odysseus	—
+Артемдиа	*	top	нет person:artemis	—
+Артемдиа	k	top	нет person:artemis	—
+Артемдиа	m	top	нет person:artemis	—
+Артемдиа	h	top	нет person:artemis	—
+Артемдиа	t	top	нет person:artemis	—
+Меропа	*	choice	OK	person:meropeO person:meropeP person:polybus person:phaethon fact:m92e fact:h71f fact:h71g fact:h74d episode:delphi-road episode:phaethon-boast
+Меропа	k	scope	OK	person:oedipus person:polybus person:apollo
+Меропа	m	scope	OK	person:phaethon person:apollo fact:m92e
+Меропа	h	choice	OK	person:meropeO person:sisyphus person:polybus person:oedipus fact:h71f fact:h71g fact:h74d episode:delphi-road episode:pierced-ankles episode:two-shepherds
+Меропа	t	choice	OK	person:meropeP relation:meropeP:atlas:Родитель_·_Атлант relation:meropeP:pleione:Родитель_·_Плейона
+Аякс	*	choice	OK	person:ajax person:ajaxL person:periboeaT person:tecmesa fact:old:t:teucer fact:t24b fact:old:t:odysseus:armor fact:k93b episode:ajax-defense episode:hector-belt
+Аякс	k	choice	OK	person:ajax person:ajaxL person:eurysaces person:palamedes fact:k93b fact:k113d fact:k75a fact:k110d episode:hector-belt episode:palamedes-burial
+Аякс	m	scope	OK	—
+Аякс	h	choice	OK	person:ajax person:periboeaT person:teucer relation:ajax:periboeaT:Родитель_·_Перибея_(жена_Теламона) relation:ajax:telamon:Родитель_·_Теламон question:tree:ajax:mother:h
+Аякс	t	choice	OK	person:ajax person:ajaxL person:tecmesa person:eurysaces fact:old:t:teucer fact:t24b fact:old:t:odysseus:armor fact:t29d episode:ajax-defense episode:hector-belt
+Эрот	*	choice	OK	person:eros1 person:eros2 person:hedone person:hymenaeus fact:m77c fact:m85a fact:m86d fact:m76c episode:swallow-news episode:daphne-arrows
+Эрот	k	choice	OK	person:eros1 person:eros2 person:medea person:apollo fact:k11e fact:k67a fact:k15f fact:k67b episode:daphne-arrows episode:eros-lionesses
+Эрот	m	choice	OK	person:eros1 person:eros2 person:nyx person:psyche fact:m77c fact:m85a fact:m86d fact:m76c episode:swallow-news episode:psyche-child
+Эрот	h	choice	OK	person:eros2 person:hymenaeus person:phobos person:aphrodite fact:h64b fact:h101a fact:h58a fact:h57b episode:medea-ointment episode:corinth-marriage
+Эрот	t	choice	OK	person:eros2 person:hymenaeus person:helen person:zeus fact:t27b fact:t28f episode:helen-voyage episode:anchises-feast relation:eros2:ares:Родитель_·_Арес relation:eros2:aphrodite:Родитель_·_Афродита
+Афины	*	choice	нет place:Афины	person:athena person:cecrops person:creusaA person:pandionA fact:h6g fact:m136c fact:d2 fact:k100c episode:mentes-visit episode:danaus-flight
+Афины	k	choice	нет place:Афины	person:athena person:pandionA person:aegeus person:erechtheus fact:k100c fact:k91d fact:k104b fact:k133b episode:mentes-visit episode:danaus-flight
+Афины	m	choice	нет place:Афины	person:athena person:erechtheus person:metis person:enceladus fact:m136c fact:m141c fact:m102e fact:m44a episode:itys-feast episode:aulos-found
+Афины	h	choice	нет place:Афины	person:athena person:aegeus person:androgeus person:antiopeA fact:h6g fact:d2 fact:h35c fact:h103a episode:marathon-bull episode:perseus-offerings
+Афины	t	choice	нет place:Афины	person:athena person:theano person:aegeus person:diomedes fact:t57a fact:t18a fact:t57b fact:old:t:diomedes episode:athena-victory episode:hector-challenge
+Ида	*	choice	OK	person:oenone person:hermaphroditus person:rhea person:zeus fact:m15a fact:m74b episode:zeus-cave episode:salmacis-stream place:Ида_(Крит) place:Ида_(Фригия)
+Ида	k	choice	OK	place:Ида_(Фригия) place:Авлида place:Арголида place:Астерида
+Ида	m	choice	OK	person:hermaphroditus person:rhea person:zeus person:salmacis fact:m15a fact:m74b episode:zeus-cave episode:salmacis-stream place:Ида_(Крит) place:Ида_(Фригия)
+Ида	h	scope	OK	place:Аделаида place:Арголида place:Давлида
+Ида	t	choice	OK	person:oenone place:Ида_(Фригия) place:Авлида place:Арголида place:Колхида
+Итака	*	top	нет place:Итака	person:arcesius person:irus person:laertes
+Итака	k	top	нет place:Итака	person:irus person:laertes person:melanthius
+Итака	m	scope	OK	—
+Итака	h	top	OK	person:odysseus place:Итака
+Итака	t	top	нет place:Итака	person:laertes person:odysseus person:penelope
+Дельфы	*	top	нет place:Дельфы	person:pythia person:python person:acrisius
+Дельфы	k	top	нет place:Дельфы	person:pythia person:python person:alcmaeon
+Дельфы	m	top	нет place:Дельфы	person:python person:apollo person:cadmus
+Дельфы	h	top	нет place:Дельфы	person:pythia person:python person:apollo
+Дельфы	t	top	OK	person:python place:Дельфы
+Крит	*	top	нет place:Крит	person:cretanBull person:ariadne person:asterionC
+Крит	k	top	нет place:Крит	person:ariadne person:idomeneus person:minos
+Крит	m	top	нет place:Крит	person:apate person:europa person:cadmus
+Крит	h	top	нет place:Крит	person:cretanBull person:ariadne person:asterionC
+Крит	t	top	нет place:Крит	person:cretanBull person:ariadne person:idomeneus
+Троя	*	top	нет place:Троя	person:acamas person:hector person:hecuba
+Троя	k	top	нет place:Троя	person:hector person:hecuba person:hesione
+Троя	m	top	нет place:Троя	person:memnon person:scamander person:assaracus
+Троя	h	top	нет place:Троя	person:acamas person:hesione person:laomedon
+Троя	t	top	нет place:Троя	person:acamas person:hector person:hecuba
+щцфыжъб	*	empty	OK	—
+щцфыжъб	k	empty	OK	—
+щцфыжъб	m	empty	OK	—
+щцфыжъб	h	empty	OK	—
+щцфыжъб	t	empty	OK	—
+отец Ахилла	*	answer	нет прямого ответа person:peleus (kht)	person:amyntor person:actorH person:menoetiusH person:molossus
+отец Ахилла	k	answer	нет прямого ответа person:peleus (k)	person:priam person:peleus person:achilles person:hector
+отец Ахилла	m	scope	OK	—
+отец Ахилла	h	answer	нет прямого ответа person:peleus (h)	—
+отец Ахилла	t	answer	нет прямого ответа person:peleus (t)	person:amyntor person:andromache person:menoetiusH person:polydorusT
+отец Феникса наставника Ахилла	*	answer	нет прямого ответа person:amyntor (t)	person:amyntor
+отец Феникса наставника Ахилла	k	scope	OK	—
+отец Феникса наставника Ахилла	m	scope	OK	—
+отец Феникса наставника Ахилла	h	scope	OK	—
+отец Феникса наставника Ахилла	t	answer	нет прямого ответа person:amyntor (t)	person:amyntor
+мать Ахилла	*	answer	нет прямого ответа person:thetis (kmht)	person:thetis person:molossus person:polymela person:achilles
+мать Ахилла	k	answer	нет прямого ответа person:thetis (k)	person:thetis person:memnon person:achilles person:eos
+мать Ахилла	m	answer	нет прямого ответа person:thetis (m)	person:thetis person:achilles
+мать Ахилла	h	answer	нет прямого ответа person:thetis (h)	person:thetis
+мать Ахилла	t	answer	нет прямого ответа person:thetis (t)	person:thetis person:polymela person:achilles person:tenes
+кто отец Пелея	*	answer	нет прямого ответа person:aeacus (kht)	episode:boar-first-blood
+кто отец Пелея	k	answer	нет прямого ответа person:aeacus (k)	—
+кто отец Пелея	m	scope	OK	—
+кто отец Пелея	h	answer	нет прямого ответа person:aeacus (h)	episode:boar-first-blood
+кто отец Пелея	t	answer	нет прямого ответа person:aeacus (t)	—
+мать Аякса Великого	*	answer	нет прямого ответа person:periboeaT (h), нет прямого ответа person:glauce (t)	person:ajax person:tecmesa fact:t61d fact:old:t:telamon
+мать Аякса Великого	k	scope	OK	—
+мать Аякса Великого	m	scope	OK	—
+мать Аякса Великого	h	answer	нет прямого ответа person:periboeaT (h)	person:ajax
+мать Аякса Великого	t	answer	нет прямого ответа person:glauce (t)	person:ajax person:tecmesa fact:t61d fact:old:t:telamon
+отец Медузы	*	answer	нет прямого ответа person:phorcys (m), нет прямого ответа person:poseidon (h)	person:polydectes person:poseidon person:pegasus person:perseus
+отец Медузы	k	scope	OK	person:polydectes person:perseus person:danae
+отец Медузы	m	answer	нет прямого ответа person:phorcys (m)	—
+отец Медузы	h	answer	нет прямого ответа person:poseidon (h)	person:poseidon person:pegasus person:bellerophon person:medusa
+отец Медузы	t	scope	OK	episode:thetis-grip
+отец Троя	*	answer	нет прямого ответа person:dardanus (h), нет прямого ответа person:erichthoniusT (t)	person:ascanius person:hector person:capys person:nicostratus
+отец Троя	k	scope	OK	person:ascanius person:hector person:cassandra
+отец Троя	m	scope	OK	person:tros person:ganymede fact:m142a
+отец Троя	h	answer	нет прямого ответа person:dardanus (h)	—
+отец Троя	t	answer	нет прямого ответа person:erichthoniusT (t)	person:ascanius person:nicostratus person:orestes person:strymon
+отец Керкиона	*	choice	нет person:hephaestus, нет person:poseidon	relation:cercyon:hephaestus:Другой_вариант_происхождения_·_«Герои»:_возможный_отец. relation:cercyon:poseidon:Другой_вариант_происхождения_·_«Герои»:_возможный_отец.
+отец Керкиона	k	scope	OK	—
+отец Керкиона	m	scope	OK	—
+отец Керкиона	h	choice	нет person:hephaestus, нет person:poseidon	—
+отец Керкиона	t	scope	OK	—
+сын Зевса	*	choice	нет person:ares, нет person:apollo, нет person:dionysus, нет person:amphion	person:iasion person:arcesius person:zeus person:sarpedonT fact:h14c fact:m50a fact:k19b fact:k63a episode:swallow-news episode:giants-war
+сын Зевса	k	choice	нет person:ares, нет person:apollo	person:alcmene person:amphitryon person:atlas person:zeus fact:k19b fact:k63a fact:k6f fact:k59a episode:amycus-fight episode:tantalus-council
+сын Зевса	m	choice	нет person:dionysus, нет person:amphion	person:assaracus person:zeus person:apollo person:ares fact:m50a fact:m180j fact:m69d fact:m37a episode:swallow-news episode:giants-war
+сын Зевса	h	choice	нет person:ares, нет person:apollo	person:zeus person:steropes person:tros person:aegina fact:h14c fact:h28c fact:h13b fact:h90e episode:alcmene-visitors episode:minos-substitute
+сын Зевса	t	choice	нет person:ares, нет person:apollo	person:zeus person:cronus person:sarpedonT person:dardanus fact:t13a fact:old:t:sarpedonT fact:old:t:dardanus fact:t27b episode:dardanus-land episode:thetis-grip
+мать Зевса	*	answer	нет прямого ответа person:rhea (kmht)	person:dione person:io person:leto person:metis
+мать Зевса	k	answer	нет прямого ответа person:rhea (k)	person:alcmene person:antiopeT person:io person:leto
+мать Зевса	m	answer	нет прямого ответа person:rhea (m)	person:io person:leto person:metis person:rhea
+мать Зевса	h	answer	нет прямого ответа person:rhea (h)	person:leto person:metis person:rhea person:semele
+мать Зевса	t	answer	нет прямого ответа person:rhea (t)	person:leto person:metis person:rhea person:semele
+брат близнец Артемиды	*	answer	нет прямого ответа person:apollo (ht)	—
+брат близнец Артемиды	k	scope	OK	—
+брат близнец Артемиды	m	scope	OK	—
+брат близнец Артемиды	h	answer	нет прямого ответа person:apollo (h)	—
+брат близнец Артемиды	t	answer	нет прямого ответа person:apollo (t)	—
+муж Фетиды	*	answer	нет прямого ответа person:peleus (kht)	person:tethys fact:m14a episode:rhea-stone relation:oceanus:tethys:Супруги_и_возлюбленные
+муж Фетиды	k	answer	нет прямого ответа person:peleus (k)	relation:oceanus:tethys:Супруги_и_возлюбленные relation:peleus:thetis:Супруги_и_возлюбленные
+муж Фетиды	m	scope	OK	person:tethys fact:m14a episode:rhea-stone
+муж Фетиды	h	answer	нет прямого ответа person:peleus (h)	relation:oceanus:tethys:Супруги_и_возлюбленные relation:peleus:thetis:Супруги_и_возлюбленные
+муж Фетиды	t	answer	нет прямого ответа person:peleus (t)	relation:oceanus:tethys:Супруги_и_возлюбленные relation:peleus:thetis:Супруги_и_возлюбленные
+жена Одиссея	*	answer	нет прямого ответа person:penelope (kt)	person:laodamiaP person:agamemnon person:helenus person:deiphobus
+жена Одиссея	k	answer	нет прямого ответа person:penelope (k)	person:laodamiaP person:agamemnon person:penelope person:odysseus
+жена Одиссея	m	scope	OK	person:autolycus
+жена Одиссея	h	scope	OK	—
+жена Одиссея	t	answer	нет прямого ответа person:penelope (t)	person:helenus person:deiphobus person:helen person:odysseus
+муж Геры	*	answer	нет прямого ответа person:zeus (kmht)	person:dia person:meliaIo person:hera person:hephaestus
+муж Геры	k	answer	нет прямого ответа person:zeus (k)	person:theseus person:andromeda person:ariadne person:bellerophon
+муж Геры	m	answer	нет прямого ответа person:zeus (m)	person:meliaIo person:hera person:hephaestus person:rhea
+муж Геры	h	answer	нет прямого ответа person:zeus (h)	person:dia person:nephele person:heracles person:amphitryon
+муж Геры	t	answer	нет прямого ответа person:zeus (t)	person:odysseus person:palamedes relation:hera:zeus:Супруги_и_возлюбленные relation:hero:leander:Супруги_и_возлюбленные
+возлюбленный Ахилла	*	answer	нет прямого ответа person:patroclus (t)	relation:achilles:deidamia:Супруги_и_возлюбленные relation:achilles:patroclus:Супруги_и_возлюбленные
+возлюбленный Ахилла	k	scope	OK	—
+возлюбленный Ахилла	m	scope	OK	—
+возлюбленный Ахилла	h	scope	OK	—
+возлюбленный Ахилла	t	answer	нет прямого ответа person:patroclus (t)	relation:achilles:deidamia:Супруги_и_возлюбленные relation:achilles:patroclus:Супруги_и_возлюбленные
+любовница Ареса	*	answer	нет прямого ответа person:aphrodite (t)	—
+любовница Ареса	k	scope	OK	—
+любовница Ареса	m	scope	OK	—
+любовница Ареса	h	scope	OK	—
+любовница Ареса	t	answer	нет прямого ответа person:aphrodite (t)	—
+лабиринт	*	why	нет episode:labyrinth-thread|episode:asterion-labyrinth|episode:knossos-song, нет пояснения episode	person:daedalus person:deucalionC person:eupalamus person:minos fact:d7
+лабиринт	k	why	нет episode:labyrinth-thread, нет пояснения episode	person:daedalus person:pasiphae person:theseus person:ariadne fact:k46i
+лабиринт	m	scope	OK	—
+лабиринт	h	why	нет episode:labyrinth-thread|episode:asterion-labyrinth|episode:knossos-song, нет пояснения episode	person:daedalus person:ariadne person:deucalionC person:minos fact:d7
+лабиринт	t	scope	OK	person:daedalus person:ariadne place:Лабиринт
+золотое руно	*	top	нет episode:fleece-dragon|episode:ares-grove	person:colchisDragon person:theophane person:phrixus
+золотое руно	k	top	нет episode:fleece-dragon|episode:ares-grove	person:phrixus person:pelias person:aeetes
+золотое руно	m	scope	OK	person:nepheleIx person:psyche person:athamas
+золотое руно	h	top	нет episode:fleece-dragon|episode:ares-grove	person:colchisDragon person:ares person:leda
+золотое руно	t	scope	OK	person:medea person:pelias person:aeson
+камень гора наказание	*	first	OK	person:sisyphus
+камень гора наказание	k	first	OK	person:sisyphus
+камень гора наказание	m	first	OK	person:sisyphus
+камень гора наказание	h	scope	OK	—
+камень гора наказание	t	scope	OK	—
+спор за доспехи Ахилла	*	top	нет episode:achilles-armor	person:ajax person:odysseus person:athena
+спор за доспехи Ахилла	k	top	нет episode:achilles-armor	person:ajax person:odysseus person:athena
+спор за доспехи Ахилла	m	scope	OK	—
+спор за доспехи Ахилла	h	scope	OK	—
+спор за доспехи Ахилла	t	top	OK	episode:achilles-armor
+падение Икара	*	top	OK	person:perdix person:daedalus person:icarus
+падение Икара	k	top	OK	episode:icarus-flight
+падение Икара	m	scope	OK	—
+падение Икара	h	top	OK	person:perdix person:daedalus person:icarus
+падение Икара	t	scope	OK	—
+гранат Персефоны	*	top	OK	person:hades person:persephone fact:k17d
+гранат Персефоны	k	top	OK	person:hades person:persephone fact:k17d
+гранат Персефоны	m	top	OK	person:hades person:persephone fact:m73b
+гранат Персефоны	h	scope	OK	—
+гранат Персефоны	t	scope	OK	—
+Одиссей Полифем	*	top	нет episode:escape-polyphemus	person:polyphemus person:odysseus person:galatea
+Одиссей Полифем	k	top	нет episode:escape-polyphemus	person:polyphemus person:odysseus person:galatea
+Одиссей Полифем	m	scope	OK	—
+Одиссей Полифем	h	scope	OK	—
+Одиссей Полифем	t	scope	OK	—
+Тесей Ариадна	*	top	нет episode:labyrinth-thread	person:ariadne person:theseus person:aegeus
+Тесей Ариадна	k	top	нет episode:labyrinth-thread	person:theseus person:ariadne person:aegeus
+Тесей Ариадна	m	scope	OK	—
+Тесей Ариадна	h	top	нет episode:labyrinth-thread	person:ariadne person:theseus person:dionysus
+Тесей Ариадна	t	scope	OK	person:theseus fact:t66a episode:palladium-theft
+Ясон Медея	*	top	нет episode:medea-ointment|episode:fleece-dragon	person:mermerus person:pheresJ person:thessalus
+Ясон Медея	k	top	нет episode:medea-ointment|episode:fleece-dragon	person:absyrtus person:medea person:eros2
+Ясон Медея	m	scope	OK	—
+Ясон Медея	h	top	нет episode:medea-ointment|episode:fleece-dragon	person:mermerus person:pheresJ person:thessalus
+Ясон Медея	t	scope	OK	person:thessalus person:medea relation:jason:medea:Супруги_и_возлюбленные
+Марсий Аполлон	*	top	нет episode:marsyas-contest	person:marsyas person:apollo person:euterpe
+Марсий Аполлон	k	top	нет episode:marsyas-contest	person:marsyas person:apollo fact:k11f
+Марсий Аполлон	m	top	нет episode:marsyas-contest	person:marsyas person:euterpe person:apollo
+Марсий Аполлон	h	scope	OK	person:marsyas fact:h41c episode:orpheus-parents
+Марсий Аполлон	t	scope	OK	—
+Ахилл Патрокл	*	top	нет episode:patroclus-arms	person:patroclus person:actorH person:antiochus
+Ахилл Патрокл	k	top	нет episode:patroclus-arms	person:patroclus person:antiochus person:athena
+Ахилл Патрокл	m	scope	OK	—
+Ахилл Патрокл	h	scope	OK	person:patroclus relation:achilles:patroclus:ближайший_друг relation:patroclus:achilles:связанный_персонаж:_ближайший_друг
+Ахилл Патрокл	t	top	нет episode:patroclus-arms	person:patroclus person:apollo person:ajax
+три барана	*	top	OK	person:odysseus person:polyphemus fact:o1
+три барана	k	top	OK	person:odysseus person:polyphemus fact:o1
+три барана	m	scope	OK	—
+три барана	h	scope	OK	—
+три барана	t	scope	OK	—
+печень орёл	*	first	OK	person:prometheus person:zeus fact:k26d
+печень орёл	k	first	OK	person:prometheus person:zeus fact:k26d
+печень орёл	m	first	нет person:prometheus	episode:vultures-cliff
+печень орёл	h	scope	OK	—
+печень орёл	t	scope	OK	—
+кольца на кровати	*	top	OK	person:procrustes person:theseus fact:h85b
+кольца на кровати	k	scope	OK	—
+кольца на кровати	m	scope	OK	—
+кольца на кровати	h	top	OK	person:procrustes person:theseus fact:h85b
+кольца на кровати	t	scope	OK	—
+Скейские ворота конь	*	top	OK	person:deiphobus person:priam fact:t70f
+Скейские ворота конь	k	scope	OK	—
+Скейские ворота конь	m	scope	OK	—
+Скейские ворота конь	h	scope	OK	—
+Скейские ворота конь	t	top	OK	person:deiphobus person:priam fact:t70f
+смех Персея	*	top	нет fact:k30b|episode:danae-box	person:acrisius person:danae person:perseus
+смех Персея	k	top	нет fact:k30b|episode:danae-box	person:acrisius person:danae person:perseus
+смех Персея	m	scope	OK	—
+смех Персея	h	scope	OK	person:acrisius person:perseus fact:h11f
+смех Персея	t	scope	OK	—
+плач Персея	*	top	нет fact:h5c|episode:danae-box	person:perseus person:acrisius person:danae
+плач Персея	k	scope	OK	—
+плач Персея	m	scope	OK	—
+плач Персея	h	top	нет fact:h5c|episode:danae-box	person:perseus person:acrisius person:danae
+плач Персея	t	scope	OK	—
+перевёрнутый авлос	*	top	OK	person:apollo person:marsyas fact:m132d
+перевёрнутый авлос	k	scope	OK	—
+перевёрнутый авлос	m	top	OK	person:apollo person:marsyas fact:m132d
+перевёрнутый авлос	h	scope	OK	—
+перевёрнутый авлос	t	scope	OK	—
+валун склон наказание	*	first	OK	person:sisyphus
+валун склон наказание	k	first	OK	person:sisyphus
+валун склон наказание	m	first	OK	person:sisyphus
+валун склон наказание	h	scope	OK	—
+валун склон наказание	t	scope	OK	—
+кара птицы печень	*	top	OK	person:zeus person:prometheus fact:m71e
+кара птицы печень	k	top	нет person:prometheus	episode:prometheus-release
+кара птицы печень	m	top	OK	person:zeus person:prometheus fact:m71e
+кара птицы печень	h	scope	OK	—
+кара птицы печень	t	scope	OK	—
+глыба на вершину	*	top	OK	person:sisyphus person:thanatos person:hermes
+глыба на вершину	k	top	OK	person:sisyphus person:thanatos fact:k31d
+глыба на вершину	m	top	нет person:sisyphus|episode:sisyphus-stone	person:hermes person:niobe person:python
+глыба на вершину	h	scope	OK	—
+глыба на вершину	t	scope	OK	—
