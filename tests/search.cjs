@@ -171,7 +171,6 @@ async function check(browser,width,colorScheme){
   const ref='Остров циклопов|k|ch1-30.xhtml|8';
   const place=dialog.locator('[data-place-ref="'+ref+'"]');
   await place.click();
-  await page.click('#v-atlas [data-act="start"]');
   await page.waitForSelector('#v-atlas [data-act="again"][data-value="'+ref+'"]');
   await page.click('#v-atlas [data-act="back"]');
   await place.waitFor();

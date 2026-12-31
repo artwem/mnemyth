@@ -32,21 +32,26 @@ const earthSketch = {
 };
 
 // Дворец Кносса есть на плане у Куна даже без собственного совпадения в указателе.
-const {markers, widths, frames, standardParallel} = Atlas.select().graphic('map-earth');
+const {markers:anchors, widths, frames, standardParallel} = Atlas.select().graphic('map-earth');
 
 function earth(s, v) {
+  const {markers} = v.graphic('map-earth');
+  if (!v.filtered && s.books.includes('k') && !s.books.includes('h')) {
+    markers.push(...anchors.filter(m => ['Кносс','Ираклион'].includes(m.label)).map(m => ({...m,note:''})));
+  }
+  const anchorFor = label => anchors.find(m => m.label === label);
   const get = label => markers.find(m => m.label === label);
   const selected = markers.find(m => m.places.includes(s.name));
   const z = selected ? s.zoom : Math.min(s.zoom, 1);
   // Selecting a neighbouring marker changes the card but never pans the saved frame.
-  const center = z > 1 && s.earthCenter ? markers.find(m => m.places.includes(s.earthCenter)) : selected;
+  const center = z > 1 && s.earthCenter ? markers.find(m => m.places.includes(s.earthCenter)) || selected : selected;
   const region = z ? (s.frame || 1) : 0;
   const frame = frames[region];
   const span = widths[z], dy = span * Math.cos(standardParallel * Math.PI / 180);
   const height = z < 2 ? (frame.north - frame.south) / dy * 300 : 330;
   const pairs = [['Парнас','Дельфы'],['Ираклион','Кносс'],['Микены','Аргос']];
   const pair = pairs.find(p => p.includes(center?.label) || (z===2 && p[1] === 'Кносс' && center.label === 'Крит'));
-  const anchor = pair ? pair.map(get) : [center];
+  const anchor = pair ? pair.map(anchorFor) : [center];
   const mean = key => anchor.reduce((sum,m) => sum + m[key],0) / anchor.length;
   const west = z < 2 ? frame.west : mean('lon') - span/2;
   const north = z < 2 ? frame.north : mean('lat') + dy * height/600;
@@ -66,13 +71,16 @@ function earth(s, v) {
     const bounds = [(west-w)*dx,(n-north)*dy,span*dx,height/300*span*dx];
     const fragment = full ? '' : '#svgView(viewBox('+bounds.join(',')+'))';
     const title = full ? image.title : (z>1 ? center.label : frame.label);
-    const alt = full ? image.alt : title+' · север вверху. В кадре: '+visible.map(m=>m.label).join(', ')+'.';
+    const alt = full && !v.filtered && s.books.length===4 ? image.alt :
+      title+' · север вверху.'+(visible.length?' В кадре: '+visible.map(m=>m.label).join(', ')+'.':'');
     base = '<img src="assets/atlas/'+image.file+fragment+'" alt="'+esc(alt)+'">';
     caption = '<p class="earth-legend"><strong>'+esc(title)+'</strong> · '+
-      esc(full ? image.note : 'Современный берег обобщён. Рельеф условный.')+'</p>';
+      esc(full && !v.filtered && s.books.length===4 ? image.note : 'Современный берег обобщён. Рельеф условный.')+'</p>';
   }
   function callout(label,cx,cy,group=[],targetFrame=0) {
     const m = get(label);
+    group = group.filter(get);
+    if (!m && !group.length && targetFrame!==1) return;
     const attrs = 'style="left:'+cx/3+'%;top:'+cy/height*100+'%"';
     const open = s.earthGroup===label;
     if (targetFrame) keys += btn(label,'earth-frame',targetFrame,attrs);
@@ -80,7 +88,7 @@ function earth(s, v) {
       keys += btn(group.join(' · '),'earth-group',label,attrs+' aria-expanded="'+open+'"');
       if (open) expanded = '<div class="earth-choice">'+choices(group.map(get))+'</div>';
     } else keys += place(m,m.places[0],attrs);
-    const point = targetFrame ? get(targetFrame===1?'Афины':'Колхида') : m;
+    const point = targetFrame ? anchorFor(targetFrame===1?'Афины':'Колхида') : m || get(group[0]);
     lines += '<path d="M'+x(point)+' '+y(point)+' L'+cx+' '+cy+'"/>';
   }
   if (full) {
@@ -88,14 +96,17 @@ function earth(s, v) {
     const [width,height] = image.size;
     const labels = [];
     for (const [i,spot] of image.spots.entries()) {
+      const regionPin = !z && spot.id==='aegean';
+      const group = regionPin ? [] : spot.members
+        ? spot.members.map(id=>get(image.anchors.find(a=>a.id===id).label)).filter(Boolean) : [get(spot.label)].filter(Boolean);
+      if (!regionPin && !group.length) continue;
+      const label = regionPin ? spot.label : group.map(m=>m.label).join(' · ');
       const [[cx,cy]] = spot.at;
       const attrs = 'class="earth-pin" style="--x:'+cx/width*100+'%;--y:'+cy/height*100+
-        '%" aria-label="'+(i+1)+' · '+esc(spot.label)+'" title="'+esc(spot.label)+'"';
+        '%" aria-label="'+(i+1)+' · '+esc(label)+'" title="'+esc(label)+'"';
       const number=String(i+1);
-      labels.push('<span><b>'+number+'</b> '+esc(spot.label)+'</span>');
+      labels.push('<span><b>'+number+'</b> '+esc(label)+'</span>');
       const open = s.earthPreview===spot.id;
-      const group = !z && spot.id==='aegean' ? [] : spot.members
-        ? spot.members.map(id=>get(image.anchors.find(a=>a.id===id).label)) : [get(spot.label)];
       keys += btn(number,'earth-preview',spot.id,attrs+' aria-expanded="'+open+'" aria-pressed="'+group.includes(selected)+'"');
       if (open) {
         const places=group.map(m=>{
@@ -108,7 +119,7 @@ function earth(s, v) {
             '<p>'+note+'</p>'+place(m,name,'','Открыть карточку'+(group.length>1?' · '+name:''))+'</div>';
         }).join('');
         const regionLink=z?'':btn('Увеличить область','earth-frame',group.length?2:1);
-        expanded='<aside class="earth-preview earth-choice" tabindex="-1" aria-label="'+esc(spot.label)+'">'+
+        expanded='<aside class="earth-preview earth-choice" tabindex="-1" aria-label="'+esc(label)+'">'+
           '<div class="preview-head"><strong>№ '+number+' · '+(group.length?(group.length===1?'Место на карте':'Места на карте'):esc(spot.label))+'</strong>'+
           btn('×','earth-dismiss',spot.id,'aria-label="Закрыть мини-карточку"')+'</div>'+
           (places||'<p>Острова и берега Эгейского моря. Приблизьте карту, чтобы выбрать место.</p>')+

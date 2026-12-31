@@ -33,7 +33,10 @@ async function check(browser,width,colorScheme,edition){
   const atlas=page.locator('#v-atlas');
   const act=(a,v)=>atlas.locator('[data-act="'+a+'"]'+(v?'[data-value="'+v+'"]':'')).first();
   const click=(a,v)=>act(a,v).click();
-  const filter=k=>atlas.locator('#filter').selectOption(k);
+  const filter=async id=>{
+    await require('./atlas_menu.cjs')(atlas);
+    await atlas.locator('#filter').selectOption(id);
+  };
   const focus=async(a,v)=>page.waitForFunction(([a,v])=>{
     const el=document.querySelector('#v-atlas').shadowRoot.activeElement;
     return !history.state.episode&&el?.dataset.act===a&&(!v||el.dataset.value===v);
@@ -62,7 +65,6 @@ async function check(browser,width,colorScheme,edition){
     await page.goBack();
     await focus('ref',key);
   }
-  await click('start');
   await filter('k');
   await click('routes');
   const second='Остров Эола|k|ch1-30.xhtml|42';

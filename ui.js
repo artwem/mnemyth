@@ -395,6 +395,7 @@ function saveScreen(push=false,link=document.activeElement,atlas){
     stack.push(structuredClone(state));
     // Only browser history has a matching entry underneath the full-screen view.
     if(state.olive?.full)stack.at(-1).olive.full=false;
+    if(state.atlas?.state.full)stack.at(-1).atlas.state.full=false;
     tabScreens.set(key,stack);
     if(key==='great'&&!layers&&(tab==='atlas'||!directory.restricted())){
       const saved=stack.at(-1);
@@ -450,6 +451,8 @@ window.addEventListener('popstate',event=>{
     return;
   }
   restoreScreen(prev);
+  // Returning through history also changes which atlas page a direction resumes.
+  if(tab==='atlas'&&prev?.atlas&&!prev.episode&&!prev.overlay)saveScreen();
 });
 function restoreScreen(prev){
   restoringScreen=true;
@@ -575,8 +578,11 @@ function atlasPlaces(box,{person,version,versions=[version]}){
   const list=document.createElement('details');
   const summary=document.createElement('summary');
   list.append(summary);
+  const seen=new Set();
   function add(name,row){
     const ref=Atlas.key(name,row);
+    if(seen.has(ref))return;
+    seen.add(ref);
     const link=document.createElement('button');
     link.className='control';
     link.dataset.placeRef=ref;
@@ -593,11 +599,13 @@ function atlasPlaces(box,{person,version,versions=[version]}){
         if(row)add(fact.place,row);
       }
     }
-  }else{
-    for(const {name,mentions} of AtlasData.entries){
-      for(const row of mentions){
-        if(row.role!=='омоним'&&versions.some(v=>row.version===v.id&&row.book===v.book))add(name,row);
-      }
+    versions=DATA.episodes.flatMap(e=>e.versions)
+      .filter(v=>(!bookScope||bookScope===v.book)&&v.people.includes(person));
+  }
+  const sources=new Set(versions.map(v=>v.book+'|'+v.id));
+  for(const {name,mentions} of AtlasData.entries){
+    for(const row of mentions){
+      if(row.role!=='омоним'&&sources.has(row.book+'|'+row.version))add(name,row);
     }
   }
   const count=list.childElementCount-1;

@@ -68,7 +68,6 @@ async function check(browser,width,colorScheme,font){
   const saved=await snapshot();
   assert.equal(saved.query,'Афи');
   await page.click('#treeAtlas');
-  await page.click('#v-atlas [data-act=start]');
   await page.click('#treeFamily');
   assert.deepEqual(await snapshot(),saved);
   assert(await input.evaluate(el=>el===document.activeElement));

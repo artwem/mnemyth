@@ -7,7 +7,6 @@ window.atlasAddress = r=>{
 
 window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,library=()=>''})=>{
   const address=window.atlasAddress;
-  const markers=Atlas.select().graphic('map-earth').markers;
   const kinds={
     alias:'Другое имя',summary:'Главное',landscape:'Пейзаж',state:'Сцена',
     ruler:'Правители',resident:'Жители',visitor:'Посетители',location:'Расположение',
@@ -53,10 +52,11 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
   function source(s,v) {
     const r=s.row;
     if(!s.books.includes(r.book)) return '<p>Адрес вне выбранных книг.</p>';
+    if(v.filtered) return '<h1>Источник</h1><p>'+esc(address(r))+'</p><p>'+esc(r.basis)+'</p>';
     const episode=DATA.episodes.find(e=>e.id===r.episode);
     const version=episode?.versions.find(x=>x.id===r.version&&x.book===r.book);
     return '<h1>'+esc(episode?.title||'Книжный адрес')+'</h1><p>'+esc(address(r))+'</p>'+
-      '<p>'+esc(r.basis||r.caption)+'</p><p class="meta">'+esc([r.role,r.binding,r.version].filter(Boolean).join(' · '))+'</p>'+
+      '<p>'+esc(r.basis||r.caption)+'</p><p class="meta">'+esc([r.role,r.binding].filter(Boolean).join(' · '))+'</p>'+
       (integrated||canRead(r)?btn('Сверить в EPUB','read','','class="primary"'):'')+
       '<p role="status"></p>'+library(r)+
       (version?'<p>'+esc(version.summary)+'</p>'+reference(episode,version):'');
@@ -91,23 +91,68 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
     }).join('');
     return choices?'<h2>Сцены по книгам</h2><div class="row">'+choices+'</div>':'';
   }
+  function episodes(c) {
+    if(!integrated) return '';
+    const events=new Map(), people=new Map();
+    for(const row of c.mentions) {
+      if(!row.version||events.has(row.version)) continue;
+      const e=DATA.episodes.find(e=>e.id===row.episode);
+      const version=e?.versions.find(x=>x.id===row.version&&x.book===row.book);
+      if(!version) continue;
+      events.set(row.version,btn(e.title+' · '+Atlas.books[row.book],'episode',e.id,
+        'data-book="'+esc(row.book)+'" data-version="'+esc(row.version)+'"'));
+      for(const id of version.people) if(!people.has(id)) people.set(id,character(id,row.book));
+    }
+    const group=(title,items)=>items.size?'<details><summary>'+title+' · '+items.size+
+      '</summary><div class="row">'+[...items.values()].join('')+'</div></details>':'';
+    return group('События',events)+group('Участники событий',people);
+  }
+  // Use only editorial anchors. Nearby points share a label at phone scale.
+  function locator(markers,journey=false) {
+    if(!markers.length) return '';
+    const view=markers.every(m=>m.lon<28)?'aegean':'overview';
+    const image=art({id:'map-earth',view});
+    if(!image) return '';
+    const {west,north,unitsPerDegree:[dx,dy]}=image.projection;
+    const points=[];
+    for(const m of markers) {
+      const x=(m.lon-west)*dx, y=(north-m.lat)*dy;
+      const near=points.find(p=>Math.hypot(p.x-x,p.y-y)<50);
+      if(near) near.names.push(m.label);
+      else points.push({x,y,names:[m.label]});
+    }
+    const [width,height]=image.size;
+    const top=Math.max(0,Math.min(...points.map(p=>p.y))-160);
+    const bottom=Math.min(height,Math.max(...points.map(p=>p.y))+160);
+    const labels='АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ';
+    const caption=points.map((p,i)=>labels[i]+' · '+p.names.join(' и ')).join('  ·  ');
+    return '<figure class="atlas-locator"><div style="aspect-ratio:'+width+'/'+(bottom-top)+'">'+
+      '<img alt="" src="assets/atlas/'+image.file+'" style="top:'+-100*top/(bottom-top)+'%">'+
+      points.map((p,i)=>'<b aria-hidden="true" style="left:'+100*p.x/width+'%;top:'+
+        100*(p.y-top)/(bottom-top)+'%">'+labels[i]+'</b>').join('')+'</div>'+
+      '<figcaption class="meta">'+esc(caption)+(journey?' · Ориентиры условны':'')+'</figcaption></figure>';
+  }
   function card(s,v) {
     const c=v.card(s.name,s.sense);
+    const markers=v.graphic('map-earth').markers;
     const marker=markers.find(m=>m.places.includes(s.name)&&(!m.sense||!s.sense||m.sense===s.sense));
     const pano=v.graphic(c.panorama);
-    let html='<h1>'+esc(c.name)+'</h1><p class="meta">'+esc([c.type,s.sense].filter(Boolean).join(' · '))+'</p><nav>';
+    const journeys=routeList(v).filter(r=>r.stops.some(stop=>stop.place===s.name));
+    let html='<h1>'+esc(c.name)+'</h1><p class="meta">'+esc([c.type,s.sense,marker?.confidence].filter(Boolean).join(' · '))+'</p><nav>';
     if(c.plan) html+=btn('Местный план','plan',c.plan);
     if(marker||s.name==='Земля') html+=btn('На земной карте','locate','earth');
-    if(['Олимп','Тартар','царство Аида'].includes(c.name)) html+=btn('На схеме мира','locate','cosmos');
-    if(c.name==='царство Аида') html+=btn('Пути в царстве Аида','deep');
-    if(c.routes.length||(s.books.includes('h')&&s.name==='Симплегады')||
-       (s.books.includes('k')&&['Истр','Адриатическое море','Тринакрия'].includes(s.name))) html+=btn('Маршруты','routes');
+    if(v.graphic('map-cosmos').places.some(p=>p.place===c.name)) html+=btn('На схеме мира','locate','cosmos');
+    if(c.name==='царство Аида'&&v.graphic('map-cosmos').detail.length) html+=btn('Пути в царстве Аида','deep');
+    if(!integrated&&journeys.length) html+=btn('Маршруты','routes');
     html+='</nav>';
+    if(integrated&&journeys.length) html+='<div class="journey-links">'+journeys.map(r=>
+      btn(r.title+' · '+Atlas.books[r.book],'journey',r.id)).join('')+'</div>';
+    if(!v.filtered&&marker) html+=locator([marker]);
     if(s.info&&marker) html+='<aside>'+esc([marker.modern,marker.confidence,marker.note].filter(Boolean).join(' · '))+
       '<p class="meta">'+esc(marker.source)+'</p></aside>';
-    if(pano||integrated&&c.panorama) html+=landscape(c.panorama);
-    if(pano) html+='<p>'+esc(pano.caption)+'</p>'+btn(address(pano),'panorama',c.panorama);
-    html+=sceneChoices(s,v,c.name);
+    if(!v.filtered&&(pano||integrated&&c.panorama)) html+=landscape(c.panorama);
+    if(!v.filtered&&pano) html+='<p>'+esc(pano.caption)+'</p>'+btn(address(pano),'panorama',c.panorama);
+    if(!v.filtered) html+=sceneChoices(s,v,c.name);
     const chosen=v.resolve(s.ref);
     if(chosen) html+='<article class="selected">'+esc(chosen.basis)+'<br>'+btn(address(chosen),'again',s.ref)+'</article>';
     const facts=[...c.facts,...extra(v,c)];
@@ -117,13 +162,14 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
       if(!group.length) continue;
       html+='<h2>'+kinds[kind]+'</h2>';
       for(const f of group) {
-        html+='<article>'+character(f.person,f.book)+'<p>'+esc(f.text)+'</p>'+refs(s,v,f.refs)+'</article>';
+        html+='<article>'+(v.filtered?'':character(f.person,f.book))+'<p>'+esc(f.text)+'</p>'+refs(s,v,f.refs)+'</article>';
       }
     }
-    const links=[...c.links];
-    if(s.books.includes('k')&&['Парнас','Итака'].includes(c.name))
+    if(!v.filtered) html+=episodes(c);
+    const links=c.links.filter(l=>!v.filtered||v.card(l.from).mentions.length&&v.card(l.to).mentions.length);
+    if(v.resolve('Парнас|k|ch1-31.xhtml|43')&&['Парнас','Итака'].includes(c.name)&&v.card('Итака').mentions.length)
       links.push({kind:'memory',from:'Итака',to:'Парнас',text:'Эвриклея узнаёт шрам от давней охоты. Одиссей не возвращается на гору.',refs:['Парнас|k|ch1-31.xhtml|43']});
-    if(['Дельфы','Фокида'].includes(c.name)&&s.books.includes('m'))
+    if(['Дельфы','Фокида'].includes(c.name)&&v.resolve('Фокида|m|ch1-18.xhtml|37')&&v.resolve('Дельфы|m|ch1-18.xhtml|37'))
       links.push({kind:'location',from:'Фокида',to:'Дельфы',text:'Город находится в Фокиде.',refs:['Фокида|m|ch1-18.xhtml|37']});
     if(links.length) html+='<h2>Связи</h2>';
     for(const link of links) {
@@ -136,8 +182,8 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
         '<article><small>'+esc([r.role,...r.senses,r.binding].join(' · '))+'</small><p>'+esc(r.basis)+'</p>'+
         refs(s,v,[Atlas.key(c.name,r)])+'</article>').join('')+'</details>':'';
     }
-    return html+(c.mentions.length?rows(c.mentions,'Все адреса'):'<p>В выбранных книгах нет упоминаний этого места.</p>')+
-      rows(c.homonyms,'Омонимы')+'<details><summary>Написания</summary>'+esc(c.forms.join(', '))+'</details>';
+    return html+(c.mentions.length?rows(c.mentions,'Отрывки и источники'):'<p>В выбранных книгах нет упоминаний этого места.</p>')+
+      rows(c.homonyms,'Омонимы')+(c.forms.length?'<details><summary>Написания</summary>'+esc(c.forms.join(', '))+'</details>':'');
   }
   function stopKey(s,stop) {
     return stop.refs.includes(s.ref)?s.ref:stop.refs[0];
@@ -148,39 +194,50 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
     const ref=Atlas.key(stop.place,v.resolve(key));
     return btn(stop.place,'place',stop.place,v.resolve(ref)?'data-ref="'+esc(ref)+'"':'');
   }
-  function routeDiagram(s,v,route) {
-    const nodes=route.stops.map((stop,i)=>{
-      if(s.hidePlans&&stop.kind==='plan') return '';
-      const key=stopKey(s,stop), row=v.resolve(key);
-      return btn((i+1)+' · '+stop.place+' · '+kinds[stop.kind]+' · §'+row.p,'stop',key,
-        'class="'+stop.kind+'" '+pressed(stop.refs.includes(s.ref)));
-    });
-    return '<div class="itinerary" role="group" aria-label="Остановки по порядку">'+nodes.join('')+'</div>';
-  }
-  function routes(s,v) {
+  function routeList(v) {
     const list=v.routes.map(r=>({...r,stops:[...r.stops]}));
     const voyage=list.find(r=>r.id==='odysseus-k');
-    if(voyage) {
+    if(voyage&&v.resolve('Итака|k|ch1-30.xhtml|101')&&v.resolve('Тринакрия|k|ch1-30.xhtml|82')&&v.resolve('Тринакрия|k|ch1-30.xhtml|95')) {
       voyage.title='От острова Эола до возвращения на Итаку';
       voyage.stops.push(
         {place:'Тринакрия',kind:'visit',text:'После прохода мимо Скиллы корабль подходит к острову. За островом его губит буря.',refs:['Тринакрия|k|ch1-30.xhtml|82','Тринакрия|k|ch1-30.xhtml|95']},
         {place:'Итака',kind:'visit',text:'Позднее феаки оставляют спящего Одиссея на берегу.',refs:['Итака|k|ch1-30.xhtml|101']});
     }
-    if(s.books.includes('h')) list.push({title:'Арго · Симплегады',book:'h',stops:[
+    list.push({id:'argo-h',title:'Арго · Симплегады',book:'h',stops:[
       {place:'Симплегады',kind:'plan',text:'Нестор предлагает обход по суше.',refs:['Симплегады|h|ch1-21.xhtml|256']},
       {place:'Симплегады',kind:'pass',text:'После прохода «Арго» скалы больше не сходятся.',refs:['Симплегады|h|ch1-21.xhtml|316']}
     ]});
-    if(s.books.includes('k')) list.push({title:'Арго · Обратный путь',book:'k',stops:[
+    list.push({id:'argo-k',title:'Арго · Обратный путь',book:'k',stops:[
       {place:'Истр',kind:'plan',text:'Намечен выход в Адриатику.',refs:['Истр|k|ch1-18.xhtml|6']},
       {place:'Адриатическое море',kind:'pass',text:'Выход через рукав Истра по рассказу Куна.',refs:['Истр|k|ch1-18.xhtml|12']},
-      ...(s.info?[{place:'Истр',kind:'disputed',text:'Рукав Дуная до Адриатики мнимый.',refs:['Истр|k|ch2.xhtml|381']}]:[])
+      {place:'Истр',kind:'disputed',text:'Рукав Дуная до Адриатики мнимый.',refs:['Истр|k|ch2.xhtml|381']}
     ]});
-    return '<h1>Пути</h1>'+btn(s.hidePlans?'Показать замыслы':'Скрыть замыслы','plans')+
-      (list.length?'':'<p>Для этой книги маршруты ещё не размечены.</p>')+
-      list.map(r=>'<h2>'+esc(r.title)+'</h2><p class="meta">'+Atlas.books[r.book]+'</p>'+routeDiagram(s,v,r)+
-        r.stops.map((stop,i)=>s.hidePlans&&stop.kind==='plan'?'':'<article class="route '+stop.kind+'"><small>'+
-        (i+1)+' · '+kinds[stop.kind]+'</small><p>'+stopPlace(s,v,stop)+'</p>'+
-        esc(stop.text)+'<br>'+refs(s,v,stop.refs)+'</article>').join('')).join('');
+    return list.filter(r=>r.stops.every(stop=>stop.refs.every(v.resolve)&&v.card(stop.place).mentions.length));
+  }
+  function routes(s,v) {
+    const list=routeList(v);
+    if(!list.length) return '<p>Для выбранных глав и книг нет доступных путешествий.</p>';
+    const rank=r=>r.id===s.journey?0:r.stops.some(stop=>stop.place===s.name)?1:2;
+    list.sort((a,b)=>rank(a)-rank(b));
+    const markers=v.graphic('map-earth').markers;
+    const menu=integrated&&list.length>1?'<details><summary>Выбрать путь · '+list.length+'</summary>'+
+      list.map(r=>btn(r.title+' · '+Atlas.books[r.book],'journey',r.id,pressed(r===list[0]))).join('')+'</details>':'';
+    const toggle=list.some(r=>r.stops.some(stop=>stop.kind==='plan'))?
+      btn(s.hidePlans?'Показать замыслы':'Скрыть замыслы','plans'):'';
+    return '<div class="journey-menu">'+menu+toggle+'</div>'+list.map(r=>{
+      const stops=r.stops.map((stop,i)=>({...stop,num:i+1})).filter(stop=>!s.hidePlans||stop.kind!=='plan');
+      const anchors=markers.filter(m=>stops.some(stop=>m.places.includes(stop.place)));
+      const map=v.filtered?'':locator(anchors,true);
+      const nodes=stops.map(stop=>btn(stop.num+' · '+stop.place+' · '+kinds[stop.kind],
+        'stop',stopKey(s,stop),'class="'+stop.kind+'" '+pressed(stop.refs.includes(s.ref)))).join('');
+      const sources=stops.map(stop=>'<article class="route '+stop.kind+'"><small>'+
+        stop.num+' · '+kinds[stop.kind]+'</small><p>'+stopPlace(s,v,stop)+'</p>'+
+        esc(stop.text)+'<br>'+refs(s,v,stop.refs)+'</article>').join('');
+      return '<section class="journey" data-journey="'+esc(r.id)+'"><h2>'+esc(r.title)+'</h2>'+
+        '<small>'+esc(Atlas.books[r.book])+'</small>'+(map||'<p class="meta">Схема пути без привязки к координатам.</p>')+
+        '<div class="itinerary" role="group" aria-label="Остановки по порядку">'+nodes+'</div>'+
+        '<h3>Остановки и источники</h3>'+sources+'</section>';
+    }).join('');
   }
   return {landscape,card,routes,source,address};
 };

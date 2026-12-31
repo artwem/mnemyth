@@ -69,7 +69,6 @@ async function check(browser,width,colorScheme){
     await page.clock.setFixedTime(new Date(2026,6,13,14));
     await page.fill('#homeSearch','Итака');
     await click('#globalResults [data-key=Итака]');
-    await click('#v-atlas [data-act=start]');
     await page.waitForSelector('#v-atlas h1');
     await reset();
     assert.deepEqual(await page.locator(recent).evaluateAll(ns=>ns.map(n=>n.dataset.kind)),['place','episode','person']);

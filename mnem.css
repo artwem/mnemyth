@@ -1062,3 +1062,7 @@ dialog.episode{
 .pair-answer small{display:block;color:var(--mut);font:500 .84rem/1.35 system-ui;margin:3px 0 9px}
 .kinship>div>details>summary{min-height:44px;cursor:pointer;padding:12px 0;color:var(--acc)}
 .kinship .comparison{overflow-wrap:anywhere}
+
+.atlas-expanded>header,.atlas-expanded>.primary-nav,.atlas-expanded>footer,
+.atlas-expanded #worldTabs:not([hidden]),.atlas-expanded #treeTools{display:none}
+.atlas-expanded #v-atlas{margin-inline:calc(-1 * min(2vw, 8px))}

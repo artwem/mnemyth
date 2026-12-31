@@ -39,7 +39,6 @@ async function check(browser,width,colorScheme){
   await link.scrollIntoViewIfNeeded();
   const y=await page.evaluate(()=>scrollY);
   await link.click();
-  await atlas.locator('[data-act=start]').click();
   assert.equal(await atlas.locator('h1').innerText(),key);
   await page.goBack();
   await focus(key);

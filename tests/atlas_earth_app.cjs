@@ -39,13 +39,15 @@ async function check(browser,width,colorScheme,books) {
           pins.slice(i+1).every(q=>q.left>=p.right||p.left>=q.right||q.top>=p.bottom||p.top>=q.bottom));
     }));
   }
-  await atlas.getByText(/спойлер/i).first().waitFor();
-  await button('start').click();
+  await button('earth-frame',0).click();
   for(const keyboard of [false,true]) {
     const hit=el=>keyboard?el.press('Enter'):el.click();
     const press=(...args)=>hit(button(...args));
     const back=()=>press('back');
-    const filter=id=>atlas.locator('#filter').selectOption(id);
+    const filter=async id=>{
+      await require('./atlas_menu.cjs')(atlas);
+      await atlas.locator('#filter').selectOption(id);
+    };
     async function read(key,expected) {
       const ref=button('ref',key);
       if(!await ref.isVisible())await hit(ref.locator('xpath=ancestor::details/summary'));
@@ -71,9 +73,11 @@ async function check(browser,width,colorScheme,books) {
     if(!keyboard)await press('earth-preview','aegean');
     await press('earth-frame',1,keyboard?'.earth-scales':'.earth-preview');
     await fit();
+    await require('./atlas_menu.cjs')(atlas);
     await press('overlay');
     assert.equal(await atlas.locator('.earth-map button').count(),0);
     assert.ok(await atlas.locator('.earth-list button').count());
+    await require('./atlas_menu.cjs')(atlas);
     await press('overlay');
     if(!keyboard)await press('earth-preview','pair');
     for(const z of [1,2,3]){
@@ -126,10 +130,12 @@ async function check(browser,width,colorScheme,books) {
       await filter('k');
       await query.fill('Фазиса');
       await press('result',river);
+      await require('./atlas_menu.cjs')(atlas);
       await press('info');
       assert.match(await atlas.locator('aside').innerText(),/Поти.*Риони.*не установлено.*https:/s);
       await read(river+'|k|ch1-17.xhtml|88',/устье.*Фазиса/s);
       await read(river+'|k|ch2.xhtml|351',/Рион/);
+      await require('./atlas_menu.cjs')(atlas);
       await press('info');
       assert.equal(await atlas.locator('aside').count(),0);
       await back();

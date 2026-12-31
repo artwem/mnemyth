@@ -14,7 +14,7 @@ async function cards(page,keyboard,books,app=false) {
   const focused=target=>target.evaluate(el=>el===el.getRootNode().activeElement);
   const button=(act,val)=>root.locator('[data-act="'+act+'"]'+(val===undefined?'':'[data-value="'+val+'"]')).first();
   const hit=async b=>keyboard?b.press('Enter'):b.click();
-  const press=(a,val)=>hit(button(a,val));
+  const press=async(a,val)=>{if(app&&a==='info')await require('./atlas_menu.cjs')(root);await hit(button(a,val))};
   const back=async()=>{
     if(app) await page.goBack();
     else await press('back');
@@ -28,7 +28,10 @@ async function cards(page,keyboard,books,app=false) {
     await page.click('#backToAtlas');
     await button('read').waitFor();
   }
-  const filter=id=>root.locator('#filter').selectOption(id);
+  const filter=async id=>{
+    await require('./atlas_menu.cjs')(root);
+    await root.locator('#filter').selectOption(id);
+  };
   async function check(key) {
     const target=button('ref',key);
     if(!await target.isVisible()) await hit(target.locator('xpath=ancestor::details/summary'));
@@ -204,11 +207,10 @@ async function run(browser,width,colorScheme,books) {
     await page.click('.primary-nav [data-tab=great]');
     await page.click('#treeAtlas');
     const root=page.locator('#v-atlas');
-    await root.getByText(/спойлеры/).waitFor();
-    assert.equal(await root.locator('img').count(),0);
-    await root.locator('[data-act=start]').click();
+    await require('./atlas_menu.cjs')(root);
     await root.locator('[data-act=overlay]').click();
     assert.equal(await root.locator('.earth-map button').count(),0);
+    await require('./atlas_menu.cjs')(root);
     await root.locator('[data-act=overlay]').click();
     await root.locator('[data-act=search]').click();
     const images=root.locator('.result img');

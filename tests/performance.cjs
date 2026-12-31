@@ -13,10 +13,9 @@ async function measure(browser){
         const root=document.querySelector('#v-atlas').shadowRoot;
         document.documentElement.style.fontSize='20px';
         document.querySelector('.primary-nav [data-tab=great]').click();
-        document.querySelector('#treeAtlas').click();
         const stats={};
         const start=performance.now();
-        root.querySelector('[data-act=start]').click();
+        document.querySelector('#treeAtlas').click();
         await root.querySelector('.earth-map img').decode();
         stats.map=performance.now()-start;
         const search=performance.now();

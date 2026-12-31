@@ -20,10 +20,11 @@ function cosmos(s, v) {
     return btn(label, 'place', name, `data-sense="${sense}" aria-pressed="${s.name === name}" ${attrs}`);
   };
   const labels = places.map(({place}) => placeButton(place, display(place))).join('');
-  const layer = (name, x, y, label = display(name)) => placeButton(name, label,
+  const known = name => places.some(p => p.place === name);
+  const layer = (name, x, y, label = display(name)) => s.hideOverlay || !known(name) ? '' : placeButton(name, label,
     `style="left:${x}%;top:${y}%" aria-label="${display(name)}"`);
   const ocean = places.some(p => p.place === 'Океан');
-  const image = art({id:'map-cosmos'});
+  const image = !v.filtered && art({id:'map-cosmos'});
   const src = image && 'assets/atlas/' + esc(image.file) + (ocean ? '' : '#ocean');
   function world() {
     const [w,h] = image.size;
@@ -63,14 +64,15 @@ function cosmos(s, v) {
         ${ocean ? '<path d="M58 141C-5 138 -9 217 50 217M242 141C305 138 309 217 250 217" fill="none" stroke="var(--accent)" stroke-width="6"/>' : ''}
       </svg>
       ${layer('Олимп',50,22)}${layer('Земля',50,37)}
-      ${ocean ? layer('Океан',12,47,'≈') + layer('Океан',88,47,'≈') + '<span>Океан</span>' : ''}
+      ${ocean && !s.hideOverlay ? layer('Океан',12,47,'≈') + layer('Океан',88,47,'≈') + '<span>Океан</span>' : ''}
       ${layer(realm,50,64)}${layer('Тартар',50,85)}
     </div>`}
-    ${btn('Приблизить царство Аида','cosmos-depth','deep')}
-    <h3>Сверху вниз</h3>
-    <div class="cosmos-list">${labels}</div>
-    ${!ocean && s.books.length ? '<p>В выбранных книгах Океан — титан.</p>' : ''}
-    ${s.info ? '<p>Условная схема без масштаба и сторон света. Вершина Олимпа ниже неба. Обе дуги обозначают один поток в «Героях» и у Куна.</p>' : ''}`;
+    ${known(realm) ? btn('Приблизить царство Аида','cosmos-depth','deep') : ''}
+    ${labels ? '<h3>Сверху вниз</h3><div class="cosmos-list">'+labels+'</div>' : ''}
+    ${!v.filtered && !ocean && s.books.length ? '<p>В выбранных книгах Океан — титан.</p>' : ''}
+    ${s.info ? '<p>Условная схема без масштаба и сторон света.' +
+      (known('Олимп') ? ' Вершина Олимпа ниже неба.' : '') +
+      (ocean ? ' Обе дуги обозначают один поток.' : '') + '</p>' : ''}`;
 
   // The triplets below identify individual paragraphs, including context without a unique episode.
   const paths = [
@@ -96,10 +98,11 @@ function cosmos(s, v) {
       [realm,15,106,'В царстве Аида',84,50],['Стикс',15,113,'Обратный путь',50,67],
       ['Стикс',15,119,'Отказ Харона',16,67]
     ], line:'M48 99H150Q252 99 252 150T150 201H48'}
-  ].filter(path => s.books.includes(path.id[0]));
+  ].filter(path => s.books.includes(path.id[0]) && path.stops.every(([place,chapter,p]) =>
+    v.resolve(Atlas.key(place,{book:path.id[0],file:`ch1-${chapter}.xhtml`,p}))));
   const active = paths.find(p => p.id === s.cosmosPath) || paths[0];
   const back = btn('Общий разрез','cosmos-depth','overview');
-  if (!active) return back;
+  if (!active) return back + '<p>Нет доступных путей.</p>';
   const book = active.id[0];
   const choices = paths.map(p => btn(Atlas.books[p.id[0]] + ' · ' + p.title, 'cosmos-path', p.id,
     `aria-pressed="${active === p}"`)).join('');
@@ -135,9 +138,9 @@ function cosmos(s, v) {
     </div>
     ${book === 'm' ? '<p>После переправы — суд и четыре исхода. Под номером 3 другой состав судей.</p><details><summary>Где Элизий?</summary><p>В «Мифе» (§78) поля помещают на Блаженных островах или внутри царства. Во втором случае на острова ведут три добродетельные жизни после перерождений.</p></details>' : ''}
     <div class="cosmos-list">${stops.map(a=>a.item).join('')}
-      ${placeButton('Тартар',book === 'm' ? 'Тартар · кара Сизифа' : 'Тартар')}
+      ${detail.includes('Тартар') ? placeButton('Тартар',book === 'm' && !v.filtered ? 'Тартар · кара Сизифа' : 'Тартар') : ''}
     </div>
-    ${book === 'm' ? '<p>Сизиф — пример кары. Общий путь с полей в Тартар не описан.</p>' : ''}
+    ${book === 'm' && !v.filtered ? '<p>Сизиф — пример кары. Общий путь с полей в Тартар не описан.</p>' : ''}
     <h3>Места в выбранных книгах</h3>
     <div class="cosmos-list">${detail.filter(n => n !== 'Тартар').map(n=>placeButton(n,display(n))).join('')}</div>`;
 }

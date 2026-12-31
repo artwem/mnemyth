@@ -27,13 +27,16 @@ globalThis.Atlas = (() => {
     evidence.set(key('Бросок камня',row),row);
   }
 
-  function select(selection = Object.keys(books)) {
+  function select(selection = Object.keys(books), allowed) {
     const chosen = new Set(selection);
     for (const id of chosen) if (!Object.hasOwn(books, id)) throw RangeError(id);
-    const included = row => chosen.has(row.book);
+    const included = row => chosen.has(row.book) && (!allowed || allowed(row));
     const visible = entries.filter(entry => entry.mentions.some(included));
     const names = new Set(visible.map(e => e.name));
-    const selectedRoutes = routes.filter(included);
+    // Editorial summaries and complete paths can reveal the last paragraph
+    // even when the reader has reached only the first one.
+    const supported = item => chosen.has(item.book) && (!allowed || item.refs.every(resolve));
+    const selectedRoutes = routes.filter(r => chosen.has(r.book) && r.stops.every(supported));
 
     function search(query = '') {
       const term = fold(query);
@@ -51,11 +54,15 @@ globalThis.Atlas = (() => {
       if (!entry) return null;
       const rows = entry.mentions.filter(included);
       const mentions = rows.filter(r => r.role !== 'омоним' && (!sense || r.senses.includes(sense)));
+      const art = {...artwork.get(name)};
+      if (allowed) for (const kind of Object.keys(art)) {
+        if (!mentions.length || !graphic(art[kind])) delete art[kind];
+      }
       return {
-        name, ...artwork.get(name), type:entry.type, level:entry.level, forms:entry.forms, mentions,
+        name, ...art, type:entry.type, level:entry.level, forms:entry.forms, mentions,
         homonyms:rows.filter(r => r.role === 'омоним'),
-        facts:facts.filter(f => included(f) && f.place === name),
-        links:links.filter(l => included(l) && (l.from === name || l.to === name)),
+        facts:facts.filter(f => f.place === name && supported(f)),
+        links:links.filter(l => (l.from === name || l.to === name) && supported(l)),
         routes:selectedRoutes.filter(r => r.stops.some(s => s.place === name))
       };
     }
@@ -65,19 +72,35 @@ globalThis.Atlas = (() => {
       const item = graphics[id];
       if (id === 'map-earth') {
         return {...item, markers:item.markers.map(marker => ({
-          ...marker, places:marker.places.filter(name => card(name, marker.sense).mentions.length)
+          ...marker, note:allowed ? '' : marker.note,
+          places:marker.places.filter(name => card(name, marker.sense).mentions.length)
         })).filter(marker => marker.places.length)};
       }
       if (id === 'map-cosmos') {
         return {...item, places:item.places.map(layer => ({
-          ...layer, books:layer.books.filter(b => chosen.has(b))
+          ...layer, books:layer.books.filter(b => chosen.has(b) && (!allowed ||
+            card(layer.place,layer.sense).mentions.some(row => row.book === b)))
         })).filter(layer => layer.books.length),
         detail:item.detail.filter(name => card(name).mentions.length)};
       }
-      if (id.startsWith('local-')) return {...item, anchors:item.anchors.filter(included)};
-      return included(item) ? item : null;
+      if (id.startsWith('local-')) {
+        // A plan's illustrated story sheet is indivisible within one book.
+        const blocked = new Set(item.anchors.filter(a => !included(a)).map(a => a.book));
+        // The Knossos illustration also covers the journey to the cell.
+        // These paragraphs in the caption have no separate palace marker.
+        if (allowed && id === 'local-knossos' && [314,323,324,325,326].some(p =>
+          !included({book:'h',file:'ch1-29.xhtml',p}))) blocked.add('h');
+        const anchors = item.anchors.filter(a => !blocked.has(a.book));
+        if (allowed && (!names.has(item.place) || !anchors.length)) return null;
+        return {...item, anchors, note:allowed ? '' : item.note};
+      }
+      if (!included(item)) return null;
+      if (allowed) for (let p = item.p + 1; p <= item.end; p++) {
+        if (!allowed({...item,p})) return null;
+      }
+      return item;
     }
-    return {search, resolve, card, graphic, routes:selectedRoutes};
+    return {search, resolve, card, graphic, routes:selectedRoutes, filtered:!!allowed};
   }
   return {select, key, books};
 })();

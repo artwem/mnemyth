@@ -27,7 +27,8 @@ async function check(browser,partial){
         const keys=facts.map(f=>f.key);
         data.favorites=['zeus','eileithyia'];
         data.collections=[{name:'Четыре книги',facts:keys}];
-        data.learning={stars:keys,seen:keys,done:partial?facts.map(f=>f.chapters[0]):[],
+        data.learning={stars:keys,seen:keys,done:partial?[...facts.map(f=>f.chapters[0]),
+          'k:ch1-19.xhtml:id76','m:ch1-26.xhtml:id166','h:ch1-37.xhtml:id117','t:ch1-3.xhtml:id5']:[],
           factViews:{},reviews:{},safe:false};
         for(const {ref:{b,f,anchor,c,p}} of facts){
           const position={b,file:'OPS/'+f,anchor,p,chapter:c};
@@ -40,7 +41,7 @@ async function check(browser,partial){
   await page.reload();
   await page.waitForFunction(()=>window.mnemTab);
   const before=await profile(page);
-  assert.equal(before.learning.done.length,partial?4:0);
+  assert.equal(before.learning.done.length,partial?8:0);
   assert(before.learning.done.every(Boolean));
   const atlas=page.locator('#v-atlas');
   const start=atlas.locator('[data-act=start]');
@@ -52,11 +53,13 @@ async function check(browser,partial){
     assert(await page.isVisible('#treeAtlas'));
   }
   async function warning(book,mode){
+    if(!await start.isVisible())await atlas.locator('.notice summary').click();
     await start.waitFor();
     assert.match(await start.innerText(),/Временно/);
-    assert.match(await atlas.locator('.hero').innerText(),/до выхода из атласа/);
+    assert.match(await atlas.locator('aside.notice').innerText(),/до выхода из атласа/);
     assert.equal(await atlas.locator('#filter').inputValue(),book);
-    assert.equal(await atlas.locator('img,svg,article,[data-act=search],[data-act=place]').count(),0);
+    assert.equal(await atlas.locator('[data-act=read],[data-act=character],[data-act=episode]').count(),0);
+    if(!partial||mode==='names')assert.equal(await atlas.locator('img,svg,article,[data-act=place]').count(),0);
     assert.equal(await page.inputValue('#contextVisibility'),mode);
   }
   await click('.primary-nav [data-tab=great]');
@@ -75,13 +78,25 @@ async function check(browser,partial){
     assert.equal(await page.locator('.olive-lines path').count(),edges);
     assert.equal((await page.innerText('.olive-detail')).includes('Илифия'),!book||book==='h');
     await click('#treeAtlas');
-    // The first unrestricted acknowledgement lasts for this page session.
-    if(book==='k')await start.click();
+    assert.equal(await start.count(),0);
     await atlas.locator('.earth-map').waitFor();
     assert.equal(await atlas.locator('#filter').inputValue(),book);
     for(const mode of ['names','read']){
       await policy(mode);
       await warning(book,mode);
+      if(partial&&mode==='read'){
+        const place=({k:'Авлида',m:'Акид',h:'Абдера',t:'Анатолия'})[book]||'Авлида';
+        await atlas.locator('input').fill(place);
+        await atlas.locator('[data-act=result][data-value="'+place+'"]').click();
+        assert.equal(await atlas.locator('h1').innerText(),place);
+        assert.equal(await atlas.locator('img,[data-act=episode],[data-act=character],[data-act=read]').count(),0);
+        const addresses=await atlas.locator('[data-act=ref]').evaluateAll(nodes=>nodes.map(n=>n.dataset.value));
+        assert.ok(addresses.length&&addresses.every(key=>!book||key.split('|')[1]===book));
+        await page.goBack();
+        await atlas.locator('[data-act=result]').first().waitFor();
+        await page.goBack();
+        await atlas.locator('.earth-map').waitFor();
+      }
       // Decline. The original history entry may still contain the selected Zeus.
       await atlas.locator('[data-act=back]').click();
       await hiddenTree();

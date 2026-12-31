@@ -30,7 +30,6 @@ async function main() {
       assert(response.fromServiceWorker());
       await tab.click('.primary-nav [data-tab=great]');
       await tab.click('#treeAtlas');
-      await tab.click('#v-atlas [data-act=start]');
       await tab.locator('#v-atlas .earth-map img').evaluate(img=>img.decode());
       await tab.evaluate(async()=>{
         const crop=new Image();

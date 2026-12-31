@@ -226,7 +226,6 @@ async function ithaca({page,query,find,click,center,position,restored,panel}){
   const top=await position();
   assert(top>0);
   await place.click();
-  await click('#v-atlas [data-act=start]');
   await click('#v-atlas [data-act=locate]');
   await find('#v-atlas .earth-map [title=Итака][aria-pressed=true]').waitFor();
   await page.goBack();

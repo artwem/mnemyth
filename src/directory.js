@@ -582,5 +582,5 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
       box.append(references);
     }
   }
-  return {personName,restoreView:value=>{view=value},olive:saved=>renderOlive(saved,el,button),mount,comparisonState,restoreComparison,restricted,candidates,renderEntries,filteredCards,comparison,treeTools,renderKin,historyOfGroup};
+  return {personName,restoreView:value=>{view=value},olive:saved=>renderOlive(saved,el,button),mount,comparisonState,restoreComparison,restricted,mode,done,candidates,renderEntries,filteredCards,comparison,treeTools,renderKin,historyOfGroup};
 }

@@ -26,9 +26,10 @@ async function check(browser,width,colorScheme,books) {
   await page.click('#treeAtlas');
   const root=page.locator('#v-atlas');
   const action=(a,v,scope='')=>root.locator(scope+' [data-act="'+a+'"]'+(v===undefined?'':'[data-value="'+v+'"]'));
-  const filter=id=>root.locator('#filter').selectOption(id);
-  await root.getByText(/спойлер/i).first().waitFor();
-  await action('start').click();
+  const filter=async id=>{
+    await require('./atlas_menu.cjs')(root);
+    await root.locator('#filter').selectOption(id);
+  };
 
   for(const keyboard of [false,true]) {
     const use=button=>keyboard?button.press('Enter'):button.click();
@@ -89,8 +90,10 @@ async function check(browser,width,colorScheme,books) {
     await layout();
     assert.deepEqual(await action('place',undefined,'.cosmos-list').allTextContents(),
       ['Олимп','Земля','Океан','Царство Аида','Тартар']);
+    await require('./atlas_menu.cjs')(root);
     await hit('overlay');
     assert.equal(await root.locator('.cosmos-map button').count(),0);
+    await require('./atlas_menu.cjs')(root);
     await hit('overlay');
     const arcs=place('Океан');
     assert.equal(await arcs.count(),keyboard?1:2);

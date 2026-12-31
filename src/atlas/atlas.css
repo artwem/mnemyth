@@ -49,3 +49,19 @@ article button,details button,.result{margin: .15rem .15rem .15rem 0}
 .vista img{height:auto}
 .vista figcaption{margin-top:.35rem;font-size:.86rem}
 .result img{vertical-align:middle;border-radius:.22rem;margin-right:.45rem}
+
+.map-bar{display:flex;gap:4px;position:sticky;top:0;z-index:15;padding:5px 0;background:var(--paper)}
+.map-bar button,.map-menu summary{min-width:44px;font:1rem/1 system-ui}
+.map-menu{border:0;padding:0}
+.map-menu summary{display:grid;place-items:center;cursor:pointer;border:1px solid var(--line);border-radius:.32rem;background:var(--panel)}
+.map-menu summary::-webkit-details-marker{display:none}
+.map-menu:not([open])>div{display:none}
+.map-menu>div{position:absolute;inset:100% 0 auto;padding:.65rem;background:var(--panel);border:1px solid var(--line);border-radius:.5rem;box-shadow:0 6px 15px #0002}
+.map-menu select{margin:.35rem 0}
+.map-tabs{margin:.15rem 0;gap:3px}
+.map-tabs button{flex:1 1 auto;padding:.28rem .16rem;font-size:clamp(14px,4vw,.9rem)}
+.atlas .earth h2{font-size:1rem;margin:.28rem 0}
+.notice{color:var(--accent);font-size:.88rem}
+.notice details{border:0;padding:0}
+.atlas input{scroll-margin-block:5rem}
+.map-bar button{flex:none;white-space:nowrap}

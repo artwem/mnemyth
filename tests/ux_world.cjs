@@ -22,10 +22,12 @@ async function check(browser,mode,partial){
     await page.waitForSelector('#sections',{state:'hidden'});
   };
   async function protectedEntry(book){
+    if(!await start.isVisible())await atlas.locator('.notice summary').click();
     await start.waitFor();
     assert.match(await start.innerText(),/Временно/);
     assert.equal(await filter.inputValue(),book);
-    assert.equal(await atlas.locator('img,svg,article,[data-act=search],[data-act=place]').count(),0);
+    assert.equal(await atlas.locator('[data-act=read],[data-act=character],[data-act=episode]').count(),0);
+    if(!partial||mode==='names')assert.equal(await atlas.locator('img,svg,article,[data-act=place]').count(),0);
     assert.equal(await page.locator('.episode[open]').count(),0);
     assert.equal(await page.inputValue('#visibility'),mode);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -41,7 +43,6 @@ async function check(browser,mode,partial){
   await openMenu.selectBook(page,'k');
   await tab('great');
   await page.click('#treeAtlas');
-  await start.press('Enter');
   await atlas.locator('.earth-map').waitFor();
   await policy(mode);
   await protectedEntry('k');

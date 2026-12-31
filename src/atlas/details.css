@@ -1,0 +1,14 @@
+.atlas-locator{margin:.65rem 0}
+.atlas-locator div{position:relative;overflow:hidden;border-radius:.45rem;background:var(--panel)}
+.atlas-locator img{position:absolute;width:100%;height:auto;left:0}
+.atlas-locator b{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid var(--panel);background:var(--accent);color:var(--paper);font:700 14px/20px system-ui;text-align:center;width:24px}
+.atlas-locator figcaption{margin-top:.25rem}
+.journey-links{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem}
+.journey-links button{text-align:left}
+.journey-menu{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3rem}
+.journey-menu details{padding:0;border:0}
+.journey-menu details[open]{width:100%}
+.journey-menu summary,.journey-menu button{font-size:.84rem}
+.journey h2,.journey .atlas-locator{margin:.35rem 0}
+.journey+.journey{border-top:3px double var(--line);margin-top:1rem}
+.journey .route.disputed{border-left-style:dotted}

@@ -1,4 +1,4 @@
-const CACHE = 'mnem-6d7f38dd29325d9f9a43e4ab7315d53afb335a9a62ab0f8250ade8133822147a';
+const CACHE = 'mnem-97bf64c5a0fd3f7c8388ce8b4f0c083482afa3cccfca44035dfcd2dc5ae5f36c';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 // Keep this list in JSON format for tools/cache.cjs.
@@ -55,7 +55,7 @@ const paths = [
   "assets/atlas/thumb/p18.webp",
   "assets/atlas/p19.webp",
   "assets/atlas/thumb/p19.webp",
-  "data/atlas.js", "src/atlas/model.js", "src/atlas/reader.js", "src/atlas/earth.js", "src/atlas/cosmos.js", "src/atlas/plans.js", "src/atlas/cards.js", "src/atlas/view.js", "src/atlas/app.js", "src/atlas/atlas.css", "src/atlas/earth.css", "src/atlas/cosmos.css", "src/atlas/plans.css",
+  "data/atlas.js", "src/atlas/model.js", "src/atlas/reader.js", "src/atlas/earth.js", "src/atlas/cosmos.js", "src/atlas/plans.js", "src/atlas/cards.js", "src/atlas/view.js", "src/atlas/app.js", "src/atlas/atlas.css", "src/atlas/earth.css", "src/atlas/cosmos.css", "src/atlas/plans.css", "src/atlas/details.css",
   "data/portraits.js",
   "icons/batch-01.webp", "icons/batch-02.webp", "icons/batch-03.webp", "icons/batch-04.webp", "icons/batch-05.webp",
   "icons/batch-06.webp", "icons/batch-07.webp", "icons/batch-08.webp", "icons/batch-09.webp", "icons/batch-10.webp",

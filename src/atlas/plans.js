@@ -199,6 +199,7 @@ function illustration(sample, mode, book, stops, stop, hidden) {
 
 function plan(s, v) {
   const data = v.graphic(s.plan);
+  if (!data) return '<p>План недоступен для текущего выбора.</p>';
   const sheet = planSheets[s.plan];
   const sample = art({id:s.plan});
   const mode = s.planMode?.id === s.plan ? s.planMode.mode : 'overview';
@@ -209,8 +210,9 @@ function plan(s, v) {
   function draw(layer, book = '') {
     const view = book ? 'story-' + book : mode;
     const pattern = 'hatch-' + (book || mode);
-    const stops = sample ? illustratedStops(sample,layer,mode,book,s.info) :
-      s.info && layer.extra ? [...layer.stops,layer.extra] : layer.stops;
+    const extra = s.info && (!v.filtered || data.anchors.some(a => a.version === 'delphi-flight-k'));
+    const stops = sample ? illustratedStops(sample,layer,mode,book,extra) :
+      extra && layer.extra ? [...layer.stops,layer.extra] : layer.stops;
     const active = s.planStop?.id === s.plan && s.planStop.mode === mode ? s.planStop.value : '';
     const selected = stops.find(([key]) => key === active);
     function stop([key,x,y,title],i,marker,position=`left:${x/3}%;top:${y/2.2}%`) {
@@ -251,7 +253,7 @@ function plan(s, v) {
       sample && (mode==='overview' || s.plan==='local-knossos') ? 'Схема без масштаба' : sheet.period + ' · схема без масштаба'}</p>
     ${!scenes && s.info ? `<p>${esc(sheet.source)}</p>` : ''}
     ${content || '<p>В выбранных книгах нет сцен для этого плана.</p>'}
-    <p>${esc(data.note)}</p>
+    ${data.note ? '<p>'+esc(data.note)+'</p>' : ''}
     ${s.plan === 'local-troy' && mode === 'detail' ? '<p>Центр холма срезан поздней застройкой. Входы показаны условно.</p>' : ''}
   </div>`;
 }

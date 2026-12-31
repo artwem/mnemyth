@@ -39,10 +39,21 @@ async function check(browser,width,colorScheme){
   await page.click('.primary-nav [data-tab=great]');
   const entry=page.locator('#treeAtlas');
   await entry.click();
-  await atlas.getByText(/спойлер/i).first().waitFor();
-  assert.equal(await action('place').count(),0);
+  await atlas.locator('.earth-map').waitFor();
+  assert.equal(await action('start').count(),0);
+  await action('full').press('Enter');
+  assert.equal(await page.isVisible('.primary-nav'),false);
+  assert.equal(await page.isVisible('#worldTabs'),false);
+  assert.equal(await action('full').innerText(),'Выйти');
   await fit();
-  await click('start');
+  await page.goBack();
+  await focused(action('full'));
+  assert.ok(await page.isVisible('.primary-nav'));
+  await click('full');
+  await click('full');
+  await focused(action('full'));
+  await click('earth-frame',0);
+  await fit();
   assert.equal(await filter.inputValue(),'');
   assert.equal(await page.getAttribute('html','data-theme'),colorScheme);
   const ink=()=>filter.evaluate(el=>getComputedStyle(el).color);
@@ -86,6 +97,7 @@ async function check(browser,width,colorScheme){
   await focused(list);
   await click('earth-zoom',2);
   await click('earth-zoom',3);
+  await require('./atlas_menu.cjs')(atlas);
   await filter.selectOption('m');
   await fit();
   const pin=action('place','Дельфы','.earth-map');
@@ -112,6 +124,7 @@ async function check(browser,width,colorScheme){
   const key='Дельфы|m|ch1-10.xhtml|51';
   await click('scene',key);
   assert.ok(await action('again',key).isVisible());
+  await require('./atlas_menu.cjs')(atlas);
   await filter.selectOption('k');
   assert.equal(await action('again',key).count(),0);
   assert.equal(await action('scene',key).count(),0);
@@ -120,6 +133,7 @@ async function check(browser,width,colorScheme){
   assert.equal(await filter.inputValue(),'m');
   assert.match(await atlas.locator('.earth h2').innerText(),/0,32°/);
 
+  await require('./atlas_menu.cjs')(atlas);
   await filter.selectOption('');
   await click('map','cosmos');
   await fit();
@@ -150,6 +164,7 @@ async function check(browser,width,colorScheme){
   await entry.click();
   await atlas.locator('.earth-map').waitFor();
   assert.equal(await filter.inputValue(),'k');
+  await require('./atlas_menu.cjs')(atlas);
   await filter.selectOption('h');
   await back();
   await focused(entry);

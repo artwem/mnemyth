@@ -10,6 +10,7 @@ module.exports = async function plans(page, keyboard, books, app=false) {
   const button = (action,value) => '[data-act="'+action+'"]'+
     (value == null ? '' : '[data-value="'+value+'"]');
   const hit = async selector => {
+    if(app&&/info|overlay/.test(selector))await require('./atlas_menu.cjs')(host);
     const node = at(selector);
     if (keyboard) await node.press('Enter');
     else await node.click();
@@ -42,6 +43,7 @@ module.exports = async function plans(page, keyboard, books, app=false) {
     ['Троя','troy','k',[[20,10]]]
   ];
   for (const [name,id,book,refs] of inputs) {
+    if(app)await require('./atlas_menu.cjs')(host);
     await at('#filter').selectOption(book);
     await hit('.earth-scales '+button('earth-frame',1));
     if (!keyboard && id === 'delphi') {
@@ -120,9 +122,11 @@ module.exports = async function plans(page, keyboard, books, app=false) {
       assert.equal(await at(choice).getAttribute('aria-pressed'),'true');
       assert.ok(await focused(ref));
     }
+    if(app)await require('./atlas_menu.cjs')(host);
     await at('#filter').selectOption(book === 'k' ? inputs.find(item=>item[1]===id)[2] : 'k');
     assert.equal(await at('[data-plan-book="'+book+'"]').count(),0);
     if (app && book!=='k') await checkArt(id,false);
+    if(app)await require('./atlas_menu.cjs')(host);
     await at('#filter').selectOption(book);
     await back();
     await back();
@@ -136,6 +140,7 @@ module.exports = async function plans(page, keyboard, books, app=false) {
     }
   }
   await hit('.earth-scales '+button('earth-frame',0));
+  if(app)await require('./atlas_menu.cjs')(host);
   await at('#filter').selectOption('');
 };
 
@@ -158,8 +163,6 @@ if (require.main===module) (async()=>{
     await page.click('.brand');
     await page.click('.primary-nav [data-tab=great]');
     await page.click('#treeAtlas');
-    await page.locator('#v-atlas').getByText(/спойлер/i).first().waitFor();
-    await page.click('[data-act="start"]');
     for(const keyboard of [false,true]) await module.exports(page,keyboard,true,true);
     assert.deepEqual(errors,[]);
     await page.close();
