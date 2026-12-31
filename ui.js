@@ -98,16 +98,10 @@ document.addEventListener('click',event=>{
 function personRow(o){
   return `<button class="person-row" data-person="${esc(o.id)}">${portrait(o)}<span><b>${esc(o.name)}</b><small>${esc(o.role)}</small></span>${glyph(6)}</button>`;
 }
-function detail(o){
-  const close=o.parents.length?o.parents:o.kids.slice(0,2);
-  return `${o.note?`<p class="note">${linkedNote(o)}</p>`:''}
-    ${o.roman?`<p>Римское имя · <b>${esc(o.roman)}</b></p>`:''}
-    ${o.alias?`<p class="muted">Также · ${esc(o.alias)}</p>`:''}
-    ${close.length?`<h3>${o.parents.length?'Родители':'Дети'}</h3>${close.map(i=>personRow(D[i])).join('')}`:''}
-    ${o.alt.map(a=>`<p class="muted">Другая версия · ${esc(a.note)}</p>`).join('')}
-    ${o.alt.length||o.altKids.length?`<button class="control" data-person="${o.id}" data-act="family">Другие версии родства →</button>`:''}
-    <p class="muted">${esc(K[o.k])} · ${esc(G[o.group])}</p>
-    <p class="muted">Справочная сводка · общая традиция. Отсылка к имени подтверждает только упоминание.</p>`;
+function nearestFamily(o){
+  const close=(o.parents.length?o.parents:o.kids).slice(0,2);
+  return `${close.length?`<h3>${o.parents.length?'Родители':'Дети'}</h3>${close.map(i=>personRow(D[i])).join('')}`:''}
+    ${o.alt.map(a=>`<p class="muted">Другая версия · ${esc(a.note)}</p>`).join('')}`;
 }
 let profileTab='card', depth=0;
 const session=Date.now();
@@ -227,7 +221,7 @@ function returnLink(link){
     return {node:[...links].indexOf(link),id:link.dataset.person};
   }
   if((tab==='cards'||tab==='facts')&&link.matches('.tile'))return {top,person:link.dataset.person,picture:link.dataset.picture};
-  if(link.matches('.name-link'))return {top,name:[...$('readerContent').querySelectorAll('.name-link')].indexOf(link)};
+  if(link.matches('#readerContent .name-link'))return {top,name:[...$('readerContent').querySelectorAll('.name-link')].indexOf(link)};
   const fact=link.closest('[data-fact]');
   if(fact&&link.matches('.quick-person'))return {top,fact:fact.dataset.fact,index:[...fact.querySelectorAll('.quick-person')].indexOf(link)};
 }
@@ -368,7 +362,11 @@ function saveScreen(push=false,link=document.activeElement,atlas){
     // A profile opened from a tile needs the original selection beneath it on tab return.
     const frames=tabScreens.get(key)||[];
     const fromDirectory=state.order?.length&&frames[0]?.tab==='cards';
-    const stack=frames.slice(0,layers+(fromDirectory?1:0));
+    const base=fromDirectory?1:0;
+    const summary=frames[base];
+    const fromProfile=state.tab==='personal'&&profileTab!=='card'&&summary?.tab==='personal'&&
+      summary.profileTab==='card'&&summary.selected===selected&&summary.bookScope===bookScope;
+    const stack=frames.slice(0,base+Number(fromProfile)+layers);
     stack.push(structuredClone(state));
     tabScreens.set(key,stack);
   }
@@ -461,7 +459,9 @@ function go(id,act='card',origin){
     saveScreen(false,origin);
     depth++;
     const results=origin?.closest('#out');
-    profileOrder=results?[...results.querySelectorAll('.tile[data-person]')].map(b=>b.dataset.person):[];
+    if(!origin?.closest('.profile-links')||id!==selected){
+      profileOrder=results?[...results.querySelectorAll('.tile[data-person]')].map(b=>b.dataset.person):[];
+    }
   }
   profileTab=act;
   mode='family';
@@ -469,7 +469,7 @@ function go(id,act='card',origin){
   show('personal');
   window.scrollTo(0,0);
   saveScreen(push);
-  if(!push)$('profile').querySelector('.profile-tabs [aria-pressed=true]')?.focus({preventScroll:true});
+  if(!standaloneTree())$('goBack')?.focus({preventScroll:true});
 }
 function treePerson(o){
   $('profile').innerHTML=`
@@ -491,7 +491,10 @@ function treePerson(o){
     else results.innerHTML=matches.slice(0,8).map(p=>chip(p.id,profileTab)).join('');
   };
   field.onkeydown=e=>{
-    if(e.key==='Enter')results.querySelector('button')?.click();
+    if(e.key==='Enter'){
+      e.preventDefault();
+      results.querySelector('button')?.click();
+    }
   };
 }
 function standaloneTree(){
@@ -575,16 +578,16 @@ function atlasPlaces(box,{person,version}){
 }
 function renderPersonal(){
   const o=D[selected];
-  if(directory.restricted()&&profileTab!=='books')profileTab='card';
+  if(directory.restricted()&&!['books','stories','versions'].includes(profileTab))profileTab='card';
   if(directory.restricted()&&!directory.candidates().some(p=>p.id===selected)){
     profileTab='card';
     $('profile').innerHTML='<button id="goBack">← Назад</button><p>Карточка скрыта. Отметь прочитанные главы или измени режим сведений.</p>';
   }else if(standaloneTree())treePerson(o);
   else{
     $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
-      <div class="identity">${artwork(o)}<div><h2>${esc(directory.personName(o))}</h2>${esc(K[o.k])}</div></div>
+      <div class="identity">${artwork(o)}<div><h2>${esc(directory.personName(o))}</h2>${directory.restricted()?'':esc(K[o.k])}</div></div>
       <div class="directory-card"></div>`;
-    mountPager();
+    if(profileTab==='card')mountPager();
     directory.mount(o,$('profile').querySelector('.directory-card'));
     if(profileTab==='card')atlasPlaces($('profile'),{person:o.id});
   }

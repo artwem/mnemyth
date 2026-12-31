@@ -30,7 +30,7 @@ async function main() {
     const top=await page.evaluate(()=>scrollY);
     assert(top>0);
     await person.click();
-    await page.click('#fullCard');
+    await page.waitForSelector('#profile [data-fav=daedalus]');
     await page.goBack();
     await page.waitForSelector('#globalResults[data-merged] [data-key=daedalus]:focus');
     assert.equal(await page.evaluate(()=>scrollY),top);

@@ -61,12 +61,12 @@ async function achilles({page,find,click,query,hits,position,center,restored,y,f
   assert.equal(await hero.getAttribute('data-key'),'achilles');
   const top=await position();
   await hero.click();
-  await find('#sheetTitle').waitFor();
-  assert.equal(await find('#sheetTitle').innerText(),'Ахилл');
-  assert.equal(await find('.person-sheet .card-role').innerText(),'герой ахейцев');
+  assert.equal(await find('#profile .identity h2').innerText(),'Ахилл');
+  assert.equal(await find('#profile .card-role').innerText(),'герой ахейцев');
+  assert.equal(await find('dialog[open]').count(),0);
   // У длинного описания проверяем только начало первой строки.
-  for(const selector of ['#sheetTitle','.card-role','.note']){
-    const row=find('.person-sheet '+selector).first();
+  for(const selector of ['.identity h2','.card-role','.note']){
+    const row=find('#profile '+selector).first();
     const visible=await row.evaluate(el=>{
       const range=document.createRange();
       range.selectNodeContents(el);
@@ -76,7 +76,10 @@ async function achilles({page,find,click,query,hits,position,center,restored,y,f
     console.log(selector,'видно сразу',visible);
     assert(visible,selector);
   }
-  await click('#centerTree');
+  const pedigree=find('#profile [data-act=pedigree]');
+  await center(pedigree);
+  const profile=await y();
+  await pedigree.click();
   const tree=find('#personaltree');
   const branch=tree.locator('[data-expand=peleus]');
   await branch.click();
@@ -90,6 +93,9 @@ async function achilles({page,find,click,query,hits,position,center,restored,y,f
   await focused(aeacus);
   assert.equal(await branch.getAttribute('aria-expanded'),'true');
   assert.equal(await y(),before);
+  await page.goBack();
+  await focused(pedigree);
+  assert.equal(await y(),profile);
   await page.goBack();
   await restored(hero,'Ахилл',top);
   console.log('Эак → ветвь Пелея → Ахилл',before,top);
@@ -187,16 +193,24 @@ async function merope({page,find,query,click,center,position,restored,y,focused}
   const top=await position();
   assert(top>0);
   await oedipus.click();
-  await click('#fullCard');
-  await click('#profile [data-act=family]');
+  const family=find('#profile [data-act=family]');
+  await family.click();
   const laius=find('#profile .person-row[data-person=laius]');
   await center(laius);
   const profile=await y();
   await laius.click();
+  assert.equal(await find('#sheetTitle').innerText(),'Лай');
+  await page.goBack();
+  await focused(laius);
+  assert.equal(await y(),profile);
+  await laius.click();
+  await click('#fullCard');
   await find('#profile [data-fav=laius]').waitFor();
   await page.goBack();
   await focused(laius);
   assert.equal(await y(),profile);
+  await page.goBack();
+  await focused(family);
   await page.goBack();
   await restored(oedipus,'Меропа',top);
   assert.deepEqual(await keys(),initial);

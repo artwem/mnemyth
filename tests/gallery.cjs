@@ -90,7 +90,7 @@ async function check(browser,width,colorScheme){
   await click('#findAtlas');
   await page.fill('#homeSearch','Афина');
   await click('#atlasSearchPanel [data-key=athena]');
-  await click('#fullCard');
+  await page.waitForSelector('#profile [data-fav=athena]');
   await click('#goBack');
   await page.waitForSelector('#atlasSearchPanel[open]');
   assert.equal(await page.inputValue('#homeSearch'),'Афина');

@@ -140,7 +140,9 @@ async function checkBookSearch(p){
  await p.click('#readRef');
  await p.waitForSelector('#readerContent .target');
  await p.goBack();
- await p.waitForSelector('#profile [data-act=books][aria-pressed=true]');
+ await p.waitForSelector('#profile [data-section=books]');
+ await p.click('#goBack');
+ await p.waitForSelector('#profile [data-act=books]');
  await p.click('#goBack');
  await p.waitForSelector('#v-cards');
  assert.equal(await p.inputValue('#q'),'Одиссей');

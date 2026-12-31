@@ -40,7 +40,7 @@ async function check(browser,width,colorScheme){
   assert.equal(await page.innerText('#featured'),first);
   await page.fill('#homeSearch','Ахилл');
   await click('#globalResults [data-key=achilles]');
-  await click('#sheetClose');
+  await click('#goBack');
   await click('#clearGlobal');
   assert.equal(await page.getAttribute(recent,'data-key'),'achilles');
   await page.clock.setFixedTime(new Date(2026,6,13,12));
@@ -58,6 +58,7 @@ async function check(browser,width,colorScheme){
   await click(recent);
   await page.waitForSelector('#profile h2:has-text("Ахилл")');
   await page.goBack();
+  await page.waitForSelector('#homeList [data-key=achilles]:focus');
   await page.waitForSelector('#dailyStory');
   if(width===375){
     await page.clock.setFixedTime(new Date(2026,6,13,13));

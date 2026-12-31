@@ -26,8 +26,9 @@ async function check(browser,width,colorScheme){
   assert.match(await first.innerText(),/До следующего утра/);
   assert(await first.locator('mark').count()>=2);
   await first.click();
-  await page.click('#sheetClose');
-  assert(await first.evaluate(e=>document.activeElement===e));
+  await page.waitForSelector('#profile [data-fav=prometheus]');
+  await page.click('#goBack');
+  await first.and(page.locator(':focus')).waitFor();
   await openMenu.selectBook(page,'m');
   assert(!await results.locator('[data-key=k26d]').count());
   await openMenu.selectBook(page,'k');
@@ -43,7 +44,7 @@ async function check(browser,width,colorScheme){
   await page.selectOption('#resultKind','relation');
   assert.match(await first.innerText(),/Родитель · Зевс/);
   await first.click();
-  await page.waitForSelector('#profile [data-act=family][aria-pressed=true]');
+  await page.waitForSelector('#profile [data-section=family]');
   await page.click('.primary-nav [data-tab=home]');
   await page.selectOption('#resultKind','question');
   await query('доспехи Ахилла');
@@ -118,6 +119,14 @@ async function check(browser,width,colorScheme){
   assert(!/огонь|печень/i.test(await results.innerText()));
   await page.click('#revealSearch');
   assert.match(await first.innerText(),/огонь/);
+  await first.click();
+  await page.waitForSelector('#profile [data-fav=prometheus]');
+  assert.doesNotMatch(await page.innerText('#profile'),/огонь|печень/i);
+  assert.equal(await page.locator('#profile [data-art],#profile [data-act=family]').count(),0);
+  await page.goBack();
+  await first.and(page.locator(':focus')).waitFor();
+  assert.equal(await page.inputValue('#visibility'),'names');
+  assert.doesNotMatch(await results.innerText(),/огонь|печень/i);
   await query('печень орёл');
   assert.equal(await results.locator('.search-hit').count(),0);
   await page.selectOption('#visibility','all');
@@ -155,7 +164,7 @@ async function check(browser,width,colorScheme){
     assert((await dialog.innerText()).includes(label));
   await dialog.getByText('Полифем (киклоп)',{exact:true}).click();
   await page.click('#fullCard');
-  await page.click('#profile [data-act=books]');
+  await page.click('#profile [data-act=stories]');
   await page.click('#profile '+episodeButton);
   assert.equal(await dialog.getAttribute('data-episode'),'escape-polyphemus');
   await dialog.getByText(/Атлас · адреса мест/).click();

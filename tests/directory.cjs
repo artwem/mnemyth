@@ -18,7 +18,7 @@ async function check(browser,width,colorScheme){
   const click=s=>page.click(s);
   const cards=()=>click('.primary-nav [data-tab=cards]');
   const profile=page.locator('#profile');
-  const mode=value=>page.selectOption('#profile .directory-card select',value);
+  const mode=value=>page.selectOption('#profile .learn-row select',value);
   const back=async()=>{await click('#goBack');await page.waitForSelector('#v-cards')};
   await cards();
   const view=name=>click('#directoryViews [data-view='+name+']');
@@ -81,10 +81,12 @@ async function check(browser,width,colorScheme){
   await zeus.click();
   await click('#profile [data-act=family]');
   await fit();
+  await click('#goBack');
   await click('#profile [data-act=pedigree]');
   await page.waitForSelector('#personaltree .zoom-window');
   await fit();
-  await click('#profile [data-act=card]');
+  await click('#goBack');
+  await profile.locator('[data-act=family]').waitFor();
   await back();
   assert(await zeus.evaluate(e=>e===document.activeElement));
   assert(Math.abs((await zeus.boundingBox()).y-top)<=1);
@@ -141,7 +143,7 @@ async function check(browser,width,colorScheme){
   await page.fill('#q','Одиссей');
   await click('#out [data-person=odysseus]');
   assert.match(await profile.innerText(),/Царь Итаки/);
-  await click('#profile [data-act=books]');
+  await click('#profile [data-act=stories]');
   const path=await profile.locator('.biography button').allTextContents();
   assert.equal(path[0],'Эпизод · Музыкант в семье Автолика');
   assert.equal(path[1],'Эпизод · Клятва женихов Елены');
@@ -150,12 +152,16 @@ async function check(browser,width,colorScheme){
   const song=path.indexOf('Эпизод · Песня о коне');
   assert(armor>2&&song>armor);
   assert.equal(path[song+1],'Эпизод · Побег из пещеры Полифема');
+  await click('#goBack');
+  await click('#profile [data-act=books]');
   await profile.locator('.attributes button').first().click();
   assert.match(await page.innerText('#refDialog'),/Троя/);
   await click('#closeRef');
   await fit();
+  await click('#goBack');
+  await profile.locator('[data-act=books]').waitFor();
   await mode('names');
-  assert.equal(await profile.locator('.profile-tabs button').count(),0);
+  assert.equal(await profile.locator('.profile-links button').count(),0);
   assert(!/Итаки|Побег|Лаэрт|Спор/.test(await profile.innerText()));
   await profile.getByText('Раскрыть эту карточку').click();
   assert.match(await profile.innerText(),/Царь Итаки/);
@@ -171,8 +177,10 @@ async function check(browser,width,colorScheme){
   await click('#chapterProgress button:has-text("Готово")');
   await click('#closeOptions');
   await click('#profile [data-act=books]');
-  assert.match(await profile.innerText(),/Побег/);
   assert.match(await profile.innerText(),/Организует побег/);
+  await click('#goBack');
+  await click('#profile [data-act=stories]');
+  assert.match(await profile.innerText(),/Побег/);
   assert(!/Автолика|Клятва женихов|Спор|Лаэрт/.test(await profile.innerText()));
   assert.deepEqual(await profile.locator('.biography button').allTextContents(),[
     'Эпизод · Побег из пещеры Полифема','Эпизод · Подарок повелителя ветров','Эпизод · Возвращение к Эолу',
@@ -192,7 +200,7 @@ async function check(browser,width,colorScheme){
   await click('#goBack');
   await page.waitForSelector('.episode[open]');
   assert.equal(await page.locator('.episode').evaluate(e=>e.scrollTop),position);
-  assert(await page.isVisible('#profile [data-act=books][aria-pressed=true]'));
+  assert(await page.isVisible('#profile [data-section=stories]'));
   await page.locator('.episode').getByText('Полифем (киклоп)',{exact:true}).click();
   await sheet.getByText('Раскрыть эту карточку').click();
   assert.match(await sheet.innerText(),/Галатею/);
@@ -203,6 +211,8 @@ async function check(browser,width,colorScheme){
   assert.equal(await page.locator('.episode[open]').count(),1);
   await page.getByLabel('Закрыть эпизод').click();
   await mode('all');
+  await click('#goBack');
+  await profile.locator('[data-act=stories]').waitFor();
   await back();
   await page.fill('#q','Аякс');
   await click('#out [data-person=ajax]');

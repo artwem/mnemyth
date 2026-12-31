@@ -24,7 +24,8 @@ async function route(browser,width,colorScheme,large,source,system){
   const view=name=>find(`#directoryViews [data-view="${name}"]`);
   const heroes=find('#leg [data-kind=r]');
   const favorite=find('#profile [data-fav=achilles]');
-  const books=find('#profile [data-act=books]');
+  const stories=find('#profile [data-act=stories]');
+  const allStories=find('#profile [data-section=stories]');
   const story=find('#profile .biography button').filter({hasText:'Ссора из-за Брисеиды'}).first();
   const episode=find('dialog.episode[open][data-episode=briseis-envoys]');
   const athena=episode.locator('[data-version=briseis-envoys-k]').getByRole('button',{name:'Афина',exact:true});
@@ -60,15 +61,14 @@ async function route(browser,width,colorScheme,large,source,system){
     };
     if(home&&system){
       await hero.click();
-      await close.waitFor();
+      await favorite.waitFor();
       await page.goBack();
-      await close.waitFor({state:'hidden'});
       await checkSource();
     }
     if(system)await hero.press('Enter');
     else await hero.click();
-    if(home)await find('#fullCard').click();
     await favorite.waitFor();
+    assert.equal(await find('dialog[open]').count(),0);
     assert.equal(await find('#profile .identity h2').innerText(),'Ахилл');
     assert.equal(await favorite.getAttribute('aria-pressed'),'false');
     await favorite.click();
@@ -76,7 +76,9 @@ async function route(browser,width,colorScheme,large,source,system){
     await pressed(favorite);
     await center(find('#profile .person-row[data-person=thetis]'));
     assert.match(await find('#profile .person-row[data-person=peleus]').innerText(),/Пелей/);
-    await books.click();
+    await center(stories);
+    const summaryY=await position();
+    await stories.click();
     await center(story);
     const profileY=await position();
     assert(profileY>0);
@@ -110,7 +112,9 @@ async function route(browser,width,colorScheme,large,source,system){
     await back(episode.getByLabel('Закрыть эпизод'));
     await episode.waitFor({state:'hidden'});
     await restored(story,profileY);
-    await pressed(books);
+    await allStories.waitFor();
+    await back(find('#goBack'));
+    await restored(stories,summaryY);
     await pressed(favorite);
     await back(find('#goBack'));
     await checkSource();
@@ -123,7 +127,7 @@ async function route(browser,width,colorScheme,large,source,system){
     await checkSource();
     if(!home){
       await hero.click();
-      await books.click();
+      await stories.click();
       await center(story);
       await story.focus();
       const y=await position();
@@ -131,7 +135,9 @@ async function route(browser,width,colorScheme,large,source,system){
       await find('#v-facts').waitFor();
       await tab('cards').click();
       await restored(story,y);
-      await pressed(books);
+      await allStories.waitFor();
+      await back(find('#goBack'));
+      await focused(stories);
       await pressed(favorite);
     }else if(width===375){
       // Матрица UX, сценарий 12. Эдипа нет среди первых четырёх результатов.
@@ -144,8 +150,10 @@ async function route(browser,width,colorScheme,large,source,system){
       const y=await position();
       const count=await people.locator('.search-hit').count();
       await oedipus.click();
-      await find('#fullCard').click();
       await find('#profile [data-act=family]').click();
+      await find('#profile [data-section=family]').waitFor();
+      await back(find('#goBack'));
+      await focused(find('#profile [data-act=family]'));
       await back(find('#goBack'));
       await restored(oedipus,y);
       await tab('facts').click();

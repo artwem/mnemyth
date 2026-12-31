@@ -794,9 +794,9 @@ function preview(id,source=null,back=false){
   window.trackRecent(id);
   const o=D[id];
   sheet.innerHTML=`<div class="sheet-bar"><button class="control" id="sheetBack" ${trail.length<2?'hidden':''}>←</button><h2 id="sheetTitle">${esc(directory.personName(o))}</h2><button class="control" id="sheetClose" aria-label="Закрыть карточку">×</button></div>
-    <div class="sheet-content"><div class="identity">${artwork(o)}<span>${esc(K[o.k])}</span></div>
-    <div class="mnem-row"><button class="control" data-fav="${id}"></button><button class="control" id="fullCard">Полная карточка →</button></div>
-    <div class="directory-card"></div></div>`;
+    <div class="sheet-content"><div class="identity">${artwork(o)}<span>${directory.restricted()?'':esc(K[o.k])}</span></div>
+    <div class="directory-card"></div>
+    <div class="mnem-row"><button class="control" data-fav="${id}"></button><button class="control" id="fullCard">Полная карточка →</button></div></div>`;
   directory.mount(o,sheet.querySelector('.directory-card'),true);
   $('sheetClose').onclick=()=>sheet.close();
   $('sheetBack').setAttribute('aria-label','Предыдущий персонаж');
@@ -843,6 +843,13 @@ sheet.addEventListener('click',e=>{
   e.stopPropagation();
   if(['tree','family'].includes(link.dataset.act))leaveSheet(link.dataset.person,link.dataset.act);
   else preview(link.dataset.person);
+});
+$('profile').addEventListener('click',event=>{
+  const link=event.target.closest('[data-person]');
+  if(!link||standaloneTree())return;
+  event.stopPropagation();
+  if(link.dataset.person===selected&&link.dataset.act)go(selected,link.dataset.act,link);
+  else preview(link.dataset.person,link);
 });
 // Diagram nodes open a preview. Search results still navigate directly.
 for(const root of [$('personaltree'),$('branchcontent'),$('overviewcontent'),$('v-kin')]){
@@ -1072,7 +1079,7 @@ function openHit(hit,link){
     return window.openGeography({name:hit.key,book:bookScope},link);
   }
   if(hit.type==='person'){
-    preview(hit.key,link);
+    go(hit.key,'card',link);
   }else if(hit.type==='relation')go(hit.person,'family');
   else if(hit.type==='episode')learning.openEpisode(hit.key,restrictions().safe);
   else if(hit.type==='fact')learning.story(hit.key);

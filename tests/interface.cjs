@@ -12,7 +12,7 @@ async function check(browser,width){
   const click=selector=>page.click(selector);
   const cards=()=>click('.primary-nav [data-tab=cards]');
   const fit=async()=>assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll(
-    'body,header,.primary-nav,.bottom-tab,dialog[open],#v-cards>.learn-row,.profile-tabs,.identity,.filter-actions,#leg button'
+    'body,header,.primary-nav,.bottom-tab,dialog[open],#v-cards>.learn-row,.profile-links,.identity,.filter-actions,#leg button'
   )].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.id||e.className)),[]);
   await page.goto(pathToFileURL('index.html').href);
   await page.waitForFunction(()=>window.mnemTab);

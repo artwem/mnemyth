@@ -172,7 +172,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
       const entry=el('div',null,'event-row');
       const summary=el('details');
       summary.append(el('summary','Краткий пересказ'),el('p',v.summary));
-      entry.append(eventButton(e),summary);
+      entry.append(eventButton(e,v.id),summary);
       if(e.difference&&e.versions[0]===v)entry.append(el('p',e.difference,'muted'));
       section.append(entry);
     }
@@ -378,33 +378,58 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     box.append(el('summary','Сравнить с другим персонажем'),query,options,result);
     return box;
   }
-  function profileTabs(o,box,hasBooks){
-    const tabs=[['card','Кратко']];
-    if(!restricted()){
-      if(o.parents.length||o.kids.length||o.alt.length||o.altKids.length||o.partners.length||o.related.length)
-        tabs.push(['family','Связи']);
-      if(o.parents.length||o.kids.length)tabs.push(['pedigree','Древо']);
+  // Priority only within the versions already selected for this person.
+  const highlights={
+    achilles:['briseis-envoys','hector-last-stand','paris-arrow','styx-heel','scamander-fire'],
+    odysseus:['escape-polyphemus','siren-song','bow-contest','horse-building'],
+    theseus:['theseus-road','labyrinth-thread','black-sails','asterion-horn','white-sail'],
+    heracles:['nemean-cave','hydra-fire','cerberus-terms','nemean-grip','extra-labours','heracles-divine'],
+    zeus:['zeus-cave','cronus-cup','zeus-justice','brothers-lots'],
+    athena:['athena-axe','athens-olive','athena-olive','medusa-shield']
+  };
+  function mainEvents(o,events){
+    const priority=highlights[o.id]||[];
+    const rank=e=>{
+      const i=priority.indexOf(e.id);
+      if(i>=0)return i;
+      // Prefer a small cast and the leading participant in the editorial list.
+      return priority.length+Math.min(...e.versions.filter(v=>v.people.includes(o.id))
+        .map(v=>v.people.length+v.people.indexOf(o.id)));
+    };
+    return [...events].sort((a,b)=>rank(a)-rank(b)).slice(0,3);
+  }
+  function differences(attrs){
+    const groups=new Map();
+    for(const a of attrs){
+      if(!groups.has(a.label))groups.set(a.label,[]);
+      groups.get(a.label).push(a);
     }
-    if(mode()!=='names'&&(hasBooks||(!restricted()&&auditOn)))
-      tabs.push(['books','В книгах']);
-    if(!tabs.some(([key])=>key===profileTab))profileTab='card';
-    if(tabs.length>1){
-      const bar=el('div',null,'profile-tabs');
-      for(const [key,title] of tabs){
-        const tab=el('button',title);
-        tab.dataset.person=o.id;
-        tab.dataset.act=key;
-        tab.setAttribute('aria-pressed',String(profileTab===key));
-        bar.append(tab);
+    return [...groups.values()].filter(items=>new Set(items.map(a=>a.value)).size>1);
+  }
+  function showVariants(box,groups){
+    for(const items of groups){
+      box.append(el('h4',items[0].label+' · версии'));
+      for(const a of items){
+        const ref=DATA.sourceLocations[a.rid];
+        box.append(el('p',B[ref.b]+' · '+a.value));
       }
-      box.append(bar);
     }
   }
   function mount(o,box,quick=false){
     let revealed=false;
     const events=mode()==='names'?[]:episodes().person.get(o.id)||[];
-    const refs=readOnly()?o.refs.filter(readable):o.refs;
-    const visibleAttrs=attributes(o);
+    const refs=mode()==='names'?[]:o.refs.filter(readable);
+    const visibleAttrs=mode()==='names'?[]:attributes(o);
+    const variants=differences(visibleAttrs);
+    const notes=restricted()?[]:o.bookNotes||[];
+    const sections=new Map();
+    if(!restricted()&&[o.parents,o.kids,o.alt,o.altKids,o.partners,o.related].some(ids=>ids.length))
+      sections.set('family','Связи');
+    if(events.length)sections.set('stories','Все истории');
+    if(notes.length||variants.length)sections.set('versions','Версии');
+    if(refs.length||visibleAttrs.length||(!restricted()&&auditOn))sections.set('books','Источники');
+    if(!restricted()&&(o.parents.length||o.kids.length))sections.set('pedigree','Древо');
+    if(!quick&&!sections.has(profileTab))profileTab='card';
     function draw(){
       const full=!restricted()||revealed;
       const attrs=revealed?attributes(o,true):visibleAttrs;
@@ -412,46 +437,76 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
       const controls=el('div',null,'learn-row');
       if(!quick)controls.append(policy());
       else if(restricted())controls.append(el('span',visibility.querySelector('[value="'+mode()+'"]').textContent,'muted'));
-      if(restricted())controls.append(button(revealed?'Снова скрыть':'Раскрыть эту карточку',()=>{
+      if(restricted()&&(quick||profileTab==='card'))controls.append(button(revealed?'Снова скрыть':'Раскрыть эту карточку',()=>{
         revealed=!revealed;
         draw();
         box.querySelector('.learn-row button').focus({preventScroll:true});
       }));
       box.replaceChildren();
-      if(!quick)profileTabs(o,box,events.length||refs.length||visibleAttrs.length);
-      if(controls.childElementCount)box.append(controls);
-      if(!quick&&profileTab==='family'){
-        box.insertAdjacentHTML('beforeend',familyList(o));
-        return;
-      }
-      if(!quick&&profileTab==='pedigree')return;
-      if(!full&&mode()==='names'){
-        box.append(el('p','Показано только имя.','muted'));
-        return;
-      }
-      if(!quick&&profileTab==='books'){
-        bookDetails(o,box,attrs,events,full?o.refs:refs,full);
-        return;
-      }
-      if(full||role){
-        const line=el('p',role?.value||o.role,'card-role');
-        if(role){
-          const ref=DATA.sourceLocations[role.rid];
-          line.append(button('По тексту · '+B[ref.b]+' · § '+ref.p,()=>showRef(role.rid)));
+      if(!quick&&profileTab!=='card'){
+        const title=el('h3',sections.get(profileTab));
+        title.dataset.section=profileTab;
+        box.append(title);
+        if(profileTab==='family')box.insertAdjacentHTML('beforeend',familyList(o));
+        if(profileTab==='books')bookDetails(o,box,attrs,refs,full);
+        if(profileTab==='stories')biography(o,box,events);
+        if(profileTab==='versions'){
+          showVariants(box,variants);
+          for(const n of [...(o.noteRef?[{...o.noteRef,note:o.note}]:[]),...notes]){
+            box.append(el('h4',B[n.b]+' · § '+n.p));
+            box.insertAdjacentHTML('beforeend',`<p class="note">${linkedNote({...o,note:n.note,noteRef:n})}</p>`);
+          }
         }
-        box.append(line);
+        box.append(controls);
+        return;
       }
-      if(!quick&&mode()!=='names')box.append(manual(o));
+      if(full||role)box.append(el('p',role?.value||o.role,'card-role'));
+      if(full&&o.note)box.insertAdjacentHTML('beforeend',`<p class="note">${revealed?esc(o.note):linkedNote(o)}</p>`);
+      if(!full)box.append(el('p',mode()==='names'?'Показано только имя.':'Сведения без подтверждения в прочитанных главах скрыты.','muted'));
+      if(role&&visibleAttrs.includes(role)){
+        const ref=DATA.sourceLocations[role.rid];
+        box.append(button('Роль · '+B[ref.b]+' · § '+ref.p,()=>showRef(role.rid)));
+      }
+      if(full&&o.note){
+        const original=bookScope?DATA.people.find(p=>p.id===o.id):o;
+        const book=original.bookNotes?.find(n=>n.b===bookScope)?.b||original.noteRef?.b;
+        box.append(el('p',book?'Описание · '+B[book]:'Общая традиция','muted'));
+      }
+      if(restricted())box.append(controls);
+      if(quick){
+        if(events.length)box.append(eventButton(mainEvents(o,events)[0]));
+        return;
+      }
+      if(sections.size){
+        const links=el('div',null,'profile-links');
+        for(const [key,title] of sections){
+          const link=el('button',title,'control');
+          link.dataset.person=o.id;
+          link.dataset.act=key;
+          links.append(link);
+        }
+        box.append(links);
+      }
+      if(!restricted())box.insertAdjacentHTML('beforeend',nearestFamily(o));
+      showVariants(box,variants);
+      if(events.length){
+        box.append(el('h3','Эпизоды'));
+        for(const e of mainEvents(o,events)){
+          const version=e.versions.find(v=>v.people.includes(o.id));
+          box.append(eventButton(e,version.id));
+        }
+      }
       if(full){
-        if(!quick)box.insertAdjacentHTML('beforeend',detail(o));
-        else if(o.note)box.insertAdjacentHTML('beforeend',`<p class="note">${linkedNote(o)}</p>`);
-      }else box.append(el('p','Сведения без подтверждения в прочитанных главах скрыты.','muted'));
-      if(events.length&&(quick||(!role&&!full)))box.append(eventButton(events[0]));
-      if(!quick&&revealed)bookDetails(o,box,attrs,events,o.refs,true);
+        if(o.roman)box.append(el('p','Римское имя · '+o.roman));
+        if(o.alias)box.append(el('p','Также · '+o.alias,'muted'));
+        box.append(el('p',K[o.k]+' · '+G[o.group],'muted'));
+      }
+      if(mode()!=='names')box.append(manual(o));
+      if(!restricted())box.append(controls);
     }
     draw();
   }
-  function bookDetails(o,box,attrs,events,refs,full){
+  function bookDetails(o,box,attrs,refs,full){
     if(attrs.length){
       const list=el('dl',null,'attributes');
       for(const a of attrs){
@@ -465,7 +520,8 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     if(full)box.insertAdjacentHTML('beforeend',proof(o));
     if(refs.length&&(!full||!auditOn)){
       const references=el('details');
-      references.append(el('summary','Упоминания в книгах · '+refs.length));
+      references.append(el('summary','Упоминания в книгах · '+refs.length),
+        el('p','Отсылка к имени подтверждает только упоминание.','muted'));
       o.refs.forEach((r,i)=>{
         if(!full&&!readable(r))return;
         const label=B[r.b]+' · '+r.c+' · § '+r.p;
@@ -473,7 +529,6 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
       });
       box.append(references);
     }
-    biography(o,box,events);
   }
   return {personName,restoreView:value=>{view=value},olive:saved=>renderOlive(saved,el,button),mount,comparisonState,restoreComparison,restricted,candidates,renderEntries,filteredCards,comparison,treeTools,renderKin,historyOfGroup};
 }

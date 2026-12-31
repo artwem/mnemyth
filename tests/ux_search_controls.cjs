@@ -49,7 +49,8 @@ async function controls(browser,colorScheme){
   await page.click('.primary-nav [data-tab=home]');
   await input.fill('жена Пелея');
   await page.click('#globalResults [data-answer][data-key=thetis]');
-  await page.click('#sheetClose');
+  await page.click('#goBack');
+  await page.waitForSelector('#globalResults [data-answer][data-key=thetis]:focus');
   await clear();
   assert.match(await tips.innerText(),/жена Пелея/);
   await menu.selectBook(page,'m');

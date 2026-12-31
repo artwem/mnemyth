@@ -33,9 +33,8 @@ async function check(browser,partial){
   await menu.selectBook(page,'k');
   await page.fill('#homeSearch','Одиссей');
   await click('[data-type=person] [data-key=odysseus]');
-  await click('.person-sheet[open] [data-fav]');
-  await page.waitForSelector('.person-sheet[open] [data-fav][aria-pressed=true]');
-  await click('#fullCard');
+  await click('#profile [data-fav=odysseus]');
+  await page.waitForSelector('#profile [data-fav=odysseus][aria-pressed=true]');
   await tab('facts');
   await mode('read');
   await page.goBack();

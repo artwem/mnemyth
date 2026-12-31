@@ -883,7 +883,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     const qs=bank.filter(q=>visible(q)&&q.people.includes(id)),n=facts.filter(x=>visible(x)&&x.people.includes(id)).length;
     const box=row();
     if(n)box.append(button('Факты · '+n,()=>openFacts({focus:{key:'person',value:id,label:D[id].name}})));
-    if(qs.length)box.append(button('Викторина · освоено '+count(qs),()=>startSubset('person',id,D[id].name)));
+    if(qs.length)box.append(button('Проверить себя',()=>startSubset('person',id,D[id].name)));
     $('profile').append(box);
   }
   let track=null,readerUpdate=null,progressUpdate=null;
