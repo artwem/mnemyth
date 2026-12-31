@@ -44,8 +44,11 @@ module.exports = async function plans(page, keyboard, books, app=false) {
     await at('#filter').selectOption(book);
     await hit('.earth-scales '+button('earth-frame',1));
     if (!keyboard && id === 'delphi') {
-      await hit(button('earth-group','Парнас'));
+      await hit(app ? button('earth-preview','pair') : button('earth-group','Парнас'));
       await hit('.earth-choice '+button('place',name));
+    } else if (app && !keyboard) {
+      await hit(button('earth-preview',id==='knossos'?'p06':'p16'));
+      await hit('.earth-preview '+button('place',id==='knossos'?'Крит':name));
     } else await hit(place(id === 'knossos' ? 'Крит' : name));
     await back();
     await hit(button('earth-zoom',2));

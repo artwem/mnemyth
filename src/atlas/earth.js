@@ -19,6 +19,7 @@ function earthAction(s, action, value) {
       return true;
     default: return false;
   }
+  s.earthPreview = '';
   s.earthGroup = '';
   return true;
 }
@@ -92,15 +93,26 @@ function earth(s, v) {
         '%" aria-label="'+(i+1)+' · '+esc(spot.label)+'" title="'+esc(spot.label)+'"';
       const number=String(i+1);
       labels.push('<span><b>'+number+'</b> '+esc(spot.label)+'</span>');
-      if (!z) keys += btn(number,'earth-frame',spot.id==='aegean'?1:2,attrs);
-      else if (spot.members) {
-        const group=spot.members.map(id=>get(image.anchors.find(a=>a.id===id).label));
-        const label=group[0].label, open=s.earthGroup===label;
-        keys += btn(number,'earth-group',label,attrs+' aria-expanded="'+open+'" aria-pressed="'+group.includes(selected)+'"');
-        if (open) expanded = '<div class="earth-choice">'+choices(group)+'</div>';
-      } else {
-        const m=get(spot.label);
-        keys += place(m,m.places[0],attrs,number);
+      const open = s.earthPreview===spot.id;
+      const group = !z && spot.id==='aegean' ? [] : spot.members
+        ? spot.members.map(id=>get(image.anchors.find(a=>a.id===id).label)) : [get(spot.label)];
+      keys += btn(number,'earth-preview',spot.id,attrs+' aria-expanded="'+open+'" aria-pressed="'+group.includes(selected)+'"');
+      if (open) {
+        const places=group.map(m=>{
+          const name=m.places[0], card=v.card(name);
+          const scene=card.facts.find(f=>f.kind==='summary') || v.graphic(card.panorama);
+          const thumb=scene && art({id:card.panorama});
+          const picture=thumb?'<img alt="" width="96" height="48" src="assets/atlas/'+esc(thumb.thumb)+'">':'';
+          const note=scene?esc(scene.text||scene.caption)+' <small>· '+esc(Atlas.books[scene.book])+'</small>':esc(m.note);
+          return '<div class="earth-summary">'+picture+'<h3>'+esc(name)+'</h3><small>'+esc(card.type)+'</small>'+
+            '<p>'+note+'</p>'+place(m,name,'','Открыть карточку'+(group.length>1?' · '+name:''))+'</div>';
+        }).join('');
+        const regionLink=z?'':btn('Увеличить область','earth-frame',group.length?2:1);
+        expanded='<aside class="earth-preview earth-choice" tabindex="-1" aria-label="'+esc(spot.label)+'">'+
+          '<div class="preview-head"><strong>№ '+number+' · '+(group.length?(group.length===1?'Место на карте':'Места на карте'):esc(spot.label))+'</strong>'+
+          btn('×','earth-dismiss',spot.id,'aria-label="Закрыть мини-карточку"')+'</div>'+
+          (places||'<p>Острова и берега Эгейского моря. Приблизьте карту, чтобы выбрать место.</p>')+
+          regionLink+'</aside>';
       }
     }
     if (!s.hideOverlay) caption = '<p class="earth-labels">'+labels.join('')+'</p>'+caption;

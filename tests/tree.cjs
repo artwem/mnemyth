@@ -174,9 +174,9 @@ async function check(browser,width,colorScheme){
   await click('.primary-nav [data-tab=parts]');
   await page.waitForSelector('#branchmenu');
   const views=page.locator('#treeTabs button:visible');
-  assert.deepEqual(await views.allTextContents(),['Великое древо','Родословная','Ближайшая семья','По родам','Общее древо','Как связаны']);
+  assert.deepEqual(await views.allTextContents(),['Великое древо','Родословная','Ближайшая семья','По родам','Общее древо','Как связаны','Географический атлас']);
   await click('#treeTabs [data-tab=personal]');
-  assert.equal(await views.count(),6);
+  assert.equal(await views.count(),7);
   await click('#treeTabs [data-tab=close]');
   const frame=page.locator('#personaltree .zoom-window');
   const nav=page.locator('#personaltree .tree-nav');

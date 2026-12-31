@@ -52,5 +52,5 @@
     geography.enter(book??bookScope,name,ref);
     saveScreen(true);
   };
-  $('openAtlas').onclick=e=>openGeography({},e.currentTarget);
+  for(const id of ['openAtlas','treeAtlas']) $(id).onclick=e=>openGeography({},e.currentTarget);
 })();

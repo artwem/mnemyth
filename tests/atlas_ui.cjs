@@ -44,7 +44,7 @@ async function cards(page,keyboard,books,app=false) {
     assert.ok(await focused(target),key);
   }
   await press('earth-frame',1);
-  if(!keyboard) await press('earth-group','Парнас');
+  if(!keyboard) await (app?press('earth-preview','pair'):press('earth-group','Парнас'));
   const delphi=root.locator((keyboard?'.earth-list ':'.earth-choice ')+'[data-value="Дельфы"]');
   await hit(delphi);
   await back();

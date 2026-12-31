@@ -53,7 +53,29 @@ async function check(browser,width,colorScheme){
   assert.equal(await ink(),initial);
   await fit();
 
-  await click('earth-frame',1,'.earth-map');
+  await click('earth-preview','p15');
+  const preview=atlas.locator('.earth-preview');
+  assert.match(await preview.innerText(),/Колхида/);
+  await fit();
+  await click('place','Колхида','.earth-preview');
+  await atlas.locator('h1').filter({hasText:'Колхида'}).waitFor();
+  await page.goBack();
+  await focused(action('place','Колхида','.earth-preview'));
+  await page.keyboard.press('Escape');
+  await focused(action('earth-preview','p15'));
+  await click('earth-preview','aegean');
+  assert.match(await preview.innerText(),/Эгейского моря/);
+  await click('earth-frame',1,'.earth-preview');
+  for(const [id,name] of [['p02','Олимп'],['p16','Троя'],['p17','Итака'],['p05','Делос'],['p06','Крит'],['pair','Парнас']]){
+    const pin=action('earth-preview',id);
+    await pin.press('Enter');
+    assert.ok(await preview.evaluate(el=>el===el.getRootNode().activeElement));
+    assert.ok((await preview.innerText()).includes(name));
+    assert.equal(await preview.locator('[data-act=place]').count(),id==='pair'?2:1);
+    await fit();
+    await click('earth-dismiss');
+    await focused(pin);
+  }
   const list=action('place','Дельфы','.earth-list');
   await list.press('Enter');
   await atlas.locator('h1').filter({hasText:'Дельфы'}).waitFor();
@@ -130,6 +152,21 @@ async function check(browser,width,colorScheme){
   await back();
   await focused(entry);
   assert.equal(await page.inputValue('#book'),'k');
+  await page.click('.primary-nav [data-tab=parts]');
+  const treeEntry=page.locator('#treeAtlas');
+  await page.locator('#v-great').waitFor();
+  await treeEntry.press('Enter');
+  await atlas.locator('.earth-map').waitFor();
+  assert.equal(await page.locator('.primary-nav [aria-current=page]').getAttribute('data-tab'),'parts');
+  await page.goBack();
+  await focused(treeEntry);
+  await page.locator('#v-great').waitFor();
+  await page.click('#treeTabs [data-tab=kin]');
+  await treeEntry.click();
+  await atlas.locator('.earth-map').waitFor();
+  await back();
+  await focused(treeEntry);
+  assert.equal(await page.locator('#treeTabs [aria-current=page]').getAttribute('data-tab'),'kin');
   assert.deepEqual(errors,[]);
   await page.close();
   console.log(width,colorScheme,'✓');

@@ -66,3 +66,21 @@
 }
 .earth-legend {font-size:.84rem;color:var(--muted)}
 .earth-note {overflow-wrap:anywhere;border-inline-start:3px solid var(--accent);padding-inline-start:.6rem;margin-block:1rem}
+
+.earth .earth-preview {
+  display:block;
+  margin:.45rem 0;
+  padding:.55rem .7rem;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:.6rem;
+  scroll-margin-block:1rem 5rem;
+}
+.earth-preview:focus-visible {outline:2px solid var(--accent)}
+.preview-head {display:flex;align-items:center;justify-content:space-between;gap:.45rem;color:var(--accent)}
+.preview-head button {flex:none;width:44px;font-size:1.25rem;padding:0}
+.earth-summary {border-top:1px solid var(--line);margin-top:.4rem;padding-top:.45rem}
+.earth-summary img {float:right;margin-left:.4rem;border-radius:.25rem;max-width:40%;height:auto}
+.earth-summary h3 {margin:0}
+.earth-preview p {clear:both;margin:.4rem 0;font-size:.92rem}
+.earth-preview button:not([data-act=earth-dismiss]) {width:100%;margin-top:.25rem}

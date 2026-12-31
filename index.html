@@ -125,7 +125,8 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <button class="tab" data-tab="close">Ближайшая семья</button>
 <button class="tab" data-tab="parts">По родам</button>
 <button class="tab" data-tab="overview">Общее древо</button>
-<button class="tab" data-tab="kin">Как связаны</button></nav>
+<button class="tab" data-tab="kin">Как связаны</button>
+<button class="tab" id="treeAtlas">Географический атлас</button></nav>
 <nav aria-label="Чтение" class="tabs" id="readTabs" hidden><button class="tab" data-tab="library">Библиотека</button><button class="tab fry-ui" data-tab="sources">Источники</button></nav>
 <div id="v-cards"><h2>Справочник</h2>
 <div class="learn-row"><select id="entryKind" aria-label="Тип записи">
@@ -208,7 +209,7 @@ let L=DATA.people,D=Object.fromEntries(L.map(o=>[o.id,o])),bookScope='';
 const G=DATA.groups,K={p:'Первобоги',t:'Титаны и титаниды',o:'Олимпийцы',n:'Младшие божества и нимфы',m:'Существа и великаны',h:'Смертные',r:'Герои',g:'Группы'},B={m:'Мифы',h:'Герои',t:'Троя',k:'Кун'};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=s=>String(s??'').toLowerCase().replace(/ё/g,'е').trim(),unique=a=>[...new Set(a)],sort=(a,b)=>a.name.localeCompare(b.name,'ru'),names=ids=>ids.map(id=>D[id]?.name||'').join(' и '),blank='<span class="muted">Не указано в справочнике</span>';
 let tab='cards',selected='zeus',branch='cosmos',alpha=false,on=new Set(Object.keys(K)),mode='family';
-const primaryTabs={atlas:'home',home:'home',cards:'cards',personal:'cards',parts:'parts',great:'parts',overview:'parts',kin:'parts',facts:'facts',sources:'more',library:'more',study:'more',stats:'more',favorites:null};
+const primaryTabs={atlas:'parts',home:'home',cards:'cards',personal:'cards',parts:'parts',great:'parts',overview:'parts',kin:'parts',facts:'facts',sources:'more',library:'more',study:'more',stats:'more',favorites:null};
 
 let groups=Object.entries(G),bygroup=Object.fromEntries(groups.map(([id])=>[id,L.filter(o=>o.group===id)]));
 const stamp=o=>o.fryCheck==='parents'?'<span class="verified fry-ui">Есть основание для родства</span>':o.fryCheck==='previous'?'<span class="previous fry-ui">Требует повторной сверки</span>':o.refs.length?'<span class="located fry-ui">Найден источник</span>':'<span class="unverified fry-ui">Без отсылки</span>';

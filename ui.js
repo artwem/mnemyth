@@ -24,12 +24,13 @@ const symbols=[
 'M3 3v18h18M8 16v-4m5 4V5m5 11V9',
 'M9 4 3 10l6 6M3 10h11a7 7 0 0 1 7 7v3',
 'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
-'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5'];
+'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17'];
 const glyph=i=>`<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${symbols[i]}"/></svg>`;
 document.querySelectorAll('.navicon').forEach((span,i)=>span.innerHTML=glyph([0,2,15,16,20][i]));
 $('findAtlas').innerHTML=glyph(4);
 document.querySelector('header [data-tab=favorites]').innerHTML=glyph(5);
-for(const [i,b] of [...$('treeTabs').children].entries())b.insertAdjacentHTML('afterbegin',glyph([10,15,1,18,2,19][i]));
+for(const [i,b] of [...$('treeTabs').children].entries())b.insertAdjacentHTML('afterbegin',glyph([10,15,1,18,2,19,27][i]));
 const sections=$('sections');
 sections.querySelectorAll(':scope > button').forEach((item,i)=>{
   item.insertAdjacentHTML('afterbegin',glyph([17,18,22,23,19,21][i]));
@@ -211,8 +212,8 @@ $('applyFilters').onclick=()=>{
 };
 function returnLink(link){
   if(link?.dataset.placeRef)return {placeRef:link.dataset.placeRef,dialog:!!link.closest('dialog.episode')};
+  if(link?.id==='openAtlas'||link?.id==='treeAtlas')return {atlasEntry:link.id};
   if(!link||!link.closest('#v-'+tab))return;
-  if(link.id==='openAtlas')return {atlasEntry:true};
   const top=link.getBoundingClientRect().top;
   if(link.matches('[data-person]')&&link.closest('.zoom-window,#kinLookup')){
     const links=$('v-'+tab).querySelectorAll('[data-person]');
@@ -308,7 +309,7 @@ window.addEventListener('popstate',event=>{
   if(prev.expanded)$('profile').querySelectorAll('details').forEach((d,i)=>d.open=!!prev.expanded[i]);
   if(prev.tab==='library'&&window.readerNavigation.restore(prev.reader))return;
   if(!prev.atlas)window.scrollTo(0,prev.y);
-  if(prev.link?.atlasEntry)$('openAtlas').focus({preventScroll:true});
+  if(prev.link?.atlasEntry)$(prev.link.atlasEntry==='treeAtlas'?'treeAtlas':'openAtlas').focus({preventScroll:true});
   if(!prev.link?.dialog)restoreLink(prev.link);
   if(prev.overlay)window.atlasPanel.open(prev.overlay);
   window.episodeNavigation.restore(prev.episode);

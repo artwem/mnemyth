@@ -128,6 +128,7 @@ function update(pos) {
   navigation.changed?.();
 }
 function showMap(map,locate=false) {
+  s.earthPreview='';
   const name=s.name;
   if(map==='earth' && locate) {
     s.earthCenter='';
@@ -161,7 +162,10 @@ main.onchange=e=>{
   }
 };
 main.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&e.target.type!=='search') navigation.back();
+  if(e.key!=='Escape'||e.target.type==='search') return;
+  const close=main.querySelector('[data-act=earth-dismiss]');
+  if(close) close.click();
+  else navigation.back();
 });
 main.onclick=async e=>{
   const el=e.target.closest('[data-act]');
@@ -177,7 +181,18 @@ main.onclick=async e=>{
     case 'back': return navigation.back();
     case 'search': return go({page:'search',query:''},pos);
     case 'routes': return go({page:'routes'},pos);
-    case 'overlay': s.hideOverlay=!s.hideOverlay; return update(pos);
+    case 'earth-preview':
+    case 'earth-dismiss': {
+      s.earthPreview=act==='earth-preview'&&s.earthPreview!==value?value:'';
+      render({...pos,act:'earth-preview',index:0});
+      const preview=main.querySelector('.earth-preview');
+      if(preview) {
+        preview.focus({preventScroll:true});
+        preview.scrollIntoView({block:'nearest'});
+      }
+      return navigation.changed?.();
+    }
+    case 'overlay': s.earthPreview=''; s.hideOverlay=!s.hideOverlay; return update(pos);
     case 'info': s.info=!s.info; return update(pos);
     case 'plans': s.hidePlans=!s.hidePlans; return update(pos);
     case 'person': return go({page:'person',person:value},pos);

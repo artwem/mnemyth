@@ -770,6 +770,7 @@ body:has(#readerTools[open]){overflow:hidden}
 #treeTabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;letter-spacing:-.02em;
   font:500 clamp(12px,3.55vw,15px)/1.15 system-ui;min-width:0;padding:6px 2px;border-radius:12px}
 #treeTabs svg{width:20px;height:20px}
+#treeTabs #treeAtlas{grid-column:1/-1;flex-direction:row;gap:8px;font-size:1rem;color:var(--acc)}
 #treeTabs [aria-current]{background:var(--acc);color:var(--bg)}
 #branchRoots:not([hidden]){display:flex;gap:8px;overflow-x:auto;margin:10px 0;position:relative}
 #branchRoots button{flex:0 0 94px;display:grid;justify-items:center;align-content:start;gap:5px;

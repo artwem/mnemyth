@@ -66,13 +66,14 @@ async function check(browser,width,colorScheme,books) {
       assert.ok(await focus(ref));
     }
     await fit();
-    await press('earth-frame',1,keyboard?'.earth-scales':'.earth-map');
+    if(!keyboard)await press('earth-preview','aegean');
+    await press('earth-frame',1,keyboard?'.earth-scales':'.earth-preview');
     await fit();
     await press('overlay');
     assert.equal(await atlas.locator('.earth-map button').count(),0);
     assert.ok(await atlas.locator('.earth-list button').count());
     await press('overlay');
-    if(!keyboard)await press('earth-group','Парнас');
+    if(!keyboard)await press('earth-preview','pair');
     for(const z of [1,2,3]){
       if(z>1)await press('earth-zoom',z);
       for(const name of ['Парнас','Дельфы']){
