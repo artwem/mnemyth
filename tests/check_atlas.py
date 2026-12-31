@@ -25,7 +25,24 @@ EGYPT = {'Египет', 'Нил', 'Ливия', 'Африка', 'Кипр', 'С
          'Киферон', 'Истм', 'Марафон', 'Додона', 'Колон', 'Омфал', 'Истр',
          'Лесбос', 'Мизия', 'Сицилия', 'Турция', 'Кавказ', 'Ида (Крит)',
          'Пирам', 'Фисба', 'Эреб', 'Хаос', 'Космос', 'Верхний мир'}
+LABYRINTH = {'Лабиринт', 'Акрополь', 'храм Афины', 'Парфенон', 'Ареопаг', 'Храм Аполлона',
+             'Фокида', 'Геликон', 'Кадмея', 'Орхомен', 'Истмийская дорога',
+             'Саронический залив', 'Лакония', 'Немея', 'Пирена', 'Ларисса', 'Феры',
+             'Пещера Хирона', 'Киллена', 'Асоп', 'сады Гесперид', 'Сад Гесперид',
+             'Эрифия', 'Трахина', 'Абдера', 'Дворец Солнца', 'Эридан', 'Эфиопия',
+             'Северная Африка', 'Восточная Африка', 'Ахерон', 'Тэнар',
+             'Асфоделевые луга', 'Елисейские поля', 'Близнецы', 'Водолей', 'Акид',
+             'Этна', 'Кизик', 'Фасис (река)', 'роща Ареса', 'Эя', 'Ээя',
+             'Остров сирен', 'Адриатическое море', 'Средиземное море', 'Наксос',
+             'Кос', 'Самос', 'Тенедос', 'Дардания', 'Симоис', 'Хриса',
+             'Дворец Агамемнона', 'Таврида', 'Ксанф (Ликия)', 'Мисия', 'Эолия',
+             'Тмол', 'Сипил', 'Пактол', 'Анатолия', 'Гордион', 'Тир', 'Финикия',
+             'Рим', 'Болгария', 'Великобритания', 'Британия', 'Лондон',
+             'Национальная галерея', 'Мадрид', 'Музей Прадо',
+             'Археологический музей', 'Франция', 'США'}
 REGISTERS = {
+    **{f'labyrinth-{b}.csv': (LABYRINTH, b, count)
+       for b, count in zip('mhtk', (131, 182, 69, 178), strict=True)},
     **{f'egypt-{b}.csv': (EGYPT, b, count)
        for b, count in zip('mhtk', (129, 190, 39, 201), strict=True)},
     **{f'straits-{b}.csv': (STRAITS, b, count)
@@ -50,6 +67,50 @@ for slug, place, sizes in [
 
 CITY = {'город', 'владения', 'неясно'}
 SENSES = {
+    'Лабиринт': {'название', 'сооружение'},
+    'Акрополь': {'холм'},
+    **{name: {'храм'} for name in ('храм Афины', 'Парфенон', 'Храм Аполлона')},
+    'Ареопаг': {'суд', 'холм'},
+    **{name: {'область'} for name in ('Фокида', 'Северная Африка', 'Восточная Африка',
+                                     'Эолия', 'Анатолия')},
+    **{name: {'гора'} for name in ('Геликон', 'Киллена', 'Этна')},
+    'Кадмея': {'крепость', 'область'},
+    **{name: {'город'} for name in ('Орхомен', 'Немея', 'Ларисса', 'Феры', 'Трахина',
+                                   'Ксанф (Ликия)', 'Гордион', 'Тир', 'Рим',
+                                   'Лондон', 'Мадрид')},
+    'Истмийская дорога': {'дорога'},
+    'Саронический залив': {'залив'},
+    'Лакония': {'владения', 'владения + имя', 'область'},
+    'Пирена': {'источник'},
+    'Пещера Хирона': {'пещера'},
+    'Асоп': {'имя', 'река'},
+    **{name: {'название', 'сад'} for name in ('сады Гесперид', 'Сад Гесперид')},
+    **{name: {'остров'} for name in ('Эрифия', 'Ээя', 'Остров сирен', 'Кос', 'Тенедос', 'Хриса')},
+    'Абдера': {'город', 'город + имя', 'имя'},
+    **{name: {'дворец'} for name in ('Дворец Солнца', 'Дворец Агамемнона')},
+    **{name: {'река'} for name in ('Эридан', 'Ахерон', 'Пактол')},
+    'Эфиопия': {'имя', 'страна'},
+    'Тэнар': {'мыс'},
+    'Асфоделевые луга': {'мир'},
+    'Елисейские поля': {'мир'},
+    'Близнецы': {'имя', 'созвездие', 'созвездие + имя'},
+    'Водолей': {'созвездие'},
+    'Акид': {'имя', 'название'},
+    'Кизик': {'имя', 'полуостров', 'полуостров + имя'},
+    'Фасис (река)': {'неясно', 'река'},
+    'роща Ареса': {'роща'},
+    **{name: {'город', 'остров'} for name in ('Эя', 'Самос')},
+    **{name: {'море'} for name in ('Адриатическое море', 'Средиземное море')},
+    'Наксос': {'название', 'остров'},
+    'Дардания': {'владения', 'город'},
+    'Симоис': {'имя', 'река', 'река + имя'},
+    'Таврида': {'название', 'область'},
+    'Мисия': {'владения', 'область'},
+    'Тмол': {'гора', 'имя'},
+    'Сипил': {'гора', 'гора + город', 'город'},
+    'Финикия': {'область', 'страна'},
+    **{name: {'страна'} for name in ('Болгария', 'Великобритания', 'Британия', 'Франция', 'США')},
+    **{name: {'музей'} for name in ('Национальная галерея', 'Музей Прадо', 'Археологический музей')},
     'Египет': {'страна', 'имя'},
     'Нил': {'река', 'имя', 'река + имя'},
     'Ливия': {'страна', 'область', 'имя'},
@@ -139,6 +200,15 @@ THEBES_EXCEPTIONS = {
 }
 # The same paragraph can name a deity and describe a physical place.
 MIXED = {
+    ('Абдера', 'h', 'ch2-59.xhtml', '2'),
+    ('Близнецы', 't', 'ch1-22.xhtml', '57'),
+    ('Лакония', 't', 'ch2-50.xhtml', '2'),
+    ('Абдера', 'k', 'ch1-13.xhtml', '62'),
+    ('Кизик', 'k', 'ch1-17.xhtml', '50'),
+    ('Кизик', 'k', 'ch1-17.xhtml', '51'),
+    ('Симоис', 'k', 'ch1-26.xhtml', '36'),
+    ('Сипил', 'k', 'ch1-12.xhtml', '118'),
+
     ('Нил', 'm', 'ch1-5.xhtml', '17'),
     ('Нил', 'h', 'ch1-8.xhtml', '225'),
     ('Нил', 'h', 'ch1-35.xhtml', '35'),
@@ -193,14 +263,14 @@ for file, (places, book, size) in REGISTERS.items():
                 and (book is None or r['Книга'] == book)]
     part = rows(file)
     assert len(part) == size and Counter(map(address, part)) == Counter(expected), file
-    if places in (PELOP, ROUTES, WORLD, STRAITS, EGYPT):
+    if places in (PELOP, ROUTES, WORLD, STRAITS, EGYPT, LABYRINTH):
         assert list(map(address, part)) == expected, file
     review.extend(part)
     print(file, size, dict(Counter(r['Роль'] for r in part)),
           dict(Counter(r['Привязка'] for r in part)))
 assert Counter(map(address, review)) == Counter(hits.keys())
 assert {address(r) for r in review
-        if r['Название'] in ROUTES | WORLD | STRAITS | EGYPT and '+' in r['Место']} == MIXED
+        if r['Название'] in ROUTES | WORLD | STRAITS | EGYPT | LABYRINTH and '+' in r['Место']} == MIXED
 episodes = json.loads((ROOT / 'data/episodes.json').read_text(encoding='utf-8'))
 versions = {(e['id'], v['book'], v['id']) for e in episodes for v in e['versions']}
 for r in review:
@@ -282,12 +352,41 @@ plain = senses('Равнина Илиона').keys()
 assert plain - senses('Троя').keys() == {('t', 'ch1-3.xhtml', '14')}
 assert plain <= senses('Троя').keys() | catalog_addresses('Дардания')
 
+assert LABYRINTH <= SENSES.keys()
+entries = {address(r): r for r in review}
+for first, second, count in [('Сад Гесперид', 'сады Гесперид', 5),
+                             ('Мисия', 'Мизия', 4), ('Британия', 'Великобритания', 5)]:
+    common = senses(first).keys() & senses(second).keys()
+    assert len(common) == count
+    for key in common:
+        a, b = entries[first, *key], entries[second, *key]
+        for field in ('Место', 'Версия', 'Роль', 'Привязка'):
+            assert a[field] == b[field], (key, field)
+assert senses('Эя').keys() & senses('Ээя').keys() == {
+    ('k', 'ch1-30.xhtml', '50'), ('k', 'ch1-30.xhtml', '69')}
+assert senses('Фасис (река)')['h', 'ch1-22.xhtml', '161'] == 'неясно'
+assert not senses('Фасис (река)').keys() & catalog_addresses('Фасис (порт)')
+assert {k for k, v in senses('Эя').items() if v == 'остров'} == {
+    ('k', 'ch1-30.xhtml', '50'), ('k', 'ch1-30.xhtml', '69')}
+assert all(k[0] == 'h' and v == 'город' for k, v in senses('Ксанф (Ликия)').items())
+assert not senses('Ксанф (Ликия)').keys() & river.keys()
+assert all(r['Роль'] == 'справка' and r['Привязка'] != 'эпизод'
+           for r in review if r.get('Место') == 'музей')
+assert Counter(hits['Музей Прадо', *k] for k in senses('Музей Прадо')) == {1: 3, 2: 3}
+assert hits['Лабиринт', 'k', 'ch1-15.xhtml', '47'] == 4
+assert hits['Хриса', 'k', 'ch1-19.xhtml', '109'] == 2
+
 # Atlas coordinates count every p, including empty elements and captions.
 index = [r for r in rows('index.csv') if r['Название'] in PLACES]
 by_place = {r['Название']: r['Формы в поиске'].split(', ') for r in index}
 assert set(by_place['Ида (Крит)']) == {'Ида', 'Иды'} <= set(by_place['Ида (Фригия)'])
-forms = {word: place for place, words in by_place.items() if place != 'Ида (Крит)'
-         for word in words}
+forms = {}
+for place, words in by_place.items():
+    if place != 'Ида (Крит)':  # Assigned separately below.
+        for word in words:
+            forms.setdefault(word, set()).add(place)
+assert forms['сад Гесперид'] == forms['Сад Гесперид'] == {'Сад Гесперид', 'сады Гесперид'}
+assert forms['Мисии'] == {'Мисия', 'Мизия'}
 # Count phrases independently of single words, including both names of Styx.
 phrases = re.compile(r'(?<![а-яёА-ЯЁa-zA-Z0-9-])(?:' + '|'.join(
     re.escape(form) for form in forms if ' ' in form
@@ -310,11 +409,12 @@ for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')
                 text = ''.join(p.itertext()).replace('\u0301', '').replace('\xad', '')
                 # In h 20 §39 a parenthetical dash separates Неприветливого and моря.
                 for phrase in phrases.findall(text.replace(' – ', ' ')):
-                    actual[forms[phrase], book, path[4:], str(i)] += 1
+                    for place in forms[phrase]:
+                        actual[place, book, path[4:], str(i)] += 1
                 for word in re.findall('[а-яёa-z0-9-]+', text, re.I):
-                    if word in forms:
+                    for place in forms.get(word, ()):
                         location = book, path[4:], i
-                        if word in {'Ксанф', 'Ксанфа'} and location not in river_aliases:
+                        if place == 'Скамандр' and word in {'Ксанф', 'Ксанфа'} and location not in river_aliases:
                             excluded[book, 'Ксанф'] += 1
                             continue
                         # The plural in note 122 refers to both mountains.
@@ -324,12 +424,44 @@ for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')
                         if word == 'Ида' and location == ('m', 'ch1-5.xhtml', 158):
                             excluded[book, word] += 1
                             continue
-                        actual[forms[word], book, path[4:], str(i)] += 1
+                        actual[place, book, path[4:], str(i)] += 1
                         if (book, path, i) == ('t', 'OPS/ch1-11.xhtml', 89):
                             landing[word] += 1
 assert excluded == {('m', 'Ида'): 1, ('h', 'Ксанф'): 7,
                     ('t', 'Ксанф'): 6, ('k', 'Ксанф'): 10}
 assert landing == {'Эллада': 2, 'Греция': 2}
+# These spellings also denote people, horses, rivers or a port. Subtract
+# occurrences, not paragraphs. At k 19 §109 only one of three is the nymph.
+other = Counter()
+for place, book, ch, paras in [
+    ('Ксанф (Ликия)', 'h', '1-15', [191]),
+    ('Ксанф (Ликия)', 'h', '1-35', [101]),
+    ('Ксанф (Ликия)', 't', '1-6', [25, 25]),
+    ('Ксанф (Ликия)', 't', '1-12', [166, 293]),
+    ('Ксанф (Ликия)', 't', '1-13', [78]),
+    ('Ксанф (Ликия)', 't', '1-21', [16]),
+    ('Ксанф (Ликия)', 't', '1-22', [25, 51]),
+    ('Ксанф (Ликия)', 'k', '1-7', [103]),
+    ('Ксанф (Ликия)', 'k', '1-23', [11]),
+    ('Ксанф (Ликия)', 'k', '1-26', [5, 6, 10, 12, 24, 24, 26, 27, 38, 38]),
+    ('Фасис (река)', 'h', '1-21', [369]),
+    ('Фасис (река)', 'h', '1-22', [216, 217]),
+    ('Асоп', 'm', '1-21', [43, 49, 49]),
+    ('Асоп', 'k', '1-11', [72, 72]),
+    ('Асоп', 'k', '1-12', [191, 193]),
+    ('Асоп', 'k', '1-19', [11]),
+    ('Сипил', 'k', '1-12', [218, 218, 218]),
+    ('Хриса', 't', '2-132', [2]),
+    ('Хриса', 't', '1-12', [6, 12, 13, 25]),
+    ('Хриса', 't', '1-21', [4]),
+    ('Хриса', 't', '1-23', [47, 48]),
+    ('Хриса', 'k', '1-19', [109]),
+    ('Хриса', 'k', '1-20', [14]),
+    ('Хриса', 'k', '1-21', [4, 4, 8, 12, 26, 31]),
+]:
+    other.update((place, book, f'ch{ch}.xhtml', str(i)) for i in paras)
+assert other <= actual
+actual -= other
 assert actual == hits, (actual - Counter(hits), Counter(hits) - actual)
 totals = Counter()
 for (place, book, _, _), count in actual.items():
