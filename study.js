@@ -11,8 +11,16 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   const study=$('v-study'),feed=$('v-facts');
   let scope=null,bank=[],facts=[],filters={plots:true},round=null,stats=false,mode='Все',limit=5,level='',topic='',focus=null,readerOrigin=null;
   let free=false;
-  const visible=x=>availableStory(x,bookScope,state.done,state.safe);
-  const savedVisible=x=>$('visibility').value!=='names'&&availableStory(x,bookScope,state.done,directory.restricted());
+  const namesOnly=()=>$('visibility').value==='names';
+  const readOnly=()=>state.safe||$('visibility').value==='read';
+  const visible=x=>!namesOnly()&&availableStory(x,bookScope,state.done,readOnly());
+  const accessLabel=()=>namesOnly()?'Изменить режим сведений':'Отметить главы';
+  function changeAccess(){
+    if(namesOnly())return $('bookContext').click();
+    $('settings').click();
+    $('readingSettings').querySelector(bookScope?'[data-book="'+bookScope+'"]':'button').focus();
+  }
+  const accessAction=()=>button(accessLabel(),changeAccess);
   const has=(q,k)=>q.chapters?.includes(k);
   const mastered=q=>learningStatus(state.reviews[q.key])==='Освоен';
   const count=qs=>qs.filter(mastered).length+' из '+qs.length;
@@ -118,7 +126,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   const episodes=createEpisodes(DATA.episodes,catalog,DATA.stories);
   let currentEpisodes;
   function episodeIndex(){
-    return currentEpisodes??=episodes.select(bookScope,state.done,state.safe);
+    return currentEpisodes??=episodes.select(bookScope,state.done,readOnly());
   }
   function episodeButtons(type,key){
     return (episodeIndex()[type].get(key)||[]).map(e=>
@@ -137,6 +145,8 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   }
   function openEpisode(id,readChaptersOnly=false,versionId='',trail=[],position=null){
     refresh();
+    if(namesOnly())return;
+    readChaptersOnly||=readOnly();
     const index=readChaptersOnly?episodes.select(bookScope,state.done,true):episodeIndex();
     const episode=index.byId.get(id);
     if(!episode)return;
@@ -214,7 +224,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       }
       body.append(section);
     }
-    const tasks=episode.tasks.filter(q=>!versionId||q.book===versions[0].book);
+    const tasks=episode.tasks.filter(q=>visible(q)&&(!versionId||q.book===versions[0].book));
     if(tasks.length){
       body.append(el('h3','Проверить себя'));
       for(const q of tasks){
@@ -383,12 +393,17 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       tabs.append(nav);
     }
     feed.replaceChildren(tabs,row(safety()));
+    if(namesOnly()){
+      feed.append(note('Истории скрыты в режиме «Только знакомство».'),accessAction());
+      return;
+    }
+    if(readOnly()&&!facts.some(visible))feed.append(accessAction());
     if(filters.gallery){
       showStoryGallery({feed,filters,el,button,row,note,openFacts,choose,index:episodeIndex(),openEpisode});
       return;
     }
     if(filters.plots){
-      showChronology({feed,filters,el,button,note,choose,edition,openEpisode,openFacts,safe:state.safe,timelines:episodeIndex().timelines});
+      showChronology({feed,filters,el,button,note,choose,edition,openEpisode,openFacts,safe:readOnly(),timelines:episodeIndex().timelines});
       return;
     }
     if(filters.sets||filters.collections){
@@ -413,7 +428,6 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       const stats=progress();
       let list=facts.filter(visible).filter(x=>(!filters.pilotOnly||pilot.facts.includes(x))&&subset(x,filters.focus)&&(!filters.topic||x.topic===filters.topic)&&(!filters.star||state.stars.includes(x.key))&&(!filters.fresh||stats.info(x.key).status==='Новый')&&(!filters.single||x.key===filters.single)&&norm([x.title,x.fact,...x.people.map(i=>D[i]?.name)].join(' ')).includes(norm(search.value)));
       const personal=load('collections',[]);
-      if(filters.saved)list=list.filter(savedVisible);
       if(filters.personal)list=list.filter(x=>personal.find(c=>c.name===filters.personal)?.facts.includes(x.key));
       if(filters.collections){
         const openGroup=group=>openFacts({topic:filters.topic,search:search.value,...group,back:true});
@@ -432,7 +446,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       }
       if(filters.back)out.append(button('← Вернуться',previousScreen));
       out.append(note((filters.personal||filters.focus?.label||collections[filters.topic]||'Историй')+' · '+list.length));
-      if(!list.length){out.append(note(state.safe?'Отметь прочитанные главы в настройках или измени фильтры.':'Попробуй другую тему или книгу.'));return}
+      if(!list.length){out.append(note(readOnly()?'Отметь прочитанные главы в настройках или измени фильтры.':'Попробуй другую тему или книгу.'));return}
       if(filters.personal&&bank.some(q=>visible(q)&&list.some(f=>f.key===q.source))){
         const name=filters.personal;
         out.append(action('Тренироваться по коллекции',()=>startSubset('collection',name,name)));
@@ -484,22 +498,23 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(round.q&&!visible(round.q))nextQuestion();
     if(!round.q&&!round.n)round=null;
   }
-  function sync(latest){
+  function sync(latest,policyChanged=false){
     latest??=empty();
-    const changed=latest.safe!==state.safe||latest.done.length!==state.done.length||
+    const changed=policyChanged||latest.safe!==state.safe||latest.done.length!==state.done.length||
       latest.done.some((key,i)=>key!==state.done[i]);
-    if(latest.safe!==state.safe){
-      resetStorySelection();
+    if(policyChanged||latest.safe!==state.safe||changed&&readOnly())resetStorySelection();
+    if(policyChanged||latest.safe!==state.safe){
+      mode='Все';
       round=null;focus=null;topic='';
     }
     state=latest;
     if(changed){
-      if(state.safe&&focus?.key==='chapter'&&!state.done.includes(focus.value))focus=null;
+      if(readOnly()&&focus?.key==='chapter'&&!state.done.includes(focus.value))focus=null;
       if(topic&&!bank.some(q=>q.topic===topic&&visible(q)))topic='';
       accessRevision++;
       currentEpisodes=null;
       episodeDialog.close();
-      if(['study','stats','facts','home','favorites','personal','parts','overview','kin','great'].includes(tab))show(tab);
+      if(!policyChanged&&['study','stats','facts','home','favorites','personal','parts','overview','kin','great','sources'].includes(tab))show(tab);
       if($('options').open)renderSettings();
       readerUpdate?.();
       progressUpdate?.();
@@ -726,9 +741,13 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(value>99&&value<100)return '>99%';
     return Math.round(value)+'%';
   }
+  function noQuestions(){
+    study.append(note(namesOnly()?'Нет доступных вопросов в режиме «Только знакомство».':'Нет доступных вопросов. Измени фильтры или отметь главы в настройках.'));
+    if(directory.restricted())study.append(accessAction());
+  }
   function showKnowledge(list){
     if(!list.length){
-      study.append(note('Нет доступных вопросов. Измени фильтры или отметь главы в настройках.'));
+      noQuestions();
       return;
     }
     const reviews=state.reviews;
@@ -782,7 +801,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       if(field==='topic')rows.sort((a,b)=>b[1].weak.length-a[1].weak.length);
       for(const [label,k] of rows)summary(label,k,field==='topic');
     }
-    if(!state.safe){
+    if(!directory.restricted()){
       const pairs=new Map();
       for(const q of list)for(const pair of confusionPairs(reviews[q.key])){
         if(canCompare(pair))pairs.set(JSON.stringify(pair),pair);
@@ -805,6 +824,10 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     study.append(row(heading(stats?'Мои знания':'Повторение'),safety(),button(stats?'Назад':'Статистика',()=>{stats=!stats;render();scrollTo(0,0)})));
     returnToReader(study);
     const modes={'Все':()=>true,'Восстановить древо':q=>q.kind==='tree','Одиссей и Тесей':q=>pilot.questions.includes(q),'Только новые':q=>!state.reviews[q.key],'Ошибки':q=>state.reviews[q.key]?.failed,'Обратные вопросы':q=>q.kind==='reverse','Перечни':q=>q.kind==='list','Пора повторить':due,'Марафон':()=>true};
+    if(!all.some(q=>pilot.questions.includes(q))){
+      delete modes['Одиссей и Тесей'];
+      if(mode==='Одиссей и Тесей')mode='Все';
+    }
     const list=all.filter(q=>modes[mode](q)&&subset(q,focus)&&(!level||q.level===+level)&&(!topic||topic===q.topic));
     if(stats){
       const filters=[focus?.label,mode!=='Все'&&mode,topic,levels[level]].filter(Boolean);
@@ -833,10 +856,10 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
         if(all.some(q=>group.facts.includes(q.source)))study.append(button('Моя · '+group.name,()=>startSubset('collection',group.name,group.name)));
       }
     }
-    if(!focus&&mode==='Все'&&all.some(q=>q.source))study.append(button('Подборка · Одиссей и Тесей',()=>{
+    if(!focus&&mode==='Все'&&all.some(q=>pilot.questions.includes(q)))study.append(button('Подборка · Одиссей и Тесей',()=>{
       mode='Одиссей и Тесей';level=topic='';render();
     }));
-    if(!list.length)study.append(note('Нет доступных вопросов. Измени фильтры или отметь главы в настройках.'));
+    if(!list.length)noQuestions();
     const byChapter=el('details');byChapter.append(el('summary','Проверка по главам'));
     for(const [b,f,a,c] of Object.values(chapters)){
       const key=chapterKey(b,f,a);
@@ -961,7 +984,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     function update(){
       for(const [i,k] of keys.entries()){
         if(i<first)continue;
-        const questions=counts[i];
+        const questions=counts[i].filter(visible);
         sel.options[i].textContent=(state.done.includes(k)?'✓ ':'○ ')+'— '.repeat(book.toc[i].depth)+book.toc[i].name+(questions.length?' · заданий освоено '+count(questions):'');
       }
       const done=state.done.includes(key);
@@ -989,6 +1012,9 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(round)recheckRound();
     const all=bank.filter(visible);
 
+    if(!all.length&&directory.restricted()){
+      return {enabled:true,label:accessLabel(),launch:changeAccess,progress:'Нет доступных вопросов.'};
+    }
     const k=knowledge(all,state.reviews);
     const label=round?resumeLabel():!all.length?'Нет доступных вопросов':free?'Свободная тренировка':'На сегодня · '+Math.min(10,all.length);
     const progress=k.answered?`Охват · ${percentage(k.coverage)}. Точность первой попытки · ${percentage(k.accuracy)}. Освоено ${k.mastered} из ${k.total}.`:
@@ -1023,6 +1049,6 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     for(const q of available)panel.append(button(B[q.book]+' · '+q.child,()=>launchQuestion(q.key)));
     box.append(panel);
   }
-  return {navigation,collections:()=>openFacts({collections:true}),savedFacts(){refresh();return facts.filter(savedVisible)},
+  return {navigation,policyChanged:()=>sync(state,true),collections:()=>openFacts({collections:true}),savedFacts(){refresh();return facts.filter(visible)},
     treeExercises,episodes,openEpisode,episodeState,restoreEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,home,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
 }

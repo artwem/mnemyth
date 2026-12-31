@@ -102,7 +102,7 @@ body:has(.person-sheet[open]){overflow:hidden}
 #auditToggle[aria-checked=true],#auditToggle:hover{color:var(--acc)}
 #auditToggle[aria-checked=true] span{background:var(--acc)}
 #auditToggle[aria-checked=true] span::before{transform:translateX(12px)}
-@media(prefers-reduced-motion:no-preference){#auditToggle span::before{transition:transform .15s ease-out}}
+@media(prefers-reduced-motion:no-preference){:root:not([data-motion=off]) #auditToggle span::before{transition:transform .15s ease-out}}
 #book{font-weight:600;min-height:40px;color:var(--acc)}
 #book:has(option:not([value=""]):checked){background:var(--acc);color:var(--bg);border-color:var(--acc)}
 #book option{color:var(--ink);background:var(--card)}
@@ -765,6 +765,7 @@ body:has(#readerTools[open]){overflow:hidden}
 :root[data-contrast=high][data-theme=light] body{--ink:#000;--mut:#252525;--line:#685e58;--acc:#651c08}
 :root[data-contrast=high][data-theme=dark] body{--ink:#fff;--mut:#f6eee7;--line:#b9b2ad;--acc:#ffda90}
 :root[data-motion=off] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+:root[data-motion=off] .flash{outline:2px solid var(--acc)}
 
 /* Древо */
 #treeTabs:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:9px}
@@ -987,4 +988,4 @@ button:disabled,select:disabled{opacity:.6;cursor:default}
   outline:3px solid var(--gold);outline-offset:-3px;box-shadow:inset 0 0 0 5px var(--wall)
 }
 :is(#homeList,.entries-gallery) .tile:focus-visible{outline-offset:0}
-#out .tile{scroll-margin-top:5rem}
+#cardfilters button,#directoryViews button,#out .tile{scroll-margin-top:5rem}

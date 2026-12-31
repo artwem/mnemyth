@@ -416,7 +416,7 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('#studySettings [aria-pressed=true]');
   await click('#closeOptions');
   assert(!await page.locator('#branchmenu').isVisible());
-  assert.equal(await views.count(),0);
+  assert.deepEqual(await views.evaluateAll(nodes=>nodes.map(b=>b.id)),['treeAtlas']);
   assert.equal(await page.locator('.tree-nav:visible,.zoom-window:visible,#kinLookup:visible').count(),0);
   assert(!await page.locator('#treeTools summary').count());
   await openMenu(page,'settings');

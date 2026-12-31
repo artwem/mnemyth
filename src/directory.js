@@ -1,6 +1,6 @@
 'use strict';
 
-function createDirectory({learning,load,el,button,openRef,previewPerson,resetSearch}){
+function createDirectory({learning,load,el,button,openRef,previewPerson}){
   const source=DATA.directory;
   const visibility=$('visibility');
   const settings=()=>load('learning',{});
@@ -25,7 +25,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
   };
   $('v-cards').addEventListener('click',e=>{
     const link=e.target.closest('.entries-gallery .tile');
-    if(!link)return;
+    if(!link||restricted())return;
     e.stopPropagation();
     const tiles=[...link.closest('.entries-gallery').querySelectorAll('[data-person]')];
     const items=new Map(tiles.map(b=>[b.dataset.person,D[b.dataset.person]]));
@@ -48,7 +48,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       if(view==='gallery')return tile(o);
       const role=describe&&o.role?`<span class="entry-role">${esc(o.role)}</span>`:'';
       return `<button class="tile" data-person="${o.id}">${view==='cards'?portrait(o):''}
-        <b>${esc(o.name)}</b><small class="k-${o.k}">${esc(K[o.k])}</small>${role}${glyph(6)}</button>`;
+        <b>${esc(personName(o))}</b><small class="k-${o.k}">${esc(K[o.k])}</small>${role}${glyph(6)}</button>`;
     });
     return `<div class="entries-${view}">${items.join('')}</div>`;
   }
@@ -62,14 +62,14 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     $('count').textContent=`Найдено: ${people.length} из ${L.length}`;
     if(!people.length){
       $('out').replaceChildren(el('p','Ничего не найдено. Попробуйте другое имя или сбросьте фильтры.','noresults'));
-    }else if(view==='gallery'||alpha||norm($('q').value))$('out').innerHTML=entries(people);
+    }else if(restricted()||view==='gallery'||alpha||norm($('q').value))$('out').innerHTML=entries(people);
     else $('out').innerHTML=groups.map(([id,title])=>{
       const members=people.filter(o=>o.group===id);
       return members.length?`<section><h2>${esc(title)} <small>· ${members.length}</small></h2>${entries(members)}</section>`:'';
     }).join('');
   }
 
-  function policy(redraw){
+  function policy(){
     const select=visibility.cloneNode(true);
     select.removeAttribute('id');
     select.setAttribute('aria-label','Сведения в справочнике');
@@ -77,8 +77,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     select.options[0].disabled=!!settings().safe;
     select.onchange=()=>{
       visibility.value=select.value;
-      resetSearch();
-      redraw();
+      visibility.dispatchEvent(new Event('change',{bubbles:true}));
     };
     return select;
   }
@@ -88,13 +87,17 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       f.chapters?.length&&f.chapters.every(key=>done().includes(key))).flatMap(f=>f.people));
     return L.filter(p=>known.has(p.id)||p.refs.some(readable));
   }
+  function personName(p){
+    return restricted()?p.name.split(' (')[0]:p.name;
+  }
   function matchNames(){
     const words=norm($('q').value).split(/\s+/);
-    return candidates().filter(p=>on.has(p.k)&&(!$('group').value||p.group===$('group').value)&&
-      words.every(w=>norm(p.name).includes(w))).sort(sort);
+    return candidates().filter(p=>on.has(p.k)&&
+      words.every(w=>norm(personName(p)).includes(w))).sort(sort);
   }
   function renderEntries(){
-    $('directoryPolicy').replaceChildren(policy(renderCards));
+    $('group').hidden=$('verify').hidden=$('pictured').closest('label').hidden=restricted();
+    $('directoryPolicy').replaceChildren(policy());
     const type=kind.value,box=$('otherEntries');
     $('personResults').hidden=$('personEntries').hidden=!!type;
     $('recent').hidden=restricted()||!$('recentList').querySelector('[data-person]');
@@ -196,9 +199,8 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     if(restricted()&&mode()!=='names')learning.treeExercises(root);
     $('branchmenu').hidden=restricted();
     $('branchArea').hidden=restricted();
-    $('treeTabs').hidden=restricted();
     if(restricted()){
-      root.append(el('p',settings().safe?'Родство скрыто защитой от спойлеров.':'Чтобы увидеть родство, выбери «Всё».','muted'),policy(renderParts));
+      root.append(el('p',settings().safe?'Родство скрыто защитой от спойлеров.':'Родство скрыто. Чтобы увидеть связи, выбери «Все сведения».','muted'),policy());
       return;
     }
     learning.treeExercises(root);
@@ -295,7 +297,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       return data;
     });
     const heading=el('div',null,'pair-values');
-    for(const o of people)heading.append(button(o.name,e=>previewPerson(o.id,e.currentTarget)));
+    for(const o of people)heading.append(button(personName(o),e=>previewPerson(o.id,e.currentTarget)));
     box.append(heading);
     const labels=new Set(fields.flatMap(data=>[...data.keys()]));
     for(const label of labels){
@@ -310,7 +312,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       }else{
         const i=values.findIndex(Boolean);
         row.className='pair-single';
-        row.append(el('span',people[i].name+' · '+values[i]));
+        row.append(el('span',personName(people[i])+' · '+values[i]));
       }
       box.append(row);
     }
@@ -349,9 +351,9 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     const choices=candidates().filter(p=>p.id!==o.id).sort(sort);
     function filter(){
       const text=norm(query.value);
-      const matches=choices.filter(p=>norm(p.name+' '+(restricted()?'':p.alias)).includes(text));
+      const matches=choices.filter(p=>norm(personName(p)+' '+(restricted()?'':p.alias)).includes(text));
       options.replaceChildren(new Option(matches.length?'Выбери персонажа':'Совпадений нет',''));
-      for(const p of matches)options.add(new Option(p.name,p.id));
+      for(const p of matches)options.add(new Option(personName(p),p.id));
       options.disabled=!matches.length;
       result.replaceChildren();
       if(matches.length===1){
@@ -402,7 +404,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
       const attrs=revealed?attributes(o,true):visibleAttrs;
       const role=attrs.find(a=>a.label==='Роль');
       const controls=el('div',null,'learn-row');
-      if(!quick)controls.append(policy(()=>show('personal')));
+      if(!quick)controls.append(policy());
       else if(restricted())controls.append(el('span',visibility.querySelector('[value="'+mode()+'"]').textContent,'muted'));
       if(restricted())controls.append(button(revealed?'Снова скрыть':'Раскрыть эту карточку',()=>{
         revealed=!revealed;
@@ -467,5 +469,5 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     }
     biography(o,box,events);
   }
-  return {restoreView:value=>{view=value},olive:saved=>renderOlive(saved,el,button),mount,comparisonState,restoreComparison,restricted,candidates,renderEntries,matchNames,comparison,treeTools,renderKin,historyOfGroup};
+  return {personName,restoreView:value=>{view=value},olive:saved=>renderOlive(saved,el,button),mount,comparisonState,restoreComparison,restricted,candidates,renderEntries,matchNames,comparison,treeTools,renderKin,historyOfGroup};
 }

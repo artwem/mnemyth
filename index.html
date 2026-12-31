@@ -238,7 +238,7 @@ const box=(title,body,wide=false)=>`<div class="relbox${wide?' wide':''}"><h4>${
 function match(useFilters=true){if(window.directory?.restricted())return directory.matchNames();const t=norm($('q').value),terms=t.split(/\s+/).filter(Boolean);let a=L.filter(o=>(!useFilters||(on.has(o.k)&&(!$('verify').value||($('verify').value==='parents'&&o.fryCheck==='parents')||($('verify').value==='refs'&&o.refs.length)||($('verify').value==='previous'&&o.fryCheck==='previous')||($('verify').value==='none'&&!o.refs.length))&&(!$('book').value||o.fryBooks.includes($('book').value))&&(!$('group').value||o.group===$('group').value)))&&terms.every(w=>DATA.readerForms[w]?.includes(o.id)||norm([o.name,o.roman,o.alias,o.role,K[o.k],...(o.nameForms||[]).map(x=>x.name)].join(' ')).includes(w)));if(t||alpha||!useFilters){const rank=o=>norm(o.name)===t||norm(o.roman)===t||DATA.readerForms[t]?.includes(o.id)?0:norm(o.name).startsWith(t)?1:norm(o.roman).startsWith(t)?2:3;a.sort((a,b)=>(t?rank(a)-rank(b):0)||sort(a,b))}return a}
 function filteredCards(){
   const people=match();
-  return $('pictured').checked?people.filter(o=>portraitIndex.has(o.id)):people;
+  return !window.directory?.restricted()&&$('pictured').checked?people.filter(o=>portraitIndex.has(o.id)):people;
 }
 function renderCards(){window.directory?.renderEntries()}
 const kindLabels={p:'Первобоги',t:'Титаны',o:'Олимпийцы',n:'Божества',m:'Существа',h:'Смертные',r:'Герои',g:'Группы'};
@@ -277,14 +277,16 @@ function resetFilters(){cardsY=0;profileOrder=[];$('multipleKinds').checked=fals
 function show(t,olive){
   if(tab==='great')$('v-great').dispose?.();
   if(window.directory?.restricted()&&(['overview','kin','great'].includes(t)||(t==='personal'&&standaloneTree())))t='parts';
-  if(t==='sources'&&!auditOn)t='cards';
+  if(t==='sources'&&(!auditOn||window.directory?.restricted()))t='cards';
   document.body.dataset.view=t;
   tab=t;
   for(const v of ['atlas','home','cards','personal','great','parts','overview','kin','sources','library','facts','study','favorites'])
     $('v-'+v).hidden=v!==(t==='stats'?'study':t);
   const personal=t==='personal'&&standaloneTree();
-  $('treeTabs').hidden=!['parts','overview','kin','great','atlas'].includes(t)&&!personal;
-  $('readTabs').hidden=!auditOn||!['library','sources'].includes(t);
+  const restricted=!!window.directory?.restricted();
+  for(const item of $('treeTabs').children)item.hidden=restricted&&item.id!=='treeAtlas';
+  $('treeTabs').hidden=(restricted&&t==='atlas')||!['parts','overview','kin','great','atlas'].includes(t)&&!personal;
+  $('readTabs').hidden=!!window.directory?.restricted()||!auditOn||!['library','sources'].includes(t);
   document.querySelectorAll('.tab').forEach(b=>{
     if((b.id==='treeAtlas'&&t==='atlas')||b.dataset.tab===(personal&&profileTab==='close'?'close':t))b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
@@ -340,7 +342,7 @@ function renderIndex(){
 const a=DATA.index.filter(r=>(!bookScope||bookScope===r.b)&&(!b||r.b===b)&&t.split(/\s+/).every(w=>norm([r.name,r.desc,D[r.match]?.name,D[r.match]?.roman,D[r.match]?.alias].join(' ')).includes(w)));$('idxcount').textContent=`Найдено: ${a.length} из ${DATA.index.filter(r=>!bookScope||r.b===bookScope).length}`;$('idxout').innerHTML=a.map(r=>`<div class="indexrow"><b>${esc(r.name)}</b> ${r.match?chip(r.match):''}<p>${esc(D[r.match]?.role||'Открыть статью в книге')}</p><small>${r.rid?refButton(r,B[r.b]+' → '+r.path.join(' → ')+' · абз. '+r.sectionP):esc(B[r.b]+' · '+r.c)}</small></div>`).join('')||'<p class="muted">Нет совпадений</p>'};$('idxq').addEventListener('input',renderIndex);$('idxbook').addEventListener('change',renderIndex);
 
 let auditOn=false;try{auditOn=localStorage.getItem('fry-atlas-v4-audit')==='1'}catch(e){}
-function setAudit(v){auditOn=v;document.body.classList.toggle('hide-proof',!v);$('auditToggle').setAttribute('aria-checked',String(v));try{localStorage.setItem('fry-atlas-v4-audit',v?'1':'0')}catch(e){}$('readTabs').hidden=!v||!['library','sources'].includes(tab);if(!v){$('verify').value='';if(tab==='sources')show('cards');else if(tab==='cards'&&window.mnemTab)renderCards()}}
+function setAudit(v){auditOn=v;document.body.classList.toggle('hide-proof',!v);$('auditToggle').setAttribute('aria-checked',String(v));try{localStorage.setItem('fry-atlas-v4-audit',v?'1':'0')}catch(e){}$('readTabs').hidden=!!window.directory?.restricted()||!v||!['library','sources'].includes(tab);if(!v){$('verify').value='';if(tab==='sources')show('cards');else if(tab==='cards'&&window.mnemTab)renderCards()}}
 $('auditToggle').onclick=()=>setAudit(!auditOn);setAudit(auditOn);
 let activeRef=null;function showRef(rid,pid,idx){const r=(pid&&D[pid]?.refs[Number(idx)])||DATA.sourceLocations[rid];if(!r)return;activeRef=r;$('refBody').innerHTML=`<p><b>${esc(B[r.b])}</b></p><p class="refpath">${r.path.map(esc).join(' → ')}</p><p>Абзац ${r.sectionP} внутри подраздела.</p>${r.type?`<p class="muted">${esc(r.type)}</p>`:''}<p class="muted">Текст доступен из локально импортированной книги.</p><details><summary>Адрес внутри EPUB</summary><p class="refcode">OPS/${esc(r.f)}#${esc(r.anchor)} · p.p1 № ${r.p}</p></details>`;$('refDialog').showModal();}
 $('closeRef').onclick=()=>$('refDialog').close();$('refDialog').addEventListener('click',e=>{if(e.target===$('refDialog'))$('refDialog').close()});

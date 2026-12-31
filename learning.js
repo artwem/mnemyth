@@ -121,7 +121,7 @@ function checkSelection(q,picked){
 }
 function chapterKey(b,file,anchor){return [b,file.replace(/^OPS\//,''),anchor||''].join(':')}
 function availableStory(item,scope,done,safe){
-  return (!scope||scope===item.book)&&(!safe||item.chapters?.every(c=>done.includes(c)));
+  return (!scope||scope===item.book)&&(!safe||item.chapters?.length>0&&item.chapters.every(c=>done.includes(c)));
 }
 const storyHints=Object.create(null);
 function nameMask(answer){

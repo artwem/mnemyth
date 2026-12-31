@@ -31,6 +31,5 @@
     sections.close();
     visibility.value=policy.value;
     visibility.dispatchEvent(new Event('change',{bubbles:true}));
-    if(['cards','personal','great','parts','overview','kin'].includes(tab))show(tab);
   };
 })();

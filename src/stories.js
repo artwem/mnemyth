@@ -238,7 +238,17 @@ function pictureViewer({feed,filters,el,button,row,items,card,toGrid}){
   const plus=control('Увеличить','+',()=>scale(filters.zoom+.5));
   const reset=control('Сбросить масштаб','',()=>scale(1));
   const tools=row(previous,minus,reset,plus,next);
-  viewer.append(row(title,count),frame,tools,row(button('К галерее',toGrid),card));
+  const directions=[
+    ['Left','←','влево',25,0],['Up','↑','вверх',0,25],
+    ['Down','↓','вниз',0,-25],['Right','→','вправо',-25,0]
+  ];
+  const pan=row(...directions.map(([key,icon,label,dx,dy])=>{
+    const b=control('Сместить область просмотра '+label,icon,
+      ()=>scale(filters.zoom,filters.x+dx,filters.y+dy));
+    b.setAttribute('aria-keyshortcuts','Shift+Arrow'+key);
+    return b;
+  }));
+  viewer.append(row(title,count),frame,tools,pan,row(button('К галерее',toGrid),card));
   feed.prepend(viewer);
   function scale(value,x=filters.x||0,y=filters.y||0){
     const zoom=Math.max(1,Math.min(4,value)),limit=(zoom-1)*50;
@@ -248,6 +258,10 @@ function pictureViewer({feed,filters,el,button,row,items,card,toGrid}){
     reset.textContent=Math.round(zoom*100)+'%';
     minus.disabled=zoom===1;
     plus.disabled=zoom===4;
+    pan.hidden=zoom===1;
+    directions.forEach(([,,,dx,dy],i)=>{
+      pan.children[i].disabled=dx?filters.x*Math.sign(dx)>=limit:filters.y*Math.sign(dy)>=limit;
+    });
   }
   function turn(delta){
     const index=(ids.indexOf(filters.picture)+delta+ids.length)%ids.length;
@@ -262,9 +276,14 @@ function pictureViewer({feed,filters,el,button,row,items,card,toGrid}){
   }
   turn(0);
   viewer.onkeydown=e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.shiftKey&&!pan.hidden){
+      const i=directions.findIndex(([key])=>e.key==='Arrow'+key);
+      if(i>=0){e.preventDefault();pan.children[i].click();return}
+    }
     const actions={ArrowLeft:()=>turn(-1),ArrowRight:()=>turn(1),'+':()=>plus.click(),
       '-':()=>minus.click(),'0':()=>reset.click(),Escape:toGrid};
-    if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&actions[e.key]){e.preventDefault();actions[e.key]()}
+    if(actions[e.key]){e.preventDefault();actions[e.key]()}
   };
   const points=new Map();
   let start,distance;

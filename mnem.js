@@ -212,7 +212,7 @@ function followName(source,ids,fromBook){
   chooseName.replaceChildren(heading);
   for(const id of ids){
     const o=D[id];
-    chooseName.append(button(o.name+' · '+o.role,()=>visit(id),'control name-choice'));
+    chooseName.append(button(directory.restricted()?directory.personName(o):o.name+' · '+o.role,()=>visit(id),'control name-choice'));
   }
   chooseName.append(button('Закрыть',()=>chooseName.close()));
   chooseName.showModal();
@@ -752,7 +752,7 @@ let recent=[];
 try{recent=JSON.parse(localStorage.getItem('mnem-recent')||'[]').filter(id=>D[id])}catch{}
 function renderRecent(){
   const visible=recent.filter(id=>D[id]);
-  $('recent').hidden=!visible.length;
+  $('recent').hidden=!!window.directory?.restricted()||!visible.length;
   $('recentList').innerHTML=chips(visible);
 }
 window.trackRecent=id=>{
@@ -762,7 +762,6 @@ window.trackRecent=id=>{
   renderRecent();
 };
 renderRecent();
-if(initial&&D[initial])window.trackRecent(initial);
 
 // A modal keeps the reading position and the question underneath intact.
 const sheet=el('dialog',null,'person-sheet');
@@ -783,7 +782,7 @@ function preview(id,source=null,back=false){
   if(!back&&trail.at(-1)!==id)trail.push(id);
   window.trackRecent(id);
   const o=D[id];
-  sheet.innerHTML=`<div class="sheet-bar"><button class="control" id="sheetBack" ${trail.length<2?'hidden':''}>←</button><h2 id="sheetTitle">${esc(o.name)}</h2><button class="control" id="sheetClose" aria-label="Закрыть карточку">×</button></div>
+  sheet.innerHTML=`<div class="sheet-bar"><button class="control" id="sheetBack" ${trail.length<2?'hidden':''}>←</button><h2 id="sheetTitle">${esc(directory.personName(o))}</h2><button class="control" id="sheetClose" aria-label="Закрыть карточку">×</button></div>
     <div class="sheet-content"><div class="identity">${artwork(o)}<span>${esc(K[o.k])}</span></div>
     <div class="mnem-row"><button class="control" data-fav="${id}"></button><button class="control" id="fullCard">Полная карточка →</button></div>
     <div class="directory-card"></div></div>`;
@@ -888,8 +887,10 @@ profile.changed=data=>{
     if(lastSafe!==safe&&visibility.value!=='names')visibility.value=safe?'read':'all';
     lastSafe=safe;
     if(sheet.open)sheet.close();
+    for(const dialog of document.querySelectorAll('.portrait-browser[open],.enlarged[open],#refDialog[open]'))dialog.close();
     if(tab==='cards')renderCards();
-    if(tab==='library')renderMarks();
+    if(tab==='atlas')window.geography.enter(bookScope);
+    if(tab==='library')show(tab);
   }
   learning.sync(data.learning);
   window.refreshBookContext(lastSafe);
@@ -996,13 +997,13 @@ function dismissAtlasPanel(navigating=false){
   if(temporary){temporary=false;searchIndex=null}
   if(navigating)return;
   if(tab==='home'){
-    globalSearch();
-    if(policy!==visibility.value)renderHomeIndex();
+    if(policy!==visibility.value)renderHome();
+    else globalSearch();
   }
   else if(tab==='library'){
     searchOrigin=policy===visibility.value?origin:null;
     backToSearch.hidden=!searchOrigin;
-  }else if(policy!==visibility.value&&['cards','personal','parts','overview','kin','great'].includes(tab))show(tab);
+  }else if(policy!==visibility.value)show(tab);
   $('findAtlas').focus({preventScroll:true});
   scrollTo(0,y);
 }
@@ -1079,7 +1080,9 @@ function searchGroup(title,hits){
   function page(){
     more.remove();
     for(const hit of hits.slice(shown,shown+4)){
-      const link=button('',()=>openHit(hit,link),'search-hit');
+      // A disclosed query can show a match without granting access to another section.
+      const inline=temporary&&['fact','question','episode','relation'].includes(hit.type);
+      const link=inline?el('article',null,'search-hit'):button('',()=>openHit(hit,link),'search-hit');
       link.dataset.key=hit.key;
       const label=hit.book?(B[hit.book]||'Несколько книг')+' · '+hit.title:hit.title;
       link.append(el('strong',label),el('span',hit.detail));
@@ -1168,7 +1171,7 @@ function globalSearch(){
   if(locked&&visibility.value==='all')visibility.value='read';
   if(!query)return;
   const {safe,done,namesOnly}=restrictions();
-  $('searchPolicy').textContent=namesOnly?'Только имена. Сюжетные сведения скрыты.':
+  $('searchPolicy').textContent=temporary?'Раскрыта только выдача этого запроса. Для перехода к сюжетам и вопросам измени режим сведений.':namesOnly?'Только имена. Сюжетные сведения скрыты.':
     safe?'Только отмеченные главы. Связи без точных источников скрыты.':'';
   $('revealSearch').hidden=visibility.value!=='names';
   $('revealSearch').textContent=temporary?'Снова скрыть':'Раскрыть для этого запроса';
@@ -1205,11 +1208,13 @@ function resetTemporary(){
 homeInput.oninput=()=>{restoreHit=null;resetTemporary()};
 visibility.onchange=()=>{
   searchIndex=null;
-  resetTemporary();
-  if(tab==='home'&&!panel.open)renderHomeIndex();
-  if(tab==='facts')learning.showFeed();
-  if(tab==='favorites')savedView.render();
-  if(tab==='library')renderMarks();
+  temporary=false;
+  if(panel.open)globalSearch();
+  resetSearch();
+  learning.policyChanged();
+  if(tab==='atlas')window.geography.enter(bookScope);
+  if(!panel.open)show(tab);
+  else if(tab==='library')renderLibrary();
 };
 kind.onchange=()=>{restoreHit=null;globalSearch()};
 $('revealSearch').onclick=()=>{temporary=!temporary;searchIndex=null;globalSearch()};
@@ -1248,7 +1253,7 @@ function renderHomeIndex(){
   if(featured){
     $('featured').dataset.person=featured.id;
     const role=directory.restricted()?'':esc(featured.role);
-    $('featured').innerHTML=`${portrait(featured)}<span><small>Персонаж дня</small><strong>${esc(featured.name)}</strong>${role}</span>`;
+    $('featured').innerHTML=`${portrait(featured)}<span><small>Персонаж дня</small><strong>${esc(directory.personName(featured))}</strong>${role}</span>`;
   }
   const {done,safe}=restrictions();
   const facts=visibility.value==='names'?[]:learning.daily().filter(f=>availableStory(f,bookScope,done,safe));
@@ -1283,7 +1288,7 @@ function renderHome(){
   const last=load('lastBook','');
   const k=keys.includes(last)?last:keys.find(i=>positions[i])||keys[0];
   const p=positions[k];
-  const chapter=typeof p?.chapter==='string'?p.chapter.trim():'';
+  const chapter=!directory.restricted()&&typeof p?.chapter==='string'?p.chapter.trim():'';
   $('resume').innerHTML=`<small>${(k||bookScope)==='k'?'Николай Кун':k||bookScope?'Стивен Фрай':'Библиотека'}${chapter&&k!=='k'?' · '+B[k]:''}</small><strong>${esc(chapter||((k||bookScope)==='k'?'Легенды и мифы древней Греции':B[k||bookScope])||'От Хаоса до Трои')}</strong><span>${p?'Продолжить чтение':k?'Начать читать':'Открыть библиотеку'} →</span>`;
   $('resume').onclick=async()=>{
     switchSection('library');
@@ -1298,6 +1303,7 @@ function renderHome(){
   $('knowledge').textContent=practice.progress;
 }
 window.mnemTab=t=>{
+  if(t!=='atlas')window.geography.leave();
   if(t!=='library'||$('reader').hidden)atlasReading='';
   dismissAtlasPanel(true);
   document.querySelector('.episode[open]')?.close();
@@ -1305,8 +1311,8 @@ window.mnemTab=t=>{
   else if(t!=='library'||!searchOrigin){
     searchOrigin=null;
     searchVersion++;clearTimeout(searchTimer);
-    if(temporary){temporary=false;searchIndex=null;$('globalResults').replaceChildren();$('globalCount').textContent=''}
   }
+  if(t!=='home'&&temporary){temporary=false;searchIndex=null;$('globalResults').replaceChildren();$('globalCount').textContent=''}
   backToSearch.hidden=t!=='library'||!searchOrigin;
   if(t==='library')returnPoint=null;
   if((t!=='library'||$('reader').hidden)&&document.body.classList.contains('reading-focus'))setFocusMode(false);
@@ -1334,6 +1340,7 @@ function selectBook(value){
   tabScreens.clear();
   if(tab==='personal'&&!peopleForBook(value).some(o=>o.id===selected))tab='cards';
   applyScope(value);
+  learning.refresh();
   if(tab==='atlas')window.geography.enter(bookScope);
   window.scrollTo(0,0);
   saveScreen();
@@ -1352,18 +1359,15 @@ window.episodeNavigation={
   restore(saved){
     if(!saved)return;
     const {safe,namesOnly}=restrictions();
-    if(tab==='atlas')learning.restoreEpisode(saved);
-    else if(!namesOnly)learning.restoreEpisode({...saved,readChaptersOnly:safe||saved.readChaptersOnly});
+    if(namesOnly||tab==='atlas'&&directory.restricted())return;
+    learning.restoreEpisode({...saved,readChaptersOnly:safe||saved.readChaptersOnly});
   }
 };
-window.directory=createDirectory({learning,load,el,button,openRef,previewPerson:preview,resetSearch(){
-  searchIndex=null;
-  resetTemporary();
-}});
+window.directory=createDirectory({learning,load,el,button,openRef,previewPerson:preview});
 const savedBook=load('bookScope','');
 tab='home';
 if(savedBook)selectBook(savedBook);
-if(initial&&D[initial])go(initial);
+if(initial&&directory.candidates().some(p=>p.id===initial))go(initial);
 else show('home');
 window.refreshBookContext(lastSafe);
 const libraryReady=initBooks().then(()=>{if(tab==='home')renderHome();if(tab==='library')renderLibrary()}).catch(e=>{if(tab==='library')message('Локальное хранилище недоступно: '+e.message)});

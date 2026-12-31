@@ -67,13 +67,13 @@ for(const [sheet,cuts,ids,columns] of portraitSheets){
 const art=[...portraitIndex.keys()].filter(id=>D[id]);
 function portrait(p){
   const cell=portraitIndex.get(p.id);
-  if(!cell)return `<span class="portrait initial" aria-hidden="true">${esc(p.name[0])}</span>`;
+  if(!cell||D[p.id]&&window.directory?.restricted())return `<span class="portrait initial" aria-hidden="true">${esc(p.name[0])}</span>`;
   const {sheet,x,y,width,height}=cell;
   return `<span aria-hidden="true" class="portrait" data-art="${p.id}" style="--sheet:url(icons/${sheet}.webp);--x:${x}%;--art-width:${width}%;--height:${height}%;--y:${y}%"></span>`;
 }
 
 function tile(o){
-  return `<button class="tile" data-person="${o.id}">${portrait(o)}<b>${esc(o.name)}</b><small class="k-${o.k}">${esc(K[o.k])}</small></button>`;
+  return `<button class="tile" data-person="${o.id}">${portrait(o)}<b>${esc(directory.personName(o))}</b><small class="k-${o.k}">${esc(K[o.k])}</small></button>`;
 }
 function episodeArt(episode,zoom=false){
   const item={id:'episode-'+episode.id,name:episode.title};
@@ -81,7 +81,7 @@ function episodeArt(episode,zoom=false){
   return zoom?artwork(item):portrait(item);
 }
 function artwork(o){
-  return portraitIndex.has(o.id)?`<button class="zoom-art" data-zoom="${o.id}" data-title="${esc(o.name)}" aria-label="Увеличить изображение · ${esc(o.name)}">${portrait(o)}${glyph(21)}</button>`:portrait(o);
+  return portraitIndex.has(o.id)&&!(D[o.id]&&directory.restricted())?`<button class="zoom-art" data-zoom="${o.id}" data-title="${esc(o.name)}" aria-label="Увеличить изображение · ${esc(o.name)}">${portrait(o)}${glyph(21)}</button>`:portrait(o);
 }
 document.addEventListener('click',event=>{
   const source=event.target.closest('[data-zoom]');
@@ -173,7 +173,8 @@ const filtersPanel=$('filtersPanel');
 let originalFilters;
 const plurals=new Intl.PluralRules('ru');
 function refreshFilters(count){
-  const n=[$('pictured').checked,$('multipleKinds').checked,$('group').value,$('verify').value,alpha].filter(Boolean).length;
+  const extra=directory.restricted()?[]:[$('pictured').checked,$('group').value,$('verify').value];
+  const n=[$('multipleKinds').checked,alpha,...extra].filter(Boolean).length;
   $('openFilters').innerHTML=glyph(19)+(n?'<span>'+n+'</span>':'');
   $('openFilters').setAttribute('aria-label',n?'Фильтры, активно '+n:'Фильтры');
   const unit={one:'результат',few:'результата',many:'результатов'}[plurals.select(count)];
@@ -419,7 +420,7 @@ function restoreContent(prev){
   if(tab==='cards')cardsY=window.scrollY;
   profileOrder=prev.order||[];
   depth=prev.depth;mode=prev.mode;profileTab=prev.profileTab;selected=prev.selected;
-  if(prev.tab==='personal')record(selected);
+  if(prev.tab==='personal'&&directory.candidates().some(p=>p.id===selected))record(selected);
   if(prev.tree)branch=prev.tree.branch;
   if(prev.filters)restoreFilters(prev.filters);
   if(prev.search){
@@ -568,10 +569,13 @@ function atlasPlaces(box,{person,version}){
 function renderPersonal(){
   const o=D[selected];
   if(directory.restricted()&&profileTab!=='books')profileTab='card';
-  if(standaloneTree())treePerson(o);
+  if(directory.restricted()&&!directory.candidates().some(p=>p.id===selected)){
+    profileTab='card';
+    $('profile').innerHTML='<button id="goBack">← Назад</button><p>Карточка скрыта. Отметь прочитанные главы или измени режим сведений.</p>';
+  }else if(standaloneTree())treePerson(o);
   else{
     $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
-      <div class="identity">${artwork(o)}<div><h2>${esc(o.name)}</h2>${esc(K[o.k])}</div></div>
+      <div class="identity">${artwork(o)}<div><h2>${esc(directory.personName(o))}</h2>${esc(K[o.k])}</div></div>
       <div class="directory-card"></div>`;
     mountPager();
     directory.mount(o,$('profile').querySelector('.directory-card'));

@@ -22,10 +22,13 @@
 
   // Every screen belongs to the application's browser history, including Back/Forward.
   window.geography=createAtlas(main,{
+    restricted:()=>directory.restricted(),
+    people:peopleForBook,
     hasBack:()=>depth>0,
     back:previousScreen,
     open:({act,value,book,version})=>{
-      if(bookScope&&bookScope!==book) return false;
+      // Restricted journeys stay inside the atlas until the reader leaves it.
+      if(directory.restricted()||bookScope&&bookScope!==book) return false;
       if(act==='character'){
         if(!D[value]) return false;
         go(value);

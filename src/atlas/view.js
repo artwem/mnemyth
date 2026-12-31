@@ -3,6 +3,9 @@
 window.createAtlas = (main, navigation, {art, library, canRead, importBooks, excerpt} = {}) => {
 const all = Object.keys(Atlas.books);
 let s, v;
+// A history entry may restore a place, never permission to see spoilers.
+let disclosed=false, pending=null;
+const restricted=()=>navigation.restricted?.()===true;
 const initial = book=>({page:'intro',books:book?[book]:all,frame:0,zoom:0,map:'earth',deep:false,info:false,name:'',ref:''});
 function esc(text) {
   return String(text??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -18,13 +21,18 @@ const {cosmos,cosmosAction}=AtlasCosmos(helpers);
 const {plan,planAction}=AtlasPlans(helpers);
 const {landscape,card,routes,source,address}=AtlasCards({...helpers,canRead,library});
 function intro() {
+  if(restricted())return '<div class="hero"><h1>Географический атлас</h1>'+
+    '<p>Здесь есть спойлеры. Карты и описания охватывают все главы, включая непрочитанные. '+
+    'Если открыть атлас, защита в нём отключится до выхода из атласа.</p>'+
+    filter()+btn('Временно открыть атлас','start','','class="primary"')+btn('← Назад','back')+'</div>';
   return '<div class="hero"><div class="kicker">Географический атлас</div><h1>Земля и мир мифов</h1>'+
     landscape()+'<p>Здесь есть спойлеры. Вы увидите события из всех глав выбранных книг, даже непрочитанных.</p>'+
     filter()+btn('Открыть атлас','start','','class="primary"')+
     (library?library()+'<p class="meta">Автономный макет · Схемы временные. Книги и выбор останутся в памяти до перезагрузки.</p>':btn('← Назад','back'))+'</div>';
 }
 function filter() {
-  return '<select aria-label="Книги атласа" id="filter">'+[['','Все четыре книги'],...Object.entries(Atlas.books)]
+  return (navigation.restricted?'<small>Книги только для атласа</small>':'')+
+    '<select aria-label="Книги атласа" id="filter">'+[['','Все четыре книги'],...Object.entries(Atlas.books)]
       .map(([id,title])=>'<option value="'+id+'" '+(id===(s.books.length===1?s.books[0]:'')?'selected':'')+'>'+title+'</option>').join('')+'</select>';
 }
 function toolbar() {
@@ -69,9 +77,10 @@ function content() {
     }
     case 'reader': return '<h1>'+esc(address(s.row))+'</h1>'+s.excerpt;
     case 'person': {
-      const p=DATA.people.find(x=>x.id===s.person);
+      const person=DATA.people.find(x=>x.id===s.person);
+      const p=navigation.people?navigation.people(s.books[0]).find(x=>x.id===s.person)||{name:person.name,role:''}:person;
       return '<h1>'+esc(p.name)+'</h1><p>'+esc(p.role)+'</p>'+
-        (navigation.open?'<p class="meta">Краткая карточка по книге атласа. В справочнике выбрана другая книга.</p>':'')+
+        (restricted()?'<p class="meta">Карточка открыта только в атласе.</p>':navigation.open?'<p class="meta">Краткая карточка по книге атласа. В справочнике выбрана другая книга.</p>':'')+
         DATA.episodes.flatMap(e=>e.versions)
         .filter(x=>s.books.includes(x.book)&&x.people?.includes(p.id)).slice(0,6)
         .map(x=>'<article><small>'+Atlas.books[x.book]+'</small><p>'+esc(x.summary)+'</p></article>').join('');
@@ -108,9 +117,15 @@ function render(pos) {
 }
 
 function snapshot(pos=remember()) {
-  return {state:s,pos};
+  return pending||{state:s,pos};
 }
 function restore(saved) {
+  if(restricted()&&!disclosed&&saved.state.page!=='intro'){
+    pending=saved;
+    s=initial(saved.state.books.length===1?saved.state.books[0]:'');
+    return render();
+  }
+  pending=null;
   const child=s;
   s=saved.state;
   if(s.page==='map'&&!(s.map==='cosmos'&&s.deep)&&child?.page==='card'&&child.name===s.name&&child.ref) {
@@ -155,6 +170,7 @@ main.oninput=e=>{
 main.onchange=e=>{
   if(e.target.id==='books') return importBooks(e.target);
   if(e.target.id==='filter') {
+    pending=null;
     s.books=e.target.value?[e.target.value]:all;
     const next=Atlas.select(s.books);
     if(!next.resolve(s.ref)&&!next.graphic(s.ref)) s.ref='';
@@ -176,7 +192,12 @@ main.onclick=async e=>{
   const pos=remember(el);
   switch(act) {
     case 'start':
-      navigation.accepted=true;
+      if(restricted())disclosed=true;
+      else navigation.accepted=true;
+      if(pending){
+        restore(pending);
+        return navigation.changed?.();
+      }
       s.page=s.name&&Atlas.select(s.books).search().includes(s.name)?'card':'map';
       if(s.page==='map') s.name='';
       return update();
@@ -252,11 +273,14 @@ main.onclick=async e=>{
 
 return {
   snapshot, restore,
+  leave(){disclosed=false;pending=null},
   enter(book,name='',ref='') {
+    disclosed=false;
+    pending=null;
     s=initial(book);
     s.name=name;
     s.ref=ref;
-    if(navigation.accepted) s.page=name?'card':'map';
+    if(navigation.accepted&&!restricted()) s.page=name?'card':'map';
     render();
   }
 };

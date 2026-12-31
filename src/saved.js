@@ -50,7 +50,7 @@ function installSaved({el,button,load,learning,setFavorite,renderMarks,backupPan
       open.dataset.savedPerson=id;
       open.innerHTML=portrait(o);
       const info=el('span');
-      info.append(el('b',o.name));
+      info.append(el('b',directory.personName(o)));
       if(!directory.restricted())info.append(el('small',o.role));
       open.append(info);
       row.append(open);
@@ -63,7 +63,7 @@ function installSaved({el,button,load,learning,setFavorite,renderMarks,backupPan
           row.append(tree);
         }
         const remove=button('×',async()=>{if(await setFavorite(id,false))render()});
-        remove.setAttribute('aria-label','Убрать из избранного · '+o.name);
+        remove.setAttribute('aria-label','Убрать из избранного · '+directory.personName(o));
         row.append(remove);
       }
       list.append(row);
