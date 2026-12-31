@@ -803,8 +803,7 @@ function preview(id,source=null,back=false){
   $('sheetBack').onclick=()=>{trail.pop();preview(trail.at(-1),null,true)};
   $('fullCard').onclick=()=>leaveSheet(id,'card');
   if(!directory.restricted()){
-    const target=tab==='personal'&&profileTab==='close'?'close':'tree';
-    const center=button('В центр древа',()=>leaveSheet(id,target));
+    const center=button('В центр древа',()=>leaveSheet(id,'tree'));
     center.id='centerTree';
     $('fullCard').after(center);
   }
@@ -852,7 +851,7 @@ $('profile').addEventListener('click',event=>{
   else preview(link.dataset.person,link);
 });
 // Diagram nodes open a preview. Search results still navigate directly.
-for(const root of [$('personaltree'),$('branchcontent'),$('overviewcontent'),$('v-kin')]){
+for(const root of [$('personaltree'),$('overviewcontent'),$('v-kin')]){
   root.addEventListener('click',event=>{
     const link=event.target.closest('[data-person]');
     if(!link||directory.restricted())return;
@@ -975,7 +974,7 @@ const homeInput=$('homeSearch'),visibility=$('visibility'),kind=$('resultKind');
 const panel=$('atlasSearchPanel'),slot=$('homeSearchSlot'),fields=$('atlasFields');
 let underlying=null,restoreHit=null;
 function currentQuery(){
-  const selector='.search-hit,[data-source-book]';
+  const selector='.search-hit,[data-source-book],#compareQuery';
   const link=underlying?.hit||fields.querySelector(':is('+selector+'):focus')||
     (fields.contains(lastControl)&&lastControl.matches(selector)?lastControl:null);
   const counts={};
@@ -1246,6 +1245,7 @@ async function searchVolumes(query,keys,read,version,entries){
   if(failed)$('globalResults').append(el('p','Не все книги удалось открыть.','muted'));
 }
 function searchCount(total){
+  if($('compareQuery'))total++;
   $('globalCount').textContent=total?'Найдено · '+total:'Совпадений нет';
   if(!total){
     const restricted=visibility.value!=='all';
@@ -1275,6 +1275,7 @@ function globalSearch(){
   if(!panel.open)$('homeContent').hidden=!!query;
   $('atlasHint').hidden=!!query;
   $('globalResults').replaceChildren();
+  $('compareQuery')?.remove();
   delete $('globalResults').dataset.merged;
   $('globalCount').textContent='';
   const locked=!!load('learning',{}).safe;
@@ -1298,6 +1299,21 @@ function globalSearch(){
   if(type!=='book'&&type!=='place'){
     searchIndex??=atlasSearch.build({episodes:learning.episodes,people:L,facts:catalog.facts,questions:learning.questions(),book:bookScope,safe,done,namesOnly});
     hits=searchIndex.find(query).filter(x=>!type||x.type===type);
+    if(!type||type==='relation'){
+      const pair=pairSearch(query);
+      if(pair){
+        // This action stays above the ranking, even when EPUB matches arrive later.
+        const compare=button('Как связаны · '+pair.a.name+' и '+pair.b.name,()=>{
+          rememberQuery();
+          if(underlying)underlying.hit=compare;
+          openPair(pair.a.id,pair.b.id);
+        });
+        compare.id='compareQuery';
+        compare.dataset.key='pair:'+pair.a.id+':'+pair.b.id;
+        $('globalResults').before(compare);
+        if(restoreHit?.key===compare.dataset.key)compare.focus({preventScroll:true});
+      }
+    }
     if(!type||type==='person'){
       const kin=kinSearch(query,{book:bookScope,safe,namesOnly});
       const ids=new Set(kin.map(h=>h.key));

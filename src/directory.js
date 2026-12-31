@@ -178,14 +178,12 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     }
     box.append(section);
   }
-  function historyOfGroup(){
-    const root=$('groupHistory');
-    root.replaceChildren();
+  function historyOfGroup(root,group){
     if(restricted())return;
-    const rows=kinship.generations(bygroup[branch]);
+    const rows=kinship.generations(bygroup[group]);
     if(rows.length<2)return;
     const index=episodes(),panel=el('details',null,'tree-lookup');
-    panel.append(el('summary','Поколения · '+G[branch]),
+    panel.append(el('summary','Поколения · '+G[group]),
       el('p','Отсчёт от старших известных в этом роду. Для каждого поколения показаны связанные эпизоды.','muted'));
     rows.forEach((people,i)=>{
       const events=new Set(),row=el('div',null,'learn-row');
@@ -220,13 +218,14 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     panel.id='kinLookup';
     const people=[...L].sort(sort);
     function picker(label,value){
-      const input=el('input'),select=el('select');
+      const input=el('input'),select=el('select'),face=el('div',null,'pair-face');
       input.type='search';
       input.placeholder=label==='Первый персонаж'?'Первое имя':'Второе имя';
       input.setAttribute('aria-label','Поиск · '+label);
       select.setAttribute('aria-label',label);
       function filter(){
-        const q=norm(input.value),matches=people.filter(p=>norm(p.name).includes(q));
+        const q=norm(input.value),matches=people.filter(p=>norm(p.name).includes(q)||DATA.readerForms[q]?.includes(p.id));
+        matches.sort((a,b)=>Number(norm(b.name)===q)-Number(norm(a.name)===q));
         select.replaceChildren(new Option(matches.length?label:'Совпадений нет',''));
         for(const p of matches)select.add(new Option(p.name,p.id));
         select.disabled=!matches.length;
@@ -247,22 +246,29 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
           choosePerson();
         }
       };
-      controls.append(input,select);
+      controls.append(face,input,select);
       function restore({query,id}){
         input.value=query;
         filter();
         select.value=id;
       }
       restore({query:'',id:value});
-      return {select,restore,snapshot:()=>({query:input.value,id:select.value})};
+      function showFace(){
+        const person=D[select.value];
+        face.innerHTML=person?portrait(person):'<span aria-hidden="true">?</span>';
+      }
+      return {select,restore,showFace,snapshot:()=>({query:input.value,id:select.value})};
     }
     const first=picker('Первый персонаж',selected),second=picker('Второй персонаж','');
     function update(saved){
       result.replaceChildren();
+      first.showFace();
+      second.showFace();
       const a=first.select.value,b=second.select.value;
       if(!a||!b)result.append(el('p','Выбери двух персонажей, чтобы увидеть их связь.','muted'));
       else if(a===b)result.append(el('p','Выбери двух разных персонажей.'));
-      else result.append(pairResult(a,b,episodes(),{el,button,eventButton,openRef},saved));
+      else result.append(pairResult(a,b,episodes(),{el,button,eventButton,openRef,
+        differences:()=>comparison(D[a],D[b],true,null,false)},saved));
     }
     panel.snapshot=()=>[first.snapshot(),second.snapshot(),result.firstChild?.snapshot?.()];
     panel.restore=([a,b,saved])=>{
@@ -281,7 +287,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
   function citation(ref,prefix=''){
     return button(prefix+B[ref.b]+' · § '+ref.p,()=>showPassage(ref),'control source-link');
   }
-  function comparison(a,b,interactive=false,saved){
+  function comparison(a,b,interactive=false,saved,withConnections=true){
     const box=el('section',null,'comparison');
     const people=[a,b];
     const index=episodes();
@@ -337,7 +343,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
       host.append(row);
     }
     if(labels.has('Роль'))field('Роль');
-    if(!restricted()){
+    if(withConnections&&!restricted()){
       const connections=el('details');
       connections.append(el('summary','Родство и общие события'));
       function render(){
@@ -488,7 +494,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
         box.append(title);
         if(profileTab==='compare')box.append(manual(o));
         if(profileTab==='family'){
-          box.append(button('Как связан с…',()=>switchSection('kin')),manual(o));
+          box.append(button('Как связан с…',()=>openPair(o.id)),manual(o));
           important(box,picks,true);
           box.append(el('h3','Родство по справочнику'));
           box.insertAdjacentHTML('beforeend',familyList(o));

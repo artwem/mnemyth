@@ -50,6 +50,18 @@ window.kinSearch=(()=>{
     ['брат','брат','peleus','telamon','k-id77-8 h-id117-72 t-id79-23'],
     ['брат','брат','ares','hephaestus','h-id103-8 t-id78-3']
   ];
+  window.pairEvidence=(a,b,book)=>{
+    const result=[];
+    for(const [left,right,x,y,refs] of pairs){
+      if(!(a===x&&b===y||a===y&&b===x))continue;
+      for(const ref of refs.split(' ').map(source)){
+        if(book&&ref.b!==book)continue;
+        const graph=kinship.graph(ref.b);
+        if(graph.has(a)&&graph.has(b))result.push({left:a===x?left:right,right:b===y?right:left,ref});
+      }
+    }
+    return result;
+  };
   window.partnerRole=(subject,target,book)=>{
     for(const [left,right,a,b,refs] of pairs){
       if(left!=='муж'&&left!=='возлюбленный')continue;

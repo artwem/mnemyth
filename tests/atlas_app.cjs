@@ -183,8 +183,8 @@ async function check(browser,width,colorScheme){
   assert.equal(await query.inputValue(),'Пифо');
   await page.click('#treeFamily');
   assert.equal(await page.inputValue('#treeTabs'),'kin');
-  await page.selectOption('#treeTabs','overview');
-  await page.selectOption('#jump','aeacus');
+  await page.selectOption('#treeTabs','parts');
+  await page.selectOption('#branchmenu','aeacus');
   const branch=page.locator('#ov-aeacus [data-expand=telamon]');
   await branch.click();
   const y=await page.evaluate(()=>scrollY);
@@ -194,7 +194,7 @@ async function check(browser,width,colorScheme){
   await focused(result);
   assert.equal(await query.inputValue(),'Пифо');
   await page.click('#treeFamily');
-  assert.equal(await page.inputValue('#jump'),'aeacus');
+  assert.equal(await page.inputValue('#branchmenu'),'aeacus');
   assert.equal(await branch.getAttribute('aria-expanded'),'true');
   assert.ok(await branch.evaluate(el=>document.activeElement===el));
   assert.equal(await page.evaluate(()=>scrollY),y);

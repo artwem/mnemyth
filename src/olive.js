@@ -476,7 +476,9 @@ function renderOlive(saved,el,button){
         list.firstChild?.focus({preventScroll:true});
       });
       jump.disabled=!linked.size;
-      summary.append(jump,button('Полная карточка ↗',()=>go(id),'olive-card'));
+      const compare=button('Как связаны',()=>openPair(id,state.via?.id),'olive-compare');
+      compare.id='oliveCompare';
+      summary.append(jump,compare,button('Полная карточка ↗',()=>go(id),'olive-card'));
       body.append(summary);
       if(o.note)body.append(el('p',o.note,'olive-brief'));
       body.append(list);

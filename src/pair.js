@@ -1,5 +1,31 @@
 'use strict';
 
+function openPair(a,b){
+  if(directory.restricted()||!D[a]||(b&&!D[b]))return;
+  // A search overlay can start above an existing comparison.
+  switchSection('kin');
+  $('kinLookup').restore([{query:'',id:a},{query:'',id:b||''}]);
+  saveScreen();
+}
+
+function pairSearch(query){
+  if(directory.restricted())return;
+  const words=norm(query).replace(/^как связаны\s+/,'').replace(/\?$/,'')
+    .replace(/[,;+&]|\sи\s/g,' ').split(/\s+/).filter(Boolean);
+  if(words.length<2||words.length>10)return;
+  function resolve(name){
+    const forms=DATA.readerForms[name];
+    const found=L.filter(p=>norm(p.name)===name||forms?.includes(p.id));
+    if(found.length===1)return found[0];
+  }
+  const pairs=[];
+  for(let i=1;i<words.length;i++){
+    const a=resolve(words.slice(0,i).join(' ')),b=resolve(words.slice(i).join(' '));
+    if(a&&b&&a!==b)pairs.push({a,b});
+  }
+  if(pairs.length===1)return pairs[0];
+}
+
 // Coordinates describe generations. Supporting parents never replace a selected endpoint.
 function pairLayout(route){
   const {ids,up,down,context=[],steps}=route;
@@ -78,7 +104,13 @@ function drawPair(host,route,el,button,saved){
   plus.setAttribute('aria-label','Увеличить схему');
   toolbar.append(minus,reset,plus);
   port.append(world);
-  host.append(port,toolbar);
+  const controls=el('div',null,'zoom-controls pair-tools');
+  const legend=el('details',null,'pair-legend');
+  legend.append(el('summary','Легенда'),el('span','Выбранная пара','pair-endpoints'));
+  for(const [kind,label] of [['family','Родство'],['pair','Пара'],['related','Другие связи']])
+    legend.append(el('span',label,'edge-'+kind));
+  controls.append(legend,toolbar);
+  host.append(port,controls);
   let base=1;
   function paint(){
     const w=port.clientWidth,h=port.clientHeight;
@@ -136,7 +168,7 @@ function drawPair(host,route,el,button,saved){
   };
   port.onkeydown=e=>{
     const action={ArrowLeft:()=>pan(55,0),ArrowRight:()=>pan(-55,0),ArrowUp:()=>pan(0,55),
-      ArrowDown:()=>pan(0,-55),'+':plus.onclick,'-':minus.onclick,Home:reset.onclick,'0':reset.onclick}[e.key];
+      ArrowDown:()=>pan(0,-55),'+':plus.onclick,'=':plus.onclick,'-':minus.onclick,Home:reset.onclick,'0':reset.onclick}[e.key];
     if(action){e.preventDefault();action()}
   };
   const observer=new ResizeObserver(()=>{
@@ -151,7 +183,7 @@ function drawPair(host,route,el,button,saved){
   return state;
 }
 
-function pairResult(a,b,index,{el,button,eventButton,openRef},saved={}){
+function pairResult(a,b,index,{el,button,eventButton,openRef,differences},saved={}){
   const data=kinship.connections(a,b,index);
   const box=el('section',null,'kinship');
   const controls=el('div',null,'pair-tabs'),body=el('div');
@@ -159,6 +191,72 @@ function pairResult(a,b,index,{el,button,eventButton,openRef},saved={}){
     blood:0,other:0,...saved};
   const titles={blood:'Родство',other:'Другие связи',shared:'Общие события'};
   const name=id=>D[id].name;
+  const direct=new Map(),evidence=new Map(),known=new Set();
+  function remember(ref){
+    if(ref)evidence.set([ref.b,ref.f,ref.p].join(':'),ref);
+  }
+  function add(text,book,ref){
+    if(!direct.has(text))direct.set(text,new Set());
+    direct.get(text).add(book);
+    remember(ref);
+  }
+  // Only fold identical statements after resolving the role in each book.
+  for(const route of data.blood){
+    if(route.up>1||route.down>1)continue;
+    for(const book of route.books){
+      add(kinship.explain(route),book);
+      if(route.up&&route.down){
+        for(const id of [a,b])known.add([book,id,kinship.term(id,'брат','сестра')].join(':'));
+      }else{
+        const parent=route.ids[route.up],child=route.up?a:b;
+        known.add([book,parent,kinship.term(parent,'отец','мать')].join(':'));
+        known.add([book,child,kinship.term(child,'сын','дочь')].join(':'));
+      }
+    }
+  }
+  for(const {left,right,ref} of pairEvidence(a,b,bookScope)){
+    if(!known.has([ref.b,a,left].join(':'))){
+      add(name(a)+' — '+left.replace(' ','-')+', '+name(b)+' — '+right.replace(' ','-')+'.',ref.b);
+      known.add([ref.b,a,left].join(':'));
+      known.add([ref.b,b,right].join(':'));
+    }
+    remember(ref);
+  }
+  for(const route of data.other){
+    if(route.steps.length!==1)continue;
+    const edge=route.steps[0];
+    for(const book of route.books){
+      if(edge.kind==='pair'&&partnerRole(a,b,book)!=='пара')continue;
+      if(edge.kind==='related'){
+        known.add([book,edge.to,edge.label].join(':'));
+        if(['ближайший друг','друг'].includes(edge.label))
+          for(const id of [a,b])known.add([book,id,'друг'].join(':'));
+      }
+      add(describe(edge),book,edge.ref);
+    }
+  }
+  for(const [from,to] of [[a,b],[b,a]]){
+    for(const link of profileHighlights(from,bookScope,false)){
+      if(link.id!==to)continue;
+      for(const ref of link.refs){
+        const graph=kinship.graph(ref.b);
+        if(!graph.has(a)||!graph.has(b))continue;
+        if(!known.has([ref.b,to,link.label].join(':')))add(name(to)+' · '+link.label,ref.b);
+        remember(ref);
+      }
+    }
+  }
+  if(direct.size){
+    const answer=el('div',null,'pair-answer');
+    const groups=new Map();
+    for(const [text,books] of direct){
+      const versions=Object.keys(B).filter(k=>books.has(k)).map(k=>B[k]).join(' · ');
+      if(!groups.has(versions))groups.set(versions,[]);
+      groups.get(versions).push(el('div',text));
+    }
+    for(const [versions,lines] of groups)answer.append(...lines,el('small',versions));
+    box.append(answer);
+  }
   box.append(controls,body);
   box.snapshot=()=>state;
   for(const [key,text] of Object.entries(titles)){
@@ -190,7 +288,11 @@ function pairResult(a,b,index,{el,button,eventButton,openRef},saved={}){
   function sources(route){
     const details=el('details',null,'pair-sources');
     details.append(el('summary','Источники и упоминания'));
-    for(const book of route.books){
+    if(evidence.size){
+      details.append(el('h4','Прямые связи'));
+      for(const r of evidence.values())details.append(button(B[r.b]+' · '+r.c+' · § '+r.p,()=>showPassage(r)));
+    }
+    for(const book of route?.books||[]){
       const refs=new Map();
       for(const edge of route.steps||[])if(edge.ref){
         const r=edge.ref;
@@ -211,6 +313,32 @@ function pairResult(a,b,index,{el,button,eventButton,openRef},saved={}){
     details.append(el('p','Схема построена по справочнику. В абзаце с упоминанием персонажа может не быть описания самой связи.','muted'));
     body.append(details);
   }
+  function events(host){
+    for(const {e,v} of data.shared){
+      const link=eventButton(e,v.id);
+      link.insertAdjacentHTML('afterbegin',episodeArt(e));
+      link.classList.add('pair-event');
+      host.append(link,el('p',B[v.book]+' · '+v.summary));
+      for(const r of v.relations){
+        if([a,b].includes(r.subject)&&[a,b].includes(r.object))
+          host.append(el('p',name(r.subject)+' → '+name(r.object)+' · '+r.text));
+      }
+    }
+  }
+  function more(route){
+    if(differences){
+      if(state.tab!=='shared'&&data.shared.length){
+        const shared=el('details');
+        shared.append(el('summary','Общие события · '+data.shared.length));
+        events(shared);
+        body.append(shared);
+      }
+      const compare=el('details');
+      compare.append(el('summary','Различия'),differences());
+      body.append(compare);
+    }
+    if(route||evidence.size)sources(route);
+  }
   function draw(){
     for(const t of controls.children)t.setAttribute('aria-pressed',String(t.dataset.relation===state.tab));
     body.replaceChildren();
@@ -219,19 +347,12 @@ function pairResult(a,b,index,{el,button,eventButton,openRef},saved={}){
       body.append(el('p',{blood:'В пределах одной книги общего предка найти не удалось.',
         other:'Других связей в справочнике не найдено.',
         shared:'Совместных эпизодов в доступных версиях пока нет.'}[state.tab],'muted'));
+      more();
       return;
     }
     if(state.tab==='shared'){
-      for(const {e,v} of rows){
-        const link=eventButton(e,v.id);
-        link.insertAdjacentHTML('afterbegin',episodeArt(e));
-        link.classList.add('pair-event');
-        body.append(link,el('p',B[v.book]+' · '+v.summary));
-        for(const r of v.relations){
-          if([a,b].includes(r.subject)&&[a,b].includes(r.object))
-            body.append(el('p',name(r.subject)+' → '+name(r.object)+' · '+r.text));
-        }
-      }
+      events(body);
+      more();
       return;
     }
     const route=rows[state[state.tab]]||rows[0];
@@ -246,7 +367,8 @@ function pairResult(a,b,index,{el,button,eventButton,openRef},saved={}){
       body.append(choices);
     }
     const caption=route.steps?(route.steps.length===1?describe(route.steps[0]):'Связь через других персонажей'):kinship.explain(route);
-    body.append(el('h3',caption[0].toUpperCase()+caption.slice(1),'pair-answer'));
+    if(!direct.has(caption)&&!(route.steps?.length===1&&route.steps[0].kind==='pair'))
+      body.append(el('h3',caption[0].toUpperCase()+caption.slice(1),direct.size?'pair-caption':'pair-answer'));
     state.map=drawPair(body,route,el,button,state.map);
     if(route.steps){
       if(route.steps.length===1){
@@ -258,7 +380,7 @@ function pairResult(a,b,index,{el,button,eventButton,openRef},saved={}){
       body.append(el('p',route.ids.map(name).join(' → '),'pair-chain'));
     }
     body.append(el('p',route.books.map(k=>B[k]).join(' · '),'muted'));
-    sources(route);
+    more(route);
   }
   draw();
   return box;

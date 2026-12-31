@@ -75,17 +75,15 @@ function applyScope(book){
   D=Object.fromEntries(L.map(o=>[o.id,o]));
   groups=Object.entries(G).filter(([id])=>L.some(o=>o.group===id));
   bygroup=Object.fromEntries(groups.map(([id])=>[id,L.filter(o=>o.group===id)]));
-  for(const key of ['group','jump']){
-    const select=$(key);
-    select.options.length=1;
-    for(const [id,title] of groups)select.add(new Option(title,id));
-  }
+  const select=$('group');
+  select.options.length=1;
+  for(const [id,title] of groups)select.add(new Option(title,id));
   if(!D[selected])selected=D.zeus?'zeus':L[0].id;
   branch=groups[0][0];mode='family';
   $('idxbook').value=bookScope;
   $('idxbook').disabled=!!bookScope;
   $('idxq').value='';
-  for(const id of ['overviewcontent','branchcontent','branchmenu','personaltree','idxout','out','v-study','v-favorites','suggest'])$(id).replaceChildren();
+  for(const id of ['overviewcontent','branchRoots','branchmenu','personaltree','idxout','out','v-study','v-favorites','suggest'])$(id).replaceChildren();
   $('meta').textContent=L.length+' персонажей и групп · '+(B[bookScope]||'Мифы / Герои / Троя / Кун');
   resetFilters();
   if(!D[initial]&&location.hash)history.replaceState(null,'',location.pathname+location.search);

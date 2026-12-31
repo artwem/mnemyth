@@ -1,3 +1,6 @@
+#overviewcontent .clan-families>summary{cursor:pointer;min-height:44px;padding:12px;color:var(--acc)}
+#overviewcontent .expand{min-height:44px}
+#overviewcontent .lineage h4{margin:8px 0}
 header h1{letter-spacing:.13em;font-weight:600}.tabs{gap:6px}.tab{min-height:40px}.tabs .tab[data-tab=library],.tabs .tab[data-tab=study],.tabs .tab[data-tab=favorites]{border-color:var(--acc)}.mnem-panel{padding:18px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:14px 0}.mnem-panel h2{margin-top:0}.mnem-panel h3{margin:0 0 8px;font-family:Georgia,serif}.mnem-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.mnem-row select,.mnem-row input[type=search]{max-width:100%;min-width:0;flex:1}.mnem-status{font-size:14px;color:var(--mut);overflow-wrap:anywhere}.reader-content{max-width:70ch;margin:18px auto;line-height:1.75;font-family:Georgia,serif;overflow-wrap:anywhere}.reader-content p{margin:0 0 .9em}.reader-content h2,.reader-content h3{margin:1.25em 0 .5em}.reader-content .target{background:rgba(195,153,70,.20);outline:1px solid #aa874a;border-radius:4px;padding:.3em;scroll-margin-top:100px}.reader-content button.name-link,.reader-content button.note-link{display:inline;padding:0;border:0;background:none;color:var(--acc);text-decoration:underline;text-underline-offset:.16em;font:inherit;cursor:pointer}.reader-content img{max-width:100%}.mnem-book{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}.mnem-book b{font-family:Georgia,serif;font-size:19px}.review-card{padding:28px 16px;text-align:center;border:1px solid var(--line);border-radius:8px;margin:12px 0;background:var(--bg)}.review-card h3{font-size:clamp(23px,6vw,36px)}.review-card .answer{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}.mnem-stat{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.mnem-stat span{padding:8px 12px;border:1px solid var(--line);border-radius:6px}.reader-nav{position:sticky;top:0;background:var(--card);z-index:3;padding:6px 0}.reader-nav select{width:100%}.mnem-list{max-height:420px;overflow:auto}.mnem-list button{display:block;text-align:left;width:100%;margin:4px 0;white-space:normal}.mnem-panel button{min-height:38px}.mnem-panel input[type=file]{max-width:100%}.mnem-panel [hidden]{display:none!important}body{padding-bottom:env(safe-area-inset-bottom)}header,main,footer{padding-left:max(15px,env(safe-area-inset-left));padding-right:max(15px,env(safe-area-inset-right))}@media(max-width:600px){.mnem-panel{padding:12px}.mnem-row>.control{flex-grow:1}.reader-content{line-height:1.65}.tab{font-size:14px}.mnem-row input[type=search]{min-width:100%}}
 
 .titleline{align-items:center;flex-wrap:nowrap}.titleline h1{margin-right:auto}.primary-nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,640px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -4px 18px #0002;z-index:20}.bottom-tab{min-height:52px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:5px 4px}.bottom-tab:hover{border-color:var(--acc);color:var(--acc)}.bottom-tab.active{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}.navicon{display:block;font-size:21px;line-height:1.1;font-style:normal;margin-bottom:3px}body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
@@ -133,7 +136,7 @@ body:has(#book option:not([value=""]):checked) .source-stats{display:none}
 body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 .key{display:none}
 header,main,footer{max-width:760px}
-body:is([data-view=parts],[data-view=overview]) main{max-width:1200px}
+body[data-view=parts] main{max-width:1200px}
 header .titleline{gap:2px;flex-wrap:nowrap;padding:6px 0;align-items:center}
 header .titleline h1{font:600 clamp(.875rem,5vw,1.3125rem) Georgia,serif;letter-spacing:.08em;margin:0 auto 0 0}
 .titleline .icon-action{background:none;border:none;color:var(--acc);min-width:0;max-width:100%;padding:0}
@@ -399,10 +402,14 @@ dialog.book-search{width:min(640px,96vw);max-width:96vw;padding:0 16px 14px;max-
 .filter-actions button{min-height:46px;border-radius:14px;flex:auto;white-space:normal}
 body:has(#filtersPanel[open]){overflow:hidden}
 #readTabs{gap:var(--control-gap)}
-#treeName{width:100%;min-height:44px}
-#treeMatches .chip{min-height:44px}
-#profile:has(#treeName) .home-line{flex-wrap:wrap}
-#profile:has(#treeName) .muted,#v-overview>p{margin:8px 0 12px}
+.tree-nav input{flex:1;min-width:0;min-height:44px;width:0;font:inherit;font-size:16px}
+.tree-matches:not(:empty){
+  position:absolute;inset:100% 0 auto;max-height:38dvh;overflow:auto;background:var(--card);
+  border:1px solid var(--line);border-radius:8px;padding:6px;box-shadow:0 6px 12px #0002
+}
+.tree-nav .tree-matches button{display:block;width:100%;text-align:left;padding:6px;font-size:1rem}
+#profile:has(#familyCompare) .home-line{flex-wrap:wrap}
+#profile:has(#familyCompare) .muted{margin:8px 0 12px}
 #v-parts #branchmenu{margin:0 0 4px}
 @media(max-width:480px){
   :is(#bookList,#favList) .mnem-book{grid-template-columns:1fr 1fr}
@@ -659,21 +666,20 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
 
 .tree-nav:not([hidden]){position:sticky;top:0;z-index:6;background:var(--bg);display:flex;gap:6px;padding-block:4px}
 .zoom-window [data-overview]{scroll-margin-top:56px}
-.tree-nav select{flex:1;min-width:0;min-height:44px;font-size:16px;text-overflow:ellipsis}
+.tree-nav select.control{width:50px;min-width:0;padding:4px;min-height:44px;font-size:16px;text-overflow:ellipsis}
 .tree-nav button{width:44px;min-height:44px;padding:0;font-size:21px}
 .zoom-window .personnode:focus{outline:2px solid var(--acc);outline-offset:2px}
 .zoom-window:active{cursor:grabbing}
 .zoom-window .lineage{overflow:visible}
 .zoom-window .expand{min-height:44px}
-#personaltree .pedigree>.focus{display:flex;margin-inline:auto;align-items:center;color:var(--bg);background:var(--acc)}
+#personaltree .pedigree>.generation>.focus{display:flex;margin-inline:auto;align-items:center;color:var(--bg);background:var(--acc)}
 .pedigree h3{margin:12px 0 6px;font-size:18px;text-align:center}
 .near-kin summary{cursor:pointer;min-height:44px;padding-block:12px;color:var(--acc)}
 .near-kin .personnode{min-width:0;max-width:100%;overflow-wrap:anywhere}
 #v-kin .tree-lookup h2{margin-top:0}
 #overviewcontent .foldbody{padding-inline:4px}
-#v-overview .toolbar select{min-width:0;max-width:100%}
 
-#v-parts .control,#v-kin .control,#overviewBack,#v-overview .toolbar>*{min-height:44px}
+#v-parts .control,#v-kin .control{min-height:44px}
 #personaltree .toolbar button{min-height:44px}
 #kinLookup input{box-sizing:border-box;width:100%;min-height:44px;margin-top:8px;font-size:16px}
 #kinLookup select{font-size:16px}
@@ -774,7 +780,7 @@ body:has(#readerTools[open]){overflow:hidden}
 .personnode .portrait{width:62px;border:2px solid var(--c)}
 .personnode.focus .portrait{width:76px;border-color:#efc07d}
 .personnode :is(small,.nr){display:none}
-#personaltree .pedigree>.focus{justify-content:center}
+#personaltree .pedigree>.generation>.focus{justify-content:center}
 #v-great{--gold:#ffdf9d}
 .olive-search{display:flex;gap:8px;margin:6px 0 9px;position:relative;z-index:3}
 .olive-search input{min-width:0;border-radius:12px;font-size:16px}
@@ -902,8 +908,7 @@ body:has(.olive-full){overflow:hidden}
 .pedigree .lineage-parents{padding-bottom:0}
 .pedigree .lineage-kids{padding-top:0}
 .pedigree .lineage-parents h3{margin-top:0}
-#personaltree .pedigree>.focus{min-width:0;width:min(180px,90%);overflow-wrap:anywhere}
-#treeMatches:empty{display:none}
+#personaltree .pedigree>.generation>.focus{min-width:0;width:min(180px,90%);overflow-wrap:anywhere}
 
 .olive-head .olive-reopen,.olive-detail.compact .olive-body,.olive-detail.compact .olive-head>:not(.olive-reopen,:last-child){display:none}
 .olive-detail.compact{top:6px;left:8px;right:auto;width:auto;max-width:calc(100% - 16px)}
@@ -945,7 +950,13 @@ body:has(.olive-full){overflow:hidden}
 .pair-node.endpoint .portrait{width:76px;border:3px solid #e6b458;box-shadow:0 0 0 2px #84551d}
 .pair-node span:last-child{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);width:max-content;max-width:114px;
   background:var(--card);padding:2px 3px;border-radius:6px;font:600 16px/1.12 Georgia,serif;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.pair-actions{margin-top:6px}
+.pair-tools{align-items:flex-start;flex-wrap:wrap}
+.pair-legend{flex:1;min-width:94px}
+.pair-legend summary{cursor:pointer;min-height:44px;padding:12px 0;font:550 14px system-ui;color:var(--acc)}
+.pair-legend span{display:flex;gap:6px;align-items:center;font-size:.86rem;margin:6px 0;overflow-wrap:anywhere}
+.pair-legend span:before{content:"";flex:none;width:24px;border-top:3px solid var(--tone)}
+.pair-legend .edge-pair:before{border-top-style:dashed}
+.pair-legend .pair-endpoints:before{height:14px;border:3px solid #e6b458;border-radius:20px;box-shadow:0 0 0 1px #84551d}
 .pair-actions button{min-width:44px;border-radius:24px}
 .pair-actions button:disabled{opacity:.5}
 .pair-chain,.pair-step,.kinship .muted{font:14px/1.45 system-ui;margin:9px 0}
@@ -1039,3 +1050,15 @@ dialog.episode{
 #worldTabs [aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 #worldTabs svg{width:20px;height:20px}
 #treeTabs{width:100%;min-height:44px;margin:0 0 6px;font-size:1rem}
+.olive-compare{padding:0}
+.pair-search .pair-face{grid-row:1;justify-self:center;display:grid;place-items:center;
+  width:48px;height:48px;border-radius:50%;background:var(--soft);color:var(--mut);font-size:1.35rem}
+.pair-face:last-of-type{grid-column:3}
+.pair-face .portrait{width:48px}
+.pair-search input{grid-row:2}
+.pair-search select{grid-row:3}
+.pair-search button{grid-row:1/4}
+#kinLookup .pair-search :is(input,select){width:100%;font-size:1rem}
+.pair-answer small{display:block;color:var(--mut);font:500 .84rem/1.35 system-ui;margin:3px 0 9px}
+.kinship>div>details>summary{min-height:44px;cursor:pointer;padding:12px 0;color:var(--acc)}
+.kinship .comparison{overflow-wrap:anywhere}

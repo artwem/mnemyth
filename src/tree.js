@@ -31,53 +31,57 @@ for(const root of [$('personaltree'),$('overviewcontent')]){
     const choice=e.target.closest('[data-mode]');
     if(!choice||mode===choice.dataset.mode)return;
     mode=choice.dataset.mode;
-    renderDiagram();
+    filterFamily(root);
     root.querySelector('[data-mode][aria-pressed=true]').focus({preventScroll:true});
     saveScreen();
   });
 }
-function closeFamily(o){
-  const siblings=kinship.siblings(o).map(s=>s.id);
-  function group(title,ids){
-    if(!ids.length)return '';
-    return `<details class="near-kin" ${ids.length<=4?'open':''}>
-      <summary>${title} · ${ids.length}</summary><div class="nodes">${roleNames(ids)}</div></details>`;
+function immediateFamily(o){
+  function group(title,items){
+    if(!items.length)return '';
+    return `<details class="near-kin" ${items.length<=4?'open':''}>
+      <summary>${title} · ${items.length}</summary><div class="nodes">${items.join('')}</div></details>`;
   }
-  const parents=o.parents.length?`<div class="parentsjoin">${joinNodes(o.parents)}</div><div class="vertical"></div>`:
-    `<div class="centerinfo">${blank}</div>`;
-  const children=kidGroups(o).map(g=>`<div class="treebranch"><div class="branchlabel">${partnerLabel(g)}</div>
-    <div class="nodes">${roleNames(g.ids)}</div></div>`).join('');
-  return `<div class="familydiagram">
-    <div class="generation"><div class="generationlabel">Родители</div>${parents}${node(o.id,true)}</div>
-    ${group('Супруги и возлюбленные',o.partners)}
-    ${group('Братья и сёстры, включая неполнородных',siblings)}
-    ${children?`<div class="vertical"></div><div class="generationlabel">Дети · ${o.kids.length}</div>
-      <div class="treebranches">${children}</div>`:''}</div>`;
+  const siblings=kinship.siblings(o).map(({id,label})=>
+    `<div><div class="generationlabel">${esc(label)}</div>${node(id)}</div>`);
+  return group('Супруги и возлюбленные',o.partners.map(id=>node(id)))+
+    group('Братья и сёстры, включая неполнородных',siblings);
+}
+function filterFamily(root){
+  for(const button of root.querySelectorAll('[data-mode]')){
+    const active=mode===button.dataset.mode;
+    button.classList.toggle('primary',active);
+    button.setAttribute('aria-pressed',String(active));
+  }
+  root.querySelector('.lineage-parents').hidden=mode==='kids';
+  root.querySelector('.lineage-kids').hidden=mode==='parents';
+  for(const section of root.querySelectorAll('.near-kin'))section.hidden=mode!=='family';
 }
 function pedigree(o){
-  const side=(dir,title)=>`<div class="lineage lineage-${dir}"><h3>${title}</h3>
+  const side=(dir,title)=>`<div class="lineage lineage-${dir}"><h3>${title}${o[dir].length?" · "+o[dir].length:""}</h3>
     ${o[dir].length?lineageContent(o.id,dir,[o.id]):'<p class="muted">Нет записей в справочнике.</p>'}</div>`;
   return `<div class="familydiagram pedigree">
-    ${mode!=='kids'?side('parents','Предки'):''}
-    ${node(o.id,true)}
-    ${mode!=='parents'?side('kids','Потомки'):''}</div>`;
+    ${side('parents','Родители')}
+    <div class="generation">${node(o.id,true)}</div>
+    ${immediateFamily(o)}
+    ${side('kids','Дети')}</div>`;
 }
 function renderDiagram(){
-  const o=D[selected],close=profileTab==='close';
+  const o=D[selected];
   const more=[
-    !close&&o.partners.length?box('Супруги и возлюбленные',chips(o.partners,'tree')):'',
     ...o.alt.map(a=>box('Альтернативные родители',chips(a.parents,'tree')+' <span class="muted">'+esc(a.note)+'</span>')),
     o.altKids.length?box('Дети в альтернативных версиях',alternateChildren(o,'tree')):'',
     o.related.length?box('Другие связи',o.related.map(([id,label])=>
       `<div>${chip(id,'tree')} <span class="muted">${esc(label)}</span></div>`).join('')):''
   ].join('');
-  const choices=[['family','Обе ветви'],['parents','Предки'],['kids','Потомки']];
+  const choices=[['family','Семья'],['parents','Предки'],['kids','Потомки']];
   const toolbar=`<div class="toolbar" aria-label="Тип древа">${choices.map(([key,title])=>
     `<button class="control${mode===key?' primary':''}" data-mode="${key}" aria-pressed="${mode===key}">${title}</button>`).join('')}</div>`;
   const root=$('personaltree');
-  root.innerHTML=`${close?closeFamily(o):toolbar+pedigree(o)}
+  root.innerHTML=`${toolbar+pedigree(o)}
     ${more?`<details class="fold"><summary>Дополнительные связи и альтернативы</summary><div class="foldbody">${more}</div></details>`:''}
-    <div class="directory"><button data-tab="parts">Род · ${esc(G[o.group])}</button><button data-tab="overview">Все роды</button></div>`;
+    <div class="directory"><button data-tab="parts">Род · ${esc(G[o.group])}</button></div>`;
+  filterFamily(root);
   window.attachZoom(root.querySelector('.familydiagram'));
 }
 function families(g){let m=new Map(),none=[];for(let o of bygroup[g]){if(!o.parents.length){none.push(o.id);continue}let key=[...o.parents].sort().join(',');if(!m.has(key))m.set(key,{parents:o.parents,ids:[]});m.get(key).ids.push(o.id)}return {list:[...m.values()],none}}
@@ -85,35 +89,48 @@ const unit=f=>`<article class="familyunit"><h3 class="unitheading">${esc(names(f
 function branchBody(g){const f=families(g);return f.list.map(unit).join('')+(f.none.length?`<article class="familyunit"><h3 class="unitheading">Персонажи без указанных родителей</h3><div class="nodes">${roleNames(f.none)}</div></article>`:'')}
 function renderParts(){
   directory.treeTools();
-  const menu=$('branchmenu');
-  menu.replaceChildren(...groups.map(([id,title])=>new Option(title,id)));
-  menu.value=branch;
-  function draw(){
-    const roots=$('branchRoots');
-    roots.hidden=directory.restricted();
-    roots.innerHTML=roots.hidden?'':groups.map(([id,title])=>{
-      const first=bygroup[id].find(o=>!o.parents.some(p=>D[p].group===id))||bygroup[id][0];
-      return `<button data-group="${id}" aria-pressed="${branch===id}">${portrait(first)}${esc(title)}</button>`;
-    }).join('');
-    roots.onclick=e=>{
-      const b=e.target.closest('button');
-      if(b){menu.value=b.dataset.group;menu.onchange()}
-    };
-    const current=roots.querySelector('[aria-pressed=true]');
-    if(current)roots.scrollLeft=current.offsetLeft-roots.offsetLeft;
-    directory.historyOfGroup();
-    $('branchcontent').innerHTML=directory.restricted()?'':branchBody(branch);
+  const menu=$('branchmenu'),roots=$('branchRoots'),content=$('overviewcontent');
+  roots.hidden=directory.restricted();
+  $('branchArea').querySelector('.tree-nav input').value='';
+  content.replaceChildren();
+  roots.replaceChildren();
+  if(roots.hidden){
+    menu.replaceChildren();
+    menu.onchange=roots.onclick=null;
+    return;
   }
-  menu.onchange=()=>{
-    branch=menu.value;
-    draw();
-    $('branchArea').querySelector('.zoom-window').scrollTo(0,0);
+  menu.replaceChildren(...groups.map(([id,title])=>new Option(title,id)));
+  roots.innerHTML=groups.map(([id,title])=>{
+    const first=bygroup[id].find(o=>!o.parents.some(p=>D[p].group===id))||bygroup[id][0];
+    return `<button data-group="${id}">${portrait(first)}${esc(title)}</button>`;
+  }).join('');
+  content.innerHTML=groups.map(([g,t])=>`<details class="fold" id="ov-${g}" data-overview="${g}">
+    <summary>${esc(t)} <small>Персонажи · ${bygroup[g].length} · Семьи · ${families(g).list.length}</small></summary>
+    <div class="foldbody"></div></details>`).join('');
+  const panels=[...content.children];
+  for(const panel of panels)panel.ontoggle=()=>{if(panel.open&&panel.isConnected)loadGroup(panel)};
+  function choose(id){
+    branch=menu.value=id;
+    for(const button of roots.children)button.setAttribute('aria-pressed',String(button.dataset.group===id));
+    const current=roots.querySelector('[aria-pressed=true]');
+    roots.scrollLeft=current.offsetLeft-roots.offsetLeft;
+    // Keep every other open branch intact and in directory order.
+    const panel=$('ov-'+id);
+    content.replaceChildren(panel,...panels.filter(p=>p!==panel));
+    loadGroup(panel);
+    panel.open=true;
+    content.parentElement.scrollLeft=0;
+  }
+  menu.onchange=()=>choose(menu.value);
+  roots.onclick=e=>{
+    const b=e.target.closest('button');
+    if(b)choose(b.dataset.group);
   };
-  draw();
+  choose(branch);
 }
 // Each person belongs to one group. Follow children even when they belong to another.
 function loadGroup(panel){
-  if(panel.dataset.loaded)return;
+  if(panel.dataset.loaded||directory.restricted())return;
   const group=panel.dataset.overview;
   const roots=[],others=[];
   for(const person of bygroup[group]){
@@ -122,31 +139,17 @@ function loadGroup(panel){
   }
   const rows=(label,list)=>list.length?`<h4>${label}</h4>
     <ul>${list.map(o=>lineageNode(o.id,'kids',[])).join('')}</ul>`:'';
-  panel.querySelector('.foldbody').innerHTML=`<div class="lineage">${rows('Начало ветвей',roots)}${rows('Другие персонажи рода',others)}</div>`;
+  const body=panel.querySelector('.foldbody');
+  directory.historyOfGroup(body,group);
+  body.insertAdjacentHTML('beforeend',`<details class="clan-families"><summary>Семьи рода</summary>${branchBody(group)}</details>
+    <div class="lineage">${rows('Начало ветвей',roots)}${rows('Другие персонажи рода',others)}</div>`);
   panel.dataset.loaded='1';
 }
-function renderOverview(){
-  const content=$('overviewcontent');
-  content.innerHTML=groups.map(([g,t])=>`<details class="fold" id="ov-${g}" data-overview="${g}">
-    <summary>${esc(t)} <small>${bygroup[g].length} записей · ${families(g).list.length} семей</small></summary>
-    <div class="foldbody"></div></details>`).join('');
-  for(const panel of content.children)panel.ontoggle=()=>{if(panel.open)loadGroup(panel)};
-}
-$('overviewBack').onclick=()=>previousScreen();
 $('collapseAll').onclick=()=>{
-  for(const panel of $('overviewcontent').children){
-    panel.open=false;
-    for(const toggle of panel.querySelectorAll('[data-expand][aria-expanded=true]'))toggleBranch(toggle);
-  }
-  $('jump').value='';
-  $('overviewcontent').parentElement.scrollTo(0,0);
-};
-$('jump').onchange=()=>{
-  const panel=$('ov-'+$('jump').value);
-  if(!panel)return;
-  loadGroup(panel);
-  panel.open=true;
-  panel.scrollIntoView({block:'start'});
+  const content=$('overviewcontent');
+  for(const panel of content.querySelectorAll('details[open]'))panel.open=false;
+  for(const toggle of content.querySelectorAll('[data-expand][aria-expanded=true]'))toggleBranch(toggle);
+  content.parentElement.scrollLeft=0;
 };
 
 function installTreeControls(el,button){
@@ -190,29 +193,77 @@ function installTreeControls(el,button){
     }
     const up=pageButton('↑','На экран вверх',-1),down=pageButton('↓','На экран вниз',1);
     nav.hidden=true;
-    nav.append(jump,up,down);
+    const field=el('input'),results=el('div',null,'tree-matches');
+    field.type='search';
+    field.autocomplete='off';
+    field.placeholder='Найти имя';
+    field.setAttribute('aria-label','Поиск по именам на схеме');
+    const family=!!content.closest('#personaltree');
+    if(family)field.id='treeName';
+    jump.title='Список имён на схеме';
+    nav.append(field,jump,up,down,results);
     const viewport=el('div',null,'tree-viewport');
     frame.before(viewport);
     viewport.append(nav,frame);
-    let scale=1,gesture,drag,scheduled=false,targets=[];
+    let scale=1,gesture,drag,scheduled=0,targets=[];
     function pageHeight(){
       return Math.max(100,innerHeight-document.querySelector('.primary-nav').offsetHeight-52);
     }
     jump.onchange=()=>{
       const item=targets[jump.value];
       jump.selectedIndex=0;
+      locate(item);
+    };
+    function locate(item){
+      field.value='';
+      results.replaceChildren();
       if(!item)return;
       item.focus({preventScroll:true});
       item.scrollIntoView({block:'center',inline:'center'});
+    }
+    function search(){
+      results.replaceChildren();
+      const query=norm(field.value);
+      if(!query)return;
+      for(const option of [...jump.options].slice(1)){
+        if(!norm(option.text).includes(query))continue;
+        const item=targets[option.value];
+        results.append(button('На схеме · '+option.text,()=>locate(item)));
+        if(results.childElementCount===6)break;
+      }
+      if(family){
+        const matches=L.filter(p=>norm(p.name).includes(query))
+          .sort((a,b)=>norm(a.name).indexOf(query)-norm(b.name).indexOf(query)||sort(a,b));
+        for(const p of matches.slice(0,8)){
+          if(p.id!==selected)results.append(button('В центр · '+p.name,()=>go(p.id,'tree')));
+        }
+      }
+      if(!results.childElementCount)results.textContent='Имя не найдено';
+    }
+    // A branch can change before the scheduled animation frame runs.
+    field.oninput=()=>scheduled?refreshNavigation():search();
+    field.onkeydown=e=>{
+      if(e.key==='Enter'){
+        e.preventDefault();
+        if(scheduled)refreshNavigation();
+        results.querySelector('button')?.click();
+      }
+      if(e.key==='Escape'){field.value='';search()}
     };
     function refreshNavigation(){
-      scheduled=false;
+      cancelAnimationFrame(scheduled);
+      scheduled=0;
       if(!frame.clientWidth)return;
       const vertical=frame.clientHeight>pageHeight();
+      const previous=targets;
       targets=[...content.querySelectorAll('.personnode')].filter(item=>!item.closest('details:not([open])')&&item.getClientRects().length);
-      nav.hidden=!targets.length||(!vertical&&frame.scrollWidth<=frame.clientWidth+1);
-      if(nav.hidden){jump.replaceChildren();return}
+      nav.hidden=!family&&!targets.length;
+      if(nav.hidden){field.value='';results.replaceChildren();jump.replaceChildren();return}
       up.hidden=down.hidden=!vertical;
+      if(previous.length===targets.length&&previous.every((node,i)=>node===targets[i])){
+        if(document.activeElement===field)search();
+        return;
+      }
       const names=targets.map(item=>item.querySelector('b').textContent);
       const counts=new Map();
       for(const name of names)counts.set(name,(counts.get(name)||0)+1);
@@ -223,10 +274,11 @@ function installTreeControls(el,button){
         return new Option(counts.get(name)>1?name+' · '+n:name,String(i));
       });
       options.sort((a,b)=>nameOrder.compare(a.text,b.text));
-      jump.replaceChildren(new Option('Перейти к имени…',''),...options);
+      jump.replaceChildren(new Option('≡',''),...options);
+      search();
     }
     function invalidate(){
-      if(!scheduled){scheduled=true;requestAnimationFrame(refreshNavigation)}
+      if(!scheduled)scheduled=requestAnimationFrame(refreshNavigation)
     }
     frame.onkeydown=e=>{
       if(e.target!==frame)return;
@@ -252,7 +304,9 @@ function installTreeControls(el,button){
     controls.append(button('−',()=>zoom(scale-.15)),reset,button('+',()=>zoom(scale+.15)));
     ['Уменьшить древо','Исходный масштаб','Увеличить древо'].forEach((name,i)=>controls.children[i].setAttribute('aria-label',name));
     addTreeLegend(controls,viewport);
-    frame.restoreZoom=value=>{
+    frame.restoreZoom=(value,query)=>{
+      field.value=query||'';
+      targets=[];
       zoom(value,0,frame.getBoundingClientRect().top);
       refreshNavigation();
     };
@@ -306,9 +360,8 @@ function installTreeControls(el,button){
   window.restoreDiagram=(root,state)=>{
     const frame=root.querySelector('.zoom-window');
     if(!frame)return;
-    frame.restoreZoom(Number(state.scale)||1);
+    frame.restoreZoom(Number(state.scale)||1,state.query);
     frame.scrollLeft=state.left||0;
   };
-  attachZoom($('branchcontent'));
   attachZoom($('overviewcontent'));
 }

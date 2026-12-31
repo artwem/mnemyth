@@ -32,7 +32,10 @@ $('findAtlas').innerHTML=glyph(4);
 document.querySelector('header [data-tab=favorites]').innerHTML=glyph(5);
 $('treeFamily').insertAdjacentHTML('afterbegin',glyph(10));
 $('treeAtlas').insertAdjacentHTML('afterbegin',glyph(27));
-$('treeTabs').onchange=event=>switchSection(event.target.value);
+$('treeTabs').onchange=event=>{
+  event.target.focus({preventScroll:true});
+  switchSection(event.target.value);
+};
 const sections=$('sections');
 sections.querySelectorAll(':scope > button').forEach((item,i)=>{
   item.insertAdjacentHTML('afterbegin',glyph([18,19,21][i]));
@@ -109,13 +112,16 @@ let profileTab='card', depth=0;
 const session=Date.now();
 history.scrollRestoration='manual';
 function treeState(){
-  if(!['parts','overview','kin'].includes(tab)&&!(tab==='personal'&&personalDiagram()))return;
+  if(!['parts','kin'].includes(tab)&&!(tab==='personal'&&personalDiagram()))return;
   const root=$('v-'+tab),frame=root.querySelector('.zoom-window');
   return {
     branch,legend:root.querySelector('.legend-toggle')?.getAttribute('aria-expanded'),
-    query:root.querySelector('#treeName')?.value,jump:$('jump').value,
+    query:root.querySelector('.tree-nav input')?.value,
+    loaded:[...root.querySelectorAll('[data-overview][data-loaded]')].map(d=>d.dataset.overview),
     scale:frame?.firstElementChild.style.zoom,left:frame?.scrollLeft,
-    paths:[...root.querySelectorAll('[data-expand][aria-expanded=true]')].map(b=>b.dataset.path),
+    paths:[...root.querySelectorAll('[data-expand]:has(+ .nested > *)')].map(b=>[
+      b.closest('[data-overview]')?.dataset.overview,b.dataset.path,b.getAttribute('aria-expanded')==='true'
+    ]),
     opened:[...root.querySelectorAll('details')].map(d=>d.open),
     pair:root.querySelector('#kinLookup')?.snapshot()
   };
@@ -124,25 +130,17 @@ function restoreTree(state){
   if(!state||directory.restricted())return;
   const root=$('v-'+tab);
   if(tab==='kin'&&state.pair)$('kinLookup').restore(state.pair);
-  if(tab==='personal'&&standaloneTree()&&state.query){
-    $('treeName').value=state.query;
-    $('treeName').oninput();
-  }
   if(tab!=='personal'||personalDiagram()){
+    if(tab==='parts')for(const group of state.loaded)loadGroup($('ov-'+group));
     root.querySelectorAll('details').forEach((d,i)=>d.open=!!state.opened[i]);
-    if(tab==='overview'){
-      $('jump').value=state.jump;
-      for(const panel of $('overviewcontent').children)if(panel.open)loadGroup(panel);
-    }
     const legend=root.querySelector('.legend-toggle');
     if(legend&&legend.getAttribute('aria-expanded')!==state.legend)legend.click();
-    const paths=new Set(state.paths);
-    for(const toggle of root.querySelectorAll('[data-path][aria-expanded=true]')){
-      if(!paths.has(toggle.dataset.path))toggleBranch(toggle);
-    }
-    for(const path of paths){
-      const toggle=root.querySelector(`[data-path="${CSS.escape(path)}"]`);
-      if(toggle?.getAttribute('aria-expanded')==='false')toggleBranch(toggle);
+    for(const [group,path,expanded] of state.paths){
+      const panel=group?$('ov-'+group):root;
+      const toggle=panel.querySelector(`[data-path="${CSS.escape(path)}"]`);
+      if(!toggle)continue;
+      toggleBranch(toggle);
+      if(!expanded)toggleBranch(toggle);
     }
     window.restoreDiagram(root,state);
   }
@@ -260,6 +258,7 @@ document.addEventListener('focusin',event=>{
 });
 const controls='button,input,select,textarea,summary,[tabindex]';
 function focusState(link){
+  if(link===$('treeTabs'))return {id:link.id};
   const dialog=link?.closest('dialog.episode');
   const root=dialog||$('v-'+(tab==='stats'?'study':tab));
   if(!root?.contains(link))return;
@@ -350,7 +349,9 @@ function switchPrimary(key){
     let view;
     try{view=localStorage.getItem('mnem-tree')}catch{}
     if(view==='atlas')return openGeography({},document.querySelector('.bottom-tab[data-tab=great]'));
-    key=['personal','close','parts','overview','kin'].includes(view)?view:'great';
+    if(view==='overview')view='parts';
+    if(view==='close')view='personal';
+    key=['personal','parts','kin'].includes(view)?view:'great';
     if(directory.restricted())key='parts';
   }
   switchSection(key);
@@ -407,10 +408,10 @@ function writeScreen(state,push){
   history[push?'pushState':'replaceState'](state,'',url);
 }
 function switchSection(t,story){
-  if(t==='personal'||t==='close')return go(selected,t==='close'?'close':'tree');
+  if(t==='personal')return go(selected,'tree');
   if(tab==='library')window.savePlace?.();
   const fromTree=tab==='personal'&&personalDiagram();
-  const push=t!==tab||!!story;
+  const push=t!==tab||!!story||$('atlasSearchPanel').open;
   if(push){saveScreen();depth++}
   if(story)window.storyNavigation.select(story);
   if(fromTree&&t==='parts')branch=D[selected].group;
@@ -491,7 +492,7 @@ function go(id,act='card',origin){
   if(!D[id])return;
   if(tab==='personal'&&selected===id&&act===profileTab&&standaloneTree())return;
   const push=tab!=='personal'||id!==selected||!!origin||$('atlasSearchPanel').open||
-    standaloneTree()||(['tree','close'].includes(act)&&personalDiagram());
+    standaloneTree()||(act==='tree'&&personalDiagram());
   if(push){
     saveScreen(false,origin);
     depth++;
@@ -512,30 +513,14 @@ function treePerson(o){
   $('profile').innerHTML=`
     <div class="home-line">
       <button id="goBack">← Назад</button>
+      <button id="familyCompare">Как связаны</button>
       <button data-person="${o.id}" data-act="card">Карточка · ${esc(o.name)}</button>
     </div>
-    <input type="search" id="treeName" aria-label="Найти персонажа для древа" placeholder="Найти по имени" autocomplete="off">
-    <div id="treeMatches"></div>
 `;
-  const field=$('treeName'),results=$('treeMatches');
-  field.oninput=()=>{
-    const text=norm(field.value);
-    results.replaceChildren();
-    if(!text)return;
-    const matches=L.filter(p=>norm(p.name).includes(text))
-      .sort((a,b)=>norm(a.name).indexOf(text)-norm(b.name).indexOf(text)||sort(a,b));
-    if(!matches.length)results.textContent='Имя не найдено';
-    else results.innerHTML=matches.slice(0,8).map(p=>chip(p.id,profileTab)).join('');
-  };
-  field.onkeydown=e=>{
-    if(e.key==='Enter'){
-      e.preventDefault();
-      results.querySelector('button')?.click();
-    }
-  };
+  $('familyCompare').onclick=()=>openPair(o.id);
 }
 function standaloneTree(){
-  return profileTab==='tree'||profileTab==='close';
+  return profileTab==='tree';
 }
 function personalDiagram(){
   return standaloneTree()||profileTab==='pedigree';
