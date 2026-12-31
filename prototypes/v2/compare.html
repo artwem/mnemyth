@@ -2,15 +2,38 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MNEMYTH · Сравнение</title>
+<title>MNEMYTH · Сравнение прототипов</title>
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="compare.css">
 <body class="compare">
-<h1>MNEMYTH · Сравнение</h1>
-<p>UX-01А · Пока все три окна показывают общий каркас. Открой вариант отдельно для проверки системного возврата. В меню примера можно выбрать вход с историей.</p>
+<header>
+  <div><small>MNEMYTH · 2.0</small><h1>Три варианта оформления</h1></div>
+  <label>Показать во всех окнах
+    <select id="preview">
+      <option value="home">Главная</option>
+      <option value="recent">Главная с историей</option>
+      <option value="search">Поиск Ахилла</option>
+      <option value="people">Персонажи</option>
+      <option value="profile">Карточка Ахилла</option>
+      <option value="episode">Ссора из-за Брисеиды</option>
+    </select>
+  </label>
+</header>
+<p>Выбери общий экран, затем попробуй каждый вариант отдельно. Смена экрана в списке сбросит примеры во всех окнах. Для проверки системной кнопки «Назад» открой вариант по названию.</p>
 <div class="frames">
-<section><a href="index.html?variant=hellas">Эллада ↗</a><iframe title="Эллада" src="index.html?variant=hellas"></iframe></section>
-<section><a href="index.html?variant=gallery">Пинакотека ↗</a><iframe title="Пинакотека" src="index.html?variant=gallery"></iframe></section>
-<section><a href="index.html?variant=agora">Агора ↗</a><iframe title="Агора" src="index.html?variant=agora"></iframe></section>
+  <section><a href="index.html?variant=hellas">Эллада ↗</a><iframe title="Эллада" src="index.html?variant=hellas"></iframe></section>
+  <section><a href="index.html?variant=gallery">Пинакотека ↗</a><iframe title="Пинакотека" src="index.html?variant=gallery"></iframe></section>
+  <section><a href="index.html?variant=agora">Агора ↗</a><iframe title="Агора" src="index.html?variant=agora"></iframe></section>
 </div>
+<script>
+  document.querySelector('#preview').addEventListener('change', event => {
+    for (const section of document.querySelectorAll('.frames section')) {
+      const current = section.querySelector('iframe');
+      const next = current.cloneNode(false);
+      next.src = section.querySelector('a').href + '&preview=' + event.target.value;
+      current.replaceWith(next);
+    }
+  });
+</script>
 </body>
 </html>

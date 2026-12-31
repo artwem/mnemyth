@@ -1,0 +1,10 @@
+.compare header {padding:0; justify-content:space-between; gap:1rem; flex-wrap:wrap}
+.compare h1 {margin:.3rem 0 0; font: bold clamp(1.6rem,4vw,2.2rem) Georgia,serif}
+.compare small {color:var(--accent); letter-spacing:.14em; font-weight:bold}
+.compare label {font-size:.875rem; color:var(--muted); max-width:100%}
+.compare select {display:block; background:var(--surface); color:var(--ink); margin-top:.3rem; padding-inline:.75rem; border:1px solid var(--line); font-size:1rem; width:100%}
+.compare p {max-width:85ch; line-height:1.55; color:var(--muted)}
+.frames a {font-family:Georgia,serif; text-decoration:none; padding-left:0; font-weight:bold}
+.frames a:hover {text-decoration:underline}
+.frames section {min-width:0}
+.frames iframe {display:block; background:var(--surface); height:min(670px,85dvh); border:0; outline:1px solid var(--line)}

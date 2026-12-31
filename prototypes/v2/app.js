@@ -273,3 +273,15 @@ document.addEventListener('click', e => {
   }
 });
 reset(false);
+
+// Начальная точка сравнения. Собираем тот же путь, что при ручном переходе.
+if (embedded) {
+  const preview = new URLSearchParams(location.search).get('preview');
+  if (preview === 'recent') reset(true);
+  if (preview === 'people') nav.querySelector('[data-do=people]').click();
+  if (['search', 'profile', 'episode'].includes(preview)) {
+    main.querySelector('[data-do=example]').click();
+    if (preview !== 'search') main.querySelector('[data-do="person:achilles"]').click();
+    if (preview === 'episode') main.querySelector('[data-do=episode]').click();
+  }
+}

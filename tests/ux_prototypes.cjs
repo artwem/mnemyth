@@ -52,6 +52,18 @@ async function compare(page){
   await a.locator('main[data-screen=home]').waitFor();
   assert(await b.locator('main[data-screen=people]').isVisible());
   assert(await c.locator('main[data-screen=home]').isVisible());
+  for(const screen of ['episode','profile','search','people','recent','home']){
+    await page.selectOption('#preview',screen);
+    for(const name of variants){
+      const frame=page.frameLocator('iframe[src*="variant='+name+'"]');
+      await frame.locator('main[data-screen="'+(screen==='recent'?'home':screen)+'"]').waitFor();
+      if(screen==='recent')await frame.locator('#recent').waitFor();
+      if(screen==='episode'){
+        await frame.locator('[data-do=back]').click();
+        await frame.locator('main[data-screen=profile]').waitFor();
+      }
+    }
+  }
 }
 
 async function scenario(page,variant,large){
@@ -140,7 +152,7 @@ async function scenario(page,variant,large){
     await click('episode');
     await screen('episode');
     assert.match(await main.locator('h1').innerText(),/Ссора из-за Брисеиды/);
-    assert.match(await main.innerText(),/Кун/);
+    assert.match(await main.locator(':scope > small').innerText(),/Н\. А\. Кун/iu);
     await action('mini:athena').scrollIntoViewIfNeeded();
     const episodeY=await position();
     await click('mini:athena');
@@ -185,8 +197,7 @@ async function scenario(page,variant,large){
     await isolated(browser,{width:375,height:670},'light',page=>scenario(page,'',false));
     console.log('OK compare + base');
     await Promise.all(variants.map(async variant=>{
-      for(const width of [320,375,430])for(const theme of ['light','dark']){
-        const large=theme==='dark';
+      for(const width of [320,375,430])for(const theme of ['light','dark'])for(const large of [false,true]){
         await isolated(browser,{width,height:670},theme,page=>scenario(page,variant,large));
         console.log('OK',variant,width,theme,large?'20px':'default');
       }
