@@ -30,7 +30,9 @@ const glyph=i=>`<svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 2
 document.querySelectorAll('.navicon').forEach((span,i)=>span.innerHTML=glyph([0,1,16,27,3][i]));
 $('findAtlas').innerHTML=glyph(4);
 document.querySelector('header [data-tab=favorites]').innerHTML=glyph(5);
-for(const [i,b] of [...$('treeTabs').children].entries())b.insertAdjacentHTML('afterbegin',glyph([10,15,1,18,2,19,27][i]));
+$('treeFamily').insertAdjacentHTML('afterbegin',glyph(10));
+$('treeAtlas').insertAdjacentHTML('afterbegin',glyph(27));
+$('treeTabs').onchange=event=>switchSection(event.target.value);
 const sections=$('sections');
 sections.querySelectorAll(':scope > button').forEach((item,i)=>{
   item.insertAdjacentHTML('afterbegin',glyph([18,19,21][i]));
@@ -254,7 +256,7 @@ function primarySection(){
 }
 // Clicking the fixed bar moves focus before the click reaches the router.
 document.addEventListener('focusin',event=>{
-  if(event.target.closest('main')&&!event.target.closest('dialog'))lastControl=event.target;
+  if(event.target.closest('main')&&!event.target.closest('dialog,#worldTabs'))lastControl=event.target;
 });
 const controls='button,input,select,textarea,summary,[tabindex]';
 function focusState(link){
@@ -312,7 +314,28 @@ document.addEventListener('beforetoggle',event=>{
   history.pushState({...history.state,layer:id},'');
 },true);
 
+// A direction returns to its own page, without reopening a search or episode above it.
+function switchWorld(button){
+  if(button.hasAttribute('aria-current'))return;
+  const saved=tabScreens.get(button.id);
+  if(!saved){
+    if(button.id==='treeAtlas')return openGeography({},button);
+    return switchSection(directory.restricted()?'parts':'great');
+  }
+  saveScreen(false,button);
+  restoreScreen({...saved,depth:depth+1});
+  if(tab!=='atlas'){
+    const active=document.activeElement;
+    const rect=active.getBoundingClientRect();
+    if($('v-'+tab).contains(active)&&(rect.top<0||rect.bottom>document.querySelector('.primary-nav').getBoundingClientRect().top))
+      active.scrollIntoView({block:'center'});
+  }
+  saveScreen(true);
+}
+for(const button of $('worldTabs').children)button.onclick=()=>switchWorld(button);
+
 function switchPrimary(key){
+  if(key==='great'&&primarySection()===key)return window.scrollTo(0,0);
   const saved=tabScreens.get(key);
   if(primarySection()!==key&&saved){
     if(tab==='library')window.savePlace?.();
@@ -349,7 +372,7 @@ function saveScreen(push=false,link=document.activeElement,atlas){
     order:tab==='personal'?profileOrder:null,
     saved:tab==='favorites'?window.savedNavigation.snapshot():null,
     stories:tab==='facts'?window.storyNavigation.snapshot():null,
-    focus:focusState(link),link:returnLink(link),episode:window.episodeNavigation?.snapshot(),
+    focus:focusState(link?.id==='treeAtlas'?lastControl:link),link:returnLink(link),episode:window.episodeNavigation?.snapshot(),
     comparison:tab==='personal'?directory.comparisonState():null,
     expanded:tab==='personal'&&!personalDiagram()?[...$('profile').querySelectorAll('details')].map(d=>d.open):null,
     filters:tab==='cards'?cardFilters():null,
@@ -369,7 +392,13 @@ function saveScreen(push=false,link=document.activeElement,atlas){
       summary.profileTab==='card'&&summary.selected===selected&&summary.bookScope===bookScope;
     const stack=frames.slice(0,base+Number(fromProfile)+layers);
     stack.push(structuredClone(state));
+    // Only browser history has a matching entry underneath the full-screen view.
+    if(state.olive?.full)stack.at(-1).olive.full=false;
     tabScreens.set(key,stack);
+    if(key==='great'&&!layers&&(tab==='atlas'||!directory.restricted())){
+      const saved=stack.at(-1);
+      tabScreens.set(tab==='atlas'?'treeAtlas':'treeFamily',saved.link?.atlasEntry?{...saved,link:null}:saved);
+    }
   }
   writeScreen(state,push);
 }
@@ -412,6 +441,13 @@ window.addEventListener('popstate',event=>{
   }
   if(tab==='library')window.savePlace?.();
   const prev=event.state;
+  if(tab==='great'&&$('v-great').classList.contains('olive-full')&&prev?.tab==='great'&&
+      !prev.olive?.full&&prev.session===session&&prev.bookScope===bookScope){
+    depth=prev.depth;
+    $('v-great').exitFull();
+    saveScreen();
+    return;
+  }
   restoreScreen(prev);
 });
 function restoreScreen(prev){

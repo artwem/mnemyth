@@ -97,7 +97,8 @@ async function main() {
       await frame.press('+');
       await tab.locator('.picture-viewer').getByText('150%').waitFor();
       await tab.click('.primary-nav [data-tab=great]');
-      await tab.click('#treeTabs [data-tab=great]');
+      if(await tab.isVisible('#v-atlas'))await tab.click('#treeFamily');
+      await tab.selectOption('#treeTabs','great');
       await tab.waitForSelector('[data-olive=zeus]');
       await openMenu(tab,'library');
       if(!marker)await tab.locator('#importEPUB').setInputFiles({

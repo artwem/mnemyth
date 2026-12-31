@@ -216,7 +216,7 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('.enlarged [data-art=hades]');
   await page.keyboard.press('Escape');
   await tab('great');
-  await click('#treeTabs [data-tab=parts]');
+  await page.selectOption('#treeTabs','parts');
   await page.waitForSelector('#branchmenu');
   await tab('facts');
   await page.waitForSelector('[data-fact]');

@@ -67,7 +67,7 @@ async function check(browser,mode,partial){
   await page.waitForFunction(()=>window.mnemTab);
   await policy('all');
   await tab('great');
-  await page.click('#treeTabs [data-tab=great]');
+  await page.click('#treeFamily');
   await page.waitForSelector('#v-great');
   await policy(mode);
   assert.equal(await page.isVisible('#v-great'),false);

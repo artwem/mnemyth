@@ -117,14 +117,18 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
   <div class="home-line"><h2 id="atlasSearchTitle">Поиск</h2><button id="closeAtlasSearch" aria-label="Закрыть поиск">×</button></div>
   <p id="atlasHint">Введи имя, роль или деталь истории.</p>
 </dialog>
-<nav aria-label="Виды древа" class="tabs" id="treeTabs" hidden>
-<button class="tab" data-tab="great">Великое древо</button>
-<button class="tab" data-tab="personal">Родословная</button>
-<button class="tab" data-tab="close">Ближайшая семья</button>
-<button class="tab" data-tab="parts">По родам</button>
-<button class="tab" data-tab="overview">Общее древо</button>
-<button class="tab" data-tab="kin">Как связаны</button>
-<button class="tab" id="treeAtlas">Географический атлас</button></nav>
+<nav aria-label="Мир" id="worldTabs" hidden>
+  <button id="treeFamily" class="control">Родство</button>
+  <button id="treeAtlas" class="control">Атлас</button>
+</nav>
+<select id="treeTabs" aria-label="Вид древа" hidden>
+  <option value="great">Великое древо</option>
+  <option value="personal">Родословная</option>
+  <option value="close">Ближайшая семья</option>
+  <option value="parts">По родам</option>
+  <option value="overview">Общее древо</option>
+  <option value="kin">Как связаны</option>
+</select>
 <div id="v-atlas" hidden></div>
 <nav aria-label="Чтение" class="tabs" id="readTabs" hidden><button class="tab" data-tab="library">Библиотека</button><button class="tab fry-ui" data-tab="sources">Источники</button></nav>
 <div id="v-cards"><div class="directory-heading"><h2>Персонажи</h2>
@@ -285,11 +289,17 @@ function show(t,olive){
     $('v-'+v).hidden=v!==(t==='stats'?'study':t);
   const personal=t==='personal'&&standaloneTree();
   const restricted=!!window.directory?.restricted();
-  for(const item of $('treeTabs').children)item.hidden=restricted&&item.id!=='treeAtlas';
-  $('treeTabs').hidden=(restricted&&t==='atlas')||!['parts','overview','kin','great','atlas'].includes(t)&&!personal;
+  const world=primarySection()==='great';
+  $('worldTabs').hidden=!world;
+  for(const button of $('worldTabs').children){
+    if((button.id==='treeAtlas')===(t==='atlas'))button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  }
+  $('treeTabs').hidden=!world||restricted||t==='atlas';
+  if(!$('treeTabs').hidden)$('treeTabs').value=personal&&profileTab==='close'?'close':t;
   $('readTabs').hidden=!!window.directory?.restricted()||!auditOn||!['library','sources'].includes(t);
   document.querySelectorAll('.tab').forEach(b=>{
-    if((b.id==='treeAtlas'&&t==='atlas')||b.dataset.tab===(personal&&profileTab==='close'?'close':t))b.setAttribute('aria-current','page');
+    if(b.dataset.tab===t)b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   });
   document.querySelectorAll('.primary-nav button').forEach(b=>{
@@ -302,8 +312,8 @@ function show(t,olive){
   $('suggest').hidden=true;
   if(t==='cards')renderCards();
   if(t==='personal')renderPersonal();
-  if((t==='atlas'||!$('treeTabs').hidden)&&!window.directory?.restricted()){
-    try{localStorage.setItem('mnem-tree',personal&&profileTab==='close'?'close':t)}catch{}
+  if(world&&!restricted){
+    try{localStorage.setItem('mnem-tree',t==='atlas'?'atlas':$('treeTabs').value)}catch{}
   }
   if(t==='great')directory.olive(olive);
   if(t==='parts')renderParts();

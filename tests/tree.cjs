@@ -17,7 +17,7 @@ async function check(browser,width,colorScheme){
   const click=s=>page.click(s);
   const parts=async()=>{
     await click('.primary-nav [data-tab=great]');
-    if(!await page.isVisible('#branchmenu')&&await page.isVisible('#treeTabs'))await click('#treeTabs [data-tab=parts]');
+    if(!await page.isVisible('#branchmenu')&&await page.isVisible('#treeTabs'))await page.selectOption('#treeTabs','parts');
   };
   await click('.primary-nav [data-tab=great]');
   await page.waitForSelector('[data-olive=zeus]');
@@ -27,8 +27,13 @@ async function check(browser,width,colorScheme){
   const legend=page.getByRole('group',{name:'Легенда связей'});
   const parents=legend.getByLabel('Родители и дети');
   const allLinks=legend.getByLabel('Все связи',{exact:true});
-  const legendRect=await legend.boundingBox();
-  assert(legendRect.y+legendRect.height<=(await map.boundingBox()).y+1);
+  const layers=()=>click('.olive-layers');
+  const done=async()=>{
+    await click('.olive-options button');
+    await page.waitForFunction(()=>!history.state.layer);
+  };
+  await layers();
+  assert.equal(await legend.locator('svg').count(),5);
   assert(await allLinks.evaluate(box=>box.indeterminate));
   await allLinks.click();
   assert.equal(await legend.locator('input:checked').count(),6);
@@ -41,6 +46,7 @@ async function check(browser,width,colorScheme){
   await parents.uncheck();
   assert.equal(await map.locator('path:not([stroke-dasharray])').count(),0);
   await parents.check();
+  await done();
   const scale=()=>map.locator('canvas').evaluate(c=>new DOMMatrix(c.style.transform).a);
   const initialScale=await scale();
   const lineStyle=()=>map.locator('.olive-lines').evaluate(svg=>{
@@ -78,6 +84,7 @@ async function check(browser,width,colorScheme){
   await map.press('Home');
   assert.equal(await treeTitle.isVisible(),gap>=64);
   await click('.olive-search button');
+  await page.waitForSelector('.olive-full',{state:'detached'});
   assert.equal(await scale(),initialScale);
   assert.deepEqual(await lineStyle(),far);
   await click('[data-olive=zeus]');
@@ -107,7 +114,7 @@ async function check(browser,width,colorScheme){
   }));
   await fitted();
   assert(await brief.isVisible());
-  assert.equal(await page.locator('.olive-family button').filter({hasText:/Герапара, сестра/}).count(),1);
+  assert.deepEqual(await page.locator('.olive-family button').filter({hasText:/^Гера(жена|сестра)$/}).allTextContents(),['Геражена','Герасестра']);
   assert.match(await page.innerText('.olive-family'),/брат по отцу/);
   await map.press('+');
   assert.equal(await links.count(),64);
@@ -119,10 +126,13 @@ async function check(browser,width,colorScheme){
   await click('.olive-search button');
   await fitted();
   await click('.olive-search button');
+  await page.waitForSelector('.olive-full',{state:'detached'});
+  await layers();
   await parents.uncheck();
   assert.equal(await page.locator('.olive-lines path:not([stroke-dasharray])').count(),0);
   assert.equal(await page.locator('[data-olive]').count(),15);
   await parents.check();
+  await done();
   await fitted();
   assert(await brief.isVisible());
   assert(!await page.isVisible('.olive-detail.compact'));
@@ -130,8 +140,9 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('[data-olive=rhea][aria-pressed=true]');
   assert(await page.locator('.olive-family button').filter({hasText:/Зевссын/}).count());
   const cronus=page.locator('.olive-family button').filter({hasText:'Кронос'});
-  assert.deepEqual(await cronus.allTextContents(),['Кроноспара, брат']);
+  assert.deepEqual(await cronus.allTextContents(),['Кроноспара','Кроносбрат']);
   const couples=legend.getByLabel('Пары',{exact:true});
+  await layers();
   await couples.uncheck();
   assert.deepEqual(await cronus.allTextContents(),['Кроносбрат']);
   await allLinks.check();
@@ -139,18 +150,23 @@ async function check(browser,width,colorScheme){
   await couples.check();
   assert.deepEqual(await cronus.allTextContents(),['Кроноспара']);
   assert.equal(await links.count(),1);
+  await done();
   await cronus.click();
   assert.deepEqual(await page.locator('.olive-family button').allTextContents(),['Реяпара']);
+  await layers();
   await allLinks.check();
   await legend.getByLabel('Другие версии родства').uncheck();
+  await done();
   await page.fill('.olive-search input','Бронт');
   await page.press('.olive-search input','Enter');
   await fitFamily.click();
   const family=page.locator('.olive-family button');
   assert.deepEqual((await family.allTextContents()).slice(2,4),['Стеропбрат','Арг (циклоп)брат']);
+  await layers();
   await page.getByLabel('Братья и сёстры',{exact:true}).uncheck();
   assert.equal(await links.count(),2);
   await page.getByLabel('Братья и сёстры',{exact:true}).check();
+  await done();
   await family.filter({hasText:'Стероп'}).click();
   assert((await family.allTextContents()).includes('Бронтбрат'));
   if(width===375){
@@ -176,9 +192,11 @@ async function check(browser,width,colorScheme){
   }
   await page.fill('.olive-search input','Афродита');
   await page.press('.olive-search input','Enter');
+  await layers();
   await page.getByLabel('Другие версии родства',{exact:true}).check();
   assert((await family.allTextContents()).includes('Зевсотец по другой версии'));
   await page.getByLabel('Другие версии родства',{exact:true}).uncheck();
+  await done();
   await page.fill('.olive-search input','Хирон');
   await page.press('.olive-search input','Enter');
   assert((await family.allTextContents()).includes('Ахиллученик'));
@@ -189,6 +207,7 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('.olive-full');
   assert.match(await brief.innerText(),/морской нимфы/);
   await page.keyboard.press('Escape');
+  await page.waitForSelector('.olive-full',{state:'detached'});
   await click('.olive-card');
   await click('#goBack');
   await page.waitForSelector('[data-olive=achilles][aria-pressed=true]');
@@ -196,17 +215,17 @@ async function check(browser,width,colorScheme){
   await click('.primary-nav [data-tab=great]');
   await page.waitForSelector('[data-olive=achilles][aria-pressed=true]');
   assert.match(await brief.innerText(),/морской нимфы/);
-  await click('#treeTabs [data-tab=parts]');
+  await page.selectOption('#treeTabs','parts');
   await page.reload();
   await page.waitForFunction(()=>window.mnemTab);
   await page.addStyleTag({content:'html {font-size:125% !important}'});
   await click('.primary-nav [data-tab=great]');
   await page.waitForSelector('#branchmenu');
-  const views=page.locator('#treeTabs button:visible');
-  assert.deepEqual(await views.allTextContents(),['Великое древо','Родословная','Ближайшая семья','По родам','Общее древо','Как связаны','Географический атлас']);
-  await click('#treeTabs [data-tab=personal]');
-  assert.equal(await views.count(),7);
-  await click('#treeTabs [data-tab=close]');
+  const views=page.locator('#treeTabs option');
+  assert.deepEqual(await views.allTextContents(),['Великое древо','Родословная','Ближайшая семья','По родам','Общее древо','Как связаны']);
+  await page.selectOption('#treeTabs','personal');
+  assert.equal(await views.count(),6);
+  await page.selectOption('#treeTabs','close');
   const frame=page.locator('#personaltree .zoom-window');
   const nav=page.locator('#personaltree .tree-nav');
   const offset=()=>frame.evaluate(f=>[f.scrollLeft,window.scrollY]);
@@ -260,21 +279,21 @@ async function check(browser,width,colorScheme){
   assert(saved[0]>0&&saved[1]>0);
   await click('#centerTree');
   await frame.locator('.focus[data-person=cronus]').waitFor();
-  assert.equal(await page.innerText('#treeTabs [aria-current=page]'),'Ближайшая семья');
+  assert.equal(await page.innerText('#treeTabs option:checked'),'Ближайшая семья');
   await click('#goBack');
   await frame.locator('.focus[data-person=zeus]').waitFor();
   assert.deepEqual(await offset(),saved);
   assert(await parent.evaluate(e=>document.activeElement===e));
-  await click('#treeTabs [data-tab=personal]');
+  await page.selectOption('#treeTabs','personal');
   await page.fill('#treeName','Ахилл');
   await page.press('#treeName','Enter');
   await page.waitForSelector('#personaltree .focus[data-person=achilles]');
-  assert.equal(await page.innerText('#treeTabs [aria-current=page]'),'Родословная');
+  assert.equal(await page.innerText('#treeTabs option:checked'),'Родословная');
   await fit();
-  await click('#treeTabs [data-tab=parts]');
+  await page.selectOption('#treeTabs','parts');
   assert.equal(await page.inputValue('#branchmenu'),'aeacus');
   await fit();
-  await click('#treeTabs [data-tab=kin]');
+  await page.selectOption('#treeTabs','kin');
   const pair=async(a,b)=>{
     await page.selectOption('#kinLookup select:first-of-type',a);
     await page.selectOption('#kinLookup select:last-of-type',b);
@@ -369,7 +388,7 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('#kinLookup .kinship');
   assert.equal(await page.inputValue('#kinLookup select:last-of-type'),'achilles');
   assert.equal(await page.inputValue('#kinLookup input:last-of-type'),'Ахилл');
-  await click('#treeTabs [data-tab=parts]');
+  await page.selectOption('#treeTabs','parts');
   await page.selectOption('#branchmenu','aeacus');
   await click('#groupHistory summary');
   assert.match(await page.innerText('#groupHistory'),/Поколение 2/);
@@ -378,7 +397,7 @@ async function check(browser,width,colorScheme){
   await click('#goBack');
   await page.waitForSelector('#groupHistory details[open]');
   assert.equal(await page.inputValue('#branchmenu'),'aeacus');
-  await click('#treeTabs [data-tab=overview]');
+  await page.selectOption('#treeTabs','overview');
   await page.selectOption('#jump','aeacus');
   await click('#ov-aeacus [data-expand=telamon]');
   await click('#ov-aeacus [data-path=telamon] + .nested [data-person=ajax]');
@@ -410,13 +429,14 @@ async function check(browser,width,colorScheme){
     await study.getByText('Завершить',{exact:true}).click();
     await parts();
   }
-  await click('#treeTabs [data-tab=kin]');
+  await page.selectOption('#treeTabs','kin');
   await openMenu(page,'settings');
   await click('#studySettings button');
   await page.waitForSelector('#studySettings [aria-pressed=true]');
   await click('#closeOptions');
   assert(!await page.locator('#branchmenu').isVisible());
-  assert.deepEqual(await views.evaluateAll(nodes=>nodes.map(b=>b.id)),['treeAtlas']);
+  assert(!await page.isVisible('#treeTabs'));
+  assert(await page.isVisible('#treeAtlas'));
   assert.equal(await page.locator('.tree-nav:visible,.zoom-window:visible,#kinLookup:visible').count(),0);
   assert(!await page.locator('#treeTools summary').count());
   await openMenu(page,'settings');

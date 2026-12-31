@@ -398,9 +398,7 @@ dialog.book-search{width:min(640px,96vw);max-width:96vw;padding:0 16px 14px;max-
 .filter-actions{margin-top:16px}
 .filter-actions button{min-height:46px;border-radius:14px;flex:auto;white-space:normal}
 body:has(#filtersPanel[open]){overflow:hidden}
-#treeTabs,#readTabs{gap:var(--control-gap)}
-#treeTabs{gap:4px;padding-bottom:0;border:0;margin-bottom:12px}
-#treeTabs button{flex:1 0 auto;min-height:44px;padding:6px 4px}
+#readTabs{gap:var(--control-gap)}
 #treeName{width:100%;min-height:44px}
 #treeMatches .chip{min-height:44px}
 #profile:has(#treeName) .home-line{flex-wrap:wrap}
@@ -594,7 +592,7 @@ body:is([data-view=home],[data-view=cards]) header::after,#styleSample::after{
 #sections label{display:block;margin-top:.75rem}
 #sections select{display:block;width:100%;max-width:100%;min-height:44px;font-size:1rem;margin-top:.25rem}
 .atlas-focus>header,.atlas-focus>.primary-nav,.atlas-focus>footer,.reading-focus>#exitAtlas,
-.atlas-focus #treeTabs:not([hidden]){display:none}
+.atlas-focus #worldTabs:not([hidden]),.atlas-focus #treeTabs:not([hidden]){display:none}
 .atlas-focus{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 #exitReading,#exitAtlas{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));right:16px;z-index:45;
   background:var(--ink);color:var(--bg);border-radius:25px;padding:10px 20px;min-height:44px}
@@ -659,8 +657,6 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
 .person-sheet .identity{padding:8px 12px;gap:12px}
 .person-sheet .identity>*:first-child{width:64px}
 
-#treeTabs button{flex:1 1 30%;font-size:14px;line-height:1.2;white-space:normal}
-#treeTabs button:nth-child(-n+2){flex-basis:46%}
 .tree-nav:not([hidden]){position:sticky;top:0;z-index:6;background:var(--bg);display:flex;gap:6px;padding-block:4px}
 .zoom-window [data-overview]{scroll-margin-top:56px}
 .tree-nav select{flex:1;min-width:0;min-height:44px;font-size:16px;text-overflow:ellipsis}
@@ -677,7 +673,6 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
 #overviewcontent .foldbody{padding-inline:4px}
 #v-overview .toolbar select{min-width:0;max-width:100%}
 
-#treeTabs button[data-tab=overview]{flex-grow:1.5}
 #v-parts .control,#v-kin .control,#overviewBack,#v-overview .toolbar>*{min-height:44px}
 #personaltree .toolbar button{min-height:44px}
 #kinLookup input{box-sizing:border-box;width:100%;min-height:44px;margin-top:8px;font-size:16px}
@@ -768,13 +763,6 @@ body:has(#readerTools[open]){overflow:hidden}
 :root[data-motion=off] .flash{outline:2px solid var(--acc)}
 
 /* Древо */
-#treeTabs:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:9px}
-#treeTabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;letter-spacing:-.02em;
-  font:500 clamp(12px,3.55vw,15px)/1.15 system-ui;min-width:0;padding:6px 2px;border-radius:12px}
-#treeTabs svg{width:20px;height:20px}
-#treeTabs #treeAtlas{grid-column:1/-1;flex-direction:row;gap:8px;font-size:1rem}
-#treeTabs #treeAtlas:not([aria-current]){color:var(--acc)}
-#treeTabs [aria-current]{background:var(--acc);color:var(--bg)}
 #branchRoots:not([hidden]){display:flex;gap:8px;overflow-x:auto;margin:10px 0;position:relative}
 #branchRoots button{flex:0 0 94px;display:grid;justify-items:center;align-content:start;gap:5px;
   background:none;color:var(--mut);padding:5px;border:0;border-radius:12px;font:500 13px system-ui}
@@ -793,8 +781,25 @@ body:has(#readerTools[open]){overflow:hidden}
 .olive-search>button{display:grid;place-items:center;min-width:46px;min-height:46px;border-radius:12px;font-size:22px}
 .olive-hits{position:absolute;top:100%;width:100%;background:var(--card);border-radius:12px;padding:8px;box-shadow:0 6px 20px #0004;max-height:48dvh;overflow:auto}
 .olive-hits button{width:100%;text-align:left;min-height:44px}
-.olive-port{position:relative;isolation:isolate;overflow:hidden;background:#041e1e;border-radius:0 0 18px 18px;touch-action:none;user-select:none;cursor:grab;
-  height:clamp(365px,calc(100dvh - 330px),680px);color:var(--gold)}
+.olive-search .olive-layers{font-size:.88rem;padding:0 9px;white-space:nowrap}
+.olive-search input{flex:1}
+.olive-options{width:min(94vw,390px);padding:14px}
+.olive-options .olive-key{display:grid;grid-template-columns:1fr;font-size:1rem;border-radius:12px;padding:8px 12px}
+.olive-options .olive-key label{min-height:44px}
+.olive-options>button{width:100%;min-height:44px}
+.olive-port{position:relative;isolation:isolate;overflow:hidden;background:#041e1e;border-radius:18px;touch-action:none;user-select:none;cursor:grab;
+  height:clamp(340px,calc(100dvh - 302px),720px);color:var(--gold)}
+.olive-ghost{position:absolute;transform:translate(-50%,-50%);opacity:.2;pointer-events:none}
+.olive-ghost .portrait{display:block;width:34px;border-radius:50%}
+.olive-actions:has(.olive-hint){width:min(360px,calc(100% - 8px));align-items:center}
+.olive-hint{flex:1;text-align:center;border-left:1px solid #c99f62;color:#fff4d8;font:14px/1.2 system-ui}
+.olive-summary{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.olive-summary button:first-child{padding:0;font-weight:bold}
+.olive-body .olive-brief{margin:0 0 6px}
+#v-great :focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+#v-great .olive-map :is(button,.olive-port):focus-visible{outline-color:#fff}
+body:has(.olive-full)>.primary-nav,body:has(.olive-full)>header,
+main:has(.olive-full)>:not(#v-great){visibility:hidden}
 .olive-port:active{cursor:grabbing}
 .olive-port canvas{position:absolute;transform-origin:0 0;width:3000px;height:3000px;pointer-events:none}
 .olive-lines{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:2;pointer-events:none}
@@ -834,11 +839,12 @@ body:has(#readerTools[open]){overflow:hidden}
 .olive-key input:not(:checked)+svg{opacity:.35}
 .olive-key label:not(:first-child):has(input:not(:checked)){color:#b4c6bf}
 .olive-lines path{stroke-linecap:round;filter:drop-shadow(0 1px 1px #041e1e)}
+.olive-lines path.olive-route{stroke-width:4}
+.olive-family [aria-current]{background:#ffffff16;font-weight:bold}
 #v-great.olive-full{position:fixed;inset:0;z-index:55;padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom));background:var(--bg);overflow:auto}
 #v-great.olive-full{display:flex;flex-direction:column}
 .olive-full .olive-map{flex:1 0 320px}
 .olive-full .olive-port{position:absolute;inset:0;height:auto}
-.olive-full .olive-map+p{display:none}
 .olive-map:has(.olive-detail:not([hidden],.compact)) .olive-mini{top:auto;bottom:12px}
 @media(max-width:700px){
   .olive-key{display:grid;grid-template-columns:1fr 1.15fr;gap:0 6px;padding:5px 8px;font-size:12px}
@@ -1025,3 +1031,11 @@ dialog.episode{
 .plot-related button,.plot-tools [data-place-ref]{margin-bottom:6px}
 .plot-transition strong{color:var(--acc)}
 .plot li>.plot-transition{line-height:1.45;margin:12px 0 8px}
+
+/* Мир */
+#worldTabs:not([hidden]){display:flex;gap:4px;margin:0 0 6px}
+#worldTabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+  min-width:0;flex:1;padding:5px;font:500 1rem system-ui;color:var(--acc)}
+#worldTabs [aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+#worldTabs svg{width:20px;height:20px}
+#treeTabs{width:100%;min-height:44px;margin:0 0 6px;font-size:1rem}

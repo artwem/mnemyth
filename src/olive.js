@@ -199,22 +199,31 @@ function olivePositions(people){
   return nodes;
 }
 
+let oliveHintShown=false;
 function renderOlive(saved,el,button){
   const root=$('v-great');
-  root.innerHTML=`<div class="olive-search"><input type="search" placeholder="Найти персонажа" aria-label="Найти на Великом Древе">
-    <button class="control" aria-label="На весь экран">${glyph(21)}</button><div class="olive-hits" hidden></div></div>
-    <div class="olive-key" role="group" aria-label="Легенда связей"><label><input type="checkbox">Все связи</label></div>
+  root.innerHTML=`<div class="olive-search"><input type="search" placeholder="Найти имя" aria-label="Найти на Великом Древе">
+    <button class="control" aria-label="На весь экран">${glyph(21)}</button>
+    <button class="control olive-layers" aria-haspopup="dialog">Слои</button><div class="olive-hits" hidden></div></div>
+    <dialog class="olive-options" aria-label="Слои">
+      <div class="olive-key" role="group" aria-label="Легенда связей"><label><input type="checkbox">Все связи</label></div>
+      <p>Пара может означать брак или любовную связь. Роль уточняется по источникам выбранной книги.</p>
+      <button class="control">Готово</button>
+    </dialog>
     <div class="olive-map"><div class="olive-port" tabindex="0" aria-label="Великое Древо. Стрелки перемещают карту, плюс и минус меняют масштаб">
       <div class="olive-title" hidden>Великое древо</div><canvas aria-hidden="true"></canvas><svg class="olive-lines" aria-hidden="true"></svg><div class="olive-nodes"></div>
       <div class="olive-mini" hidden><i></i></div>
       <div class="olive-actions"><button aria-label="Отдалить">−</button><button>Целиком</button><button aria-label="Приблизить">+</button></div>
     </div>
-    <aside class="olive-detail" hidden></aside></div>
-    <p class="muted">Выберите портрет, чтобы увидеть его связи. «Вписать связи» покажет всех вместе. Приблизьте древо, чтобы прочитать имена.</p>`;
+    <aside class="olive-detail" hidden></aside></div>`;
   const q=s=>root.querySelector(s),port=q('.olive-port'),canvas=q('canvas'),lines=q('.olive-lines'),
     layer=q('.olive-nodes'),mini=q('.olive-mini'),detail=q('.olive-detail'),key=q('.olive-key');
   const nodes=olivePositions(L),state={x:.5,y:.5,z:1,id:null,...saved};
-  state.layers=Object.assign([true,true,true,true,false],saved?.layers);
+  const defaults=[true,true,true,true,false];
+  state.layers=saved?.layers?.slice()||defaults.slice();
+  const options=q('.olive-options'),layers=q('.olive-layers');
+  layers.onclick=()=>{hits.hidden=true;options.showModal()};
+  options.querySelector('button').onclick=()=>options.close();
   const kinds=[['Родители и дети','#ffda84'],['Пары','#ff9381'],['Другие связи','#86e5e0'],
     ['Братья и сёстры','#a8d1ff'],['Другие версии родства','#e4bcff']];
   const dash=['','7 4','2 4','10 4 2 4','4 5'];
@@ -234,7 +243,7 @@ function renderOlive(saved,el,button){
     const child=id=>kinship.term(id,'сын','дочь','ребёнок');
     for(const id of o.parents)add(id,0,parent(id));
     for(const id of o.kids)add(id,0,child(id));
-    for(const id of o.partners)add(id,1,'пара');
+    for(const id of o.partners)add(id,1,partnerRole(o.id,id,bookScope));
     for(const {id,label} of kinship.siblings(o))add(id,3,label);
     for(const [id,label] of o.related){
       const reverse=label.startsWith('связанный персонаж: ');
@@ -246,7 +255,7 @@ function renderOlive(saved,el,button){
     nodes.get(o.id).relations=rows;
     return rows;
   }
-  root.snapshot=()=>({...state,query:input.value,hitsHidden:hits.hidden,layers:[...state.layers]});
+  root.snapshot=()=>({...state,query:input.value,hitsHidden:hits.hidden,layers:[...state.layers],scroll:detail.scrollTop});
   paintOlive(canvas);
   const title=q('.olive-title');
   const fit=()=>Math.min(port.clientWidth,port.clientHeight-58);
@@ -362,6 +371,21 @@ function renderOlive(saved,el,button){
       b.setAttribute('aria-pressed',String(n.o.id===state.id));
     }
     for(const b of [...layer.children])if(!visible.has(nodes.get(b.dataset.olive)))b.remove();
+    // Keep landmarks in their original places behind the highlighted group.
+    for(const n of landmarks){
+      const x=left+n.x*size,y=top+n.y*size;
+      if(!current||current.points.has(n)||x<0||x>w||y<0||y>h){
+        n.ghost?.remove();
+        continue;
+      }
+      if(!n.ghost){
+        n.ghost=el('div',null,'olive-ghost');
+        n.ghost.setAttribute('aria-hidden','true');
+        n.ghost.innerHTML=portrait(n.o);
+      }
+      n.ghost.style.cssText='left:'+x+'px;top:'+y+'px';
+      if(!n.ghost.isConnected)port.insertBefore(n.ghost,lines);
+    }
     lines.replaceChildren();
     function connect(a,b,k){
       const [x,y]=xy(a),[u,v]=xy(b),mid=(y+v)/2;
@@ -378,7 +402,10 @@ function renderOlive(saved,el,button){
     }
     if(current){
       // Keep the entire edge when one end lies outside the viewport.
-      for(const [n,k] of links)connect(nodes.get(state.id),n,k);
+      for(const [n,k] of links){
+        connect(nodes.get(state.id),n,k);
+        if(state.via?.id===n.o.id&&state.via.kind===k)lines.lastChild.classList.add('olive-route');
+      }
     }else{
       const seen=new Set();
       for(const a of visible)for(const [id,k] of relations(a.o)){
@@ -399,14 +426,16 @@ function renderOlive(saved,el,button){
   function showBrief(){
     select(state.id);
   }
-  function select(id,move=true){
+  function select(id,move=true,via=null){
     const n=nodes.get(id);
+    if(move)state.via=via;
     layout=null;
     if(move||!n)state.fitting=state.compact=false;
     if(!n&&state.id){state.x=state.y=.5;state.z=1}
     state.id=n?id:null;
     links=[];linked.clear();roles.clear();detail.replaceChildren();detail.hidden=!n;
     if(n){
+      q('.olive-hint')?.remove();
       const o=n.o;
       if(move){state.center=true;state.z=Math.max(2.4,state.z)}
       const head=el('div',null,'olive-head');
@@ -418,24 +447,39 @@ function renderOlive(saved,el,button){
       detail.append(head);
       const body=el('div',null,'olive-body');
       detail.append(body);
-      if(o.note)body.append(el('p',o.note,'olive-brief'));
-      body.append(button('Полная карточка ↗',()=>go(id),'olive-card'));
       const list=el('div',null,'olive-family');
+      const choices=[],multiple=new Set();
       for(const [target,k,label] of relations(o)){
         const other=nodes.get(target);
         if(!state.layers[k]||!other)continue;
         links.push([other,k]);linked.add(other);
+        choices.push([target,k,label]);
+        if(roles.has(other))multiple.add(target);
         roles.set(other,roles.has(other)?roles.get(other)+', '+label:label);
       }
-      for(const [other,label] of roles){
-        const row=button(other.o.name,()=>select(other.o.id));
-        const [,k]=links.find(([n])=>n===other);
+      choices.sort(([a],[b])=>Number(multiple.has(b))-Number(multiple.has(a)));
+      for(const [target,k,label] of choices){
+        const other=nodes.get(target);
+        const row=button(other.o.name,()=>{
+          select(target,true,{id,kind:k});
+          port.focus({preventScroll:true});
+        });
         row.style.setProperty('--tone',kinds[k][1]);
+        if(state.via?.id===target&&state.via.kind===k)row.setAttribute('aria-current','true');
         row.append(el('small',label));
         list.append(row);
       }
       compact.textContent+=' · '+linked.size;
-      body.append(el('strong','Связи · '+linked.size),list);
+      const summary=el('div',null,'olive-summary');
+      const jump=button('Связи · '+linked.size+' ↓',()=>{
+        detail.scrollTop=list.offsetTop;
+        list.firstChild?.focus({preventScroll:true});
+      });
+      jump.disabled=!linked.size;
+      summary.append(jump,button('Полная карточка ↗',()=>go(id),'olive-card'));
+      body.append(summary);
+      if(o.note)body.append(el('p',o.note,'olive-brief'));
+      body.append(list);
       detail.scrollTop=0;
     }
     canvas.style.opacity=n?'.45':'1';
@@ -451,6 +495,9 @@ function renderOlive(saved,el,button){
     return check;
   });
   function syncLayers(){
+    const changed=state.layers.some((value,i)=>value!==defaults[i]);
+    layers.textContent=changed?'Слои · '+state.layers.filter(Boolean).length:'Слои';
+    layers.setAttribute('aria-label',changed?'Слои изменены, включено '+state.layers.filter(Boolean).length:'Слои');
     all.checked=state.layers.every(Boolean);
     all.indeterminate=!all.checked&&state.layers.some(Boolean);
   }
@@ -478,7 +525,7 @@ function renderOlive(saved,el,button){
   };
   input.onkeydown=e=>{
     if(e.key==='Enter'&&!hits.hidden)hits.querySelector('button')?.click();
-    if(e.key==='Escape'){hits.hidden=true;e.stopPropagation()}
+    if(e.key==='Escape'&&!hits.hidden){hits.hidden=true;e.preventDefault();e.stopPropagation()}
   };
   function zoom(z,x=centerX,y=centerY){
     const min=state.id?Math.min(1,layout.side/fit()):1;
@@ -540,17 +587,35 @@ function renderOlive(saved,el,button){
     if(dragged&&e.detail&&!e.target.closest('.olive-actions'))e.stopPropagation();
     else if(!e.target.closest('button'))select(null);
   },true);
-  const full=q('.olive-search button');
-  full.onclick=()=>{
-    const active=root.classList.toggle('olive-full');
+  const full=q('.olive-search button'),landmarks=[...nodes.values()].filter(n=>n.anchor);
+  function fullscreen(active){
+    state.full=active;
+    root.classList.toggle('olive-full',active);
     full.setAttribute('aria-label',active?'Выйти из полноэкранного режима':'На весь экран');
     full.innerHTML=active?'×':glyph(21);layout=null;paint();
+  }
+  full.onclick=()=>{
+    if(state.full)return history.back();
+    saveScreen();
+    fullscreen(true);
+    depth++;
+    saveScreen(true);
   };
-  root.onkeydown=e=>{if(e.key==='Escape'&&root.classList.contains('olive-full'))full.click()};
+  root.exitFull=()=>{
+    fullscreen(false);
+    full.focus({preventScroll:true});
+  };
+  root.onkeydown=e=>{if(e.key==='Escape'&&!options.open&&state.full)full.click()};
   const observer=new ResizeObserver(()=>{layout=null;paint()});
   observer.observe(port);
-  root.dispose=()=>{observer.disconnect();root.classList.remove('olive-full');root.replaceChildren();root.snapshot=root.dispose=root.onkeydown=null};
+  root.dispose=()=>{observer.disconnect();root.classList.remove('olive-full');root.replaceChildren();root.snapshot=root.dispose=root.onkeydown=root.exitFull=null};
+  if(state.full)fullscreen(true);
   select(state.id,false);
+  detail.scrollTop=saved?.scroll||0;
+  if(!oliveHintShown){
+    q('.olive-actions').append(el('span','Портрет откроет связи','olive-hint'));
+    oliveHintShown=true;
+  }
   if(saved?.query){
     input.value=saved.query;
     input.oninput();

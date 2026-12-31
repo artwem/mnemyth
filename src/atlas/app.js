@@ -56,5 +56,4 @@
     geography.enter(book??bookScope,name,ref);
     saveScreen(true);
   };
-  $('treeAtlas').onclick=e=>openGeography({},e.currentTarget);
 })();

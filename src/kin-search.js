@@ -50,6 +50,15 @@ window.kinSearch=(()=>{
     ['брат','брат','peleus','telamon','k-id77-8 h-id117-72 t-id79-23'],
     ['брат','брат','ares','hephaestus','h-id103-8 t-id78-3']
   ];
+  window.partnerRole=(subject,target,book)=>{
+    for(const [left,right,a,b,refs] of pairs){
+      if(left!=='муж'&&left!=='возлюбленный')continue;
+      if(book&&!refs.split(' ').some(key=>source(key).b===book))continue;
+      if(subject===a&&target===b)return right;
+      if(subject===b&&target===a)return left;
+    }
+    return 'пара';
+  };
   const aliases=new Map(Object.entries({
     'феникса наставника ахилла':'phoenixA','аякса великого':'ajax','аякса теламонида':'ajax',
     'троя':'tros','ахиллеса':'achilles'
