@@ -36,4 +36,18 @@ function serve(getRelease) {
   return server;
 }
 
-module.exports = {release, serve};
+async function failUpdate(page, build) {
+  build.broken = 'quiz.js';
+  await page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.ready;
+    registration.addEventListener('updatefound', () => {
+      const worker = registration.installing;
+      worker.addEventListener('statechange', () => { window.updateState = worker.state; });
+    }, {once:true});
+    await registration.update();
+  });
+  await page.waitForFunction(() => window.updateState === 'redundant');
+  assert(build.failed, 'Missing simulated HTTP 503');
+}
+
+module.exports = {release, serve, failUpdate};

@@ -5,7 +5,7 @@ const os=require('node:os');
 const path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const {chromium}=require('playwright');
-const {release,serve}=require('./pwa-server.cjs');
+const {release,serve,failUpdate}=require('./pwa-server.cjs');
 const {profile,bookHashes}=require('./profile.cjs');
 const {assetPaths}=require('../tools/cache.cjs');
 
@@ -127,9 +127,23 @@ async function upgrade(version,baseline){
     await page.waitForSelector('header #moreMenu');
     await checkUpgrade(page);
     await context.close();
-    const tab=await launch(true);
+    let tab=await launch(true);
     assert((await tab.goto(url)).fromServiceWorker());
     await checkUpgrade(tab);
+    if(version==='1.8'){
+      // Attempt another update with all four books, restrictions and progress still in place.
+      await context.setOffline(false);
+      await tab.waitForFunction(()=>navigator.onLine);
+      await tab.evaluate(async()=>{await (await navigator.serviceWorker.ready).update()});
+      current=release('broken');
+      await failUpdate(tab,current);
+      await checkUpgrade(tab);
+      await context.close();
+      tab=await launch(true);
+      assert((await tab.goto(url+'index.html?offline=1')).fromServiceWorker());
+      await checkUpgrade(tab);
+      console.log('HTTP 503, offline restart, protected profile and four EPUB hashes OK');
+    }
     assert.equal(await tab.inputValue('#book'),'k');
     assert.match(await tab.innerText('#bookContext'),/Кун · По прочитанному/);
     assert(await tab.locator('#contextVisibility option[value=all]').evaluate(option=>option.disabled));

@@ -1,9 +1,9 @@
-const CACHE = 'mnem-8dda620d24e031e8d1f39f8f4f59a1891c0502b40f3b09798306fc1e5ead5ff5';
+const CACHE = 'mnem-d120a8973e06fb7a5bc4ba6be93e99b40feacfd280f9cacaaae37172c6982734';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 // Keep this list in JSON format for tools/cache.cjs.
 const paths = [
-  "index.html", "data/reference.js", "src/reference.js", "src/search.js", "src/search-rank.js", "src/kin-search.js", "src/episodes.js", "src/stories.js", "src/highlights.js", "src/directory.js", "src/kinship.js", "src/pair.js", "src/tree.js", "src/olive.js", "src/chapters.js", "src/storage.js", "src/reader.js", "src/history.js", "src/saved.js", "src/settings.js", "mnem.js", "navigation-bar.js", "ui.js", "icons/temple.svg", "quiz.js", "src/materials.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "src/training.js", "study.js", "cycles.js", "data/hints-reference.js", "data/hints-mask.js", "data/hints-m.js", "data/hints-h.js", "data/hints-k.js", "data/hints-t.js", "data/training.js", "scope.js", "mnem.css",
+  "index.html", "data/reference.js", "src/reference.js", "src/search.js", "src/search-rank.js", "src/kin-search.js", "src/episodes.js", "src/stories.js", "src/highlights.js", "src/directory.js", "src/kinship.js", "src/pair.js", "src/tree.js", "src/olive.js", "src/chapters.js", "src/storage.js", "src/reader.js", "src/history.js", "src/saved.js", "src/settings.js", "mnem.js", "navigation-bar.js", "ui.js", "quiz.js", "src/materials.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "src/training.js", "study.js", "cycles.js", "data/hints-reference.js", "data/hints-mask.js", "data/hints-m.js", "data/hints-h.js", "data/hints-k.js", "data/hints-t.js", "data/training.js", "scope.js", "mnem.css",
   "assets/atlas/samples.js",
   "assets/atlas/map-earth.svg",
   "assets/atlas/thumb/map-earth.webp",
@@ -90,6 +90,13 @@ const paths = [
 ];
 const assets = paths.map(path => new URL(path, scope).href);
 
+function isAppPage(href) {
+  const url = new URL(href);
+  url.hash = '';
+  url.search = '';
+  return url.href === scope || url.href === index;
+}
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const exists = await caches.has(CACHE);
@@ -113,10 +120,7 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
     await Promise.all(old.map(key => caches.delete(key)));
     for (const client of windows) {
-      const url = new URL(client.url);
-      url.hash = '';
-      url.search = '';
-      if (url.href === scope || url.href === index) {
+      if (isAppPage(client.url)) {
         // Navigation fetches must wait for activation, so do not await them here.
         client.navigate(client.url).catch(() => {});
       }
@@ -127,6 +131,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
+  if (request.mode === 'navigate' && !isAppPage(request.url)) return;
   // SVG fragments select a viewport or layer within the cached file.
   const url = request.mode === 'navigate' ? index : request.url.split('#', 1)[0];
   if (!assets.includes(url)) return;
