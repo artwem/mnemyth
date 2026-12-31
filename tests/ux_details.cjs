@@ -43,11 +43,15 @@ async function check(browser,width,colorScheme,size){
   await star.click();
   await button('Сбросить фильтры').waitFor();
   assert(await surprise.isDisabled());
-  // At 320 px with large text the persistent undo notice covers the reset button.
   const notice=page.locator('.saved-notice');
-  await notice.getByRole('button',{name:'Закрыть уведомление'}).click();
+  await notice.getByRole('button',{name:'Отменить'}).waitFor();
+  const reset=button('Сбросить фильтры');
+  const bar=await notice.boundingBox(),box=await reset.boundingBox();
+  assert(box.y+box.height<=bar.y||box.y>=bar.y+bar.height,'Уведомление перекрывает сброс');
+  await reset.click();
   await notice.waitFor({state:'detached'});
-  await button('Сбросить фильтры').click();
+  assert.equal(await status.inputValue(),'');
+  assert(await surprise.isEnabled());
   const title='Сокровища, которые сдули надежду';
   await search.fill(title);
   const theme=await page.evaluate(()=>catalog.facts.find(f=>f.key==='o4').topic);

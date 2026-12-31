@@ -368,11 +368,8 @@ function appendText(parent,text,passage){
   parent.append(document.createTextNode(text.slice(last)));
 }
 const backToText=button('↩ К тексту',()=>{
-  const target=returnPoint;
-  if(!target?.isConnected)return;
-  switchSection('library');$('reader').hidden=false;
-  target.scrollIntoView({block:'center'});
-  target.focus({preventScroll:true});
+  // Reuse the reader entry so its own Back still leads to the source.
+  if(returnPoint?.link.isConnected&&depth>returnPoint.depth)history.go(returnPoint.depth-depth);
 },'control back-to-text');
 backToText.hidden=true;
 document.body.append(backToText);
@@ -585,15 +582,19 @@ async function navigate(k,file,anchor='',p=null,push=true,hit=null,offset=0,from
   return reading===chapter;
 }catch(e){message(e.message);return false}}
 function step(d){if(!reading)return;let b=opened.get(reading.b),i=$('chapterSelect').selectedIndex,c=b.toc[i+d];if(c)navigate(reading.b,c.file,c.anchor)}
+function sourceReturn(parent,label){
+  $('studyReturn')?.remove();
+  if(!label)return;
+  const back=button(label,previousScreen);
+  back.id='studyReturn';
+  parent.prepend(back);
+}
 async function openRef(r,returnLabel='Назад к источнику'){
   if(bookScope&&bookScope!==r.b)return;
   if(sheet.open)sheet.close();
   $('refDialog').close();
   switchSection('library');
-  $('studyReturn')?.remove();
-  const back=button('← '+returnLabel,previousScreen);
-  back.id='studyReturn';
-  $('v-library').prepend(back);
+  sourceReturn($('v-library'),'← '+returnLabel);
   const source={b:r.b,current:()=>pending===source&&tab==='library',
     open:()=>navigate(r.b,'OPS/'+r.f,r.anchor,r.p)};
   sourceImport(source);
@@ -938,7 +939,7 @@ function preview(id,source=null,back=false){
   bar.onpointercancel=()=>{start=null};
 }
 function leaveSheet(id,act){
-  returnPoint=tab==='library'&&!$('atlasSearchPanel').open?origin:null;
+  if(tab==='library'&&!$('atlasSearchPanel').open&&origin)returnPoint={link:origin,depth};
   sheet.close();
   if(tab==='personal'&&act===profileTab&&id===selected&&standaloneTree()){
     $('personaltree').querySelector('.focus')?.scrollIntoView({block:'center',inline:'center'});
@@ -1088,13 +1089,15 @@ window.readerNavigation={
   },
   snapshot(){
     if(!readerVisible())return null;
-    return {place:tools.place||readingPlace(),atlas:atlasReading,focus:document.body.classList.contains('reading-focus')};
+    return {place:tools.place||readingPlace(),atlas:atlasReading,sourceLabel:$('studyReturn')?.textContent,
+      focus:document.body.classList.contains('reading-focus')};
   },
   restore(saved){
     const place=saved?.place;
     atlasReading=saved?.atlas||'';
     backToAtlas.hidden=!atlasReading;
     $('reader').hidden=!place||!books[place.b];
+    sourceReturn($('reader').querySelector('.reader-nav'),!$('reader').hidden&&saved.sourceLabel);
     if(tools.open){tools.place=null;tools.close()}
     document.body.classList.toggle('reading-focus',!!saved?.focus&&!$('reader').hidden);
     if($('reader').hidden)return false;
@@ -1668,9 +1671,9 @@ window.mnemTab=t=>{
   }
   if(t!=='home'&&temporary){temporary=false;searchIndex=null;$('globalResults').replaceChildren();$('globalCount').textContent=''}
   backToSearch.hidden=t!=='library'||!searchOrigin;
-  if(t==='library')returnPoint=null;
+  if(!['cards','personal'].includes(t))returnPoint=null;
   if((t!=='library'||$('reader').hidden)&&document.body.classList.contains('reading-focus'))setFocusMode(false);
-  backToText.hidden=!returnPoint?.isConnected||!['cards','personal'].includes(t);
+  backToText.hidden=!returnPoint?.link.isConnected;
   if(t==='library'){
     renderLibrary();message('');
     if(!backToSearch.hidden)$('reader').querySelector('.reader-nav').prepend(backToSearch);

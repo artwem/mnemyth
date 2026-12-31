@@ -19,7 +19,7 @@ function installSaved({el,button,load,learning,update,renderMarks,timeline,openM
     if(message&&!event.composedPath().includes(message))dismiss();
   },true);
   window.addEventListener('popstate',dismiss);
-  function notice(text,source,label,action){
+  function notice(text,source,label,action,sourceY=0){
     dismiss();
     const bar=message=el('div',null,'saved-notice');
     const control=button(label,()=>{
@@ -43,7 +43,8 @@ function installSaved({el,button,load,learning,update,renderMarks,timeline,openM
       bar.popover='manual';
       bar.showPopover();
     }
-    if(anchor?.getBoundingClientRect().top>innerHeight/2)bar.classList.add('above');
+    const top=anchor?anchor.getBoundingClientRect().top:sourceY-scrollY;
+    if(top>innerHeight/2)bar.classList.add('above');
     status.textContent=text;
     if(!anchor)control.focus({preventScroll:true});
   }
@@ -100,6 +101,8 @@ function installSaved({el,button,load,learning,update,renderMarks,timeline,openM
   async function toggle(ref,source,onChange){
     if(!learning.materialResolver()([ref]).length)return;
     const add=!contains(load('saved',[]),ref);
+    // Removing a filtered item replaces its button and can shorten the page.
+    const sourceY=add?0:source.getBoundingClientRect().top+scrollY;
     let removed;
     async function save(value){
       if(!await update(data=>{removed=materials.toggle(data,ref,value,undefined,removed)}))return false;
@@ -108,7 +111,7 @@ function installSaved({el,button,load,learning,update,renderMarks,timeline,openM
     }
     if(!await save(add))return;
     if(add)notice('В избранном',source,'В коллекцию',()=>edit(ref,source,onChange));
-    else if(removed)notice('Убрано из избранного. Коллекции сохранены.',source,'Отменить',()=>save(true));
+    else if(removed)notice('Убрано из избранного. Коллекции сохранены.',source,'Отменить',()=>save(true),sourceY);
   }
   document.querySelector('header [data-tab=favorites]').addEventListener('click',()=>{
     view='stars';limit=24;query='';expanded=[];

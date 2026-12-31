@@ -19,7 +19,7 @@ async function check(browser,entry){
   const position=target=>target.evaluate(e=>[scrollY,Math.round(e.getBoundingClientRect().top)]);
   const profile=find('#profile .identity h2');
   const sheet=find('.person-sheet[open]:not(.episode)');
-  async function preview(link,name){
+  async function preview(link,name,buttonBack=false){
     await link.waitFor();
     if(entry!=='book')await link.evaluate(e=>e.scrollIntoView({block:'center'}));
     const before=await position(link);
@@ -41,7 +41,8 @@ async function check(browser,entry){
     await link.click();
     await sheet.locator('#fullCard').click();
     assert.equal(await profile.innerText(),name);
-    await page.goBack();
+    if(buttonBack)await page.click('.back-to-text');
+    else await page.goBack();
     await restored();
     console.log(name,'возврат',before,'роль',role,'описание',note);
   }
@@ -56,8 +57,23 @@ async function check(browser,entry){
       await find('#readerStatus').filter({hasText:'Точные отсылки доступны'}).waitFor();
       await page.click('.brand');
       await page.fill('#homeSearch','отец Ахилла');
-      await page.click('#globalResults [data-source-book=k]');
-      await preview(find('#readerContent .target[data-para="41"] .name-link').filter({hasText:'Пелея'}).first(),'Пелей');
+      const source=find('#globalResults [data-source-book=k]');
+      const back=find('.reader-nav #studyReturn');
+      for(const buttons of [false,true]){
+        await source.waitFor();
+        await source.evaluate(e=>e.scrollIntoView({block:'center'}));
+        const start=await position(source);
+        await source.click();
+        const link=find('#readerContent .target[data-para="41"] .name-link').filter({hasText:'Пелея'}).first();
+        await preview(link,'Пелей',buttons);
+        assert.equal(await back.innerText(),'← Назад к источнику');
+        assert(await back.isVisible());
+        if(buttons)await back.click();
+        else await page.goBack();
+        await focused(source);
+        assert.equal(await page.inputValue('#homeSearch'),'отец Ахилла');
+        assert.deepEqual(await position(source),start);
+      }
     }else{
       let hero;
       if(entry==='gallery'){

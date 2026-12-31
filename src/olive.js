@@ -345,7 +345,8 @@ function renderOlive(saved,el,button){
       const [x,y]=xy(n);
       if(x< -45||x>w+45||y< -40||y>h+40)continue;
       if(!current&&!n.anchor&&state.z<1.45)continue;
-      const d=current?Math.min(n.o.id===state.id?55:46,Math.max(12,current.step*size/current.side-(n.o.id===state.id?5:10))):Math.min(54,Math.max(35,Math.min(w,h)*.11+state.z*1.6));
+      // Fitted branches also expose every relative in the full-size family list.
+      const d=current?Math.min(n.o.id===state.id?55:46,Math.max(12,current.step*size/current.side-(n.o.id===state.id?5:10))):Math.min(54,Math.max(44,Math.min(w,h)*.11+state.z*1.6));
       if(!current&&occupied.some(([a,b])=>Math.abs(a-x)<Math.max(62,d+10)&&Math.abs(b-y)<d+15))continue;
       occupied.push([x,y]);visible.add(n);
       if(!n.btn){

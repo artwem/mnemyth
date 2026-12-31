@@ -9,17 +9,20 @@ async function check(browser,width,colorScheme,size){
   await page.goto(pathToFileURL('index.html').href);
   await page.waitForSelector('#featured');
   await page.evaluate(n=>document.documentElement.style.fontSize=n+'px',size);
-  const small=new Set();
+  async function checkSize(locator,screen){
+    const small=await locator.evaluateAll(nodes=>nodes.flatMap(e=>{
+      const {width,height}=e.getBoundingClientRect();
+      return width<44||height<44?[[e.id||e.className,width,height]]:[];
+    }));
+    assert.deepEqual(small,[],screen);
+  }
   async function audit(screen){
     // Use computed accessible names, including text from nested spans.
     for(const role of ['button','searchbox','combobox']){
       const unnamed=page.getByRole(role,{name:'',exact:true});
       assert.deepEqual(await unnamed.evaluateAll(nodes=>nodes.map(e=>e.outerHTML.slice(0,120))),[],screen);
     }
-    const targets=await page.locator('button:visible,input:visible,select:visible').evaluateAll((nodes,screen)=>
-      nodes.filter(e=>e.offsetWidth<44||e.offsetHeight<44)
-        .map(e=>[screen+":"+(e.id||e.className),e.offsetWidth,e.offsetHeight]),screen);
-    for(const [name,w,h] of targets)small.add(name+' '+w+'×'+h);
+    await checkSize(page.locator('button:visible,input:visible,select:visible'),screen);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),screen);
   }
   await audit('Главная');
@@ -32,10 +35,16 @@ async function check(browser,width,colorScheme,size){
     await page.locator('.bottom-tab[data-tab='+tab+']').press('Enter');
     await page.waitForSelector('#v-'+tab);
     await audit(tab);
+    if(tab==='great'){
+      await page.locator('[data-olive=zeus]').press('Enter');
+      const family=page.locator('.olive-family button');
+      await family.first().waitFor();
+      await checkSize(family,'Список связей Зевса');
+    }
   }
   const start=await page.locator('#studyStart').boundingBox();
-  assert(start.width>=44&&start.height>=44);
-  console.log(width,colorScheme,size,'study',start.height,'<44',Array.from(small).join(', '));
+  assert(start.height>=48&&start.height<=52);
+  console.log(width,colorScheme,size,'study',start.height,'targets OK');
   await page.close();
 }
 
