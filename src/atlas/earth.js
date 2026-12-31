@@ -52,11 +52,24 @@ function earth(s, v) {
   const x = m => (m.lon-west)/span*300;
   const y = m => (north-m.lat)/dy*300;
   const visible = markers.filter(m => x(m)>=0 && x(m)<=300 && y(m)>=0 && y(m)<=height);
-  const place = (m,name,attrs='') => btn(m.places.length>1 ? name : m.label,'place',name,
+  const place = (m,name,attrs='',title=m.places.length>1 ? name : m.label) => btn(title,'place',name,
     attrs + ' data-sense="' + esc(m.sense || '') + '" aria-pressed="' + (s.name===name) + '"');
   const choices = ms => ms.flatMap(m => m.places.map(name => place(m,name))).join('');
   const sketch = region===0 ? earthSketch.world : region===1 ? earthSketch.west : earthSketch.east;
-  let lines='', keys='', expanded='';
+  const image = art({id:'map-earth',view:region===1?'aegean':'overview'});
+  const full = image && z<2 && region!==2;
+  let lines='', keys='', expanded='', base='', caption='';
+  if (image) {
+    // Crop in SVG coordinates instead of allocating an image up to 175 screens wide.
+    const {west:w,north:n,unitsPerDegree:[dx,dy]} = image.projection;
+    const bounds = [(west-w)*dx,(n-north)*dy,span*dx,height/300*span*dx];
+    const fragment = full ? '' : '#svgView(viewBox('+bounds.join(',')+'))';
+    const title = full ? image.title : (z>1 ? center.label : frame.label);
+    const alt = full ? image.alt : title+' · север вверху. В кадре: '+visible.map(m=>m.label).join(', ')+'.';
+    base = '<img src="assets/atlas/'+image.file+fragment+'" alt="'+esc(alt)+'">';
+    caption = '<p class="earth-legend"><strong>'+esc(title)+'</strong> · '+
+      esc(full ? image.note : 'Современный берег обобщён. Рельеф условный.')+'</p>';
+  }
   function callout(label,cx,cy,group=[],targetFrame=0) {
     const m = get(label);
     const attrs = 'style="left:'+cx/3+'%;top:'+cy/height*100+'%"';
@@ -69,7 +82,29 @@ function earth(s, v) {
     const point = targetFrame ? get(targetFrame===1?'Афины':'Колхида') : m;
     lines += '<path d="M'+x(point)+' '+y(point)+' L'+cx+' '+cy+'"/>';
   }
-  if (!z) {
+  if (full) {
+    // Numbered targets stay at the original anchors even on narrow screens.
+    const [width,height] = image.size;
+    const labels = [];
+    for (const [i,spot] of image.spots.entries()) {
+      const [[cx,cy]] = spot.at;
+      const attrs = 'class="earth-pin" style="--x:'+cx/width*100+'%;--y:'+cy/height*100+
+        '%" aria-label="'+(i+1)+' · '+esc(spot.label)+'" title="'+esc(spot.label)+'"';
+      const number=String(i+1);
+      labels.push('<span><b>'+number+'</b> '+esc(spot.label)+'</span>');
+      if (!z) keys += btn(number,'earth-frame',spot.id==='aegean'?1:2,attrs);
+      else if (spot.members) {
+        const group=spot.members.map(id=>get(image.anchors.find(a=>a.id===id).label));
+        const label=group[0].label, open=s.earthGroup===label;
+        keys += btn(number,'earth-group',label,attrs+' aria-expanded="'+open+'" aria-pressed="'+group.includes(selected)+'"');
+        if (open) expanded = '<div class="earth-choice">'+choices(group)+'</div>';
+      } else {
+        const m=get(spot.label);
+        keys += place(m,m.places[0],attrs,number);
+      }
+    }
+    if (!s.hideOverlay) caption = '<p class="earth-labels">'+labels.join('')+'</p>'+caption;
+  } else if (!z) {
     callout('Эгеида',99,100,[],1);
     callout('Колхида',222,32,[],2);
   } else if (z===1 && region===1) {
@@ -99,28 +134,31 @@ function earth(s, v) {
     const other = visible.find(m => m!==center && m.places.length===1);
     if (other) callout(other.label,150,250);
   }
-  const dots = visible.filter(m=>z || m===selected || ['Афины','Колхида'].includes(m.label)).map(m => {
+  const dots = visible.filter(m=>full ? m===selected : z || m===selected || ['Афины','Колхида'].includes(m.label)).map(m => {
     const active = m===selected;
-    const shape = m.kind==='area' ? '<ellipse rx="15" ry="9" stroke-dasharray="3 3"/>'
+    const shape = m.kind==='area' ? '<ellipse rx="15" ry="9" fill="none" stroke-dasharray="3 3"/>'
       : active ? '<path d="M0 -9L8 0L0 9L-8 0Z"/>' : '<circle r="4"/>';
     return '<g transform="translate('+x(m)+' '+y(m)+')" fill="'+(active?'var(--accent)':'var(--panel)')+'">'+shape+'</g>';
   }).join('');
   const outline = 'd="'+sketch+'" transform="scale('+300/span+' '+(-300/dy)+') translate('+(-west)+' '+(-north)+')"';
   const view = z < 2 ? ['world','aegean','east'][region] : span + ':' + center.label;
-  const map = art({id:'map-earth', view, s, v, visible}) ?? '<div class="earth-map" data-art="map-earth" data-view="'+esc(view)+'" role="group" aria-label="Земная карта · '+esc(frame.label)+'" style="aspect-ratio:300/'+height+'">'+
-    '<svg aria-hidden="true" viewBox="0 0 300 '+height+'" preserveAspectRatio="none">'+
-    '<defs><pattern id="earth-shade" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M1 6L5 2" stroke="var(--ink)" opacity=".16"/></pattern>'+
+  const svg = '<svg aria-hidden="true" viewBox="0 0 300 '+height+'" preserveAspectRatio="none">';
+  if (!image) base = svg+'<defs><pattern id="earth-shade" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M1 6L5 2" stroke="var(--ink)" opacity=".16"/></pattern>'+
     '<clipPath id="earth-clip"><path '+outline+' clip-rule="evenodd"/></clipPath></defs>'+
     '<path '+outline+' vector-effect="non-scaling-stroke" fill="none" stroke="var(--ink)" stroke-width="7" opacity=".16"/>'+
     '<path '+outline+' vector-effect="non-scaling-stroke" fill-rule="evenodd" fill="var(--paper)" stroke="var(--ink)"/>'+
     '<rect width="300" height="'+height+'" clip-path="url(#earth-clip)" fill="url(#earth-shade)"/>'+
     (z ? '<g transform="translate(270 36)" stroke="var(--ink)" fill="var(--paper)"><circle r="13"/><path d="M0 -21L-6 10L0 6L6 10Z"/><path d="M0 -21V6L6 10Z" fill="var(--ink)"/></g>' : '')+
-    '<g fill="none" stroke="var(--ink)" stroke-width="1.6">'+lines+dots+'</g></svg>'+keys+'</div>';
+    '</svg>';
+  const overlay = svg+'<g fill="none" stroke="#fff9dc" stroke-width="5">'+lines+dots+'</g>'+
+    '<g fill="none" stroke="#352316" stroke-width="2">'+lines+dots+'</g></svg>'+keys;
+  const map = '<div class="earth-map" data-art="map-earth" data-view="'+esc(view)+'" role="group" aria-label="Земная карта · '+esc(frame.label)+'" style="aspect-ratio:300/'+height+'">'+
+    base+(s.hideOverlay?'':overlay)+'</div>';
   const legend = !z ? 'Столпы · Средиземное море · Левант · Чёрное море' : 'Север вверху · Условный современный берег';
   const info = s.info && selected ? '<aside class="earth-note"><strong>'+esc(selected.modern || selected.label)+'</strong> · '+esc(selected.confidence)+
     '<p>'+esc(selected.note)+'</p><small>'+[selected.source,selected.portSource].filter(Boolean).map(esc).join('<br>')+'</small></aside>' : '';
   return '<section class="earth" aria-label="Земная карта"><h2>'+esc(z>1 ? center.label : frame.label)+' · '+String(span).replace('.',',')+'°</h2>'+
-    map+expanded+'<p class="earth-legend">'+legend+'</p>'+
+    map+(s.hideOverlay?'':expanded)+(caption||'<p class="earth-legend">'+legend+'</p>')+
     (selected ? '<p>◆ '+esc(s.name)+'</p>' : '')+
     '<div class="earth-scales" role="group" aria-label="Область и масштаб">'+frames.map((f,i)=>btn(f.label,'earth-frame',i,'aria-pressed="'+(region===i && z<2)+'"')).join('')+
     (selected ? [2,3].map(i=>btn(String(widths[i]).replace('.',',')+'°','earth-zoom',i,'aria-pressed="'+(z===i)+'"')).join('') : '')+'</div>'+

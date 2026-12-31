@@ -8,34 +8,49 @@ const url=pathToFileURL(path.resolve('prototypes/atlas/index.html')).href;
 const files=['M','G','T','K'].map(prefix=>path.resolve('books',fs.readdirSync('books')
   .find(n=>n.startsWith(prefix)&&n.endsWith('.epub'))));
 
-async function cards(page,keyboard,books) {
-  const button=(act,val)=>page.locator('[data-act="'+act+'"]'+(val===undefined?'':'[data-value="'+val+'"]')).first();
+async function cards(page,keyboard,books,app=false) {
+  const root=app?page.locator('#v-atlas'):page;
+  const focused=target=>target.evaluate(el=>el===el.getRootNode().activeElement);
+  const button=(act,val)=>root.locator('[data-act="'+act+'"]'+(val===undefined?'':'[data-value="'+val+'"]')).first();
   const hit=async b=>keyboard?b.press('Enter'):b.click();
   const press=(a,val)=>hit(button(a,val));
-  const back=()=>press('back');
-  const filter=id=>page.selectOption('#filter',id);
+  const back=async()=>{
+    if(app) await page.goBack();
+    else await press('back');
+  };
+  async function reader(key){
+    const target=page.locator('#readerContent .target');
+    await target.waitFor();
+    await page.waitForFunction(()=>history.state.reader?.atlas);
+    assert.equal(await page.evaluate(()=>history.state.reader.place.file),'OPS/'+key.split('|')[2]);
+    assert.ok((await target.innerText()).trim());
+    await page.click('#backToAtlas');
+    await button('read').waitFor();
+  }
+  const filter=id=>root.locator('#filter').selectOption(id);
   async function check(key) {
     const target=button('ref',key);
     if(!await target.isVisible()) await hit(target.locator('xpath=ancestor::details/summary'));
     await hit(target);
     const p='§'+key.split('|').at(-1);
     await press('read');
-    if(books) {
-      await page.locator('main h1').filter({hasText:p}).waitFor();
-      assert.ok((await page.locator('main p').first().innerText()).length>6);
+    if(app&&books) await reader(key);
+    else if(books) {
+      await root.locator('main h1').filter({hasText:p}).waitFor();
+      assert.ok((await root.locator('main p').first().innerText()).length>6);
       await back();
-    } else await page.locator('[role=status]').filter({hasText:p}).waitFor();
+    } else await root.locator('[role=status]').filter({hasText:p}).waitFor();
     await back();
-    assert.equal(await page.locator(':focus').getAttribute('data-value'),key);
+    assert.ok(await focused(target),key);
   }
   await press('earth-frame',1);
   if(!keyboard) await press('earth-group','Парнас');
-  const delphi=page.locator((keyboard?'.earth-list ':'.earth-choice ')+'[data-value="Дельфы"]');
+  const delphi=root.locator((keyboard?'.earth-list ':'.earth-choice ')+'[data-value="Дельфы"]');
   await hit(delphi);
   await back();
   await press('earth-zoom',2);
   await press('earth-zoom',3);
-  const mark=page.locator((keyboard?'.earth-list ':'.earth-map ')+'[data-value="Дельфы"]');
+  const mark=root.locator((keyboard?'.earth-list ':'.earth-map ')+'[data-value="Дельфы"]');
   await hit(mark);
   if(books) {
     for(const key of ['Дельфы|m|ch1-10.xhtml|47','Дельфы|m|ch1-10.xhtml|51','Дельфы|m|ch1-13.xhtml|56']) {
@@ -50,26 +65,47 @@ async function cards(page,keyboard,books) {
     }
     for(const ref of ['m|ch1-10.xhtml|47','m|ch1-10.xhtml|51','m|ch1-13.xhtml|56','k|ch1-6.xhtml|27','k|ch1-6.xhtml|64'])
       await check('Дельфы|'+ref);
-    await press('person','artemis');
-    assert.match(await page.innerText('main h1'),/Артемида/);
+    if(app){
+      await press('scene','Дельфы|m|ch1-10.xhtml|51');
+      await press('again');
+      await press('episode');
+      await page.waitForSelector('dialog.episode[open] [data-version="delphi-riddle-m"]');
+      await page.click('[aria-label="Закрыть эпизод"]');
+      await page.waitForFunction(()=>!history.state.episode);
+      await back();
+      assert.ok(await focused(button('again')));
+      await press('character','artemis');
+      await page.waitForSelector('#profile .directory-card');
+    }else{
+      await press('person','artemis');
+      assert.match(await page.innerText('main h1'),/Артемида/);
+    }
     await back();
     await press('place','Офрис');
     for(const p of [63,149,163]) await check('Офрис|m|ch1-5.xhtml|'+p);
+    for(const p of [19,20]) await check('Бросок камня|m|ch1-6.xhtml|'+p);
+    await check('Офрис|m|ch1-10.xhtml|47');
     await press('place','Олимп');
     await check('Олимп|m|ch1-9.xhtml|48');
     await back();
     await back();
     await press('place','Парнас');
+    for(const part of ['10.xhtml|47','13.xhtml|55','13.xhtml|56']) await check('Парнас|m|ch1-'+part);
     await filter('k');
     assert.equal(await button('place','Дельфы').count(),0);
+    for(const p of [12,13]) await check('Парнас|k|ch1-10.xhtml|'+p);
+    await check('Олимп|k|ch1-10.xhtml|18');
     await check('Парнас|k|ch1-31.xhtml|43');
     await press('place','Итака');
     await press('routes');
     const second='Остров Эола|k|ch1-30.xhtml|42';
     await press('stop',second);
     await press('read');
-    await page.locator('main h1').filter({hasText:'§42'}).waitFor();
-    await back();
+    if(app) await reader(second);
+    else {
+      await root.locator('main h1').filter({hasText:'§42'}).waitFor();
+      await back();
+    }
     await back();
     assert.equal(await button('stop',second).getAttribute('aria-pressed'),'true');
     for(const key of ['Остров Эола|40','Итака|41','Остров Эола|42','Ээя|50','Ээя|69','Остров сирен|74','Остров сирен|78','Тринакрия|95','Итака|101'])
@@ -78,7 +114,7 @@ async function cards(page,keyboard,books) {
     await back();
     await back();
     await press('search');
-    const query=page.locator('input[type=search]');
+    const query=root.locator('input[type=search]');
     await filter('h');
     await query.fill('Симплегады');
     await press('result','Симплегады');
@@ -100,24 +136,30 @@ async function cards(page,keyboard,books) {
       await query.fill(term);
       await press('result',n);
       await check(n+'|'+key);
+      if(n.startsWith('Ида')) await check(n+'|m|ch2-122.xhtml|2');
       await back();
       assert.equal(await query.inputValue(),term);
-      assert.equal(await page.locator(':focus').getAttribute('data-value'),n);
+      assert.ok(await focused(button('result',n)),n);
     }
     await query.fill('Идааа');
-    assert.match(await page.innerText('#results'),/Ничего/);
+    assert.match(await root.locator('#results').innerText(),/Ничего/);
     await back();
   }
   await filter('h');
   await press('search');
-  const query=page.locator('input[type=search]');
+  const query=root.locator('input[type=search]');
   await query.fill('Фасис');
   for(const [n,part] of [['Фасис (река)','21.xhtml|372'],['Фасис (порт)','22.xhtml|216']]) {
     await press('result',n);
     await press('locate','earth');
-    assert.match(await page.innerText('.earth h2'),/Восток.*8°/);
-    await press('earth-group','Устье Фасиса');
-    assert.equal(await page.locator('.earth-choice button').count(),2);
+    assert.match(await root.locator('.earth h2').innerText(),/Восток.*8°/);
+    if(keyboard) {
+      await hit(root.locator('.earth-list [data-value="'+n+'"]'));
+      await back();
+    } else {
+      await press('earth-group','Устье Фасиса');
+      assert.equal(await root.locator('.earth-choice button').count(),2);
+    }
     await back();
     await check(n+'|h|ch1-'+part);
     await back();
@@ -126,15 +168,15 @@ async function cards(page,keyboard,books) {
   await query.fill('Фазиса');
   await press('result','Фасис (река)');
   await press('info');
-  assert.match(await page.innerText('aside'),/Риони/);
+  assert.match(await root.locator('aside').first().innerText(),/Риони/);
   await check('Фасис (река)|k|ch1-17.xhtml|88');
   await check('Фасис (река)|k|ch2.xhtml|351');
   await press('info');
   await back();
   await back();
   await back();
-  assert.ok(await mark.evaluate(el=>el===document.activeElement));
-  assert.match(await page.innerText('.earth h2'),/0,32°/);
+  assert.ok(await focused(mark));
+  assert.match(await root.locator('.earth h2').innerText(),/0,32°/);
 }
 
 async function run(browser,width,colorScheme,books) {
@@ -142,7 +184,65 @@ async function run(browser,width,colorScheme,books) {
   page.setDefaultTimeout(4500);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  page.on('request',req=>{if(!req.url().startsWith('file:')) errors.push(req.url());});
+  page.on('request',req=>{if(!/^(file|blob):/.test(req.url())) errors.push(req.url());});
+  const app=process.argv.includes('--app');
+  if(app){
+    await page.goto(pathToFileURL('index.html').href);
+    await page.waitForFunction(()=>window.mnemTab);
+    await page.evaluate(()=>document.documentElement.style.fontSize='20px');
+    if(books){
+      await page.click('#resume');
+      await page.setInputFiles('#importEPUB',files);
+      await page.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===5);
+      await page.click('.brand');
+    }
+    await page.click('#openAtlas');
+    const root=page.locator('#v-atlas');
+    await root.getByText(/спойлеры/).waitFor();
+    assert.equal(await root.locator('img').count(),0);
+    await root.locator('[data-act=start]').click();
+    await root.locator('[data-act=overlay]').click();
+    assert.equal(await root.locator('.earth-map button').count(),0);
+    await root.locator('[data-act=overlay]').click();
+    await root.locator('[data-act=search]').click();
+    const images=root.locator('.result img');
+    assert.equal(await images.count(),19);
+    const names=await page.evaluate(()=>atlasSamples.filter(x=>x.id.startsWith("p")).map(x=>[x.id,AtlasData.graphics[x.id].place,x.alt]));
+    for(const [id,name,alt] of names){
+      const result=root.locator('.result[data-value="'+name+'"]');
+      const thumb=result.locator('img');
+      await thumb.scrollIntoViewIfNeeded();
+      await thumb.evaluate(img=>img.decode());
+      assert.equal(await thumb.getAttribute('alt'),'');
+      await result.press('Enter');
+      const full=root.locator('img[data-art="'+id+'"]');
+      await full.evaluate(img=>img.decode());
+      assert.equal(await full.getAttribute('alt'),alt);
+      assert.ok(await full.evaluate(img=>Math.abs(img.width-2*img.height)<=1&&img.width<=innerWidth));
+      await page.goBack();
+      await result.waitFor();
+    }
+    await page.goBack();
+    await page.evaluate(()=>{
+      window.overflow=[];
+      const main=document.querySelector('#v-atlas').shadowRoot.querySelector('section');
+      new MutationObserver(()=>{
+        if(document.documentElement.scrollWidth>innerWidth) overflow.push(main.innerText.slice(0,100));
+      }).observe(main,{childList:true,subtree:true});
+    });
+    for(const keyboard of [false,true]){
+      try{
+        await cards(page,keyboard,books,true);
+        assert.deepEqual(errors,[]);
+        assert.deepEqual(await page.evaluate(()=>overflow.slice(0,2)),[]);
+      }catch(e){
+        console.error({width,colorScheme,books,keyboard,errors},await root.locator('section.atlas').innerText().then(x=>x.slice(0,180)));
+        throw e;
+      }
+    }
+    console.log(width,colorScheme,books?'EPUB':'без книг','11–16 ✓');
+    return page.close();
+  }
   await page.goto(url);
   assert.match(await page.innerText('main'),/спойлеры/);
   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).fontSize),'20px');

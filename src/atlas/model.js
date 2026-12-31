@@ -19,6 +19,14 @@ globalThis.Atlas = (() => {
     for (const row of mentions) evidence.set(key(name, row), row);
   }
 
+  // The throw is described without a place name. Keep these contextual
+  // addresses separate from the concordance and its mention counts.
+  for (const [p,basis] of [[19,'Из проглоченного Кроносом первым выходит камень.'],
+                          [20,'Зевс бросает камень. Где он упал, рассказано в главе 10 (§47).']]) {
+    const row={book:'m',file:'ch1-6.xhtml',p,role:'контекст',basis,episode:'cronus-cup',version:'cronus-cup-m'};
+    evidence.set(key('Бросок камня',row),row);
+  }
+
   function select(selection = Object.keys(books)) {
     const chosen = new Set(selection);
     for (const id of chosen) if (!Object.hasOwn(books, id)) throw RangeError(id);

@@ -9,7 +9,17 @@
   overflow: clip;
 }
 .cosmos-world { height: 21rem; }
+.cosmos-plate { height: auto; border-radius: .6rem; }
+.cosmos-plate img { display: block; width: 100%; height: auto; }
 .cosmos-deep { width: 100%; aspect-ratio: 1; min-height: 16rem; }
+.cosmos-deep img {
+  position: absolute;
+  width: 200%;
+  left: -50%;
+  top: 50%;
+  transform: translateY(-59%);
+  opacity: .46;
+}
 .cosmos-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cosmos-map button, .cosmos-map span {
   position: absolute;

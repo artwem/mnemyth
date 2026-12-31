@@ -1,9 +1,60 @@
-const CACHE = 'mnem-d49b2c360aaa9d5518df29802e331dd5ccd43ed2b407ff6962d142108c76cad7';
+const CACHE = 'mnem-b4bfd0134fb47c6d3fd6d0b5fabe5eec552594fed17db2cfea770b4be7fcd29d';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 // Keep this list in JSON format for tools/cache.cjs.
 const paths = [
   "index.html", "data/reference.js", "src/reference.js", "src/search.js", "src/episodes.js", "src/stories.js", "src/directory.js", "src/kinship.js", "src/pair.js", "src/tree.js", "src/olive.js", "src/chapters.js", "src/storage.js", "src/reader.js", "src/saved.js", "src/settings.js", "mnem.js", "ui.js", "icons/temple.svg", "quiz.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "src/training.js", "study.js", "cycles.js", "data/hints-reference.js", "data/hints-mask.js", "data/hints-m.js", "data/hints-h.js", "data/hints-k.js", "data/hints-t.js", "data/training.js", "scope.js", "mnem.css",
+  "assets/atlas/samples.js",
+  "assets/atlas/map-earth.svg",
+  "assets/atlas/thumb/map-earth.webp",
+  "assets/atlas/earth-aegean.svg",
+  "assets/atlas/thumb/earth-aegean.webp",
+  "assets/atlas/map-cosmos.svg",
+  "assets/atlas/thumb/map-cosmos.webp",
+  "assets/atlas/local-delphi.svg",
+  "assets/atlas/thumb/local-delphi.webp",
+  "assets/atlas/local-knossos.svg",
+  "assets/atlas/thumb/local-knossos.webp",
+  "assets/atlas/local-troy.svg",
+  "assets/atlas/thumb/local-troy.webp",
+  "assets/atlas/p01.webp",
+  "assets/atlas/thumb/p01.webp",
+  "assets/atlas/p02.webp",
+  "assets/atlas/thumb/p02.webp",
+  "assets/atlas/p03.webp",
+  "assets/atlas/thumb/p03.webp",
+  "assets/atlas/p04.webp",
+  "assets/atlas/thumb/p04.webp",
+  "assets/atlas/p05.webp",
+  "assets/atlas/thumb/p05.webp",
+  "assets/atlas/p06.webp",
+  "assets/atlas/thumb/p06.webp",
+  "assets/atlas/p07.webp",
+  "assets/atlas/thumb/p07.webp",
+  "assets/atlas/p08.webp",
+  "assets/atlas/thumb/p08.webp",
+  "assets/atlas/p09.webp",
+  "assets/atlas/thumb/p09.webp",
+  "assets/atlas/p10.webp",
+  "assets/atlas/thumb/p10.webp",
+  "assets/atlas/p11.webp",
+  "assets/atlas/thumb/p11.webp",
+  "assets/atlas/p12.webp",
+  "assets/atlas/thumb/p12.webp",
+  "assets/atlas/p13.webp",
+  "assets/atlas/thumb/p13.webp",
+  "assets/atlas/p14.webp",
+  "assets/atlas/thumb/p14.webp",
+  "assets/atlas/p15.webp",
+  "assets/atlas/thumb/p15.webp",
+  "assets/atlas/p16.webp",
+  "assets/atlas/thumb/p16.webp",
+  "assets/atlas/p17.webp",
+  "assets/atlas/thumb/p17.webp",
+  "assets/atlas/p18.webp",
+  "assets/atlas/thumb/p18.webp",
+  "assets/atlas/p19.webp",
+  "assets/atlas/thumb/p19.webp",
   "data/atlas.js", "src/atlas/model.js", "src/atlas/reader.js", "src/atlas/earth.js", "src/atlas/cosmos.js", "src/atlas/plans.js", "src/atlas/cards.js", "src/atlas/view.js", "src/atlas/app.js", "src/atlas/atlas.css", "src/atlas/earth.css", "src/atlas/cosmos.css", "src/atlas/plans.css",
   "data/portraits.js",
   "icons/batch-01.webp", "icons/batch-02.webp", "icons/batch-03.webp", "icons/batch-04.webp", "icons/batch-05.webp",
@@ -76,7 +127,8 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
-  const url = request.mode === 'navigate' ? index : request.url;
+  // SVG fragments select a viewport or layer within the cached file.
+  const url = request.mode === 'navigate' ? index : request.url.split('#', 1)[0];
   if (!assets.includes(url)) return;
   event.respondWith(caches.open(CACHE).then(cache => cache.match(url)).then(hit => hit || fetch(request)));
 });

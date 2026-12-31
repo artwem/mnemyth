@@ -23,9 +23,28 @@ function cosmos(s, v) {
   const layer = (name, x, y, label = display(name)) => placeButton(name, label,
     `style="left:${x}%;top:${y}%" aria-label="${display(name)}"`);
   const ocean = places.some(p => p.place === 'Океан');
+  const image = art({id:'map-cosmos'});
+  const src = image && 'assets/atlas/' + esc(image.file) + (ocean ? '' : '#ocean');
+  function world() {
+    const [w,h] = image.size;
+    const alt = ocean ? image.alt : 'Над землёй две вершины Олимпа. Под землёй царство Аида и пропасть Тартара.';
+    const pins = image.spots.flatMap(spot => {
+      const place = places.find(p => display(p.place) === spot.label);
+      if (!place) return [];
+      return spot.at.map(([x,y]) => layer(place.place,100*x/w,100*y/h,spot.id==='ocean'?'≈':spot.label));
+    }).join('');
+    const mountain = s.name === 'Олимп' ? `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">
+      <path d="M109 290L161 251 192 245 233 201 254 192 279 150 293 158 311 124 325 145 331 168 352 176 379 226 413 237 449 266 492 290"
+        stroke="#97391e" stroke-width="9" stroke-linejoin="round" fill="none"/></svg>` : '';
+    return `<div class="cosmos-map cosmos-world cosmos-plate" data-art="map-cosmos" data-view="overview" role="group" aria-label="${esc(image.title)}">
+      <img src="${src}" width="${w}" height="${h}" alt="${esc(alt)}">
+      ${s.hideOverlay ? '' : mountain + pins}
+    </div>
+    <p class="meta">${esc(image.title)} · ${ocean ? '≈ ' + esc(image.note) : 'Общий вид'}</p>`;
+  }
   if (!s.deep) return `
     <h2>Разрез мира</h2>
-    ${art({id:'map-cosmos', view:'overview', s, v, ocean}) ?? `<div class="cosmos-map cosmos-world" data-art="map-cosmos" data-view="overview" role="group" aria-label="Схема мира">
+    ${image ? world() : `<div class="cosmos-map cosmos-world" data-art="map-cosmos" data-view="overview" role="group" aria-label="Схема мира">
       <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <pattern id="c-hatch" width="6" height="6" patternUnits="userSpaceOnUse">
@@ -99,19 +118,21 @@ function cosmos(s, v) {
     <p class="meta">Условная схема без масштаба · ${esc(Atlas.books[book])}</p>
     <div class="cosmos-list" role="group" aria-label="Рассказ">${choices}</div>
     <h3>${active.title} · ${Atlas.books[book]}</h3>
-    ${art({id:'map-cosmos', view:'deep', s, v, active}) ?? `<div class="cosmos-map cosmos-deep" data-art="map-cosmos" data-view="deep" role="group" aria-label="Остановки на схеме">
+    <div class="cosmos-map cosmos-deep" data-art="map-cosmos" data-view="deep" role="group" aria-label="Остановки на схеме">
+      ${image ? `<img src="${src}" alt="Подземный свод с дворцом над рекой и входом в Тартар">` : ''}
       <svg viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 10L50 42 100 19 118 36 190 6 260 40 300 2V0H0ZM0 300V220L60 275 120 246 230 286 300 239V300Z" fill="currentColor" opacity=".22"/>
+        ${image ? '' : `<path d="M0 10L50 42 100 19 118 36 190 6 260 40 300 2V0H0ZM0 300V220L60 275 120 246 230 286 300 239V300Z" fill="currentColor" opacity=".22"/>
         <path d="M82 0C165 97 -30 180 89 300M98 0C181 97 -14 180 105 300M114 0C197 97 2 180 121 300" stroke="currentColor" opacity=".38" fill="none"/>
         ${active.line ? `<g transform="translate(40 55)" fill="currentColor">
           <path d="M0 0Q35 8 69 -4L56 10Q32 17 10 10ZM25 -4L33 -24 42 -20 45 -4Z"/>
           <circle cx="39" cy="-27" r="5"/>
           <path d="M50 -31L37 9M-2 17Q7 14 15 17T32 17T49 17T66 17" stroke="currentColor" stroke-width="2" fill="none"/>
-        </g>` : ''}
-        ${active.line ? `<path d="${active.line}" stroke="var(--accent)" stroke-width="4" fill="none"/>` : ''}
+        </g>` : ''}`}
+        ${active.line && !s.hideOverlay ? `<path d="${active.line}" stroke="var(--paper)" stroke-width="8" fill="none"/>
+          <path d="${active.line}" stroke="var(--accent)" stroke-width="4" fill="none"/>` : ''}
       </svg>
-      ${stops.map(a=>a.sign).join('')}
-    </div>`}
+      ${s.hideOverlay ? '' : stops.map(a=>a.sign).join('')}
+    </div>
     ${book === 'm' ? '<p>После переправы — суд и четыре исхода. Под номером 3 другой состав судей.</p><details><summary>Где Элизий?</summary><p>В «Мифе» (§78) поля помещают на Блаженных островах или внутри царства. Во втором случае на острова ведут три добродетельные жизни после перерождений.</p></details>' : ''}
     <div class="cosmos-list">${stops.map(a=>a.item).join('')}
       ${placeButton('Тартар',book === 'm' ? 'Тартар · кара Сизифа' : 'Тартар')}

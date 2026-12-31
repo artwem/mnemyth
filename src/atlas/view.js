@@ -30,7 +30,8 @@ function filter() {
 function toolbar() {
   const back = navigation.hasBack() ? btn('← Назад','back') : '';
   if (['source','reader','person','version'].includes(s.page)) return '<nav>'+back+'</nav>';
-  return '<nav>'+back+btn('Поиск','search')+btn('Пути','routes')+btn('Справка','info','',pressed(s.info))+'</nav>'+
+  return '<nav>'+back+btn('Поиск','search')+btn('Пути','routes')+btn('Справка','info','',pressed(s.info))+
+    (art&&['map','plan'].includes(s.page)?btn('Метки','overlay','',pressed(!s.hideOverlay)):'')+'</nav>'+
     filter();
 }
 function maps() {
@@ -39,10 +40,17 @@ function maps() {
     (s.name?btn('◆ '+s.name,'selected',s.name,'data-sense="'+esc(s.sense)+'"'):'')+
     (s.map==='earth'?earth(s,v):cosmos(s,v))+(library?'<details><summary>Локальные книги</summary>'+library()+'</details>':'');
 }
+const panoramas=new Map(Object.entries(AtlasData.graphics).filter(([id])=>id.startsWith('p'))
+  .map(([id,item])=>[item.place,id]));
 function results() {
   const list = v.search(s.query);
   return '<p class="meta" role="status">'+(list.length?'Найдено · '+list.length:'Ничего не найдено. Проверьте написание.')+'</p>'+
-    list.map(name=>btn(name==='Ида (Фригия)'?'Ида (Фригия) · Троада':name,'result',name,'class="result"')).join('');
+    list.map(name=>{
+      const label=name==='Ида (Фригия)'?'Ида (Фригия) · Троада':name;
+      const image=art&&art({id:panoramas.get(name)});
+      const thumb=image?'<img loading="lazy" width="96" height="48" src="assets/atlas/'+image.thumb+'" alt="">':'';
+      return '<button class="result" data-act="result" data-value="'+esc(name)+'">'+thumb+esc(label)+'</button>';
+    }).join('');
 }
 function content() {
   switch(s.page) {
@@ -169,6 +177,7 @@ main.onclick=async e=>{
     case 'back': return navigation.back();
     case 'search': return go({page:'search',query:''},pos);
     case 'routes': return go({page:'routes'},pos);
+    case 'overlay': s.hideOverlay=!s.hideOverlay; return update(pos);
     case 'info': s.info=!s.info; return update(pos);
     case 'plans': s.hidePlans=!s.hidePlans; return update(pos);
     case 'person': return go({page:'person',person:value},pos);

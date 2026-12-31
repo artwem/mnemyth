@@ -41,6 +41,8 @@
       depth++;
       saveScreen(true);
     }
+  },{
+    art:({id,view})=>atlasSamples.find(item=>item.id===id&&(id!=='map-earth'||item.view===view))
   });
   window.openGeography=({name,book,ref},origin)=>{
     saveScreen(false,origin);

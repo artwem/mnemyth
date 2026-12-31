@@ -9,7 +9,8 @@
   border-radius: .6rem;
   overflow: clip;
 }
-.earth-map svg {
+.earth-map:has(img) {min-height:0}
+.earth-map svg,.earth-map img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -30,6 +31,24 @@
   box-shadow: 1px 3px 0 #29201430;
 }
 .earth-map button[aria-expanded=true] {outline: 2px solid var(--accent)}
+.earth-map .earth-pin {
+  left:clamp(28px,var(--x),100% - 28px);
+  top:clamp(28px,var(--y),100% - 28px);
+  width:44px;
+  height:44px;
+  padding:0;
+  border-radius:50%;
+}
+.earth-map .earth-pin[aria-pressed=true] {
+  border-radius:.3rem;
+  box-shadow:0 0 0 2px var(--paper);
+}
+.earth-map button:focus-visible,.earth-map button.restored{
+  outline:3px solid var(--accent);
+  box-shadow:0 0 0 6px var(--paper);
+}
+.earth-labels {display:flex;flex-wrap:wrap;gap:.18rem .66rem;font-size:.9rem}
+.earth-labels b {color:var(--accent)}
 .earth :is(.earth-list,.earth-choice,.earth-scales) {
   display:flex;
   flex-wrap:wrap;

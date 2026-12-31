@@ -30,6 +30,21 @@ async function main() {
       assert(response.fromServiceWorker());
       await tab.click('#openAtlas');
       await tab.click('#v-atlas [data-act=start]');
+      await tab.locator('#v-atlas .earth-map img').evaluate(img=>img.decode());
+      await tab.evaluate(async()=>{
+        const crop=new Image();
+        crop.src='assets/atlas/earth-aegean.svg#svgView(viewBox(300,300,100,110))';
+        await crop.decode();
+        crop.src='assets/atlas/map-cosmos.svg#ocean';
+        await crop.decode();
+        for(const sample of atlasSamples){
+          for(const file of [sample.file,sample.thumb]){
+            const img=new Image();
+            img.src='assets/atlas/'+file;
+            await img.decode();
+          }
+        }
+      });
       await tab.click('#v-atlas [data-act=map][data-value=cosmos]');
       const sky=tab.locator('#v-atlas [data-act=place]').first();
       await sky.waitFor();

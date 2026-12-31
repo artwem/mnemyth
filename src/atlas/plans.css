@@ -36,3 +36,24 @@
 }
 .plan-drawing button[aria-pressed=true] {border-radius:.3rem;box-shadow:0 0 0 2px var(--paper)}
 .local-plan [data-plan-book]:not([data-plan-book=""]) .plan-drawing button {border-style:dashed}
+.plan-drawing.illustrated {aspect-ratio:auto;border:0;background:none}
+.plan-frame {position:relative;overflow:clip;border-radius:.35rem}
+.plan-frame img,.plan-frame svg {position:absolute;width:100%;left:0;top:0}
+.plan-frame button,.plan-frame button[aria-pressed=true] {background:none;border:0;color:#412718;box-shadow:none}
+.plan-frame button::before {
+  content:"";
+  position:absolute;
+  inset:8px;
+  z-index:-1;
+  background:#fff5df;
+  border:2px solid #412718;
+  border-style:inherit;
+  border-radius:inherit;
+}
+.plan-frame button {border-style:solid;border-width:0}
+.plan-frame button[aria-pressed=true] {color:white}
+.plan-frame button[aria-pressed=true]::before {background:#542819;border-style:solid;box-shadow:0 0 0 2px white}
+.plan-frame button:is(:focus-visible,.restored) {outline:0}
+.plan-frame button:is(:focus-visible,.restored)::before {outline:3px solid #163a52;outline-offset:2px;box-shadow:0 0 0 2px white}
+.plan-callouts {display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;margin-top:.45rem}
+.plan-callouts button {position:static;transform:none}

@@ -100,7 +100,7 @@ const atlasSamples = [
       {"id":"p19","label":"Тартар","at":[[300,615]]}
     ],
     thumb: "thumb/map-cosmos.webp",
-    bytes: 6547,
+    bytes: 6594,
     thumbBytes: 10476
   },
   {

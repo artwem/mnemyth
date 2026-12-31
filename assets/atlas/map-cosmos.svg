@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 760" width="600" height="760" fill="#38281f" stroke="#38281f" stroke-linejoin="round" stroke-linecap="round">
   <defs>
+    <style>#ocean:target{display:none}</style>
     <pattern id="cut" width="10" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
       <path d="M1 0V12M5 0V12" stroke-width="2"/>
     </pattern>

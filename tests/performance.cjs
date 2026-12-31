@@ -8,6 +8,26 @@ async function measure(browser){
   try{
     await page.goto(pathToFileURL('index.html').href);
     await page.waitForFunction(()=>!!window.mnemTab);
+    if(process.argv.includes('--atlas')){
+      return await page.evaluate(async()=>{
+        const root=document.querySelector('#v-atlas').shadowRoot;
+        document.documentElement.style.fontSize='20px';
+        document.querySelector('#openAtlas').click();
+        const stats={};
+        const start=performance.now();
+        root.querySelector('[data-act=start]').click();
+        await root.querySelector('.earth-map img').decode();
+        stats.map=performance.now()-start;
+        const search=performance.now();
+        root.querySelector('[data-act=search]').click();
+        stats.list=performance.now()-search;
+        const card=performance.now();
+        root.querySelector('.result[data-value="Дельфы"]').click();
+        await root.querySelector('img[data-art=p04]').decode();
+        stats.panorama=performance.now()-card;
+        return stats;
+      });
+    }
     return await page.evaluate(()=>{
       const stats={ready:performance.now()};
       const build=atlasSearch.build;
@@ -41,11 +61,11 @@ async function measure(browser){
     const rows=[];
     for(let i=0;i<9;i++){
       const row=await measure(browser);
-      assert.equal(row.questions,2997);
+      if(!process.argv.includes('--atlas')) assert.equal(row.questions,2997);
       rows.push(row);
     }
     console.log('Chromium',browser.version(),'median ms, n =',rows.length);
-    for(const key of ['ready','build','first','details','repeat']){
+    for(const key of process.argv.includes('--atlas')?['map','list','panorama']:['ready','build','first','details','repeat']){
       const times=rows.map(row=>row[key]).sort((a,b)=>a-b);
       console.log(key,times[Math.floor(times.length/2)].toFixed(1));
     }

@@ -27,7 +27,7 @@ const planSheets = {
       stops:[
         ['0',234,194,'Вход','Священная дорога идёт между сокровищницами на запад.'],
         ['1',90,174,'Первый поворот','У сокровищницы афинян дорога поворачивает вверх.'],
-        ['2',102,108,'Второй поворот','Путь идёт вдоль подпорной стены к восточному торцу храма.'],
+        ['2',102,108,'Второй поворот','После второго поворота путь идёт вдоль подпорной стены к алтарю у восточного торца храма.'],
         ['3',222,59,'Храм Аполлона','Подъём завершается на террасе у алтаря хиосцев перед храмом.']
       ],
       extra:['4',160,149,'Омфал № 7','Объект на плане у сокровищниц. Положение камня из рассказа об Оресте неизвестно.']
@@ -129,9 +129,78 @@ const planSheets = {
   }
 };
 
+// A scene without an archaeological position gets a separate callout below
+// the image. Never put its button on a plausible-looking palace or entrance.
+function illustratedStops(sample, layer, mode, book, info) {
+  const spot = (id, description, ...ref) => {
+    const {at:[point],label} = sample.spots.find(item => item.id === id);
+    return [id,...point,label,description,...ref];
+  };
+  const points = ids => ids.map((id,i) => spot(id,...layer.stops[i].slice(4)));
+  const callout = stop => [stop[0],null,null,...stop.slice(3)];
+  if (book) {
+    if (!sample.sceneBooks?.includes(book)) return layer.stops.map(callout);
+    if (sample.id === 'local-troy') return points(['meeting','plain','river','scaean','palace']);
+    return [...points(['port','city']),
+      spot('palace','Путь от города продолжается во дворце.'),
+      spot('iron','Железные ворота на лестнице ведут к темнице.'),
+      spot('cell','Камера пленников. Бронзовые ворота Лабиринта и боковой выход на схеме не показаны.'),
+      callout(layer.stops[2])];
+  }
+  const detail = mode === 'detail';
+  switch (sample.id) {
+    case 'local-knossos':
+      return points(detail ? ['hall','passage','procession','propylaea'] : ['west','stores','central']);
+    case 'local-troy':
+      return detail ? [...points(['vi-t','vi-u','vi-v']),spot('wall','Крепостная стена поздней Трои VI.')] :
+        points(['shore','p16']);
+    case 'local-delphi':
+      if (!detail) return points(['p04','spring','gate']);
+      return [...points(['gate','treasury','altar','temple']),
+        ...(info ? [callout(layer.extra)] : [])];
+  }
+}
+
+function illustration(sample, mode, book, stops, stop, hidden) {
+  const [width,height] = sample.size;
+  const story = sample.sceneBooks?.includes(book);
+  // Detail crops are in original artwork units: left, top, visible width.
+  const crops = {'local-delphi':[40,245,522],'local-knossos':[48,0,410],'local-troy':[20,235,516]};
+  const [left,top,span] = mode === 'detail' ? crops[sample.id] : [0,0,width];
+  const bottom = story ? height : sample.sceneTop ?? height;
+  const rows = bottom-top;
+  // Cover crops horizontally inside the img so it never widens the page.
+  const position = span===width ? 0 : 100*left/(width-span);
+  const line = !hidden && (story || (!book && sample.id === 'local-delphi'));
+  const detail = sample.id === 'local-troy' ? 'Цитадель поздней Трои VI. Внутри изогнутой стены широкий проход, центр оставлен пустым.' :
+    'От юго-восточного входа дорога петляет между сокровищницами к террасе храма.';
+  const alt = top ? detail : story ? sample.alt : sample.alt.split(' Внизу')[0];
+  const note = top ? detail : story ? sample.note : sample.note.split(' Внизу')[0];
+  const pins = [], callouts = [];
+  if (!hidden) stops.forEach((point,i) => {
+    const [,x,y] = point;
+    if (x === null) callouts.push(stop(point,i,true,''));
+    else pins.push(stop(point,i,true,`left:${100*(x-left)/span}%;top:${100*(y-top)/rows}%`));
+  });
+  return `<p class="meta">${esc(note)}</p>
+  <div class="plan-drawing illustrated" data-art="${sample.id}" data-view="${book?'story-'+book:mode}" role="group" aria-label="${esc(sample.title)}">
+    <div class="plan-frame" style="aspect-ratio:${span}/${rows}">
+      <img src="assets/atlas/${esc(sample.file)}" alt="${esc(alt)}"
+        style="top:${-100*top/rows}%;height:${100*height/rows}%;object-fit:cover;object-position:${position}% 0">
+      ${line ? `<svg viewBox="${left} ${top} ${span} ${rows}" aria-hidden="true">
+        <path stroke="#fff5df" stroke-width="14" d="${sample.line}"/>
+        <path stroke="#45251b" stroke-width="7" ${story?'stroke-dasharray="14 8"':''} d="${sample.line}"/>
+      </svg>` : ''}
+      ${pins.join('')}
+    </div>
+    ${callouts.length ? '<div class="plan-callouts">Выноски '+callouts.join('')+'</div>' : ''}
+  </div>`;
+}
+
 function plan(s, v) {
   const data = v.graphic(s.plan);
   const sheet = planSheets[s.plan];
+  const sample = art({id:s.plan});
   const mode = s.planMode?.id === s.plan ? s.planMode.mode : 'overview';
   const modes = {overview:'Общий вид', detail:'Детали', story:'Сцены'};
   const tabs = Object.entries(modes).map(([id,label]) =>
@@ -140,16 +209,17 @@ function plan(s, v) {
   function draw(layer, book = '') {
     const view = book ? 'story-' + book : mode;
     const pattern = 'hatch-' + (book || mode);
-    const stops = s.info && layer.extra ? [...layer.stops,layer.extra] : layer.stops;
+    const stops = sample ? illustratedStops(sample,layer,mode,book,s.info) :
+      s.info && layer.extra ? [...layer.stops,layer.extra] : layer.stops;
     const active = s.planStop?.id === s.plan && s.planStop.mode === mode ? s.planStop.value : '';
     const selected = stops.find(([key]) => key === active);
-    function stop([key,x,y,title],i,marker) {
+    function stop([key,x,y,title],i,marker,position=`left:${x/3}%;top:${y/2.2}%`) {
       const label = `${i+1}. ${title}`;
-      const attrs = marker ? `aria-label="${esc(label)}" style="left:${x/3}%;top:${y/2.2}%"` : '';
+      const attrs = marker ? `aria-label="${esc(label)}" style="${position}"` : '';
       return btn(marker ? String(i+1) : label,'plan-stop',key,`aria-pressed="${key === active}" ${attrs}`);
     }
     let ref = '';
-    if (selected && book) {
+    if (selected?.[5] && book) {
       const anchor = data.anchors.find(a => a.book === book && a.place === selected[5] && a.version === selected[6]);
       if (anchor && v.resolve(Atlas.key(anchor.place,anchor))) {
         ref = btn(`Открыть · ${book} ${anchor.file.match(/-(\d+)/)[1]} §${anchor.p}`,'ref',Atlas.key(anchor.place,anchor));
@@ -157,7 +227,7 @@ function plan(s, v) {
     }
     return `<section data-plan-book="${book}">
       ${book ? `<h3>${esc(Atlas.books[book])}</h3>` : ''}
-      ${art({id:s.plan, view, s, v, stops}) ?? `<div class="plan-drawing" data-art="${s.plan}" data-view="${view}" role="group" aria-label="${esc(data.place)} · ${modes[mode]}" style="--hatch:url(#${pattern})">
+      ${sample ? illustration(sample,mode,book,stops,stop,s.hideOverlay) : `<div class="plan-drawing" data-art="${s.plan}" data-view="${view}" role="group" aria-label="${esc(data.place)} · ${modes[mode]}" style="--hatch:url(#${pattern})">
         <svg viewBox="0 0 300 220" aria-hidden="true">
           <defs><pattern id="${pattern}" patternUnits="userSpaceOnUse" width="6" height="6">
             <path d="M0 6L6 0" stroke-width="1"/></pattern></defs>
@@ -177,7 +247,8 @@ function plan(s, v) {
   return `<div class="local-plan">
     <h2>${esc(data.place)} · местный план</h2>
     <div class="plan-modes" role="group" aria-label="Вид плана">${tabs}</div>
-    <p>${scenes ? 'Условные сцены без масштаба. Пунктиром отмечены книжные детали.' : sheet.period + ' · эскиз без масштаба'}</p>
+    <p>${scenes ? 'Условные сцены без масштаба. Пунктиром отмечены книжные детали.' :
+      sample && (mode==='overview' || s.plan==='local-knossos') ? 'Схема без масштаба' : sheet.period + ' · схема без масштаба'}</p>
     ${!scenes && s.info ? `<p>${esc(sheet.source)}</p>` : ''}
     ${content || '<p>В выбранных книгах нет сцен для этого плана.</p>'}
     <p>${esc(data.note)}</p>

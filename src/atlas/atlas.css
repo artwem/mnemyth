@@ -44,3 +44,8 @@ article button,details button,.result{margin: .15rem .15rem .15rem 0}
 .atlas .hero h1{font-size:1.6rem}
 .atlas .hero .landscape{height:clamp(72px,14vh,180px)}
 .atlas .hero .primary{margin:.5rem 0}
+
+.vista{margin:1rem 0}
+.vista img{height:auto}
+.vista figcaption{margin-top:.35rem;font-size:.86rem}
+.result img{vertical-align:middle;border-radius:.22rem;margin-right:.45rem}

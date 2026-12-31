@@ -17,7 +17,9 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
   };
   function landscape(id) {
     const image=id&&art({id,view:'panorama'});
-    if(image) return image;
+    if(image) return '<figure class="vista"><img class="landscape" data-art="'+id+'" width="'+image.size[0]+
+      '" height="'+image.size[1]+'" src="assets/atlas/'+image.file+'" alt="'+esc(image.alt)+'">'+
+      '<figcaption>'+esc(image.title)+' · '+esc(image.note)+'</figcaption></figure>';
     const below=['p18','p19'].includes(id);
     const relief=below?'M0 0H360V115L310 60L257 67L231 41L178 71L140 49L90 76L64 59L0 113Z':
       'M0 135L52 96L78 107L160 55L175 65L195 57L238 101L287 73L360 122V180H0Z';
@@ -68,6 +70,10 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
       fact('location','Храмы, оракул и стадион в Дельфах. Пелагон царствует в Фокиде.','Дельфы|m|ch1-18.xhtml|37');
       fact('state','Орест у омфала внутри храма.','Дельфы|k|ch1-33.xhtml|43');
     }
+    if(c.name==='Офрис') {
+      fact('state','Кронос извергает камень.','Бросок камня|m|ch1-6.xhtml|19');
+      fact('state','Зевс бросает камень с горы.','Бросок камня|m|ch1-6.xhtml|20');
+    }
     if(c.name==='Омфал') fact('state','Орест у омфала в Дельфах.','Дельфы|k|ch1-33.xhtml|43');
     return items;
   }
@@ -99,7 +105,8 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
     html+='</nav>';
     if(s.info&&marker) html+='<aside>'+esc([marker.modern,marker.confidence,marker.note].filter(Boolean).join(' · '))+
       '<p class="meta">'+esc(marker.source)+'</p></aside>';
-    if(pano) html+=landscape(c.panorama)+'<p>'+esc(pano.caption)+'</p>'+btn(address(pano),'panorama',c.panorama);
+    if(pano||integrated&&c.panorama) html+=landscape(c.panorama);
+    if(pano) html+='<p>'+esc(pano.caption)+'</p>'+btn(address(pano),'panorama',c.panorama);
     html+=sceneChoices(s,v,c.name);
     const chosen=v.resolve(s.ref);
     if(chosen) html+='<article class="selected">'+esc(chosen.basis)+'<br>'+btn(address(chosen),'again',s.ref)+'</article>';
