@@ -15,7 +15,7 @@
 | Аргос | 37.617 | 22.717 | [Argos](https://en.wikipedia.org/wiki/Argos,_Peloponnese), город |
 | Спарта | 37.082 | 22.424 | [Sparta](https://en.wikipedia.org/wiki/Sparta), ориентир древнего города |
 | Иолк | 39.383 | 22.983 | [Iolcus](https://en.wikipedia.org/wiki/Iolcus), район Волоса. Место спуска «Арго» условно |
-| Делос | 37.393 | 25.271 | [Delos](https://en.wikipedia.org/wiki/Delos), остров |
+| Делос | 37.393 | 25.271 | [Delos](https://en.wikipedia.org/wiki/Delos), остров в Кикладах. [Кинф и границы локализации](delos-art.md#на-земле) |
 | Итака | 38.367 | 20.717 | [Ithaki](https://en.wikipedia.org/wiki/Ithaca_%28island%29), современный остров. Отождествление с родиной Одиссея оставить традиционным |
 | Крит | 35.210 | 24.910 | [Crete](https://en.wikipedia.org/wiki/Crete), ориентир острова |
 | Кносс | 35.298 | 25.163 | [Knossos](https://en.wikipedia.org/wiki/Knossos), дворцовый комплекс. Лабиринту не присваивать эту координату |
