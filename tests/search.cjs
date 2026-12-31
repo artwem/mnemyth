@@ -39,6 +39,7 @@ async function check(browser,width,colorScheme){
   assert.match(await page.innerText('#globalCount'),/Совпадений нет/);
   await openMenu.selectBook(page,'');
   await query('Зевс Афина');
+  await page.click('#searchFilters summary');
   await page.selectOption('#resultKind','relation');
   assert.match(await first.innerText(),/Родитель · Зевс/);
   await first.click();

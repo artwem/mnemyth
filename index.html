@@ -81,9 +81,11 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <div id="v-home" hidden>
 <div id="homeSearchSlot">
 <div id="atlasFields">
-<input type="search" id="homeSearch" aria-label="Глобальный поиск" placeholder="Имя, роль или деталь" autocomplete="off">
+<input type="search" id="homeSearch" aria-label="Глобальный поиск" placeholder="Что хочешь вспомнить?" autocomplete="off">
+<div id="searchTips" hidden></div>
 <div id="globalSearch" hidden>
 <div class="home-line"><span id="globalCount" role="status"></span><button id="clearGlobal">Очистить</button></div>
+<details id="searchFilters"><summary>Фильтры</summary>
 <div class="search-options">
 <select id="resultKind" aria-label="Где искать">
 <option value="">Везде</option><option value="person">Персонажи</option><option value="fact">Факты</option>
@@ -94,6 +96,7 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <option value="all">Все сведения</option><option value="read">По прочитанному</option><option value="names">Только знакомство</option>
 </select>
 </div>
+</details>
 <p class="muted" id="searchPolicy"></p>
 <button class="control" id="revealSearch" hidden>Раскрыть для этого запроса</button>
 <div id="globalResults"></div>
@@ -349,7 +352,7 @@ $('closeRef').onclick=()=>$('refDialog').close();$('refDialog').addEventListener
 document.addEventListener('click',e=>{const el=e.target.closest('[data-ref]');if(el){e.preventDefault();showRef(el.dataset.ref,el.dataset.refperson,el.dataset.refindex)}});
 let initial='';try{initial=decodeURIComponent(location.hash.slice(1))}catch{}if(D[initial]){selected=initial;}
 
-</script><script src="scope.js"></script><script src="quiz.js"></script><script src="learning.js"></script><script src="pilot.js"></script><script src="origins.js"></script><script src="continuation.js"></script><script src="cycles.js"></script><script src="data/hints-reference.js"></script><script src="data/hints-mask.js"></script><script src="data/hints-m.js"></script><script src="data/hints-h.js"></script><script src="data/hints-k.js"></script><script src="data/hints-t.js"></script><script src="data/training.js"></script><script src="src/chapters.js"></script><script src="src/episodes.js"></script><script src="src/stories.js"></script><script src="src/training.js"></script><script src="study.js"></script><script src="src/search.js"></script><script src="src/kinship.js"></script><script src="src/pair.js"></script><script src="src/directory.js"></script><script src="src/olive.js"></script><script src="src/tree.js"></script><script src="ui.js"></script><script src="src/storage.js"></script><script src="src/reader.js"></script><script src="src/saved.js"></script><script src="src/settings.js"></script>
+</script><script src="scope.js"></script><script src="quiz.js"></script><script src="learning.js"></script><script src="pilot.js"></script><script src="origins.js"></script><script src="continuation.js"></script><script src="cycles.js"></script><script src="data/hints-reference.js"></script><script src="data/hints-mask.js"></script><script src="data/hints-m.js"></script><script src="data/hints-h.js"></script><script src="data/hints-k.js"></script><script src="data/hints-t.js"></script><script src="data/training.js"></script><script src="src/chapters.js"></script><script src="src/episodes.js"></script><script src="src/stories.js"></script><script src="src/training.js"></script><script src="study.js"></script><script src="src/search-rank.js"></script><script src="src/kin-search.js"></script><script src="src/search.js"></script><script src="src/kinship.js"></script><script src="src/pair.js"></script><script src="src/directory.js"></script><script src="src/olive.js"></script><script src="src/tree.js"></script><script src="ui.js"></script><script src="src/storage.js"></script><script src="src/reader.js"></script><script src="src/saved.js"></script><script src="src/settings.js"></script>
 <script src="assets/atlas/samples.js"></script>
 <script src="data/atlas.js"></script>
 <script src="src/atlas/model.js"></script>

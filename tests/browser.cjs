@@ -53,6 +53,7 @@ async function checkBookSearch(p){
  await home();
  await openMenu.selectBook(p,'k');
  await p.fill('#homeSearch','Прометей');
+ await p.click('#searchFilters summary');
  await p.selectOption('#resultKind','book');
  const hits=p.locator('#globalResults [data-type=book] .search-hit');
  const ready=()=>p.waitForFunction(()=>!document.querySelector('#globalCount').textContent.includes('Ищу'));
@@ -83,6 +84,7 @@ async function checkBookSearch(p){
  await p.click('.primary-nav [data-tab=cards]');
  await p.click('#findAtlas');
  await p.fill('#homeSearch','Прометей');
+ await p.click('#searchFilters summary');
  await p.selectOption('#resultKind','book');
  await hits.first().waitFor();
  await p.click('[data-type=book] .control');

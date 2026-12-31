@@ -44,6 +44,7 @@ async function check(browser,width,colorScheme){
   const started=await study.locator('h2').first().innerText();
   await press('Отложить');
   await page.fill('#homeSearch','прилёта орла');
+  await page.click('#searchFilters summary');
   await page.selectOption('#resultKind','question');
   let asked=false;
   page.once('dialog',dialog=>{asked=true;return dialog.dismiss()});

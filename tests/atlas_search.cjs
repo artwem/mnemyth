@@ -22,6 +22,7 @@ async function check(browser,width,colorScheme){
   };
   await query.fill('Пифос');
   assert.deepEqual(await keys(),['Дельфы']);
+  await page.click('#searchFilters summary');
   await page.selectOption('#resultKind','place');
   await page.selectOption('#visibility','read');
   assert.deepEqual(await keys(),[]);

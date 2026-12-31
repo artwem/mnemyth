@@ -173,6 +173,7 @@ async function check(browser,width,colorScheme,size){
   await openMenu.selectBook(page,'');
   assert.match(await context.innerText(),/Все книги · Только знакомство/);
   await page.fill('#homeSearch','Зевс');
+  await page.click('#searchFilters summary');
   await page.selectOption('#visibility','all');
   assert(await context.isHidden());
   assert.deepEqual(errors,[]);

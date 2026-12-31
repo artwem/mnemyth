@@ -5,7 +5,7 @@ const {pathToFileURL} = require('node:url');
 const {chromium} = require('playwright');
 
 async function main() {
-  const buffer = execFileSync('python', ['-X', 'utf8', 'tests/sample_epub.py']);
+  const buffer = execFileSync('python', ['-X', 'utf8', 'tests/sample_epub.py', '--search']);
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({viewport: {width: 375, height: 810}});
@@ -20,7 +20,22 @@ async function main() {
 
     // Повторное открытие читает сохранённую книгу из IndexedDB.
     await page.reload();
+    await page.fill('#homeSearch','лабиринт');
+    await page.waitForSelector('#globalResults[data-merged] [data-type=book]');
+    const ranked=page.locator('#globalResults .search-hit');
+    assert.equal(await ranked.first().getAttribute('data-key'),'Лабиринт');
+    assert.equal(await ranked.nth(1).locator('span').innerText(),'Лабиринт');
+    const person=page.locator('#globalResults [data-key=daedalus]');
+    await person.evaluate(el=>el.scrollIntoView({block:'center'}));
+    const top=await page.evaluate(()=>scrollY);
+    assert(top>0);
+    await person.click();
+    await page.click('#fullCard');
+    await page.goBack();
+    await page.waitForSelector('#globalResults[data-merged] [data-key=daedalus]:focus');
+    assert.equal(await page.evaluate(()=>scrollY),top);
     await page.fill('#homeSearch','зеленый фонарь');
+    await page.click('#searchFilters summary');
     await page.selectOption('#resultKind','book');
     const hit=page.locator('#globalResults [data-type=book] .search-hit').first();
     await hit.waitFor();

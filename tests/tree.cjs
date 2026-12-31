@@ -429,6 +429,7 @@ async function check(browser,width,colorScheme){
   assert.equal(await page.locator('#treeTools summary').count(),1);
   await click('.primary-nav [data-tab=home]');
   await page.fill('#homeSearch','назван родителем Аякса');
+  await page.click('#searchFilters summary');
   await page.selectOption('#resultKind','question');
   await page.waitForSelector('[data-key="tree:ajax:mother:t"]');
   assert(!await page.locator('[data-key="tree:ajax:mother:h"]').count());

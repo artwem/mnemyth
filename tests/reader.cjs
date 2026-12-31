@@ -123,6 +123,7 @@ async function check(browser,width,colorScheme){
   await click('readerMenu');
   await click('readingHome');
   await page.fill('#homeSearch','фонарь');
+  await page.click('#searchFilters summary');
   await page.selectOption('#visibility','read');
   await openMenu(page,'library');
   await click('librarySearch');

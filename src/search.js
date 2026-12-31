@@ -64,7 +64,7 @@ const atlasSearch=(()=>{
       }
     }
     for(const p of people){
-      if(safe&&!known.has(p.id)&&!p.refs.some(r=>read.has(chapterKey(r.b,r.f,r.anchor))))continue;
+      if(safe&&!known.has(p.id)&&!p.refs.some(r=>(!book||r.b===book)&&read.has(chapterKey(r.b,r.f,r.anchor))))continue;
       const title=safe||namesOnly?p.name.split(' (')[0]:p.name;
       const names=[title,...(safe?[]:forms.get(p.id)||[])];
       if(!safe&&!namesOnly)names.push(p.roman,p.alias,...p.nameForms.map(f=>f.name));
@@ -89,20 +89,20 @@ const atlasSearch=(()=>{
         for(const alt of p.alt)for(const id of alt.parents)relation(id,'Другой вариант происхождения · '+alt.note,'родители');
         for(const id of p.partners){
           if(id<p.id&&peopleById.get(id)?.partners.includes(p.id))continue;
-          relation(id,'Супруги и возлюбленные','муж жена');
+          relation(id,'Пара · брак или любовная связь','муж жена супруги возлюбленные');
         }
         for(const [id,label] of p.related)relation(id,label);
       }
     }
     if(!namesOnly)for(const e of episodes.select(book,done,safe).byId.values()){
-      const participants=e.people.map(id=>persons.get(id)).filter(Boolean);
-      const detail=participants.map(p=>p.title).join(' · ');
-      const text=e.versions.flatMap(v=>[v.summary,...v.links.map(l=>l.text)]);
-      const terms=termsFor([e.title,...text].join(' '));
-      for(const v of e.versions)for(const f of v.items)
-        for(const term of factTerms.get(f.key))terms.add(term);
-      for(const p of participants)for(const term of p.nameTerms)terms.add(term);
-      add({type:'episode',key:e.id,title:e.title,detail},terms);
+      // All words must be supported by one and the same visible version.
+      for(const version of e.versions){
+        const participants=version.people.map(id=>persons.get(id)).filter(Boolean);
+        const terms=termsFor([e.title,version.summary,...version.links.map(l=>l.text)].join(' '));
+        for(const f of version.items)for(const term of factTerms.get(f.key))terms.add(term);
+        for(const p of participants)for(const term of p.nameTerms)terms.add(term);
+        add({type:'episode',key:e.id,title:e.title,participants,version},terms);
+      }
     }
     if(!namesOnly)for(const q of questions){
       if(!allowed(q)||q.source&&!factTerms.has(q.source))continue;
@@ -138,26 +138,31 @@ const atlasSearch=(()=>{
           const score=norm(row.title)===raw?100:row.names.includes(raw)?95:byName?85:byRole?70:60;
           const detail=byRole?row.role:[row.role,'Описание · '+row.note].filter(Boolean).join(' · ');
           keep({...row,score,detail});
+        }else if(row.type==='episode'){
+          searchRank.episode(row,terms,raw,termsFor,keep,safe);
         }else if(row.type!=='fact'){
-          keep({...row,score:1});
+          const score=norm(row.title)===raw?90:1;
+          keep({...row,score});
         }else{
           const direct=terms.filter(t=>row.textTerms.has(t)).length;
           if(!direct&&!terms.every(t=>row.participants.some(p=>p.nameTerms.has(t))))continue;
           const exact=new Set(words(row.title+' '+row.text).map(root));
           const relevance=direct+roots.filter(r=>exact.has(r)).length/roots.length;
           const names=row.participants.map(p=>p.title).join(', ');
-          if(terms.every(t=>row.textTerms.has(t)||row.participants.some(p=>p.nameTerms.has(t))))keep({...row,score:relevance,detail:names+' · '+row.text});
+          if(terms.every(t=>row.textTerms.has(t)||row.participants.some(p=>p.nameTerms.has(t))))keep({...row,score:43+relevance/terms.length,detail:names+' · '+row.text});
           if(!direct)continue;
           for(const [i,p] of row.participants.entries()){
             if(!terms.every(t=>row.textTerms.has(t)||p.nameTerms.has(t)||p.roleTerms.has(t)))continue;
             const role=direct<terms.length&&p.role?p.role+' · ':'';
-            keep({...p,score:40+relevance/terms.length*8-i/10,detail:role+'В факте «'+row.title+'» · '+row.text});
+            const score=direct===terms.length?54+(relevance-direct)*2:40+relevance/terms.length*8;
+            keep({...p,book:row.book,score:score-i/10,detail:role+'В факте «'+row.title+'» · '+row.text});
           }
         }
       }
       // Prefix suggestions only use names admitted to the current index.
       for(const p of persons.values())if(p.names.some(name=>name.startsWith(raw)))
         keep({...p,score:75,detail:p.role});
+      if(!hits.size)searchRank.suggest(raw,persons,keep,safe||namesOnly);
       return [...hits.values()].sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,'ru'));
     }
     return {find};

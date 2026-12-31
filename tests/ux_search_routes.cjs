@@ -2,8 +2,20 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
+const fs=require('node:fs');
 
-async function check(browser,header,scenario){
+async function importKun(page,edition){
+  const file=fs.readdirSync('books').find(name=>name.startsWith('K')&&name.endsWith('.epub'));
+  assert(file,'Для --books нужен EPUB Куна в books/');
+  const buffer=fs.readFileSync('books/'+file);
+  if(edition==='other')buffer[10]^=1; // Меняем время ZIP только в памяти.
+  await page.click('#resume');
+  await page.setInputFiles('#importEPUB',{name:'test.epub',mimeType:'application/epub+zip',buffer});
+  await page.locator('#readerStatus').filter({hasText:edition==='exact'?'Точные отсылки доступны':'Другое издание'}).waitFor();
+  await page.click('.brand');
+}
+
+async function check(browser,header,scenario,edition='missing'){
   const page=await browser.newPage({offline:true,viewport:{width:375,height:670},colorScheme:'light',reducedMotion:'reduce'});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
@@ -26,13 +38,14 @@ async function check(browser,header,scenario){
   try{
     await page.goto(pathToFileURL('index.html').href);
     await page.waitForFunction(()=>window.mnemTab);
+    if(edition!=='missing')await importKun(page,edition);
     if(header){
       await click('.primary-nav [data-tab=cards]');
       await click('#findAtlas');
       await panel.waitFor();
     }
-    console.log(header?'Шапка':'Главная',scenario.name);
-    await scenario({page,find,click,query,hits,position,center,restored,y,focused});
+    console.log(header?'Шапка':'Главная',scenario.name,edition);
+    await scenario({page,find,click,query,hits,position,center,restored,y,focused,edition,panel});
     assert.deepEqual(errors,[]);
   }finally{await page.close()}
 }
@@ -81,22 +94,84 @@ async function achilles({page,find,click,query,hits,position,center,restored,y,f
   console.log('Эак → ветвь Пелея → Ахилл',before,top);
 }
 
-async function details({query,hits,find}){
-  // Известные расхождения c52b0c6. При исправлении заменить на проверку нового ответа.
+async function sourceTarget({page,find,edition},file,paragraph,term){
+  if(edition==='exact'){
+    const target=find('#readerContent .target[data-para="'+paragraph+'"]');
+    await target.waitFor();
+    assert.match(await target.innerText(),term);
+    await page.waitForFunction(()=>{
+      const el=document.querySelector('#readerContent .target');
+      const rect=el.getBoundingClientRect();
+      return rect.top<innerHeight&&rect.bottom>document.querySelector('.reader-nav').getBoundingClientRect().bottom;
+    });
+    assert.equal(await page.evaluate(()=>readerNavigation.snapshot().place.file),'OPS/'+file);
+  }else{
+    await find('#readerStatus').filter({hasText:edition==='missing'?/Импортируй «Кун»/:/издание не совпадает/}).waitFor();
+    assert(!await find('#reader').isVisible());
+  }
+  await page.goBack();
+}
+
+async function episodeSource(ctx){
+  const {query,page,find,center,position,restored,focused}=ctx;
+  await query.fill('Одиссей Полифем');
+  await page.waitForFunction(()=>!document.querySelector('#globalCount').textContent.includes('Ищу'));
+  const episode=find('#globalResults [data-key=escape-polyphemus]');
+  await center(episode);
+  const top=await position();
+  await episode.click();
+  const dialog=find('.episode[open][data-episode=escape-polyphemus]');
+  const ref=dialog.getByLabel(/абзац 31/).first();
+  await center(ref);
+  const before=await dialog.evaluate(el=>el.scrollTop);
+  assert(before>0);
+  await ref.click();
+  await sourceTarget(ctx,'ch1-30.xhtml',31,/Посейдона/);
+  await focused(ref);
+  assert.equal(await dialog.evaluate(el=>el.scrollTop),before);
+  await page.goBack();
+  await restored(episode,'Одиссей Полифем',top);
+  console.log('§ 31 → эпизод → выдача',before,top);
+}
+
+async function father(ctx){
+  const {query,page,hits,find,center,position,restored}=ctx;
   await query.fill('отец Ахилла');
-  assert.equal(await hits.first().getAttribute('data-key'),'amyntor');
-  assert.match(await hits.first().innerText(),/отец Феникса/);
-  assert.equal(await find('#globalResults [data-key=peleus]').count(),0);
-  console.log('Нет прямого ответа «Пелей». Первый результат',await hits.first().innerText());
+  await page.waitForFunction(()=>!document.querySelector('#globalCount').textContent.includes('Ищу'));
+  const answer=hits.first();
+  assert.equal(await answer.getAttribute('data-key'),'peleus');
+  assert.equal(await answer.getAttribute('data-books'),'kht');
+  assert.equal(await hits.and(find('[data-answer]')).count(),1);
+  assert.match(await answer.innerText(),/Пелей/);
+  assert.match(await answer.locator('.source-books').innerText(),/Кун.*Герои.*Троя/s);
+  const refs=find('#globalResults [data-source-book]');
+  assert.deepEqual(await refs.allTextContents(),['Кун · §41','Герои · §108','Троя · §48']);
+  const ref=refs.and(find('[data-source-book=k]'));
+  await center(ref);
+  const top=await position();
+  await ref.click();
+  await sourceTarget(ctx,'ch1-19.xhtml',41,/Пеле/);
+  await restored(ref,'отец Ахилла',top);
+  console.log('§ 41 → источник Пелея',top);
+}
+
+async function details({query,hits,find,page,click}){
   await query.fill('лабиринт');
-  assert.equal(await hits.first().getAttribute('data-key'),'daedalus');
-  assert.match(await hits.first().innerText(),/создатель лабиринта/);
-  const keys=await hits.evaluateAll(nodes=>nodes.map(el=>el.dataset.key));
-  const episode=find('#globalResults [data-type=episode] .search-hit').first();
-  assert.equal(await episode.getAttribute('data-key'),'asterion-labyrinth');
-  assert.equal(keys.indexOf('asterion-labyrinth')+1,9);
-  assert.doesNotMatch(await episode.innerText(),/лабиринт/i);
-  console.log('Лабиринт, позиция первого эпизода',keys.indexOf('asterion-labyrinth')+1,await episode.innerText());
+  const first=await hits.evaluateAll(nodes=>nodes.slice(0,5).map(el=>({
+    key:el.dataset.key,detail:el.querySelector('span').innerText
+  })));
+  for(const keys of [['theseus','ariadne','minotaur','daedalus'],['labyrinth-thread','asterion-labyrinth','knossos-song']]){
+    const index=first.findIndex(hit=>keys.includes(hit.key)&&/лабиринт/i.test(hit.detail));
+    assert(index>=0,JSON.stringify(first));
+    console.log('Лабиринт',index+1,first[index].key);
+  }
+  await query.fill('отец Ахилла');
+  for(const mode of ['names','read']){
+    if(!await find('#visibility').isVisible())await click('#searchFilters summary');
+    await page.selectOption('#visibility',mode);
+    assert.equal(await find('#globalResults [data-answer],#globalResults [data-source-book]').count(),0);
+    assert.doesNotMatch(await find('#globalResults').innerText(),/отец Ахилла/i);
+  }
 }
 
 async function merope({page,find,query,click,center,position,restored,y,focused}){
@@ -127,10 +202,12 @@ async function merope({page,find,query,click,center,position,restored,y,focused}
   console.log('Лай → Эдип → Меропа',profile,top,initial);
 }
 
-async function ithaca({page,query,find,click,center,position,restored}){
+async function ithaca({page,query,find,click,center,position,restored,panel}){
   await query.fill('Итака');
   const place=find('#globalResults [data-type=place] [data-key=Итака]');
   await center(place);
+  // Точное совпадение теперь вверху. Проверяем возврат после небольшой прокрутки.
+  await panel.evaluate(el=>(el.open?el:window).scrollBy(0,50));
   const top=await position();
   assert(top>0);
   await place.click();
@@ -148,8 +225,12 @@ async function ithaca({page,query,find,click,center,position,restored}){
 (async()=>{
   const browser=await chromium.launch();
   try{
-    for(const header of [false,true])for(const scenario of [achilles,details,merope,ithaca]){
-      await check(browser,header,scenario);
+    for(const header of [false,true]){
+      for(const scenario of [achilles,details,merope,ithaca])await check(browser,header,scenario);
+      for(const edition of process.argv.includes('--books')?['missing','other','exact']:['missing']){
+        await check(browser,header,episodeSource,edition);
+        await check(browser,header,father,edition);
+      }
     }
   }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

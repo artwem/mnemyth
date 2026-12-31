@@ -47,7 +47,7 @@ function check(q,book,hits){
     const matches=first.filter(h=>target.split('|').includes(h.id));
     if(rule==='answer'){
       const versions=rows.filter(r=>r[1]===q&&r[4]===target).map(r=>r[2]).join('');
-      if(!matches.some(h=>h.answer&&[...h.books].some(b=>versions.includes(b)&&(!book||b===book))))
+      if(!matches.some(h=>h.answer&&[...(book||versions)].every(b=>h.books.includes(b))))
         issues.push('нет прямого ответа '+target+' ('+(book||versions)+')');
     }else if(!matches.length)issues.push('нет '+target);
     if(rule==='why'&&!matches.some(h=>/лабиринт/i.test(h.detail)))issues.push('нет пояснения '+target.split(':')[0]);
@@ -112,22 +112,40 @@ function batch({book,mode,done,selected}){
       else if(type==='fact')requireHit(visible.has(key),key);
       else requireHit(type==='question'&&questions.has(key),key);
     }
-    if(restricted)requireHit(!results.querySelector('img,svg,[data-art]'),'изображение');
-    const shown=[...results.querySelectorAll('.search-hit')];
-    const places=results.querySelector('[data-type=place]');
-    for(let more; (more=places?.querySelector('button:not(.search-hit)'));){
-      const before=places.childElementCount;
-      more.click();
-      requireHit(places.childElementCount>before||!more.isConnected,'раскрытие мест');
+    if(restricted){
+      requireHit(!results.querySelector('img,svg,[data-art]'),'изображение');
+      requireHit(!results.querySelector('[data-answer],[data-books],.search-sources'),'ответ или источник');
     }
-    for(const el of places?.querySelectorAll('.search-hit')||[]){
-      const key=el.dataset.key;
-      requireHit(!read&&atlas.card(key).mentions.some(m=>!book||m.book===book),key);
-      if(restricted)requireHit(el.textContent===key+'Атлас · есть спойлеры',key);
+    const shown=[...results.querySelectorAll('.search-hit')];
+    for(const places of results.querySelectorAll('[data-type=place]')){
+      for(let more; (more=places.querySelector('button:not(.search-hit)'));){
+        const before=places.childElementCount;
+        more.click();
+        requireHit(places.childElementCount>before||!more.isConnected,'раскрытие мест');
+      }
+      for(const el of places.querySelectorAll('.search-hit')||[]){
+        const key=el.dataset.key;
+        requireHit(!read&&atlas.card(key).mentions.some(m=>!book||m.book===book),key);
+        if(restricted)requireHit(el.textContent===key+'Атлас · есть спойлеры',key);
+      }
     }
     output[q]=shown.map(el=>{
       const type=el.closest('[data-type]').dataset.type,key=el.dataset.key;
       const detail=el.querySelector('span')?.textContent||'';
+      if(el.hasAttribute('data-answer')||el.dataset.books){
+        const books=el.dataset.books;
+        const sources=el.nextElementSibling;
+        requireHit(type==='person'&&people.has(key)&&el.querySelector('strong').innerText===D[key].name,key);
+        requireHit(detail&&books&&[...books].every(b=>B[b]&&(!book||b===book)),key+' книги');
+        requireHit(el.querySelector('.source-books')?.innerText===[...books].map(b=>B[b]).join(' · '),key+' подпись');
+        requireHit(sources?.matches('.search-sources')&&
+          [...sources.querySelectorAll('button')].map(btn=>btn.dataset.sourceBook).join('')===books,key+' источники');
+        if(el.hasAttribute('data-answer')){
+          requireHit(/^Ответ/.test(el.closest('[data-type]').querySelector('h2').innerText),key+' заголовок');
+          const expected=norm(q).replace(/^кто /,'').replace(/^любовница /,'возлюбленная ');
+          requireHit(norm(detail).replace(/[()]/g,'').replace('-',' ')===expected,key+' родство');
+        }
+      }
       if(restricted&&type!=='place'){
         const hit=window.testHits.find(h=>h.type===type&&h.key===key);
         requireHit(hit&&detail===(hit.detail||'')&&el.textContent===(hit.book?B[hit.book]+' · ':'')+hit.title+detail,key);
@@ -186,7 +204,7 @@ async function main(){
   }finally{await browser.close()}
   const original=new Set(fs.readFileSync(baseline,'utf8').trim().split(/\r?\n/));
   const groups={};
-  let changed=0;
+  let changed=0,known=0,ok=0,combined=0;
   for(const q of selected){
     const group=rows.find(r=>r[1]===q)[0];
     const counts=groups[group]??={queries:0,ok:0,known:0,scope:0,changed:0};
@@ -198,11 +216,14 @@ async function main(){
       const status=!issues.length?(rule==='scope'?'scope':'ok'):original.has(line)?'known':'changed';
       counts[status]++;
       if(status==='changed')changed++;
+      if(status==='known')known++;
+      if(status==='ok'){ok++;if(!book)combined++}
       if(issues.length||filter)console.log(status,line);
     }
   }
   console.table(groups);
   console.log(selected.length,'запросов × 5 областей × 3 режима × 2 профиля, новых расхождений',changed);
-  assert.equal(changed,0);
+  console.log('Все книги вместе',combined,'из',selected.length,'· критерии по областям',ok,'· только область',selected.length*scopes.length-ok-known-changed);
+  assert.equal(changed+known,0);
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

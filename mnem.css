@@ -487,6 +487,15 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 #globalResults .search-hit span{font:normal .94rem/1.45 system-ui}
 #globalResults mark{background:var(--soft);color:var(--acc);font-weight:650}
 
+#searchFilters summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--acc);font:600 .94rem/1.45 system-ui}
+#searchTips,.search-sources{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+#searchTips strong{width:100%;margin-top:5px;font:600 .9rem system-ui;color:var(--mut)}
+.suggestion,.source-link{min-height:44px;max-width:100%;overflow-wrap:anywhere;white-space:normal;padding:6px 12px;color:var(--acc);background:var(--soft);border:1px solid var(--line);border-radius:12px;font:.92rem system-ui}
+#globalResults .search-hit:has(.portrait,img){grid-template-columns:44px minmax(0,1fr);column-gap:12px}
+#globalResults .search-hit :is(.portrait,img){grid-area:1/1/4/2;align-self:start;width:44px;height:44px;object-fit:cover;border-radius:8px}
+#globalResults .search-hit[data-answer]{background:var(--soft);border:0;border-left:3px solid var(--acc);padding:12px;border-radius:6px}
+#globalResults .source-books{margin:0;font-size:.84rem}
+#globalCount{font-size:.875rem}
 .search-options{display:grid;grid-template-columns: minmax(0, .85fr) minmax(0,1.15fr);gap:8px}
 .search-options select{min-width:0;width:100%;min-height:44px;font:14px system-ui;padding-inline:5px}
 #searchPolicy{font-size:.9rem;margin:10px 0}

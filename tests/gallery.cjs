@@ -101,6 +101,7 @@ async function check(browser,width,colorScheme){
   assert.equal(await page.evaluate(()=>scrollY),before);
   await page.keyboard.press('/');
   await page.fill('#homeSearch','Прометей');
+  await page.click('#searchFilters summary');
   await page.selectOption('#resultKind','fact');
   const hit=page.locator('#atlasSearchPanel .search-hit').first();
   const key=await hit.getAttribute('data-key');

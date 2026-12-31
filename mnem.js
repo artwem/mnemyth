@@ -957,16 +957,20 @@ const homeInput=$('homeSearch'),visibility=$('visibility'),kind=$('resultKind');
 const panel=$('atlasSearchPanel'),slot=$('homeSearchSlot'),fields=$('atlasFields');
 let underlying=null,restoreHit=null;
 function currentQuery(){
-  const link=fields.querySelector('.search-hit:focus')||
-    (fields.contains(lastControl)&&lastControl.matches('.search-hit')?lastControl:null);
-  const counts=Object.fromEntries([...$('globalResults').children].filter(group=>group.dataset.type)
-    .map(group=>[group.dataset.type,group.querySelectorAll('.search-hit').length]));
-  return {query:homeInput.value,kind:kind.value,counts,type:link?.parentElement.dataset.type,key:link?.dataset.key};
+  const selector='.search-hit,[data-source-book]';
+  const link=underlying?.hit||fields.querySelector(':is('+selector+'):focus')||
+    (fields.contains(lastControl)&&lastControl.matches(selector)?lastControl:null);
+  const counts={};
+  for(const group of $('globalResults').querySelectorAll('section[data-type]')){
+    const type=group.dataset.type;
+    counts[type]=(counts[type]||0)+group.querySelectorAll('.search-hit').length;
+  }
+  return {query:homeInput.value,kind:kind.value,filters:$('searchFilters').open,counts,
+    top:scrollY,merged:$('globalResults').hasAttribute('data-merged'),
+    type:link?.closest('[data-type]')?.dataset.type,key:link?.dataset.key||link?.dataset.personKey,source:link?.dataset.sourceBook};
 }
 function panelSnapshot(){
-  if(!underlying)return null;
-  const active=underlying.hit||panel.querySelector('.search-hit:focus');
-  return {...currentQuery(),top:panel.scrollTop,key:active?.dataset.key,type:active?.parentElement.dataset.type};
+  return underlying?{...currentQuery(),top:panel.scrollTop}:null;
 }
 function openAtlasPanel(saved){
   if(underlying)return;
@@ -977,6 +981,7 @@ function openAtlasPanel(saved){
   const initial=saved||(tab==='home'?underlying.search:{query:'',kind:''});
   homeInput.value=initial.query;
   kind.value=initial.kind;
+  $('searchFilters').open=!!initial.filters;
   openLayer(panel);
   panel.scrollTop=0;
   homeInput.focus({preventScroll:true});
@@ -992,6 +997,7 @@ function dismissAtlasPanel(navigating=false){
   slot.style.height='';
   homeInput.value=search.query;
   kind.value=search.kind;
+  $('searchFilters').open=search.filters;
   searchVersion++;
   clearTimeout(searchTimer);
   if(temporary){temporary=false;searchIndex=null}
@@ -1008,7 +1014,7 @@ function dismissAtlasPanel(navigating=false){
   scrollTo(0,y);
 }
 window.atlasPanel={homeQuery:()=>underlying?.search||currentQuery(),snapshot:panelSnapshot,
-  restoreHome:saved=>{restoreHit=saved},
+  restoreHome:saved=>{restoreHit=saved;$('searchFilters').open=!!saved.filters},
   open:openAtlasPanel,dismiss:()=>dismissAtlasPanel(true)};
 $('findAtlas').onclick=()=>openAtlasPanel();
 $('findAtlas').setAttribute('aria-haspopup','dialog');
@@ -1048,6 +1054,7 @@ function restrictions(){
   return {done,safe:safe||visibility.value==='read',namesOnly:visibility.value==='names'&&!temporary};
 }
 function openHit(hit,link){
+  rememberQuery();
   if(underlying)underlying.hit=link;
   if(hit.type==='place'){
     link.focus({preventScroll:true});
@@ -1070,38 +1077,104 @@ function openHit(hit,link){
     });
   }
 }
-function searchGroup(title,hits){
+const searchLabels={person:'Персонажи',fact:'Факты',episode:'Эпизоды',relation:'Связи',question:'Тренировки',place:'Места',book:'В книгах'};
+function searchThumbnail(link,hit){
+  if(visibility.value!=='all')return;
+  if(hit.type==='person')link.insertAdjacentHTML('beforeend',portrait(D[hit.key]));
+  if(hit.type==='episode')link.insertAdjacentHTML('beforeend',episodeArt({id:hit.key,title:hit.title}));
+  if(hit.type==='place'&&hit.thumb){
+    const img=el('img');
+    img.src='assets/atlas/'+hit.thumb;
+    img.alt='';
+    link.append(img);
+  }
+}
+function searchGroup(hits,offset=0,leading=false){
   if(!hits.length)return;
+  const type=hits[0].type;
   const section=el('section');
-  section.dataset.type=hits[0].type;
-  section.append(el('h2',title+' · '+hits.length));
+  section.dataset.type=type;
+  const title=hits[0].answer?(hits.length===1?'Ответ':'Ответы по книгам'):searchLabels[type];
+  section.append(el('h2',title+(leading?'':' · '+(hits.length+offset))));
   let shown=0;
-  const more=button('Показать ещё',page);
+  const more=button('Показать ещё',()=>{section.dataset.expanded='';page()});
   function page(){
     more.remove();
-    for(const hit of hits.slice(shown,shown+4)){
-      // A disclosed query can show a match without granting access to another section.
+    const limit=leading?hits.length:shown?shown+4:4-(offset%4);
+    for(const hit of hits.slice(shown,limit)){
       const inline=temporary&&['fact','question','episode','relation'].includes(hit.type);
       const link=inline?el('article',null,'search-hit'):button('',()=>openHit(hit,link),'search-hit');
       link.dataset.key=hit.key;
       const label=hit.book?(B[hit.book]||'Несколько книг')+' · '+hit.title:hit.title;
       link.append(el('strong',label),el('span',hit.detail));
       for(const field of link.children)atlasSearch.emphasize(field,homeInput.value);
+      if(hit.answer)link.dataset.answer='';
+      if(hit.books){
+        link.dataset.books=hit.books;
+        link.append(el('small',[...hit.books].map(b=>B[b]).join(' · '),'source-books'));
+      }
+      searchThumbnail(link,hit);
       section.append(link);
+      if(hit.refs?.length&&!temporary){
+        const sources=el('div',null,'search-sources');
+        for(const ref of hit.refs){
+          const source=button(B[ref.b]+' · §'+ref.p,()=>{
+            rememberQuery();
+            source.focus({preventScroll:true});
+            if(underlying)underlying.hit=source;
+            openRef(ref);
+          },'source-link');
+          source.setAttribute('aria-label','Открыть источник · '+hit.title+' · '+B[ref.b]+', абзац '+ref.p);
+          source.dataset.sourceBook=ref.b;
+          source.dataset.personKey=hit.key;
+          sources.append(source);
+        }
+        section.append(sources);
+      }
       shown++;
     }
     if(shown<hits.length)section.append(more);
   }
   page();
   $('globalResults').append(section);
-  const count=restoreHit?.counts?.[section.dataset.type];
+  const count=restoreHit?.counts?.[type]-offset;
   while(shown<count&&shown<hits.length)page();
-  if(restoreHit?.type===section.dataset.type){
+  if(restoreHit?.type===type){
     const index=hits.findIndex(hit=>hit.key===restoreHit.key);
+    if(index<0)return;
     while(shown<=index)page();
-    section.querySelectorAll('.search-hit')[index]?.focus({preventScroll:true});
-    if(panel.open)panel.scrollTop=restoreHit.top;
+    const link=section.querySelectorAll('.search-hit')[index];
+    const source=restoreHit.source&&link.nextElementSibling?.querySelector('[data-source-book="'+restoreHit.source+'"]');
+    (source||link).focus({preventScroll:true});
     restoreHit.type=null;
+  }
+}
+// Keep the first four in score order. Count them towards each group's first page.
+function rankedGroups(hits){
+  hits.sort((a,b)=>b.score-a.score);
+  const lead=hits.slice(0,4);
+  const groups=new Map();
+  for(const hit of hits){
+    if(!groups.has(hit.type))groups.set(hit.type,[]);
+    groups.get(hit.type).push(hit);
+  }
+  if(lead.every(h=>h.type===lead[0].type&&!h.answer)){
+    for(const rows of groups.values())searchGroup(rows);
+    return;
+  }
+  const offsets=new Map();
+  for(let i=0;i<lead.length;){
+    const {type,answer}=lead[i];
+    let end=i+1;
+    while(end<lead.length&&lead[end].type===type&&!!lead[end].answer===!!answer)end++;
+    const run=lead.slice(i,end);
+    searchGroup(run,0,true);
+    offsets.set(type,(offsets.get(type)||0)+run.length);
+    i=end;
+  }
+  for(const [type,rows] of groups){
+    const offset=offsets.get(type)||0;
+    searchGroup(rows.slice(offset),offset);
   }
 }
 function readLimit(){
@@ -1112,7 +1185,8 @@ function readLimit(){
 function rowAllowed(row,read){
   return !read||row.chapterKey&&read.has(row.chapterKey);
 }
-async function searchVolumes(query,keys,read,version,total){
+async function searchVolumes(query,keys,read,version,entries){
+  const phrase=norm(query);
   const matches=atlasSearch.paragraphMatcher(query),hits=[];
   let failed=false;
   for(const key of keys){
@@ -1130,18 +1204,35 @@ async function searchVolumes(query,keys,read,version,total){
         const start=Math.max(0,pos-55),end=pos+125;
         const detail=(start?'…':'')+row.text.slice(start,end)+(end<row.text.length?'…':'');
         hits.push({type:'book',key:key+':'+row.file+':'+row.index,book:key,row,terms,
-          title:row.chapter?.name||row.file,detail});
+          title:row.chapter?.name||row.file,detail,score:row.lower===phrase?80:row.lower.includes(phrase)?0.8:0.5});
       }
     }catch{failed=true}
   }
   if(version!==searchVersion)return;
-  searchGroup('В книгах',hits);
-  searchCount(total+hits.length);
+  hits.sort((a,b)=>b.score-a.score);
+  const results=$('globalResults');
+  // A verbatim passage may beat a passing mention. Don't move a result
+  // someone is already using or a group they have expanded.
+  if(restoreHit?.merged||hits[0]?.score>1&&entries.length&&!restoreHit&&
+    !results.contains(document.activeElement)&&!results.querySelector('[data-expanded]')){
+    results.replaceChildren();
+    results.dataset.merged='';
+    rankedGroups(entries.concat(hits));
+  }else searchGroup(hits);
+  searchCount(entries.length+hits.length);
+  if(restoreHit){
+    if(panel.open)panel.scrollTop=restoreHit.top;
+    else if(restoreHit.merged||restoreHit.counts?.book)scrollTo(0,restoreHit.top);
+    restoreHit=null;
+  }
   if(failed)$('globalResults').append(el('p','Не все книги удалось открыть.','muted'));
 }
 function searchCount(total){
   $('globalCount').textContent=total?'Найдено · '+total:'Совпадений нет';
-  if(!total)$('globalResults').append(el('p','Попробуй другое имя или меньше деталей.','muted'));
+  if(!total){
+    const restricted=visibility.value!=='all';
+    $('globalResults').append(el('p',restricted?'Отметь прочитанные главы в настройках или измени режим сведений в фильтрах.':'Попробуй другое имя или меньше деталей.','muted'));
+  }
 }
 function searchPlaces(query){
   const view=Atlas.select(bookScope?[bookScope]:undefined);
@@ -1150,10 +1241,11 @@ function searchPlaces(query){
   for(const name of view.search(query)){
     const card=view.card(name);
     if(!card.mentions.length)continue;
-    const exact=norm(name)===term||card.forms.some(form=>norm(form)===term);
-    hits.push({type:'place',key:name,title:name,detail:'Атлас · есть спойлеры',exact});
+    const score=norm(name.split(' (')[0])===term||norm(name)===term?94:card.forms.some(form=>norm(form)===term)?84:65;
+    const thumb=card.panorama&&view.graphic(card.panorama)&&atlasSamples.find(item=>item.id===card.panorama)?.thumb;
+    hits.push({type:'place',key:name,title:name,detail:'Атлас · есть спойлеры',score,thumb});
   }
-  return hits.sort((a,b)=>b.exact-a.exact);
+  return hits;
 }
 function globalSearch(){
   if(underlying)underlying.hit=null;
@@ -1165,10 +1257,14 @@ function globalSearch(){
   if(!panel.open)$('homeContent').hidden=!!query;
   $('atlasHint').hidden=!!query;
   $('globalResults').replaceChildren();
+  delete $('globalResults').dataset.merged;
   $('globalCount').textContent='';
   const locked=!!load('learning',{}).safe;
   visibility.options[0].disabled=locked;
   if(locked&&visibility.value==='all')visibility.value='read';
+  suggestQueries();
+  const filters=[bookScope&&B[bookScope],kind.value&&kind.selectedOptions[0].text,visibility.value!=='all'&&visibility.selectedOptions[0].text];
+  $('searchFilters').querySelector('summary').textContent=['Фильтры',...filters.filter(Boolean)].join(' · ');
   if(!query)return;
   const {safe,done,namesOnly}=restrictions();
   $('searchPolicy').textContent=temporary?'Раскрыта только выдача этого запроса. Для перехода к сюжетам и вопросам измени режим сведений.':namesOnly?'Только имена. Сюжетные сведения скрыты.':
@@ -1181,22 +1277,28 @@ function globalSearch(){
   if(type!=='book'&&type!=='place'){
     searchIndex??=atlasSearch.build({episodes:learning.episodes,people:L,facts:catalog.facts,questions:learning.questions(),book:bookScope,safe,done,namesOnly});
     hits=searchIndex.find(query).filter(x=>!type||x.type===type);
-    for(const [key,label] of Object.entries({person:'Персонажи',fact:'Факты',episode:'Эпизоды',relation:'Связи',question:'Тренировки'}))
-      searchGroup(label,hits.filter(x=>x.type===key));
+    if(!type||type==='person'){
+      const kin=kinSearch(query,{book:bookScope,safe,namesOnly});
+      const ids=new Set(kin.map(h=>h.key));
+      hits=kin.concat(hits.filter(h=>h.type!=='person'||!ids.has(h.key)));
+    }
   }
   // Atlas addresses count every paragraph and have no reliable chapter boundary.
   if(!safe&&(!type||type==='place')){
     const places=searchPlaces(query);
-    searchGroup('Места',places);
     hits.push(...places);
   }else if(type==='place'){
     $('globalCount').textContent='Места скрыты в режиме «По прочитанному».';
     return;
   }
-  if(!namesOnly&&(!type||type==='book')&&keys.length){
+  const volumes=!namesOnly&&(!type||type==='book')&&keys.length;
+  if(!volumes||!restoreHit?.merged)rankedGroups(hits);
+  if(panel.open&&restoreHit)panel.scrollTop=restoreHit.top;
+  if(volumes){
     $('globalCount').textContent='Ищу в книгах…';
-    searchTimer=setTimeout(()=>searchVolumes(query,keys,safe?new Set(done):null,version,hits.length),220);
+    searchTimer=setTimeout(()=>searchVolumes(query,keys,safe?new Set(done):null,version,hits),220);
   }else{
+    restoreHit=null;
     searchCount(hits.length);
     if(type==='book'&&!keys.length)$('globalResults').append(el('p',safe?'Для поиска по прочитанному нужно точное издание.':'Добавь EPUB в библиотеке.','muted'));
   }
@@ -1205,6 +1307,50 @@ function resetTemporary(){
   if(temporary){temporary=false;searchIndex=null}
   globalSearch();
 }
+// Queries stay in this tab, separated by book. Never suggest private text under protection.
+const recentQueries=new Map();
+const tips=$('searchTips');
+function rememberQuery(){
+  const q=homeInput.value.trim();
+  if(!q||visibility.value!=='all')return;
+  const previous=recentQueries.get(bookScope)||[];
+  recentQueries.set(bookScope,[q,...previous.filter(item=>norm(item)!==norm(q))].slice(0,5));
+}
+function suggestQueries(){
+  tips.replaceChildren();
+  tips.hidden=!!homeInput.value.trim()||!fields.contains(document.activeElement);
+  if(tips.hidden)return;
+  const unrestricted=visibility.value==='all';
+  function suggest(q){
+    tips.append(button(q,()=>{
+      homeInput.value=q;
+      homeInput.focus({preventScroll:true});
+      homeInput.oninput();
+    },'suggestion'));
+  }
+  const recent=unrestricted&&recentQueries.get(bookScope);
+  if(recent?.length){
+    tips.append(el('strong','Недавние запросы'));
+    recent.forEach(suggest);
+    tips.append(button('Очистить запросы',()=>{
+      recentQueries.clear();
+      homeInput.focus({preventScroll:true});
+      suggestQueries();
+    },'suggestion'));
+  }
+  const examples=unrestricted?['Ахилл','отец Ахилла','лабиринт']:directory.candidates().slice(0,2).map(p=>directory.personName(p));
+  if(examples.length){
+    tips.append(el('strong','Например'));
+    examples.forEach(suggest);
+  }else tips.append(el('p','Отметь прочитанные главы или измени режим сведений.'));
+}
+homeInput.onfocus=suggestQueries;
+homeInput.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)rememberQuery()};
+// Collapsing on pointer-down would move the next button before the click.
+document.addEventListener('click',e=>{if(!fields.contains(e.target))tips.hidden=true},true);
+fields.addEventListener('focusout',e=>{
+  if(!fields.contains(e.relatedTarget)&&!document.querySelector(':active'))tips.hidden=true;
+});
 homeInput.oninput=()=>{restoreHit=null;resetTemporary()};
 visibility.onchange=()=>{
   searchIndex=null;

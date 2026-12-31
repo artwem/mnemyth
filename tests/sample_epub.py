@@ -38,6 +38,8 @@ with ZipFile(data, "w", ZIP_DEFLATED) as book:
     </ncx>""")
     coast = "".join(f'<p class="p1">У берега видна лодка номер {i}.</p>' for i in range(40))
     extra = coast + '<h2 id="port">Порт</h2>' + coast if extended else ""
+    if "--search" in sys.argv:
+        extra += '<p class="p1">Лабиринт</p>'
     book.writestr("OPS/page.xhtml", f"""<html xmlns="http://www.w3.org/1999/xhtml">
       <head><title>Маяк</title></head>
       <body><p class="p1">На маяке зажгли зелёный фонарь.</p>

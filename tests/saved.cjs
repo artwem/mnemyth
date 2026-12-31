@@ -69,6 +69,7 @@ async function check(browser,width,colorScheme){
   await openMenu.selectBook(page,'');
   await click('#findAtlas');
   await page.fill('#homeSearch','Зевс');
+  await page.click('#searchFilters summary');
   await page.selectOption('#visibility','names');
   await click('#closeAtlasSearch');
   await view('stars');
