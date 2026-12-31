@@ -130,7 +130,28 @@ async function check(browser,partial){
         assert.deepEqual(labels.sort(),expected.map(r=>r.label).sort(),label);
         await page.click('#goBack');
         await card.locator('[data-act=books]:focus').waitFor();
-        if(mode==='read')await protectedCard();
+        if(mode==='read'){
+          await protectedCard();
+          await card.locator('[data-act=compare]').click();
+          await card.locator('.manual-compare summary').click();
+          const options=card.locator('.manual-compare>select');
+          await options.locator('option').first().waitFor({state:'attached'});
+          const candidates=await options.locator('option[value]:not([value=""])').evaluateAll(nodes=>nodes.map(n=>n.value));
+          assert.deepEqual(candidates.sort(),await page.evaluate(id=>directory.candidates().map(p=>p.id).filter(k=>k!==id).sort(),id));
+          if(candidates.length){
+            await options.selectOption(candidates.includes('cronus')?'cronus':candidates[0]);
+            assert.equal(await card.locator('.kinship,.profile-evidence,.person-row').count(),0);
+            for(const ref of await card.locator('.comparison .source-link').all()){
+              await ref.click();
+              assert(await page.evaluate(({done,book})=>(!book||book===activeRef.b)&&
+                done.includes(chapterKey(activeRef.b,activeRef.f,activeRef.anchor)),{done,book}));
+              await page.click('#closeRef');
+              await page.waitForFunction(()=>!history.state.layer);
+            }
+          }
+          await page.click('#goBack');
+          await card.locator('[data-act=compare]:focus').waitFor();
+        }
       }
       await back();
     }

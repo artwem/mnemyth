@@ -74,7 +74,7 @@ async function route(browser,width,colorScheme,large,source,system){
     await favorite.click();
     await find('#profile [data-fav=achilles][aria-pressed=true]').waitFor();
     await pressed(favorite);
-    await center(find('#profile .person-row[data-person=thetis]'));
+    await center(find('#profile .person-row[data-person=patroclus]'));
     assert.match(await find('#profile .person-row[data-person=peleus]').innerText(),/Пелей/);
     await center(stories);
     const summaryY=await position();

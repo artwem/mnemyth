@@ -521,14 +521,14 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 .attributes button{justify-self:start}
 .manual-compare{margin-block:14px}
 .manual-compare summary{padding:10px 0;cursor:pointer;font-weight:600}
-.manual-compare input,.manual-compare select{width:100%;min-width:0;box-sizing:border-box;min-height:44px;margin-bottom:8px}
+.manual-compare input,.manual-compare select{scroll-margin-top:72px;width:100%;min-width:0;box-sizing:border-box;min-height:44px;margin-bottom:8px}
 .comparison{padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere}
 .comparison h4{margin:12px 0 6px;padding-top:8px;border-top:1px solid var(--line);font-size:.92em;color:var(--mut)}
 .pair-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pair-values .control{min-width:0;white-space:normal;overflow-wrap:anywhere;min-height:44px;padding:6px}
 .directory-card details>.control{display:block;text-align:left;margin-block:6px}
 .directory-card summary{min-height:44px;padding-block:10px;cursor:pointer}
-.pair-values>strong,.pair-values>span{white-space:pre-line}
+.pair-values>div>.control{width:100%;margin-bottom:4px}
 
 .tree-lookup,.kinship{overflow-wrap:anywhere}
 .tree-lookup{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
@@ -634,7 +634,14 @@ body:has(#atlasSearchPanel[open]){overflow:hidden}
 .saved-tabs button,.story-navigation button{border:1px solid var(--line);border-radius:999px;background:var(--card);min-height:44px}
 .zoom-art{position:relative}
 .zoom-art>svg{position:absolute;bottom:6%;right:6%;width:clamp(20px,24%,34px);height:auto;padding:clamp(3px,4%,6px);border-radius:50%;background:#011617bd;color:white}
-.identity:has(+.profile-pager){margin-bottom:0;touch-action:pan-y pinch-zoom}
+.identity:has(+.profile-pager){margin-bottom:0}
+.identity:has(+.profile-pager),.profile-pager{touch-action:pan-y pinch-zoom}
+.profile-evidence{display:flex;flex-wrap:wrap;gap:4px}
+.profile-evidence button,.comparison .source-link{min-height:44px;font-size:.875rem;overflow-wrap:anywhere;white-space:normal}
+.comparison .source-link{display:block;width:100%;margin:4px 0}
+.comparison .pair-values>div{min-width:0}
+.comparison .pair-values>div+div{border-left:1px solid var(--line);padding-left:8px}
+.comparison summary{cursor:pointer;min-height:44px;padding:10px 0}
 .profile-pager{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mut);font:500 .875rem system-ui;font-variant-numeric:tabular-nums;margin:2px 0}
 .profile-pager button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--acc);cursor:pointer}
 .profile-pager button:disabled{opacity:.35;cursor:default}

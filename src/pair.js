@@ -68,6 +68,8 @@ function drawPair(host,route,el,button,saved){
     lines.append(path);
   }
   const state={zoom:1,x:.5,y:.5,...saved};
+  // Restore the space above source links before history restores scrollY.
+  if(state.height)port.style.height=state.height;
   const toolbar=el('div',null,'pair-actions');
   const minus=button('−',()=>scale(state.zoom/1.35));
   const plus=button('+',()=>scale(state.zoom*1.35));
@@ -140,7 +142,10 @@ function drawPair(host,route,el,button,saved){
   const observer=new ResizeObserver(()=>{
     if(!port.isConnected){observer.disconnect();return}
     const h=Math.min(height*1.12,port.clientWidth*height/width,Math.max(260,innerHeight*.44));
-    port.style.height=Math.round(h)+'px';paint();
+    if(!port.clientWidth)return;
+    state.height=Math.round(h)+'px';
+    port.style.height=state.height;
+    paint();
   });
   observer.observe(port);
   return state;

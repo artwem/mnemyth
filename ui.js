@@ -95,8 +95,8 @@ document.addEventListener('click',event=>{
   document.body.append(dialog);
   dialog.showModal();
 });
-function personRow(o){
-  return `<button class="person-row" data-person="${esc(o.id)}">${portrait(o)}<span><b>${esc(o.name)}</b><small>${esc(o.role)}</small></span>${glyph(6)}</button>`;
+function personRow(o,label=o.role){
+  return `<button class="person-row" data-person="${esc(o.id)}">${portrait(o)}<span><b>${esc(o.name)}</b><small>${esc(label)}</small></span>${glyph(6)}</button>`;
 }
 function nearestFamily(o){
   const close=(o.parents.length?o.parents:o.kids).slice(0,2);
@@ -530,9 +530,15 @@ function mountPager(){
   pager.firstElementChild.onclick=()=>step(-1);
   pager.lastElementChild.onclick=()=>step(1);
   let start;
-  identity.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
-  identity.ontouchcancel=()=>{start=null};
-  identity.ontouchend=e=>{
+  identity.ontouchstart=pager.ontouchstart=e=>{
+    const t=e.touches[0];
+    start=e.touches.length===1&&t.clientX>24&&t.clientX<innerWidth-24?t:null;
+  };
+  identity.ontouchmove=pager.ontouchmove=e=>{
+    if(start&&(e.touches.length!==1||Math.abs(e.touches[0].clientY-start.clientY)>45))start=null;
+  };
+  identity.ontouchcancel=pager.ontouchcancel=()=>{start=null};
+  identity.ontouchend=pager.ontouchend=e=>{
     if(!start)return;
     const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
     start=null;
@@ -578,7 +584,7 @@ function atlasPlaces(box,{person,version}){
 }
 function renderPersonal(){
   const o=D[selected];
-  if(directory.restricted()&&!['books','stories','versions'].includes(profileTab))profileTab='card';
+  if(directory.restricted()&&!['books','stories','versions','compare'].includes(profileTab))profileTab='card';
   if(directory.restricted()&&!directory.candidates().some(p=>p.id===selected)){
     profileTab='card';
     $('profile').innerHTML='<button id="goBack">← Назад</button><p>Карточка скрыта. Отметь прочитанные главы или измени режим сведений.</p>';

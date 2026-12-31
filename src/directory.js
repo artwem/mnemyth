@@ -145,8 +145,8 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     return limited?p.name.split(' (')[0]:p.name;
   }
   function attributes(o,full=false){
-    return (source.attributes[o.id]||[]).filter(a=>{
-      const r=DATA.sourceLocations[a.rid];
+    const indexed=(source.attributes[o.id]||[]).map(a=>({...a,ref:DATA.sourceLocations[a.rid]}));
+    return [...profileRoles(o.id),...indexed].filter(({ref:r})=>{
       return (!bookScope||bookScope===r.b)&&(full||readable(r));
     });
   }
@@ -278,20 +278,22 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     update();
     root.append(panel);
   }
-  function comparison(a,b){
+  function citation(ref,prefix=''){
+    return button(prefix+B[ref.b]+' · § '+ref.p,()=>showPassage(ref),'control source-link');
+  }
+  function comparison(a,b,interactive=false,saved){
     const box=el('section',null,'comparison');
     const people=[a,b];
     const index=episodes();
     const fields=people.map(o=>{
       const data=new Map();
-      function add(label,value,book){
+      function add(label,value,ref,episode){
         if(!value)return;
         if(!data.has(label))data.set(label,[]);
-        data.get(label).push({value,book});
+        data.get(label).push({value,ref,episode});
       }
       for(const attr of attributes(o)){
-        const ref=DATA.sourceLocations[attr.rid];
-        add(attr.label,attr.value,ref.b);
+        add(attr.label,attr.value,attr.ref);
       }
       if(!restricted()){
         if(!data.has('Роль'))add('Роль',o.role);
@@ -299,44 +301,66 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
         add('Римское имя',o.roman);
         add('Группа',G[o.group]);
       }
-      for(const e of index.person.get(o.id)||[])add('События',e.title);
+      for(const e of index.person.get(o.id)||[]){
+        for(const v of e.versions)if(v.people.includes(o.id))add('События',e.title,v.items[0].ref,{event:e,version:v.id});
+      }
       return data;
     });
     const heading=el('div',null,'pair-values');
     for(const o of people)heading.append(button(personName(o),e=>previewPerson(o.id,e.currentTarget)));
     box.append(heading);
     const labels=new Set(fields.flatMap(data=>[...data.keys()]));
-    for(const label of labels){
-      const entries=fields.map(data=>data.get(label));
-      const values=entries.map(items=>items?.map(({value,book})=>book?value+' («'+B[book]+'»)':value).join('\n'));
-      const [left,right]=entries.map(items=>items?.map(item=>item.value).sort().join('\n'));
+    function field(label,host=box){
+      const entries=fields.map(data=>data.get(label)||[]);
+      const [left,right]=entries.map(items=>[...new Set(items.map(item=>item.value))].sort().join('\n'));
       const different=left&&right&&left!==right;
       const row=el('div',null,'pair-values');
-      box.append(el('h4',different?'Различие · '+label.toLowerCase():label));
-      if(values.every(Boolean)){
-        for(const value of values)row.append(el(different?'strong':'span',value));
-      }else{
-        const i=values.findIndex(Boolean);
-        row.className='pair-single';
-        row.append(el('span',personName(people[i])+' · '+values[i]));
+      if(host===box)host.append(el('h4',different?'Различие · '+label.toLowerCase():label));
+      for(const items of entries){
+        const column=el('div');
+        if(!items.length)column.append(el('span','Нет сведений','muted'));
+        for(const {value,ref,episode} of items){
+          if(interactive&&episode){
+            const link=eventButton(episode.event,episode.version);
+            link.textContent=value+' · '+B[ref.b];
+            column.append(link);
+            continue;
+          }
+          const line=el('div');
+          line.append(el(different?'strong':'span',value));
+          if(ref&&interactive)line.append(citation(ref));
+          else line.append(el('small',ref?' («'+B[ref.b]+'»)':' · Общая традиция','muted'));
+          column.append(line);
+        }
+        row.append(column);
       }
-      box.append(row);
+      host.append(row);
     }
+    if(labels.has('Роль'))field('Роль');
     if(!restricted()){
       const connections=el('details');
       connections.append(el('summary','Родство и общие события'));
-      connections.ontoggle=()=>{
-        if(connections.open&&!connections.querySelector('.kinship'))
-          connections.append(pairResult(a.id,b.id,index,{el,button,eventButton,openRef}));
-      };
+      function render(){
+        if(!connections.querySelector('.kinship'))
+          connections.append(pairResult(a.id,b.id,index,{el,button,eventButton,openRef},saved));
+      }
+      connections.ontoggle=()=>{if(connections.open)render()};
+      if(saved)render();
       box.append(connections);
+    }
+    for(const label of labels)if(label!=='Роль'&&label!=='События')field(label);
+    if(labels.has('События')){
+      const events=el('details');
+      events.append(el('summary','События'));
+      box.append(events);
+      field('События',events);
     }
     if(!labels.size)box.append(el('p','В выбранном режиме нет сведений для сравнения.','muted'));
     return box;
   }
   function comparisonState(){
     const box=$('profile').querySelector('.manual-compare[open]');
-    if(box)return {query:box.querySelector('input').value,id:box.querySelector('select').value};
+    if(box)return {query:box.querySelector('input').value,id:box.querySelector('select').value,pair:box.querySelector('.kinship')?.snapshot()};
   }
   function restoreComparison(saved){
     const box=$('profile').querySelector('.manual-compare');
@@ -345,7 +369,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     input.value=saved.query;
     input.oninput();
     options.value=saved.id;
-    options.onchange();
+    options.onchange(null,saved.pair);
   }
   function manual(o){
     const box=el('details',null,'manual-compare');
@@ -367,9 +391,12 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
         options.onchange();
       }
     }
-    options.onchange=()=>{
+    options.onchange=(_,saved)=>{
       result.replaceChildren();
-      if(options.value)result.append(comparison(o,D[options.value]));
+      if(options.value){
+        result.append(comparison(o,D[options.value],true,saved));
+        if(box.open&&document.activeElement===options)options.scrollIntoView({block:'start'});
+      }
     };
     query.oninput=filter;
     box.ontoggle=()=>{
@@ -410,8 +437,19 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     for(const items of groups){
       box.append(el('h4',items[0].label+' · версии'));
       for(const a of items){
-        const ref=DATA.sourceLocations[a.rid];
-        box.append(el('p',B[ref.b]+' · '+a.value));
+        box.append(button(B[a.ref.b]+' · '+a.value+' · § '+a.ref.p,()=>showPassage(a.ref)));
+      }
+    }
+  }
+  function important(box,links,withSources){
+    if(!links.length)return;
+    box.append(el('h3','Главные связи'));
+    for(const {id,label,refs} of links){
+      box.insertAdjacentHTML('beforeend',personRow(D[id],label));
+      if(withSources){
+        const evidence=el('div',null,'profile-evidence');
+        evidence.append(...refs.map(r=>citation(r)));
+        box.append(evidence);
       }
     }
   }
@@ -423,8 +461,9 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     const variants=differences(visibleAttrs);
     const notes=restricted()?[]:o.bookNotes||[];
     const sections=new Map();
-    if(!restricted()&&[o.parents,o.kids,o.alt,o.altKids,o.partners,o.related].some(ids=>ids.length))
-      sections.set('family','Связи');
+    const picks=profileHighlights(o.id,bookScope,restricted());
+    if(!restricted())sections.set('family','Связи');
+    else if(mode()==='read')sections.set('compare','Сравнить');
     if(events.length)sections.set('stories','Все истории');
     if(notes.length||variants.length)sections.set('versions','Версии');
     if(refs.length||visibleAttrs.length||(!restricted()&&auditOn))sections.set('books','Источники');
@@ -447,7 +486,13 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
         const title=el('h3',sections.get(profileTab));
         title.dataset.section=profileTab;
         box.append(title);
-        if(profileTab==='family')box.insertAdjacentHTML('beforeend',familyList(o));
+        if(profileTab==='compare')box.append(manual(o));
+        if(profileTab==='family'){
+          box.append(button('Как связан с…',()=>switchSection('kin')),manual(o));
+          important(box,picks,true);
+          box.append(el('h3','Родство по справочнику'));
+          box.insertAdjacentHTML('beforeend',familyList(o));
+        }
         if(profileTab==='books')bookDetails(o,box,attrs,refs,full);
         if(profileTab==='stories')biography(o,box,events);
         if(profileTab==='versions'){
@@ -460,12 +505,14 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
         box.append(controls);
         return;
       }
-      if(full||role)box.append(el('p',role?.value||o.role,'card-role'));
+      if(full||role){
+        box.append(el('p',role?.value||o.role,'card-role'));
+        if(!role&&o.role)box.append(el('small','Роль · общая традиция','muted'));
+      }
       if(full&&o.note)box.insertAdjacentHTML('beforeend',`<p class="note">${revealed?esc(o.note):linkedNote(o)}</p>`);
       if(!full)box.append(el('p',mode()==='names'?'Показано только имя.':'Сведения без подтверждения в прочитанных главах скрыты.','muted'));
       if(role&&visibleAttrs.includes(role)){
-        const ref=DATA.sourceLocations[role.rid];
-        box.append(button('Роль · '+B[ref.b]+' · § '+ref.p,()=>showRef(role.rid)));
+        box.append(citation(role.ref,'Роль · '));
       }
       if(full&&o.note){
         const original=bookScope?DATA.people.find(p=>p.id===o.id):o;
@@ -487,7 +534,8 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
         }
         box.append(links);
       }
-      if(!restricted())box.insertAdjacentHTML('beforeend',nearestFamily(o));
+      if(picks.length)important(box,picks,false);
+      else if(!restricted())box.insertAdjacentHTML('beforeend',nearestFamily(o));
       showVariants(box,variants);
       if(events.length){
         box.append(el('h3','Эпизоды'));
@@ -501,7 +549,6 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
         if(o.alias)box.append(el('p','Также · '+o.alias,'muted'));
         box.append(el('p',K[o.k]+' · '+G[o.group],'muted'));
       }
-      if(mode()!=='names')box.append(manual(o));
       if(!restricted())box.append(controls);
     }
     draw();
@@ -510,9 +557,8 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     if(attrs.length){
       const list=el('dl',null,'attributes');
       for(const a of attrs){
-        const r=DATA.sourceLocations[a.rid];
         const value=el('dd',a.value);
-        value.append(button('По тексту · '+B[r.b]+' · § '+r.p,()=>showRef(a.rid)));
+        value.append(citation(a.ref,'По тексту · '));
         list.append(el('dt',a.label),value);
       }
       box.append(list);

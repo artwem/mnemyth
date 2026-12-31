@@ -216,14 +216,16 @@ async function check(browser,width,colorScheme){
   await back();
   await page.fill('#q','Аякс');
   await click('#out [data-person=ajax]');
+  await click('#profile [data-act=family]');
   await click('#profile .manual-compare summary');
   const manual=profile.locator('.manual-compare');
   await manual.locator('input').fill('аякс');
   const pair=manual.locator('.comparison');
   assert.match(await pair.innerText(),/Различие · отец/);
   assert.deepEqual(await pair.locator('strong').allTextContents().then(values=>values.slice(0,4)),
-    ['Царевич Саламина («Троя»)','Царевич Локриды («Троя»)','Теламон («Троя»)','Оилей («Троя»)']);
-  assert((await pair.innerText()).includes('Главка («Троя»)\nПерибея («Герои»)'));
+    ['Царевич Саламина','Царевич Локриды','Теламон','Оилей']);
+  for(const [name,book] of [['Главка','Троя'],['Перибея','Герои']])
+    assert.match(await pair.getByText(name,{exact:true}).locator('..').innerText(),new RegExp(book));
   assert.equal(await manual.locator('option[value=ajax]').count(),0);
   await fit();
   await pair.getByText('Эант (Аякс Малый)').click();
