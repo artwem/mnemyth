@@ -848,13 +848,13 @@ body:has(.olive-full){overflow:hidden}
 #v-facts>input[type=search]{border-radius:12px;min-height:46px;font-size:16px}
 .story-era h2{margin:12px 0 6px;font-size:1.45rem}
 .story-era .plot{padding:0;border-bottom:1px solid var(--line);margin:0}
-.story-era summary{display:grid;grid-template-columns:74px minmax(0,1fr) 18px;align-items:center;gap:12px;cursor:pointer;padding:10px 0;list-style:none}
+.story-era summary{display:grid;grid-template-columns:52px minmax(0,1fr) 18px;align-items:center;gap:12px;cursor:pointer;padding:7px 0;list-style:none}
 .story-era summary::-webkit-details-marker{display:none}
 .story-era summary b{font:500 1.15rem/1.2 Georgia,serif;color:var(--ink);overflow-wrap:anywhere}
 .story-era summary svg{width:17px;color:var(--acc)}
 .plot[open] summary svg{transform:rotate(90deg)}
 .story-era .portrait{display:block;width:100%;border-radius:10px}
-.plot [data-plot]{display:grid;align-items:center;grid-template-columns:62px minmax(0,1fr);gap:10px;text-align:left;width:100%;border:none;padding:6px;background:var(--card);border-radius:12px}
+.story-event{display:grid;align-items:center;grid-template-columns:62px minmax(0,1fr);gap:10px;text-align:left;width:100%;border:none;padding:6px;background:var(--card);border-radius:12px}
 .plot li>p{margin:6px 0;font-size:.88rem}
 .plot h3{margin:12px 0}
 .story-grid .tile b{font:500 .97rem/1.25 Georgia,serif;overflow-wrap:anywhere}
@@ -976,3 +976,16 @@ button:disabled,select:disabled{opacity:.6;cursor:default}
 }
 :is(#homeList,.entries-gallery) .tile:focus-visible{outline-offset:0}
 #cardfilters button,#directoryViews button,#out .tile{scroll-margin-top:5rem}
+
+#v-facts:has(.story-views):not([hidden]){gap:var(--control-gap)}
+#v-facts :is(.story-views,.story-details) button{min-height:44px;flex:auto;padding-inline:8px}
+#v-facts :is(.story-views,.story-details) [aria-pressed=true]{color:var(--bg);background:var(--acc)}
+#v-facts :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#v-facts select{width:100%;text-overflow:ellipsis}
+.story-extra{display:grid;gap:8px}
+.story-extra .portrait{display:block;width:100%}
+.story-event{overflow-wrap:anywhere;white-space:normal}
+.story-results h2{margin:8px 0}
+.story-era .selected-plot summary{grid-template-columns:min(32%,132px) minmax(0,1fr) 18px}
+.story-results .story-era{margin-block:12px}
+#v-facts .picture-frame{width:min(100%,47dvh,460px)}

@@ -26,7 +26,7 @@ async function check(browser,width,colorScheme) {
   assert.deepEqual(await profile(page),{...legacy,collections:[]});
   const facts = async () => {
       await page.click('.primary-nav [data-tab=facts]');
-      await page.click('.story-navigation button:has-text("Факты")');
+      await page.click('.story-navigation button:has-text("Детали")');
     };
   await facts();
   const card = page.locator('[data-fact]').first();
@@ -40,7 +40,6 @@ async function check(browser,width,colorScheme) {
   await page.locator('#editCollections [aria-pressed=true]').waitFor();
   await fits();
   await page.locator('#editCollections').getByText('Готово').click();
-  await page.getByRole('button',{name:'Подборки',exact:true}).click();
   await page.getByRole('button',{name:'Коллекции',exact:true}).click();
   await fits();
   await page.getByText('Моя · '+name).click();

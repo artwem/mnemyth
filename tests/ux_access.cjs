@@ -81,8 +81,13 @@ async function check(browser,partial){
       }
       await tab('facts');
       const feed=page.locator('#v-facts');
-      for(const title of ['Хронология','Иллюстрации','Подборки','Факты']){
-        await feed.getByRole('button',{name:title,exact:true}).first().click();
+      assert.deepEqual(await feed.locator('.story-navigation button').allTextContents(),['Сюжеты','Детали']);
+      const views=policy==='names'?['Сюжеты','Детали']:['Сюжеты','Галерея','Список','Детали','Подборки','Коллекции','Факты'];
+      for(const title of views){
+        const view=feed.getByRole('button',{name:title,exact:true});
+        await view.click();
+        assert.equal(await view.getAttribute('aria-pressed'),'true');
+        if(policy==='names')assert.equal(await feed.getByRole('button',{name:/^(Галерея|Список|Факты|Подборки|Коллекции)$/}).count(),0);
         if(!content)assert.equal(await feed.locator('[data-plot],[data-picture],[data-fact],[data-art]').count(),0);
       }
       if(content){

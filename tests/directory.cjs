@@ -121,7 +121,7 @@ async function check(browser,width,colorScheme){
   await click('.primary-nav [data-tab=facts]');
   const stories=page.locator('#v-facts');
   const press=name=>stories.getByRole('button',{name,exact:true}).click();
-  await press('Иллюстрации');
+  await press('Галерея');
   const images=stories.locator('[data-picture] [data-art]');
   const expected=require('../data/episodes.json').map(e=>'episode-'+e.id);
   assert.deepEqual(await images.evaluateAll(nodes=>nodes.map(n=>n.dataset.art)),expected);

@@ -32,11 +32,11 @@ async function check(browser,width,colorScheme){
   await feed.locator('input').fill('Персей');
   assert(await feed.locator('[data-cycle=perseus]').isVisible());
   assert(!await feed.locator('[data-cycle=uranus-fall]').isVisible());
-  await press('Факты');
+  await press('Детали');
   const first=await cards.first().getAttribute('data-fact');
   await cards.first().locator('.story-text').evaluate(e=>e.scrollIntoView({block:'center'}));
   await cards.last().evaluate(e=>e.scrollIntoView());
-  await press('Хронология');
+  await press('Сюжеты');
   await fit();
   assert.equal(await feed.locator('[data-plot]').count(),787);
   const cycles=feed.getByLabel('Сюжет',{exact:true});
@@ -125,7 +125,7 @@ async function check(browser,width,colorScheme){
     assert.equal(await dialog.locator('[data-version]').getAttribute('data-version'),'ajax-burial-'+book);
     await close();
   }
-  await press('Факты');
+  await press('Детали');
   await feed.locator('input').fill('Сокровища, которые сдули надежду');
   await press('Эпизод · Подарок повелителя ветров');
   await click('[data-next=return-aeolus-k]');
@@ -162,7 +162,8 @@ async function check(browser,width,colorScheme){
   await feed.getByText('Одиссей и Тесей · 50').click();
   await press('← Вернуться');
   await feed.locator('.collection-list').waitFor();
-  await press('Иллюстрации');
+  await press('Сюжеты');
+  await press('Галерея');
   const grid=feed.locator('[data-picture]');
   const ids=require('../data/episodes.json').map(e=>'episode-'+e.id);
   assert.equal(await grid.count(),877);
@@ -220,12 +221,13 @@ async function check(browser,width,colorScheme){
   await feed.locator('[aria-pressed=true]:has-text("вкл")').waitFor();
   assert.match(await feed.innerText(),/Нет доступных иллюстраций/);
   assert.equal(await grid.count(),0);
+  await press('Детали');
   await press('Подборки');
   await press('Коллекции');
   assert.match(await feed.innerText(),/нет коллекций/);
   await press('Подборки');
   assert.match(await feed.innerText(),/Нет доступных историй/);
-  await press('Хронология');
+  await press('Сюжеты');
   assert.equal(await feed.locator('[data-plot]').count(),0);
   await openMenu(page,'settings');
   await click('#readingSettings [data-book=k]');
@@ -235,6 +237,7 @@ async function check(browser,width,colorScheme){
   await click('#closeOptions');
   assert.equal(await feed.locator('[data-plot]').count(),7);
   assert(!/Аякс|доспехи/.test(await feed.innerText()));
+  await press('Детали');
   await press('Подборки');
   await feed.getByText('Когда видимость обманывает · 2').click();
   await press('Отметить просмотр');
@@ -259,6 +262,7 @@ async function check(browser,width,colorScheme){
     });
     await page.reload();
     await click('.primary-nav [data-tab=facts]');
+    await press('Детали');
     await press('Подборки');
     await press('Давно не встречались · 2');
     assert.equal(await cards.getAttribute('data-fact'),'o3');

@@ -39,7 +39,7 @@ async function check(browser){
   };
   const story=async version=>{
     await page.click('.primary-nav [data-tab=facts]');
-    await page.getByRole('button',{name:'Хронология',exact:true}).click();
+    await page.locator('#v-facts').getByRole('button',{name:'Сюжеты',exact:true}).click();
     const link=page.locator('[data-plot='+version+']');
     const plot=link.locator('xpath=ancestor::details');
     if(!await plot.evaluate(d=>d.open))await plot.locator('summary').click();

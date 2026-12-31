@@ -51,7 +51,7 @@ async function check(browser,width,colorScheme,size){
   await page.keyboard.press('Escape');
   await page.waitForSelector('#profile [data-zoom=hades]:focus');
   await page.locator('.primary-nav [data-tab=facts]').press('Enter');
-  await page.getByRole('button',{name:'Иллюстрации',exact:true}).click();
+  await page.locator('#v-facts').getByRole('button',{name:'Галерея',exact:true}).click();
   await page.locator('#v-facts [data-picture]').first().click();
   const dialog=page.locator('.picture-viewer');
   const frame=dialog.locator('.picture-frame');

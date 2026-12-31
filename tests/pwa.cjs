@@ -86,7 +86,7 @@ async function main() {
       await tab.click('#centerTree');
       await tab.waitForSelector('#personaltree .focus[data-person=cronus]');
       await tab.click('.primary-nav [data-tab=facts]');
-      await tab.locator('#v-facts').getByText('Иллюстрации',{exact:true}).click();
+      await tab.locator('#v-facts').getByText('Галерея',{exact:true}).click();
       await tab.locator('[data-picture]').first().click();
       const frame=tab.locator('.picture-frame');
       await frame.press('ArrowLeft');

@@ -124,98 +124,150 @@ function orderedStories(timelines){
   if(remaining.size)eras.push({title:'Другие сюжеты',stories:[...remaining.values()]});
   return eras.filter(e=>e.stories.length);
 }
-function showChronology({feed,filters,el,button,note,choose,edition,openEpisode,openFacts,safe,timelines}){
-  if(!timelines.length){
-    feed.append(note('Нет доступных сюжетов. Проверь книгу и отметки глав.'));
+function showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEpisode,openFacts,safe,index}){
+  const eras=orderedStories(index.timelines);
+  const era=eras.find(e=>e.title===filters.era);
+  const groups=era?[era]:eras;
+  const stories=groups.flatMap(e=>e.stories);
+  const cycle=stories.find(t=>t.id===filters.cycle);
+  const gallery=!!filters.gallery;
+  const selection={era:era?.title,cycle:cycle?.id,plots:true,gallery};
+  function change(patch){
+    openFacts({...selection,plotQuery:search.value,...patch});
+    if(patch.picture)return;
+    const target='gallery' in patch?'.story-views [aria-pressed=true]':
+      'era' in patch?'select[aria-label="Цикл"]':'select[aria-label="Сюжет"]';
+    feed.querySelector(target)?.focus({preventScroll:true});
+  }
+  const search=el('input');
+  search.type='search';
+  search.placeholder='Поиск по сюжетам и событиям';
+  search.setAttribute('aria-label',search.placeholder);
+  search.value=filters.plotQuery||'';
+  const out=el('div',null,'story-results');
+  const views=row();
+  views.classList.add('story-views');
+  for(const [label,value] of [['Список',false],['Галерея',true]]){
+    const view=button(label,()=>{
+      if(value===gallery)return;
+      const expanded=out.querySelectorAll('.plot[open]:not(.search-match)');
+      const current=expanded.length===1?expanded[0].dataset.cycle:cycle?.id;
+      change({gallery:value,cycle:current});
+    });
+    view.setAttribute('aria-pressed',String(value===gallery));
+    views.append(view);
+  }
+  feed.append(views);
+  if(!index.byId.size){
+    feed.append(note((gallery?'Нет доступных иллюстраций.':'Нет доступных сюжетов.')+' Проверь книгу и отметки глав.'));
     return;
   }
-  const eras=orderedStories(timelines);
-  const cycle=timelines.find(t=>t.id===filters.cycle);
-  const choices=eras.flatMap(e=>e.stories.map(t=>[t.id,t.title]));
-  const select=choose('Сюжет',[['','Все сюжеты · '+choices.length],...choices],cycle?.id||'',
-    id=>openFacts({plots:true,cycle:id}));
-  const search=el('input');search.type='search';search.placeholder='Поиск по сюжетам и событиям';
-  search.setAttribute('aria-label',search.placeholder);
-  const empty=note('Ничего не найдено');
-  feed.append(search,select,empty);
-  const groups=[];
-  for(const {title,stories} of eras){
-    if(cycle&&!stories.includes(cycle))continue;
-    const group=el('section',null,'story-era');
-    group.append(el('h2',title));
-    for(const story of cycle?[cycle]:stories){
-      const section=el('details',null,'plot');
-      section.open=!!cycle;
-      section.dataset.cycle=story.id;
-      const cover=el('summary');
-      cover.innerHTML=episodeArt(story.branches[0][0].episode)+'<b>'+esc(story.title)+'</b>'+glyph(6);
-      section.append(cover);
-      if(story.era&&!safe)section.append(note(story.era));
-      for(const branch of story.branches){
-        section.append(el('h3',edition(branch[0].version.book)));
-        let list;
-        for(const {episode,version,period,gap} of branch){
-          if(gap)section.append(note('Часть событий скрыта'));
-          if(!list||gap){list=el('ol');section.append(list)}
-          const item=el('li');
-          const link=button('',()=>openEpisode(episode.id,false,version.id));
-          link.dataset.plot=version.id;
-          link.innerHTML=episodeArt(episode)+'<span>'+esc(episode.title)+'</span>';
-          if(period)item.append(note(period));
-          item.append(link);
-          list.append(item);
-        }
-      }
-      group.append(section);
-    }
-    groups.push(group);
-    feed.append(group);
-  }
-  search.value=filters.plotQuery||'';
-  search.oninput=()=>{
+  const themes=choose('Цикл',[['','Все циклы'],...eras.map(e=>[e.title,e.title])],era?.title||'',
+    title=>change({era:title,cycle:''}));
+  const plots=choose('Сюжет',[['','Все сюжеты · '+stories.length],...stories.map(t=>[t.id,t.title])],
+    cycle?.id||'',id=>change({cycle:id}));
+  feed.append(search,row(themes,plots),out);
+
+  function draw(){
     filters.plotQuery=search.value;
     const q=norm(search.value);
-    for(const group of groups){
-      for(const section of group.querySelectorAll('details')){
-        const match=norm(group.firstChild.textContent+' '+section.firstChild.textContent).includes(q);
-        const events=[...section.querySelectorAll('li')];
-        for(const item of events)item.hidden=!match&&!norm(item.textContent).includes(q);
-        section.hidden=!events.some(item=>!item.hidden);
-        section.open=!!cycle||(!match&&!section.hidden);
-      }
-      group.hidden=!group.querySelector('details:not([hidden])');
+    out.replaceChildren();
+    const matches=(e,v)=>norm([e.title,v.summary,...v.items.map(x=>x.title)].join(' ')).includes(q);
+    const included=new Set(),matchedStories=new Set();
+    function eventButton(e,v){
+      const link=button('',()=>openEpisode(e.id,false,v?.id),'story-event');
+      if(v)link.dataset.plot=v.id;
+      else link.dataset.extra=e.id;
+      link.innerHTML=episodeArt(e)+'<span>'+esc(e.title)+'</span>';
+      return link;
     }
-    empty.hidden=groups.some(g=>!g.hidden);
-  };
-  search.oninput();
-  feed.append(note('Эпохи сгруппированы по темам. События внутри сюжета следуют порядку каждой книги.'));
-}
-
-function showStoryGallery({feed,filters,el,button,row,note,openFacts,choose,index,openEpisode}){
-  const choices=orderedStories(index.timelines).flatMap(e=>e.stories.map(t=>[t.id,t.title]));
-  const cycle=choices.some(([id])=>id===filters.cycle)?filters.cycle:'';
-  const episodes=cycle?index.cycle.get(cycle):[...index.byId.values()];
-  const items=new Map(episodes.map(e=>['episode-'+e.id,{name:e.title,id:'episode-'+e.id,episode:e.id}]));
-  if(!items.size){
-    feed.append(note('Нет доступных иллюстраций. Проверь книгу и отметки глав.'));
-    return;
+    for(const {title,stories} of groups){
+      const group=el('section',null,'story-era');
+      group.append(el('h2',title));
+      for(const story of stories){
+        if(cycle&&story!==cycle)continue;
+        const whole=norm(title+' '+story.title).includes(q);
+        if(whole)matchedStories.add(story.id);
+        const section=el('details',null,'plot');
+        section.dataset.cycle=story.id;
+        section.open=!!cycle||!whole;
+        if(!whole)section.classList.add('search-match');
+        if(cycle)section.classList.add('selected-plot');
+        let cover;
+        for(const branch of story.branches){
+          let list,started=false;
+          for(const {episode,version,period,gap} of branch){
+            if(!whole&&!norm(period).includes(q)&&!matches(episode,version)){list=null;continue}
+            included.add(episode.id);
+            if(gallery)continue;
+            if(!cover){
+              cover=el('summary');
+              cover.innerHTML=episodeArt(episode)+'<b>'+esc(story.title)+'</b>'+glyph(6);
+              section.append(cover);
+              if(story.era&&!safe)section.append(note(story.era));
+            }
+            if(!started){section.append(el('h3',edition(version.book)));started=true}
+            if(gap)section.append(note('Часть событий скрыта'));
+            if(!list||gap){list=el('ol');section.append(list)}
+            const item=el('li');
+            if(period)item.append(note(period));
+            item.append(eventButton(episode,version));
+            list.append(item);
+          }
+        }
+        if(cover)group.append(section);
+      }
+      if(group.children.length>1)out.append(group);
+    }
+    // Some editions have illustrations for events outside their editorial sequence.
+    const extra=[];
+    const candidates=era||cycle?new Set((cycle?[cycle]:stories).flatMap(t=>index.cycle.get(t.id))):index.byId.values();
+    for(const e of candidates){
+      if(included.has(e.id))continue;
+      if(!q||e.cycles.some(id=>matchedStories.has(id))||e.versions.some(v=>matches(e,v))){
+        included.add(e.id);
+        extra.push(e);
+      }
+    }
+    if(!included.size){
+      out.append(note('Ничего не найдено'+(safe?' среди доступных событий.':'.')),
+        button('Сбросить поиск',()=>{search.value='';draw();search.focus()}));
+    }else if(gallery){
+      showGallery(included);
+    }else if(extra.length){
+      const more=el('section',null,'story-extra');
+      more.append(el('h2','Другие события'));
+      for(const e of extra)more.append(eventButton(e));
+      out.append(more);
+    }
   }
-  if(!items.has(filters.picture)){
+
+  function showGallery(included){
+    const items=new Map();
+    const order=era||cycle?included:index.byId.keys();
+    for(const key of order)if(included.has(key)){
+      const e=index.byId.get(key);
+      const id='episode-'+e.id;
+      items.set(id,{id,name:e.title,episode:e.id});
+    }
+    if(items.has(filters.picture)){
+      const card=button('Открыть эпизод',()=>openEpisode(items.get(filters.picture).episode));
+      feed.replaceChildren();
+      pictureViewer({feed,filters,el,button,row,items,card,toGrid:previousScreen});
+      return;
+    }
     const grid=el('div',null,'story-grid');
     for(const [id,item] of items){
-      const tile=button('',()=>openFacts({gallery:true,cycle,picture:id}),'tile');
+      const tile=button('',()=>change({picture:id}),'tile');
       tile.dataset.picture=id;
       tile.innerHTML=portrait(item);
       tile.append(el('b',item.name));
       grid.append(tile);
     }
-    feed.append(choose('Сюжет',[['','Все сюжеты'],...choices],cycle,id=>openFacts({gallery:true,cycle:id})),
-      el('h2','Иллюстрации · '+items.size),grid);
-    return;
+    out.append(el('h2','Иллюстрации · '+items.size),grid);
   }
-  const toGrid=()=>filters.depth===depth?previousScreen():openFacts({gallery:true,cycle});
-  const card=button('Открыть эпизод',()=>openEpisode(items.get(filters.picture).episode));
-  pictureViewer({feed,filters,el,button,row,items,card,toGrid});
+  search.oninput=draw;
+  draw();
 }
 
 function pictureViewer({feed,filters,el,button,row,items,card,toGrid}){
@@ -286,7 +338,7 @@ function pictureViewer({feed,filters,el,button,row,items,card,toGrid}){
     if(actions[e.key]){e.preventDefault();actions[e.key]()}
   };
   const points=new Map();
-  let start,distance;
+  let start,distance,lastTap;
   function span(){
     const [a,b]=points.values();
     return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
@@ -295,7 +347,7 @@ function pictureViewer({feed,filters,el,button,row,items,card,toGrid}){
     if(e.button!==0)return;
     frame.setPointerCapture(e.pointerId);
     points.set(e.pointerId,e);
-    start=points.size===1&&filters.zoom===1?e:null;
+    start=points.size===1?e:null;
     if(points.size===2)distance=span();
   };
   frame.onpointermove=e=>{
@@ -316,7 +368,13 @@ function pictureViewer({feed,filters,el,button,row,items,card,toGrid}){
     if(!points.delete(e.pointerId)||!start)return;
     const dx=e.clientX-start.clientX,dy=e.clientY-start.clientY;
     start=null;
-    if(Math.abs(dx)>Math.max(50,Math.abs(dy)))turn(dx<0?1:-1);
+    if(filters.zoom===1&&Math.abs(dx)>Math.max(50,Math.abs(dy)))turn(dx<0?1:-1);
+    if(Math.hypot(dx,dy)>10){lastTap=null;return}
+    if(lastTap&&e.timeStamp-lastTap.timeStamp<350&&
+        Math.hypot(e.clientX-lastTap.clientX,e.clientY-lastTap.clientY)<30){
+      scale(filters.zoom===1?2:1);
+      lastTap=null;
+    }else lastTap=e;
   };
   frame.focus({preventScroll:true});
 }

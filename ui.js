@@ -362,7 +362,8 @@ function saveScreen(push=false,link=document.activeElement,atlas){
     // A profile opened from a tile needs the original selection beneath it on tab return.
     const frames=tabScreens.get(key)||[];
     const fromDirectory=state.order?.length&&frames[0]?.tab==='cards';
-    const base=fromDirectory?1:0;
+    const fromGrid=state.stories?.filters.picture&&frames[0]?.stories?.filters.gallery;
+    const base=fromDirectory||fromGrid?1:0;
     const summary=frames[base];
     const fromProfile=state.tab==='personal'&&profileTab!=='card'&&summary?.tab==='personal'&&
       summary.profileTab==='card'&&summary.selected===selected&&summary.bookScope===bookScope;

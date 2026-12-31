@@ -30,7 +30,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   const row=(...children)=>{const box=el('div',null,'learn-row');box.append(...children);return box};
   const action=(t,f)=>button(t,f,'control primary');
   function resetStorySelection(){
-    const section=['plots','sets','collections','gallery'].find(key=>filters[key]);
+    const section=['gallery','plots','sets','collections'].find(key=>filters[key]);
     filters=section?{[section]:true}:{};
   }
   function choose(label,items,value,fn){
@@ -111,7 +111,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     snapshot(){
       return {filters,accessRevision,expanded:[...feed.querySelectorAll('details')].map(d=>d.open)};
     },
-    restore(saved){this.select(saved.accessRevision===accessRevision?saved.filters:{})},
+    restore(saved){this.select(saved.accessRevision===accessRevision?saved.filters:{plots:true})},
     expand(saved){
       if(saved.accessRevision===accessRevision)
         feed.querySelectorAll('details').forEach((d,i)=>d.open=!!saved.expanded[i]);
@@ -397,33 +397,32 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     refresh();watcher?.stop();
     const tabs=row();
     tabs.classList.add('story-navigation');
-    const active=filters.collections?'sets':['plots','sets','gallery'].find(key=>filters[key])||'facts';
-    for(const [key,title] of [['plots','Хронология'],['facts','Факты'],['sets','Подборки'],['gallery','Иллюстрации']]){
-      const nav=button(title,()=>openFacts(key==='facts'?{}:{[key]:true}));
-      nav.setAttribute('aria-pressed',String(key===active));
+    const plots=!!(filters.plots||filters.gallery);
+    for(const [title,value] of [['Сюжеты',true],['Детали',false]]){
+      const nav=button(title,()=>openFacts(value?{plots:true}:{}));
+      nav.setAttribute('aria-pressed',String(value===plots));
       tabs.append(nav);
     }
-    feed.replaceChildren(tabs,row(safety()));
+    feed.replaceChildren(tabs);
     if(namesOnly()){
       feed.append(note('Истории скрыты в режиме «Только знакомство».'),accessAction());
       return;
     }
     if(readOnly()&&!facts.some(visible))feed.append(accessAction());
-    if(filters.gallery){
-      showStoryGallery({feed,filters,el,button,row,note,openFacts,choose,index:episodeIndex(),openEpisode});
+    if(plots){
+      showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEpisode,openFacts,safe:readOnly(),index:episodeIndex()});
+      if(!filters.picture)feed.querySelector('.story-views').append(safety());
       return;
     }
-    if(filters.plots){
-      showChronology({feed,filters,el,button,note,choose,edition,openEpisode,openFacts,safe:readOnly(),timelines:episodeIndex().timelines});
-      return;
+    const details=row();
+    details.classList.add('story-details');
+    const active=filters.collections?'collections':filters.sets?'sets':'facts';
+    for(const [key,title] of [['facts','Факты'],['sets','Подборки'],['collections','Коллекции']]){
+      const nav=button(title,()=>openFacts(key==='facts'?{}:{[key]:true}));
+      nav.setAttribute('aria-pressed',String(key===active));
+      details.append(nav);
     }
-    if(filters.sets||filters.collections){
-      const sets=button('Подборки историй',()=>openFacts({sets:true}));
-      const collections=button('Коллекции',()=>openFacts({collections:true}));
-      sets.setAttribute('aria-pressed',String(!!filters.sets));
-      collections.setAttribute('aria-pressed',String(!!filters.collections));
-      feed.append(row(sets,collections));
-    }
+    feed.append(details,row(safety()));
     if(filters.sets){showSets();return}
     const search=el('input');search.type='search';search.placeholder='Поиск по фактам';search.value=filters.search||'';
     const out=el('div',null,filters.collections?'collection-list':'fact-list');
