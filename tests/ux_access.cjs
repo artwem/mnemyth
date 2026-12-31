@@ -74,6 +74,20 @@ async function check(browser,partial){
       await page.fill('#homeSearch','Одиссей');
       assert.equal(await page.isVisible('[data-type=person] [data-key=odysseus]'),people&&available);
       if(!content)assert.equal(await page.locator('#globalResults section:not([data-type=person],[data-type=place])').count(),0);
+      assert.equal(await page.isVisible('#revealSearch'),policy==='names');
+      if(policy==='names'){
+        const results=page.locator('#globalResults');
+        await page.fill('#homeSearch','Зевс');
+        const hidden=await results.innerText();
+        await click('#revealSearch');
+        assert.notEqual(await results.innerText(),hidden,book);
+        assert.equal(await results.locator('[data-source-book],:is([data-type=episode],[data-type=fact],[data-type=question],[data-type=relation]) button.search-hit').count(),0);
+        assert.equal(await page.inputValue('#contextVisibility'),'names');
+        await page.fill('#homeSearch','Одиссей');
+        assert.equal(await page.innerText('#revealSearch'),'Раскрыть для этого запроса');
+        await page.fill('#homeSearch','Зевс');
+        assert.equal(await results.innerText(),hidden);
+      }
       await click('#clearGlobal');
       assert.equal(await page.isVisible('#featured'),people);
       if(!content)assert(!await page.isVisible('#dailyStory'));
