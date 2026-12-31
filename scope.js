@@ -4,6 +4,13 @@ function peopleForBook(book){
   const source=DATA.people.filter(o=>o.refs.some(r=>r.b===book));
   const ids=new Set(source.map(o=>o.id));
   const inside=id=>ids.has(id);
+  // Keep edition-specific relationships symmetric, even when both names occur elsewhere.
+  const pairBooks={
+    'agave:echion':'h', 'meropeP:sisyphus':'h', 'hesioneO:prometheus':'k',
+    'achilles:patroclus':'t', 'amphion:hermes':'m', 'admetus:apollo':'hm',
+    'abder:heracles':'h', 'heracles:hylas':'h', 'heracles:iolaus':'h',
+    'heracles:hippolyta':'h', 'pelops:poseidon':'mt', 'aethra:poseidon':'t'
+  };
   const variants={
     k:{orpheus:['oeagrus','calliope'],eros1:['chaos'],eros2:['aphrodite'],
       harmonia:['ares','aphrodite'],prometheus:['iapetus','themis'],hesperides:['atlas'],
@@ -42,7 +49,10 @@ function peopleForBook(book){
     }[o.id]??o.role):o.role;
     const name=book==='t'?({argosDog:'Аргос (пёс)',protesilaus:'Протесилай (Иолай)'}[o.id]??o.name):o.name;
     return {...o,name,role,parents,alt,refs,note,kids:[],altKids:[],fryBooks:[book],books:[book],
-      partners:o.partners.filter(inside),related:o.related.filter(([id])=>inside(id)),
+      partners:o.partners.filter(id=>{
+        const editions=pairBooks[[o.id,id].sort().join(':')];
+        return inside(id)&&(!editions||editions.includes(book));
+      }),related:o.related.filter(([id])=>inside(id)),
       nameForms:o.nameForms.filter(a=>a.b===book),nameNote:'',fryNote:'',
       fryCheck:(book==='k'||o.fryCheck==='parents')&&parents.length&&refs.some(r=>/родство|статья/.test(r.type))?'parents':''};
   });

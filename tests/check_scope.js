@@ -151,7 +151,14 @@ for(const book of ['', 'm', 'h', 't', 'k']){
     for(const a of person.alt)for(const id of a.parents)assert.ok(D[id].altKids.includes(person.id));
     for(const id of person.altKids)assert.ok(D[id].alt.some(a=>a.parents.includes(person.id)));
   }
+  assert(D.rhea.partners.includes('cronus')&&D.cronus.partners.includes('rhea'));
+  assert(!D.ceyx?.partners.includes('alcyone'));
+  if(book==='t'){
+    assert(!D.meropeP.partners.includes('sisyphus'));
+    assert(D.achilles.partners.includes('patroclus'));
+  }
   if(book==='m'){
+    assert(!D.agave.partners.includes('echion'));
     assert.ok(!D.hector);
     assert.ok(!D.ajax);
     assert.ok(D.medusa.parents.includes('phorcys'));
@@ -161,6 +168,8 @@ for(const book of ['', 'm', 'h', 't', 'k']){
     assert.match(D.libya.note,/Кадм/);
     assert.match(D.hero.note,/Леандра/);
     assert(D.leander.partners.includes('hero'));
+    assert(D.agave.partners.includes('echion'));
+    assert(D.laonome.partners.includes('polyphemusLap'));
     assert.ok(D.ajax.parents.includes('periboeaT'));
     assert.ok(!D.ajax.parents.includes('glauce'));
     assert.ok(D.medusa.parents.includes('poseidon'));

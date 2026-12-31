@@ -100,7 +100,7 @@ async function check(browser,width,colorScheme){
     const panel=port.parentElement.querySelector('.olive-detail').getBoundingClientRect();
     const toolbar=port.querySelector('.olive-actions').getBoundingClientRect();
     const nodes=[...port.querySelectorAll('[data-olive]')];
-    return nodes.length===57&&nodes.every(n=>{
+    return nodes.length===63&&nodes.every(n=>{
       const r=n.getBoundingClientRect();
       return r.left>=area.left&&r.right<=area.right&&r.top>=toolbar.bottom&&r.bottom<=panel.top;
     });
@@ -110,7 +110,7 @@ async function check(browser,width,colorScheme){
   assert.equal(await page.locator('.olive-family button').filter({hasText:/Герапара, сестра/}).count(),1);
   assert.match(await page.innerText('.olive-family'),/брат по отцу/);
   await map.press('+');
-  assert.equal(await links.count(),57);
+  assert.equal(await links.count(),64);
   await map.press('-');
   assert(await brief.isHidden());
   await map.press('Home');
@@ -121,7 +121,7 @@ async function check(browser,width,colorScheme){
   await click('.olive-search button');
   await parents.uncheck();
   assert.equal(await page.locator('.olive-lines path:not([stroke-dasharray])').count(),0);
-  assert.equal(await page.locator('[data-olive]').count(),9);
+  assert.equal(await page.locator('[data-olive]').count(),15);
   await parents.check();
   await fitted();
   assert(await brief.isVisible());
@@ -129,6 +129,20 @@ async function check(browser,width,colorScheme){
   await page.locator('.olive-family button').filter({hasText:/Реямать/}).click();
   await page.waitForSelector('[data-olive=rhea][aria-pressed=true]');
   assert(await page.locator('.olive-family button').filter({hasText:/Зевссын/}).count());
+  const cronus=page.locator('.olive-family button').filter({hasText:'Кронос'});
+  assert.deepEqual(await cronus.allTextContents(),['Кроноспара, брат']);
+  const couples=legend.getByLabel('Пары',{exact:true});
+  await couples.uncheck();
+  assert.deepEqual(await cronus.allTextContents(),['Кроносбрат']);
+  await allLinks.check();
+  await allLinks.uncheck();
+  await couples.check();
+  assert.deepEqual(await cronus.allTextContents(),['Кроноспара']);
+  assert.equal(await links.count(),1);
+  await cronus.click();
+  assert.deepEqual(await page.locator('.olive-family button').allTextContents(),['Реяпара']);
+  await allLinks.check();
+  await legend.getByLabel('Другие версии родства').uncheck();
   await page.fill('.olive-search input','Бронт');
   await page.press('.olive-search input','Enter');
   await fitFamily.click();
