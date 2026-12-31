@@ -8,8 +8,7 @@ const {profile}=require('./profile.cjs');
 const {assetPaths}=require('../tools/cache.cjs');
 
 // Read the published app without a checkout or any changes to the working tree.
-const baseline='96916c3212d08f000bfe2d12e64387fbf1ff64c9';
-function published(){
+function published(baseline){
   const read=path=>execFileSync('git',['show',baseline+':'+path],{maxBuffer:32*1024*1024});
   const worker=read('sw.js');
   const source=worker.toString();
@@ -41,18 +40,25 @@ async function bookHashes(page){
   });
 }
 
-async function seed(page){
-  await page.click('header [data-tab=library]');
+async function seed(page,version){
+  async function section(tab){
+    if(version==='1.8'){
+      await page.click('#moreMenu');
+      return page.click('#sections [data-tab='+tab+']');
+    }
+    await page.click((tab==='study'?'.primary-nav':'header')+' [data-tab='+tab+']');
+  }
+  await section('library');
   const names=fs.readdirSync('books');
   await page.setInputFiles('#importEPUB',['K','G','M','T'].map(k=>'books/'+names.find(n=>n.startsWith(k))));
   await page.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===5);
-  await page.click('.primary-nav [data-tab=study]');
+  await section('study');
   await page.selectOption('#v-study [aria-label="Тематика"]','Римские имена');
   await page.click('#v-study .primary');
   await page.getByRole('button',{name:'Показать варианты',exact:true}).click();
   await page.locator('.learn-answer').first().click();
   await page.waitForSelector('#v-study .primary:enabled');
-  // Populate the rest through 1.0's own storage API with coordinates from its bank.
+  // Populate the rest through the old version's own storage API with coordinates from its bank.
   await page.evaluate(async()=>{
     const store=await userStorage.open();
     const facts=Object.keys(B).map(b=>catalog.facts.find(f=>f.book===b));
@@ -78,8 +84,8 @@ async function seed(page){
   return data;
 }
 
-async function main(){
-  let current=published();
+async function upgrade(version,baseline){
+  let current=published(baseline);
   const next=release('');
   assert.notEqual(current.cache,next.cache);
   const server=serve(()=>current);
@@ -95,12 +101,12 @@ async function main(){
     await page.goto(url);
     await page.waitForFunction(()=>navigator.serviceWorker.controller);
     assert.deepEqual(await page.evaluate(()=>caches.keys()),[current.cache]);
-    const before=await seed(page);
+    const before=await seed(page,version);
     const hashes=await bookHashes(page);
-    console.log('1.0 installed, four exact EPUBs and populated profile OK');
+    console.log(version+' installed, four exact EPUBs and populated profile OK');
     current=next;
     await page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update()});
-    await page.waitForSelector('#moreMenu');
+    await page.waitForSelector('header #moreMenu');
     await page.waitForFunction(()=>window.mnemTab);
     assert.deepEqual(await page.evaluate(()=>caches.keys()),[next.cache]);
     assert.deepEqual(await profile(page),before);
@@ -111,6 +117,8 @@ async function main(){
     assert.deepEqual(await profile(tab),before);
     assert.deepEqual(await bookHashes(tab),hashes);
     assert.equal(await tab.inputValue('#book'),'k');
+    assert.match(await tab.innerText('#bookContext'),/Кун · По прочитанному/);
+    assert(await tab.locator('#contextVisibility option[value=all]').evaluate(option=>option.disabled));
     assert.equal(await tab.getAttribute('html','data-theme'),'dark');
     assert.equal(await tab.getAttribute('#auditToggle','aria-checked'),'true');
     assert.deepEqual(await tab.evaluate(()=>JSON.parse(localStorage.getItem('mnem-recent'))),['zeus','athena']);
@@ -128,5 +136,9 @@ async function main(){
     assert.deepEqual(errors,[]);
     console.log('Upgrade, offline profile, EPUB bytes, v3 export and protected bookmark OK');
   }finally{await browser.close();server.close()}
+}
+async function main(){
+  await upgrade('1.0','96916c3212d08f000bfe2d12e64387fbf1ff64c9');
+  await upgrade('1.8','826437d43b50aa14b1a2694d68222f4ecf56fdb4');
 }
 main().catch(error=>{console.error(error);process.exitCode=1});

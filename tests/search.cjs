@@ -28,16 +28,16 @@ async function check(browser,width,colorScheme){
   await first.click();
   await page.click('#sheetClose');
   assert(await first.evaluate(e=>document.activeElement===e));
-  await page.selectOption('#book','m');
+  await openMenu.selectBook(page,'m');
   assert(!await results.locator('[data-key=k26d]').count());
-  await page.selectOption('#book','k');
+  await openMenu.selectBook(page,'k');
   await results.locator('[data-key=k26d]').click();
   await page.waitForSelector('#v-facts [data-fact=k26d]');
   await page.click('.primary-nav [data-tab=home]');
   await query('абракадабраззз');
   assert.equal(await results.locator('.search-hit').count(),0);
   assert.match(await page.innerText('#globalCount'),/Совпадений нет/);
-  await page.selectOption('#book','');
+  await openMenu.selectBook(page,'');
   await query('Зевс Афина');
   await page.selectOption('#resultKind','relation');
   assert.match(await first.innerText(),/Родитель · Зевс/);
@@ -65,7 +65,10 @@ async function check(browser,width,colorScheme){
   await mark('k',110);
   assert.equal(await first.getAttribute('data-key'),'xZ14');
   const dialog=page.locator('.episode[open]');
-  const closeEpisode=()=>dialog.getByLabel('Закрыть эпизод').click();
+  const closeEpisode=async()=>{
+    await dialog.getByLabel('Закрыть эпизод').click();
+    await page.waitForFunction(()=>!history.state.episode);
+  };
   await page.selectOption('#resultKind','episode');
   await first.click();
   assert.equal(await dialog.locator('[data-version]').count(),2);
@@ -131,7 +134,7 @@ async function check(browser,width,colorScheme){
   await results.locator('[data-key=q-k26d]').click();
   await page.waitForSelector('#v-study h2');
   assert.match(await page.innerText('#v-study h2'),/прилёта орла/);
-  await page.click('.primary-nav [data-tab=home]');
+  await page.getByRole('button',{name:'Отложить',exact:true}).click();
   await page.click('#clearGlobal');
   assert(await page.isVisible('#practice'));
   await openMenu(page,'settings');

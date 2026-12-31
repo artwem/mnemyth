@@ -41,9 +41,18 @@ function installReader({el,button,resume,remove}){
         </div>
         <button class="control" id="markPlace">＋ Закладка</button>
         <div id="readerMarks" hidden></div>
+        <div class="home-line"><button id="readingHome">Главная</button><button id="readingMenu">Меню</button></div>
       </dialog>
       <article class="reader-content" id="readerContent"></article>
     </section>`;
+  $('readingHome').onclick=()=>{
+    $('readerTools').close();
+    switchPrimary('home');
+  };
+  $('readingMenu').onclick=()=>{
+    $('readerTools').close();
+    $('moreMenu').click();
+  };
   $('toShelf').onclick=()=>switchSection('library');
   $('closeReaderTools').onclick=()=>$('readerTools').close();
   const preferences={typeface:'serif',leading:'1.65',measure:'62'};

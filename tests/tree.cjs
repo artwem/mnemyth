@@ -16,10 +16,10 @@ async function check(browser,width,colorScheme){
   const fit=async()=>assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
   const click=s=>page.click(s);
   const parts=async()=>{
-    await click('.primary-nav [data-tab=parts]');
+    await click('.primary-nav [data-tab=great]');
     if(!await page.isVisible('#branchmenu')&&await page.isVisible('#treeTabs'))await click('#treeTabs [data-tab=parts]');
   };
-  await click('.primary-nav [data-tab=parts]');
+  await click('.primary-nav [data-tab=great]');
   await page.waitForSelector('[data-olive=zeus]');
   await fit();
   const map=page.locator('.olive-port');
@@ -155,24 +155,24 @@ async function check(browser,width,colorScheme){
   assert((await family.allTextContents()).includes('Бронтбрат'));
   if(width===375){
     for(const [book,detail] of [['',/шарф/],['m',/Цербер/],['h',/шарф/],['t',/на плече/],['k',/без оружия/]]){
-      await page.selectOption('#book',book);
+      await openMenu.selectBook(page,book);
       await page.fill('.olive-search input','Кербер');
       await page.press('.olive-search input','Enter');
       assert.match(await brief.innerText(),detail);
     }
     for(const [book,name,detail] of [['t','Иолай',/Протесилай/],['t','Аргос',/завыл/],
       ['h','Геро',/Леандра/],['h','Ливия',/Кадм/],['k','Эол',/ветрами/]]){
-      await page.selectOption('#book',book);
+      await openMenu.selectBook(page,book);
       await page.fill('.olive-search input',name);
       await page.press('.olive-search input','Enter');
       assert.match(await brief.innerText(),detail);
     }
-    await page.selectOption('#book','h');
+    await openMenu.selectBook(page,'h');
     await page.fill('.olive-search input','Бронт');
     await page.press('.olive-search input','Enter');
     assert((await family.allTextContents()).includes('Стеропбрат'));
     assert(!(await family.allTextContents()).includes('Арг (циклоп)брат'));
-    await page.selectOption('#book','');
+    await openMenu.selectBook(page,'');
   }
   await page.fill('.olive-search input','Афродита');
   await page.press('.olive-search input','Enter');
@@ -192,11 +192,15 @@ async function check(browser,width,colorScheme){
   await click('.olive-card');
   await click('#goBack');
   await page.waitForSelector('[data-olive=achilles][aria-pressed=true]');
+  await click('.primary-nav [data-tab=cards]');
+  await click('.primary-nav [data-tab=great]');
+  await page.waitForSelector('[data-olive=achilles][aria-pressed=true]');
+  assert.match(await brief.innerText(),/морской нимфы/);
   await click('#treeTabs [data-tab=parts]');
   await page.reload();
   await page.waitForFunction(()=>window.mnemTab);
   await page.addStyleTag({content:'html {font-size:125% !important}'});
-  await click('.primary-nav [data-tab=parts]');
+  await click('.primary-nav [data-tab=great]');
   await page.waitForSelector('#branchmenu');
   const views=page.locator('#treeTabs button:visible');
   assert.deepEqual(await views.allTextContents(),['Великое древо','Родословная','Ближайшая семья','По родам','Общее древо','Как связаны','Географический атлас']);
@@ -389,7 +393,7 @@ async function check(browser,width,colorScheme){
   assert(await page.isVisible('#ov-aeacus [data-expand=telamon][aria-expanded=true]'));
   await parts();
   for(const [book,name,answer] of [['h','Герои','Перибея'],['t','Троя','Главка']]){
-    await page.selectOption('#book',book);
+    await openMenu.selectBook(page,book);
     const tools=page.locator('#treeTools');
     await tools.getByText('Восстановить древо').press('Enter');
     await tools.getByText(name+' · Аякс Великий').press('Enter');

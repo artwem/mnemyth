@@ -71,10 +71,13 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 .source-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}.source-stats div{padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:13px;color:var(--mut)}.source-stats b{display:block;font:700 26px Georgia,serif;color:var(--ink)}.verified,.located,.unverified{display:inline-block;font-size:12px;line-height:1.35;border:1px solid currentColor;border-radius:4px;padding:2px 6px;margin:3px 4px 3px 0;font-weight:600}.verified{color:var(--n)}.located{color:var(--acc)}.unverified{color:var(--mut)}.proof{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}.proof summary{cursor:pointer;font-weight:600}.proof p{margin:8px 0}.proof ul{padding-left:20px;font-size:13px}.proof li{margin:5px 0}.indexrow{padding:10px 0;border-bottom:1px solid var(--line)}.indexrow p{margin:4px 0;font-size:14px}.indexrow small{color:var(--mut);font-size:12px}.source input[type=search]{flex:1;min-width:180px}.personnode .checkmark{font-size:11px;color:var(--n);margin-top:4px}.card .head .verified,.card .head .located,.card .head .unverified{margin-top:7px}.branchlabel .chip{vertical-align:middle}
 
 .hide-proof .fry-ui,.hide-proof .proof,.hide-proof .verified,.hide-proof .located,.hide-proof .unverified,.hide-proof .checkmark,.hide-proof .previous{display:none!important}.auditbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 16px}.previous{display:inline-block;font-size:12px;line-height:1.35;border:1px solid currentColor;border-radius:4px;padding:2px 6px;margin:3px 4px 3px 0;color:var(--t)}.refrow{padding:9px 0;border-top:1px solid var(--line);font-size:13px}.refrow:first-child{border-top:0}.refbutton{font:inherit;text-align:left;background:transparent;color:var(--acc);border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;line-height:1.5}.refbutton:hover{color:var(--ink)}.refkind{display:block;color:var(--mut);margin-top:3px}.refquote{font-size:14px;color:var(--ink);border-left:3px solid var(--line);padding-left:12px;margin:10px 0;overflow-wrap:anywhere}.refcode{font:12px/1.5 monospace;overflow-wrap:anywhere;color:var(--mut)}.refhead{display:flex;align-items:center;gap:12px;justify-content:space-between}.refhead h2{flex:1;margin:0}dialog{border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:20px;max-width:min(620px,calc(100vw - 24px));width:620px;max-height:85vh;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.45)}.nameforms{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.nameforms span{color:var(--mut)}.nameforms b{color:var(--ink)}.proof{max-width:100%;overflow-wrap:anywhere}.proof summary{line-height:1.5}.ref-list{margin-top:10px}.refpath{font-size:15px;line-height:1.5}.auditbar .muted{font-size:13px}@media(max-width:600px){.auditbar{gap:4px 10px}dialog{padding:15px}.refrow{padding:10px 0}.refbutton{font-size:14px}}
-</style><link href="icons/m-48.png" rel="icon" sizes="48x48" type="image/png"/><link href="manifest.webmanifest" rel="manifest"/><link href="icons/m-180.png" rel="apple-touch-icon"/><meta content="#061a1c" name="theme-color"/><meta content="yes" name="apple-mobile-web-app-capable"/><meta content="default" name="apple-mobile-web-app-status-bar-style"/><meta content="MNEMYTH" name="apple-mobile-web-app-title"/><link href="mnem.css" rel="stylesheet"/></head><body class="hide-proof"><div aria-hidden="true" class="key"></div><header><div class="titleline"><h1><button class="brand" data-tab="home" aria-label="Главная">MNEMYTH</button></h1><select aria-label="Книга для всех разделов" id="book"><option value="">Все книги</option><option value="m">Мифы</option><option value="h">Герои</option><option value="t">Троя</option><option value="k">Кун</option></select><button class="control icon-action" id="findAtlas" aria-label="Поиск по справочнику"></button>
-<button class="control icon-action" data-tab="favorites" aria-label="Избранное"></button>
-<button class="control icon-action" id="quickTheme" aria-label="Сменить тему"></button></div><span id="meta" hidden></span></header><main>
-<div id="v-atlas" hidden></div>
+</style><link href="icons/m-48.png" rel="icon" sizes="48x48" type="image/png"/><link href="manifest.webmanifest" rel="manifest"/><link href="icons/m-180.png" rel="apple-touch-icon"/><meta content="#061a1c" name="theme-color"/><meta content="yes" name="apple-mobile-web-app-capable"/><meta content="default" name="apple-mobile-web-app-status-bar-style"/><meta content="MNEMYTH" name="apple-mobile-web-app-title"/><link href="mnem.css" rel="stylesheet"/></head><body class="hide-proof"><div aria-hidden="true" class="key"></div><header><div class="titleline"><h1><button class="brand" data-tab="home" aria-label="Главная">MNEMYTH</button></h1>
+<button class="control icon-action" id="findAtlas" aria-label="Поиск по справочнику"></button>
+<button class="control icon-action" data-tab="favorites" aria-label="Сохранённое"></button>
+<button class="control icon-action" id="moreMenu" aria-label="Меню" aria-haspopup="dialog" aria-controls="sections"></button>
+</div><span id="meta" hidden></span>
+<button id="bookContext" aria-haspopup="dialog" aria-controls="sections" hidden></button>
+</header><main>
 <div id="v-home" hidden>
 <div id="homeSearchSlot">
 <div id="atlasFields">
@@ -88,7 +91,7 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <option value="episode">Эпизоды</option><option value="relation">Связи</option><option value="question">Тренировки</option><option value="book">В книгах</option>
 </select>
 <select id="visibility" aria-label="Что показывать">
-<option value="all">Всё</option><option value="read">По прочитанному</option><option value="names">Скрыть судьбу</option>
+<option value="all">Все сведения</option><option value="read">По прочитанному</option><option value="names">Только знакомство</option>
 </select>
 </div>
 <p class="muted" id="searchPolicy"></p>
@@ -105,13 +108,13 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <button id="resume"></button>
 <button id="openAtlas"><span>Географический атлас</span><span aria-hidden="true">→</span></button>
 <section aria-labelledby="indexTitle">
-  <div class="home-line"><h2 id="indexTitle">Указатель</h2><button data-tab="cards">Справочник →</button></div>
+  <div class="home-line"><h2 id="indexTitle">Указатель</h2><button data-tab="cards">Персонажи →</button></div>
   <div id="homeKinds"></div>
 </section>
 <div class="home-line"><h2 id="recentTitle"></h2><button data-tab="cards">Все →</button></div>
 <div class="grid" id="homeList"></div>
 <details id="daily"><summary><span>Факт дня</span><strong id="dailyTitle"></strong></summary><p id="dailyText"></p><div id="dailyPerson"></div></details>
-<div class="home-line"><h2>Мои знания</h2><button data-tab="stats">Статистика →</button></div>
+<h2>Мои знания</h2>
 <p id="knowledge"></p>
 </div>
 </div>
@@ -127,8 +130,9 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <button class="tab" data-tab="overview">Общее древо</button>
 <button class="tab" data-tab="kin">Как связаны</button>
 <button class="tab" id="treeAtlas">Географический атлас</button></nav>
+<div id="v-atlas" hidden></div>
 <nav aria-label="Чтение" class="tabs" id="readTabs" hidden><button class="tab" data-tab="library">Библиотека</button><button class="tab fry-ui" data-tab="sources">Источники</button></nav>
-<div id="v-cards"><h2>Справочник</h2>
+<div id="v-cards"><h2>Персонажи</h2>
 <div class="learn-row"><select id="entryKind" aria-label="Тип записи">
 <option value="">Персонажи</option><option value="places">Места</option><option value="objects">Предметы</option><option value="m">Существа и великаны</option><option value="events">События</option><option value="g">Группы</option>
 </select><span id="directoryPolicy"></span></div>
@@ -161,20 +165,23 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <div hidden id="v-kin"></div>
 <div hidden="" id="v-overview"><button class="control" id="overviewBack">← Назад</button><p class="muted">Раскрой род и нажми «+ Дети», чтобы проследить ветвь через несколько родов.</p><div class="toolbar"><button class="control" id="collapseAll">Свернуть всё</button><select aria-label="Перейти к роду" id="jump"><option value="">Перейти к роду…</option></select></div><div id="overviewcontent"></div></div>
 <div hidden="" id="v-sources"><article class="panel source"><h2>Источники и степень сверки</h2><p>Книги Стивена Фрая «Мифы», «Герои. Человечество и чудовища» и «Троя. Величайшее предание в пересказе», а также «Легенды и мифы древней Греции» Николая Куна. Названия разделов взяты из оригинального оглавления EPUB, отсылки — из текста конкретного абзаца.</p><div class="source-stats"><div><b>739</b>записей в справочнике</div><div><b>305</b>карточек с прямым основанием для родства</div><div><b>672</b>карточек с точными отсылками или кандидатами</div><div><b>1068</b>уникальных мест в книгах</div><div><b>669</b>карточек с найденным написанием или индексом</div><div><b>1</b>расхождение в родословной</div></div><p><b>Как читать:</b> «Есть основание для родства» означает, что прямое основание найдено в тексте, заголовке авторского списка или связанном описании; часть проверок выполнена автоматизированно по формулировкам родства. Это не гарантия исчерпывающей проверки всех связей. «Найден источник» — точная отсылка к указателю или тексту, а совпадение имени само по себе не доказывает личность и родство. «Требует повторной сверки» — отметка прежней версии, для которой в этой проверке не найдено столь же надежного прямого основания.</p><p>Как найти место в книге: нажмите на отсылку, затем «Открыть в читалке». Для точного перехода нужен тот же EPUB, по которому составлялся справочник. Номер абзаца не является печатной страницей.</p><p><b>О написаниях:</b> основной текст имеет приоритет над одиночной опечаткой указателя; разные написания остаются в поиске. Совпадения проверены по корпусу четырёх книг, но омонимы и редкие имена требуют контекстной проверки. Римские соответствия и сведения без прямой отсылки сохранены из справочника общей мифологии.</p><h2>Указатель персонажей</h2><p class="sub">Для «Героев» и «Трои» приведены статьи из списков персонажей, для книги Куна — упоминания в тексте. Абзацы доступны после импорта EPUB.</p><div class="filters"><input aria-label="Поиск в указателе" id="idxq" placeholder="Поиск в указателе: имя или описание…" type="search"/><select id="idxbook"><option value="">Все книги</option><option hidden value="m">Мифы</option><option value="h">Герои</option><option value="t">Троя</option><option value="k">Кун</option></select><span class="muted" id="idxcount"></span></div><div id="idxout"></div></article></div>
-<div hidden="" id="v-library"></div><div hidden="" id="v-facts"></div><div hidden="" id="v-study"></div><div hidden="" id="v-favorites"></div></main><nav aria-label="Основные разделы" class="primary-nav"><button class="bottom-tab" data-tab="home"><span class="navicon" aria-hidden="true"></span>Главная</button>
-<button class="bottom-tab" data-tab="cards"><span class="navicon" aria-hidden="true"></span>Справочник</button>
-<button class="bottom-tab" data-tab="parts"><span class="navicon" aria-hidden="true"></span>Древо</button>
-<button class="bottom-tab" data-tab="facts"><span class="navicon" aria-hidden="true"></span>Истории</button>
-<button class="bottom-tab" id="moreMenu" aria-haspopup="dialog" aria-controls="sections"><span class="navicon" aria-hidden="true"></span>Ещё</button></nav>
+<div hidden="" id="v-library"></div><div hidden="" id="v-facts"></div>
+<button id="openStats" class="control" data-tab="stats">Общая статистика →</button>
+<div hidden="" id="v-study"></div>
+<div hidden="" id="v-favorites"></div></main><nav aria-label="Основные разделы" class="primary-nav"><button class="bottom-tab" data-tab="home"><span class="navicon" aria-hidden="true"></span>Главная</button>
+<button class="bottom-tab" data-tab="cards"><span class="navicon" aria-hidden="true"></span><span>Персо<wbr>нажи</span></button>
+<button class="bottom-tab" data-tab="facts"><span class="navicon" aria-hidden="true"></span><span>Исто<wbr>рии</span></button>
+<button class="bottom-tab" data-tab="great"><span class="navicon" aria-hidden="true"></span>Мир</button>
+<button class="bottom-tab" data-tab="study"><span class="navicon" aria-hidden="true"></span><span id="studyLabel">Повто<wbr>рение</span></button></nav>
 <button id="exitAtlas" class="control" hidden>Выйти</button>
 <dialog id="sections" aria-labelledby="sectionsTitle">
-  <div class="home-line"><h2 id="sectionsTitle">Ещё</h2><button id="closeSections" aria-label="Закрыть">×</button></div>
-  <button data-tab="study"><span id="studyLabel">Тренировка</span></button>
-  <button data-tab="library">Библиотека</button>
-  <button id="openCollections">Коллекции</button>
-  <button id="openStats" data-tab="stats">Статистика</button>
+  <div class="home-line"><h2 id="sectionsTitle">Меню</h2><button id="closeSections" aria-label="Закрыть">×</button></div>
+  <button data-tab="library">Мои книги</button>
   <button id="settings">Настройки</button>
+  <div><button id="quickTheme" aria-label="Сменить тему"></button></div>
   <button id="focusAtlas">Скрыть панели</button>
+  <label>Книга для всех разделов<select aria-label="Книга для всех разделов" id="book"><option value="">Все книги</option><option value="m">Мифы</option><option value="h">Герои</option><option value="t">Троя</option><option value="k">Кун</option></select></label>
+  <label id="contextPolicy">Сведения</label>
 </dialog>
 <dialog aria-labelledby="refTitle" id="refDialog"><div class="refhead"><h2 id="refTitle">Отсылка к книге</h2><button aria-label="Закрыть отсылку" class="control" id="closeRef" type="button">×</button></div><div id="refBody"></div><div class="toolbar"><button class="control primary" id="readRef" type="button">Открыть в читалке →</button></div></dialog><footer><dialog id="options" aria-labelledby="optionsTitle"><div class="home-line"><h2 id="optionsTitle">Настройки</h2><button id="closeOptions" aria-label="Закрыть">✕</button></div>
 <div id="settingsIndex"></div>
@@ -209,7 +216,7 @@ let L=DATA.people,D=Object.fromEntries(L.map(o=>[o.id,o])),bookScope='';
 const G=DATA.groups,K={p:'Первобоги',t:'Титаны и титаниды',o:'Олимпийцы',n:'Младшие божества и нимфы',m:'Существа и великаны',h:'Смертные',r:'Герои',g:'Группы'},B={m:'Мифы',h:'Герои',t:'Троя',k:'Кун'};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=s=>String(s??'').toLowerCase().replace(/ё/g,'е').trim(),unique=a=>[...new Set(a)],sort=(a,b)=>a.name.localeCompare(b.name,'ru'),names=ids=>ids.map(id=>D[id]?.name||'').join(' и '),blank='<span class="muted">Не указано в справочнике</span>';
 let tab='cards',selected='zeus',branch='cosmos',alpha=false,on=new Set(Object.keys(K)),mode='family';
-const primaryTabs={atlas:'parts',home:'home',cards:'cards',personal:'cards',parts:'parts',great:'parts',overview:'parts',kin:'parts',facts:'facts',sources:'more',library:'more',study:'more',stats:'more',favorites:null};
+const primaryTabs={home:'home',cards:'cards',personal:'cards',facts:'facts',atlas:'great',parts:'great',great:'great',overview:'great',kin:'great',study:'study',stats:'study'};
 
 let groups=Object.entries(G),bygroup=Object.fromEntries(groups.map(([id])=>[id,L.filter(o=>o.group===id)]));
 const stamp=o=>o.fryCheck==='parents'?'<span class="verified fry-ui">Есть основание для родства</span>':o.fryCheck==='previous'?'<span class="previous fry-ui">Требует повторной сверки</span>':o.refs.length?'<span class="located fry-ui">Найден источник</span>':'<span class="unverified fry-ui">Без отсылки</span>';
@@ -276,14 +283,14 @@ function show(t,olive){
   for(const v of ['atlas','home','cards','personal','great','parts','overview','kin','sources','library','facts','study','favorites'])
     $('v-'+v).hidden=v!==(t==='stats'?'study':t);
   const personal=t==='personal'&&standaloneTree();
-  $('treeTabs').hidden=!['parts','overview','kin','great'].includes(t)&&!personal;
+  $('treeTabs').hidden=!['parts','overview','kin','great','atlas'].includes(t)&&!personal;
   $('readTabs').hidden=!auditOn||!['library','sources'].includes(t);
   document.querySelectorAll('.tab').forEach(b=>{
-    if(b.dataset.tab===(personal&&profileTab==='close'?'close':t))b.setAttribute('aria-current','page');
+    if((b.id==='treeAtlas'&&t==='atlas')||b.dataset.tab===(personal&&profileTab==='close'?'close':t))b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   });
   document.querySelectorAll('.primary-nav button').forEach(b=>{
-    const active=(b.dataset.tab||'more')===(personal?'parts':primaryTabs[t]);
+    const active=b.dataset.tab===primarySection();
     b.classList.toggle('active',active);
     if(active)b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
@@ -292,7 +299,7 @@ function show(t,olive){
   $('suggest').hidden=true;
   if(t==='cards')renderCards();
   if(t==='personal')renderPersonal();
-  if(!$('treeTabs').hidden&&!window.directory?.restricted()){
+  if((t==='atlas'||!$('treeTabs').hidden)&&!window.directory?.restricted()){
     try{localStorage.setItem('mnem-tree',personal&&profileTab==='close'?'close':t)}catch{}
   }
   if(t==='great')directory.olive(olive);
@@ -316,11 +323,7 @@ $('q').addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{
   const section=e.target.closest('[data-tab]');
-  if(section?.matches('.bottom-tab[data-tab=parts]')){
-    let view;
-    try{view=localStorage.getItem('mnem-tree')}catch{}
-    return switchSection(directory.restricted()?'parts':['personal','close','parts','overview','kin'].includes(view)?view:'great');
-  }
+  if(section?.matches('.bottom-tab'))return switchPrimary(section.dataset.tab);
   if(section)return switchSection(section.dataset.tab);
   const person=e.target.closest('[data-person]');
   if(person)return go(person.dataset.person,person.dataset.act,person.closest('#out,#otherEntries')?person:undefined);
@@ -355,4 +358,5 @@ let initial='';try{initial=decodeURIComponent(location.hash.slice(1))}catch{}if(
 <script src="src/atlas/cards.js"></script>
 <script src="src/atlas/view.js"></script>
 <script src="src/atlas/app.js"></script>
+<script src="navigation-bar.js"></script>
 <script src="mnem.js"></script></body></html>

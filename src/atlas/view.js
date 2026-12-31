@@ -78,7 +78,9 @@ function content() {
     }
   }
 }
-function remember(el=main.getRootNode().activeElement) {
+let lastFocused;
+main.addEventListener('focusin',event=>{lastFocused=event.target});
+function remember(el=main.getRootNode().activeElement||lastFocused) {
   const matches = el?.dataset.act ? Array.from(main.querySelectorAll('button')).filter(b=>
     b.dataset.act===el.dataset.act && b.dataset.value===el.dataset.value) : [];
   return {search:el?.type==="search",act:el?.dataset.act,value:el?.dataset.value,index:matches.indexOf(el),y:scrollY,

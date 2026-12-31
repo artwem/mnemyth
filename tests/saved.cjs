@@ -52,7 +52,7 @@ async function check(browser,width,colorScheme){
   await view('collections');
   assert((await page.innerText('#favList')).includes(name+' · 2'));
   await fit();
-  await page.selectOption('#book','k');
+  await openMenu.selectBook(page,'k');
   assert((await page.innerText('#favList')).includes(name+' · 1'));
   await click('#favList>button');
   await page.waitForSelector('[data-fact]');
@@ -64,9 +64,9 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('#readerStatus:has-text("Добавь EPUB")');
   await page.goBack();
   await page.waitForSelector('[data-saved=marks][aria-pressed=true]');
-  await page.selectOption('#book','m');
+  await openMenu.selectBook(page,'m');
   assert.equal(await page.locator('#favList .mnem-row').count(),0);
-  await page.selectOption('#book','');
+  await openMenu.selectBook(page,'');
   await click('#findAtlas');
   await page.fill('#homeSearch','Зевс');
   await page.selectOption('#visibility','names');
@@ -103,6 +103,7 @@ async function check(browser,width,colorScheme){
   await page.waitForSelector('#studySettings [aria-pressed=true]');
   await click('#closeOptions');
   assert.equal(await page.locator('.saved-person').count(),0);
+  await page.waitForFunction(()=>!history.state.layer);
   await page.reload();
   await page.waitForSelector('html[data-palette=olympus][data-density=roomy][data-motion=off][data-contrast=high][data-ornament=off]');
   await openMenu(page,'settings');

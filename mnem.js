@@ -499,7 +499,7 @@ async function navigate(k,file,anchor='',p=null,push=true,hit=null,offset=0,from
   return true;
 }catch(e){message(e.message);return false}}
 function step(d){if(!reading)return;let b=opened.get(reading.b),i=$('chapterSelect').selectedIndex,c=b.toc[i+d];if(c)navigate(reading.b,c.file,c.anchor)}
-async function openRef(r){if(sheet.open)sheet.close();switchSection('library');$('refDialog').close();pending=r;if(!books[r.b]){message('Импортируй «'+B[r.b]+'», чтобы открыть отсылку: '+r.path.join(' → '));$('v-library').scrollIntoView();return}if(!books[r.b].exact){message('Точное издание не совпадает. Импортируй исходный EPUB, чтобы открыть абзац.');return}pending=null;await navigate(r.b,'OPS/'+r.f,r.anchor,r.p)}
+async function openRef(r){if(sheet.open)sheet.close();$('refDialog').close();switchSection('library');pending=r;if(!books[r.b]){message('Импортируй «'+B[r.b]+'», чтобы открыть отсылку: '+r.path.join(' → '));$('v-library').scrollIntoView();return}if(!books[r.b].exact){message('Точное издание не совпадает. Импортируй исходный EPUB, чтобы открыть абзац.');return}pending=null;await navigate(r.b,'OPS/'+r.f,r.anchor,r.p)}
 $('readRef').onclick=()=>{if(activeRef)openRef(activeRef)};
 const searchDialog=el('dialog',null,'book-search');
 searchDialog.setAttribute('aria-labelledby','searchTitle');
@@ -628,7 +628,7 @@ async function searchBook(){
   resetSearch();
   const q=norm(query.value).replace(/\s+/g,' ');
   if(!q)return;
-  if(visibility.value==='names'){statusLine.textContent='В режиме «Скрыть судьбу» текст книг скрыт.';return}
+  if(visibility.value==='names'){statusLine.textContent='В режиме «Только знакомство» текст книг скрыт.';return}
   const terms=$('exactPhrase').checked?[q]:[...new Set(q.split(' '))];
   const seq=searchSeq,hits=[],read=readLimit();
   const keys=scope.value?[scope.value]:availableBooks();
@@ -845,7 +845,6 @@ for(const root of [$('personaltree'),$('branchcontent'),$('overviewcontent'),$('
 }
 const learning=createStudy({button,el,load,updateProfile:update,openRef,preview});
 $('copySettings').append(backupPanel('settings-copy'));
-$('openCollections').onclick=()=>learning.collections();
 const savedView=installSaved({el,button,load,learning,setFavorite,renderMarks,backupPanel,recent:()=>recent});
 window.savedNavigation=savedView;
 let settingsPlace=null;
@@ -893,6 +892,7 @@ profile.changed=data=>{
     if(tab==='library')renderMarks();
   }
   learning.sync(data.learning);
+  window.refreshBookContext(lastSafe);
 };
 
 const exitReading=button('Выйти',()=>setFocusMode(false));
@@ -956,8 +956,11 @@ const homeInput=$('homeSearch'),visibility=$('visibility'),kind=$('resultKind');
 const panel=$('atlasSearchPanel'),slot=$('homeSearchSlot'),fields=$('atlasFields');
 let underlying=null,restoreHit=null;
 function currentQuery(){
-  const place=slot.querySelector('[data-type="place"] .search-hit:focus');
-  return {query:homeInput.value,kind:kind.value,...(place?{type:'place',key:place.dataset.key}:{})};
+  const link=fields.querySelector('.search-hit:focus')||
+    (fields.contains(lastControl)&&lastControl.matches('.search-hit')?lastControl:null);
+  const counts=Object.fromEntries([...$('globalResults').children].filter(group=>group.dataset.type)
+    .map(group=>[group.dataset.type,group.querySelectorAll('.search-hit').length]));
+  return {query:homeInput.value,kind:kind.value,counts,type:link?.parentElement.dataset.type,key:link?.dataset.key};
 }
 function panelSnapshot(){
   if(!underlying)return null;
@@ -966,13 +969,14 @@ function panelSnapshot(){
 }
 function openAtlasPanel(saved){
   if(underlying)return;
+  if(!restoringScreen)saveScreen();
   underlying={search:currentQuery(),y:scrollY,policy:visibility.value,origin:searchOrigin};
   slot.style.height=slot.offsetHeight+'px';
   panel.insertBefore(fields,$('atlasHint'));
   const initial=saved||(tab==='home'?underlying.search:{query:'',kind:''});
   homeInput.value=initial.query;
   kind.value=initial.kind;
-  panel.showModal();
+  openLayer(panel);
   panel.scrollTop=0;
   homeInput.focus({preventScroll:true});
   restoreHit=saved||null;
@@ -1003,7 +1007,7 @@ function dismissAtlasPanel(navigating=false){
   scrollTo(0,y);
 }
 window.atlasPanel={homeQuery:()=>underlying?.search||currentQuery(),snapshot:panelSnapshot,
-  restoreHome:saved=>{restoreHit=saved.type==='place'?saved:null},
+  restoreHome:saved=>{restoreHit=saved},
   open:openAtlasPanel,dismiss:()=>dismissAtlasPanel(true)};
 $('findAtlas').onclick=()=>openAtlasPanel();
 $('findAtlas').setAttribute('aria-haspopup','dialog');
@@ -1087,12 +1091,14 @@ function searchGroup(title,hits){
   }
   page();
   $('globalResults').append(section);
+  const count=restoreHit?.counts?.[section.dataset.type];
+  while(shown<count&&shown<hits.length)page();
   if(restoreHit?.type===section.dataset.type){
     const index=hits.findIndex(hit=>hit.key===restoreHit.key);
     while(shown<=index)page();
     section.querySelectorAll('.search-hit')[index]?.focus({preventScroll:true});
     if(panel.open)panel.scrollTop=restoreHit.top;
-    restoreHit=null;
+    restoreHit.type=null;
   }
 }
 function readLimit(){
@@ -1205,7 +1211,7 @@ visibility.onchange=()=>{
   if(tab==='favorites')savedView.render();
   if(tab==='library')renderMarks();
 };
-kind.onchange=globalSearch;
+kind.onchange=()=>{restoreHit=null;globalSearch()};
 $('revealSearch').onclick=()=>{temporary=!temporary;searchIndex=null;globalSearch()};
 $('clearGlobal').onclick=()=>{homeInput.value='';kind.value='';resetTemporary();homeInput.focus()};
 function renderHomeIndex(){
@@ -1325,10 +1331,12 @@ function selectBook(value){
     message('');
   }
   depth=0;
+  tabScreens.clear();
   if(tab==='personal'&&!peopleForBook(value).some(o=>o.id===selected))tab='cards';
   applyScope(value);
-  saveScreen();
+  if(tab==='atlas')window.geography.enter(bookScope);
   window.scrollTo(0,0);
+  saveScreen();
   renderRecent();
   if($('readerStatus'))renderLibrary();
   if(profile.data.bookScope!==bookScope)save('bookScope',bookScope);
@@ -1338,8 +1346,6 @@ window.episodeNavigation={
   openAtlas(id,version){
     learning.openEpisode(id,false,version);
     if(!learning.episodeState())return false;
-    depth++;
-    saveScreen(true);
     return true;
   },
   snapshot:learning.episodeState,
@@ -1350,9 +1356,6 @@ window.episodeNavigation={
     else if(!namesOnly)learning.restoreEpisode({...saved,readChaptersOnly:safe||saved.readChaptersOnly});
   }
 };
-document.querySelector('dialog.episode').addEventListener('close',()=>{
-  if(tab==='atlas'&&history.state?.episode&&!learning.episodeState())previousScreen();
-});
 window.directory=createDirectory({learning,load,el,button,openRef,previewPerson:preview,resetSearch(){
   searchIndex=null;
   resetTemporary();
@@ -1362,6 +1365,7 @@ tab='home';
 if(savedBook)selectBook(savedBook);
 if(initial&&D[initial])go(initial);
 else show('home');
+window.refreshBookContext(lastSafe);
 const libraryReady=initBooks().then(()=>{if(tab==='home')renderHome();if(tab==='library')renderLibrary()}).catch(e=>{if(tab==='library')message('Локальное хранилище недоступно: '+e.message)});
 const status=el('p','Автономный режим: проверка…','mnem-status');
 $('options').append(status);

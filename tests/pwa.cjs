@@ -59,7 +59,8 @@ async function main() {
       await tab.click('.primary-nav [data-tab=home]');
       await tab.click('#practice');
       const question=await tab.locator('#v-study h2').first().innerText();
-      await tab.click('.primary-nav [data-tab=home]');
+      assert(!await tab.isVisible('.primary-nav'));
+      await tab.getByRole('button',{name:'Отложить',exact:true}).click();
       await openMenu(tab,'study');
       assert.equal(await tab.locator('#v-study h2').first().innerText(),question);
       await tab.click('#v-study button:has-text("Завершить")');
@@ -91,7 +92,7 @@ async function main() {
       assert.equal(await frame.locator('[data-art]').evaluate(decodeSheet),url+'icons/events-01.webp');
       await frame.press('+');
       await tab.locator('.picture-viewer').getByText('150%').waitFor();
-      await tab.click('.primary-nav [data-tab=parts]');
+      await tab.click('.primary-nav [data-tab=great]');
       await tab.click('#treeTabs [data-tab=great]');
       await tab.waitForSelector('[data-olive=zeus]');
       await openMenu(tab,'library');

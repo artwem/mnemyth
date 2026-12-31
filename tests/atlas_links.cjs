@@ -1,4 +1,5 @@
 'use strict';
+const openMenu=require('./menu.cjs');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
@@ -26,7 +27,7 @@ async function check(browser,width,colorScheme,edition){
     }
     await page.click('.brand');
   }
-  await page.selectOption('#book','m');
+  await openMenu.selectBook(page,'m');
   await page.click('#openAtlas');
   const atlas=page.locator('#v-atlas');
   const act=(a,v)=>atlas.locator('[data-act="'+a+'"]'+(v?'[data-value="'+v+'"]':'')).first();

@@ -246,7 +246,7 @@ function renderOlive(saved,el,button){
     nodes.get(o.id).relations=rows;
     return rows;
   }
-  root.snapshot=()=>({...state,layers:[...state.layers]});
+  root.snapshot=()=>({...state,query:input.value,hitsHidden:hits.hidden,layers:[...state.layers]});
   paintOlive(canvas);
   const title=q('.olive-title');
   const fit=()=>Math.min(port.clientWidth,port.clientHeight-58);
@@ -551,4 +551,9 @@ function renderOlive(saved,el,button){
   observer.observe(port);
   root.dispose=()=>{observer.disconnect();root.classList.remove('olive-full');root.replaceChildren();root.snapshot=root.dispose=root.onkeydown=null};
   select(state.id,false);
+  if(saved?.query){
+    input.value=saved.query;
+    input.oninput();
+    hits.hidden=saved.hitsHidden;
+  }
 }

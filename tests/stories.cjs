@@ -212,10 +212,10 @@ async function check(browser,width,colorScheme){
   await click('.primary-nav [data-tab=facts]');
   await press('К галерее');
   await grid.first().waitFor();
-  await page.selectOption('#book','k');
+  await openMenu.selectBook(page,'k');
   assert.deepEqual(await grid.evaluateAll(nodes=>nodes.map(n=>n.dataset.picture)),
     require('../data/episodes.json').filter(e=>e.versions.some(v=>v.book==='k')).map(e=>'episode-'+e.id));
-  await page.selectOption('#book','');
+  await openMenu.selectBook(page,'');
   await press('Без спойлеров · выкл');
   await feed.locator('[aria-pressed=true]:has-text("вкл")').waitFor();
   assert.match(await feed.innerText(),/Нет доступных иллюстраций/);

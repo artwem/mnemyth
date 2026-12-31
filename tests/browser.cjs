@@ -49,9 +49,9 @@ async function checkEdition(p){
  console.log('Invalid backup, missing chapter and bookmark OK');
 }
 async function checkBookSearch(p){
- const home=()=>p.click('.primary-nav [data-tab=home]');
+ const home=()=>p.click('header .brand');
  await home();
- await p.selectOption('#book','k');
+ await openMenu.selectBook(p,'k');
  await p.fill('#homeSearch','Прометей');
  await p.selectOption('#resultKind','book');
  const hits=p.locator('#globalResults [data-type=book] .search-hit');
@@ -145,7 +145,7 @@ async function checkBookSearch(p){
 }
 async function checkNamesakes(p){
  await p.click('.primary-nav [data-tab=home]');
- await p.selectOption('#book','');
+ await openMenu.selectBook(p,'');
  for(const [rid,word,title] of [
    ['m-id136-11',/^Ариадна$/i,null],
    ['h-id32-210',/^Алкиона$/i,null],
@@ -210,7 +210,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  assert.match(await p.locator('#v-study').innerText(),/Освоено 0 из/);
  await p.selectOption('#v-study select[aria-label="Режим"]','Только новые');
  assert.equal(await due.count(),0);
- await p.selectOption('#book','m');
+ await openMenu.selectBook(p,'m');
  await openMenu(p,'library');
  await p.locator('#importEPUB').setInputFiles('books/'+fs.readdirSync('books').find(x=>x.startsWith('M')));
  await p.getByText('Точные ссылки',{exact:true}).waitFor();
@@ -219,6 +219,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.locator('#v-facts input').fill('Пена у Китиры');
  await click('[data-fact="old:m:aphrodite"] button:has-text("Книга")');
  await p.check('#chapterRead');
+ await click('#toShelf');
  await study();
  await click('#v-study button:has-text("Без спойлеров")');
  await p.locator('#v-study').getByText(/Доступно вопросов · 2\b/).first().waitFor();
@@ -227,6 +228,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await openMenu(p,'library');
  await click('#resumeReading');
  await p.uncheck('#chapterRead');
+ await click('#toShelf');
  await study();
  assert.equal(await p.locator('#v-study .learn-answer').count(),0);
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 0\b/);
@@ -277,11 +279,11 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await comparison.locator('summary').click();
  assert.match(await comparison.innerText(),/двенадцать дней/);
  assert.match(await p.locator('[data-fact=k106c] > p').first().innerText(),/десять дней/);
- await p.selectOption('#book','k');
+ await openMenu.selectBook(p,'k');
  await factSearch.fill('Срок для погребения');
  assert.equal(await p.locator('[data-fact=k106c]').count(),1);
  assert.equal(await comparison.count(),0);
- await p.selectOption('#book','');
+ await openMenu.selectBook(p,'');
  await factSearch.fill('');
  console.log((await p.locator('#v-facts').innerText()).slice(0,320));
  await click('.learn-card button');
@@ -371,7 +373,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('#v-facts button:has-text("Без спойлеров")');
  await p.locator('#v-facts button:has-text("Без спойлеров · выкл")').waitFor();
  for(const b of ['h','m','k','t','']){
-   await p.selectOption('#book',b);
+   await openMenu.selectBook(p,b);
    assert.ok(await p.locator('.learn-card').count());
    await openMenu(p,'study');
    await click('#v-study .primary');
@@ -409,14 +411,14 @@ async function checkStudy(browser,width=375,colorScheme='light'){
    ['t','old:t:priam','Прозвище на пепелище','Возвращение Геракла'],
    ['k','k14c','Следы в обратную сторону','ГЕРМЕС']
  ]){
-   await p.selectOption('#book',book);
+   await openMenu.selectBook(p,book);
    await p.locator('#v-facts input').fill(title);
    await click(`[data-fact="${key}"] button:has-text("Книга")`);
    await p.locator('#studyReturn').waitFor();
    await p.waitForFunction(name=>document.querySelector('#chapterSelect option:checked')?.textContent.replace(/\s+/g," ").includes(name),chapter);
    await click('#studyReturn');
  }
- await p.selectOption('#book','m');
+ await openMenu.selectBook(p,'m');
  await p.locator('#v-facts input').fill('Пена у Китиры');
  await click('[data-fact="old:m:aphrodite"] button:has-text("Книга")');
  await p.check('#chapterRead');
@@ -440,7 +442,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.getByText('Битва титанов',{exact:true}).filter({visible:true}).first().waitFor();
  await click('#studyReturn');
  await openMenu(p,'study');
- await p.selectOption('#book','');
+ await openMenu.selectBook(p,'');
  await click('#v-study button:has-text("Подборка")');
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 80/);
  await p.selectOption('#v-study select[aria-label="Тематика"]','Связи между мифами');
@@ -454,11 +456,11 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('#goBack');
  await p.locator('#v-study').waitFor();
  assert.equal(await p.locator('#v-study h2').first().textContent(),question);
- await p.selectOption('#book','h');
+ await openMenu.selectBook(p,'h');
  await p.selectOption('#v-study select[aria-label="Тематика"]','Связи между мифами');
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 25\b/);
  // Five deliberate mistakes must not extend either the round or the manual retry.
- await p.selectOption('#book','');
+ await openMenu.selectBook(p,'');
  await p.selectOption('#v-study select[aria-label="Тематика"]','Римские имена');
  await p.selectOption('#v-study select[aria-label="Длина раунда"]','5');
  await click('#v-study .primary');

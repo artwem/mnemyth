@@ -126,6 +126,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   }
   const episodeDialog=el('dialog',null,'person-sheet episode');
   episodeDialog.setAttribute('aria-labelledby','episodeTitle');
+  episodeDialog.oncancel=e=>{e.preventDefault();previousScreen()};
   document.body.append(episodeDialog);
   let currentEpisode;
   function episodeState(){
@@ -151,7 +152,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     const bar=el('div',null,'sheet-bar'),body=el('div',null,'sheet-content');
     const title=heading(episode.title);
     title.id='episodeTitle';
-    const close=button('×',()=>episodeDialog.close());
+    const close=button('×',previousScreen);
     close.setAttribute('aria-label','Закрыть эпизод');
     if(trail.length){
       const back=button('←',()=>resume(trail.at(-1),trail.slice(0,-1)));
@@ -168,15 +169,11 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     function source(ref){
       const b=button('§ '+ref.p+' ↗',()=>{
-        const saved=snapshot(),origin=tab,y=scrollY;
-        episodeDialog.close();
         openRef(ref);
         $('studyReturn')?.remove();
         const back=button('← К эпизоду',()=>{
           back.remove();
-          show(origin);
-          scrollTo(0,y);
-          resume(saved,trail);
+          previousScreen();
         });
         back.id='studyReturn';
         $('v-library').prepend(back);
@@ -227,7 +224,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       }
     }
     if(position)body.querySelectorAll('details').forEach((d,i)=>d.open=position.expanded[i]);
-    if(!episodeDialog.open)episodeDialog.showModal();
+    if(!episodeDialog.open)openLayer(episodeDialog);
     close.focus({preventScroll:true});
     episodeDialog.scrollTop=position?.top||0;
   }
@@ -577,11 +574,6 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     study.append(box);
   }
   const training=createTrainingView({el,button,note});
-  $('moreMenu').addEventListener('click',()=>{
-    refresh();
-    if(round)recheckRound();
-    $('studyLabel').textContent=resumeLabel()||'Тренировка';
-  },true);
   $('studyLabel').parentElement.addEventListener('click',()=>{stats=false});
   function resumeLabel(){
     if(!round)return '';
@@ -631,7 +623,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       return;
     }
     const list=q.kind==='list',multi=['match','order'].includes(q.kind),done=r.result!==null;
-    study.append(row(note((B[q.book]||q.topic)+' · '+levels[q.level]+' · '+training.position(r)),exit),training.progress(r),heading(q.question));
+    study.append(row(note((B[q.book]||q.topic)+' · '+levels[q.level]+' · '+training.position(r)),button('Отложить',()=>switchPrimary('home')),exit),training.progress(r),heading(q.question));
     if(q.kind==='tree'){
       const diagram=el('figure',null,'tree-question');
       const revealed=done||r.view==='self';
@@ -810,7 +802,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     if(round){play();returnToReader(study);return}
     const all=bank.filter(visible),due=q=>state.reviews[q.key]?.due<=Date.now();
-    study.append(row(heading(stats?'Мои знания':'Тренировка'),safety(),button(stats?'Назад':'Статистика',()=>{stats=!stats;render();scrollTo(0,0)})));
+    study.append(row(heading(stats?'Мои знания':'Повторение'),safety(),button(stats?'Назад':'Статистика',()=>{stats=!stats;render();scrollTo(0,0)})));
     returnToReader(study);
     const modes={'Все':()=>true,'Восстановить древо':q=>q.kind==='tree','Одиссей и Тесей':q=>pilot.questions.includes(q),'Только новые':q=>!state.reviews[q.key],'Ошибки':q=>state.reviews[q.key]?.failed,'Обратные вопросы':q=>q.kind==='reverse','Перечни':q=>q.kind==='list','Пора повторить':due,'Марафон':()=>true};
     const list=all.filter(q=>modes[mode](q)&&subset(q,focus)&&(!level||q.level===+level)&&(!topic||topic===q.topic));

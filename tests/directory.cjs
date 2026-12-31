@@ -221,7 +221,7 @@ async function check(browser,width,colorScheme){
   await manual.locator('input').fill('');
   await manual.locator('select').selectOption('odysseus');
   assert.match(await pair.innerText(),/Царь Итаки/);
-  await page.selectOption('#book','t');
+  await openMenu.selectBook(page,'t');
   await click('#profile .manual-compare summary');
   await manual.locator('select').selectOption('ajaxL');
   assert(!/Перибея|Герои/.test(await pair.innerText()));

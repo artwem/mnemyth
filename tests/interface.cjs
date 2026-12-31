@@ -42,11 +42,11 @@ async function check(browser,width){
     assert.equal(await page.evaluate(()=>document.activeElement.dataset.person),ids[0]);
     console.log(width,theme,'OK');
   }
-  await click('#quickTheme');
+  await openMenu(page,'quickTheme');
   await palette('dark');
   await page.reload();
   await page.waitForFunction(()=>window.mnemTab);
-  await click('#quickTheme');
+  await openMenu(page,'quickTheme');
   await palette('olympus');
   await cards();
   assert.equal(await page.locator('#out .tile').count(),739);

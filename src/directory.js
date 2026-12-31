@@ -467,5 +467,5 @@ function createDirectory({learning,load,el,button,openRef,previewPerson,resetSea
     }
     biography(o,box,events);
   }
-  return {olive:saved=>renderOlive(saved,el,button),mount,comparisonState,restoreComparison,restricted,candidates,renderEntries,matchNames,comparison,treeTools,renderKin,historyOfGroup};
+  return {restoreView:value=>{view=value},olive:saved=>renderOlive(saved,el,button),mount,comparisonState,restoreComparison,restricted,candidates,renderEntries,matchNames,comparison,treeTools,renderKin,historyOfGroup};
 }
