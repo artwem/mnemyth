@@ -19,7 +19,7 @@
 | Итака | 38.367 | 20.717 | [Ithaki](https://en.wikipedia.org/wiki/Ithaca_%28island%29), современный остров. Отождествление с родиной Одиссея оставить традиционным |
 | Крит | 35.210 | 24.910 | [Crete](https://en.wikipedia.org/wiki/Crete), ориентир острова |
 | Ираклион | 35.340 | 25.134 | [Heraklion](https://en.wikipedia.org/wiki/Heraklion), город на северном берегу. Причал на [плане Кносса](crete-art.md#местный-план-кносса) условный |
-| Кносс | 35.298 | 25.163 | [Knossos](https://en.wikipedia.org/wiki/Knossos), дворцовый комплекс. Лабиринту не присваивать эту координату |
+| Кносс | 35.298 | 25.163 | [Кефала](https://knossosdocumenta.gr/en/the-palace-of-knossos/), [дворы и входы дворца](crete-art.md#дворы-и-входы). Лабиринту не присваивать эту координату |
 | Ида на Крите | 35.227 | 24.773 | [Psiloritis](https://en.wikipedia.org/wiki/Mount_Ida_%28Crete%29), гора, без конкретизации пещеры |
 | Ида в Троаде | 39.700 | 26.833 | [Kaz Dağı](https://en.wikipedia.org/wiki/Mount_Ida_%28Turkey%29), современная Турция |
 | Троя | 39.958 | 26.239 | [Гиссарлык](https://en.wikipedia.org/wiki/Troy), археологический памятник. Ворота и мост в сюжете размещать на условном плане |
