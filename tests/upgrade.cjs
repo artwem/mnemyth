@@ -128,9 +128,11 @@ async function upgrade(version,baseline){
     assert.equal(await tab.getAttribute('html','data-theme'),'dark');
     assert.equal(await tab.getAttribute('#auditToggle','aria-checked'),'true');
     assert.deepEqual(await tab.evaluate(()=>JSON.parse(localStorage.getItem('mnem-recent'))),['zeus','athena']);
-    await tab.click('header [data-tab=favorites]');
+    await require('./menu.cjs')(tab,'settings');
     const [download]=await Promise.all([tab.waitForEvent('download'),tab.click('.backup button')]);
     assert.deepEqual(JSON.parse(fs.readFileSync(await download.path(),'utf8')),{version:4,...expected,local,practice:null});
+    await tab.click('#closeOptions');
+    await tab.click('header [data-tab=favorites]');
     await tab.click('[data-saved=collections]');
     assert.match(await tab.innerText('#favList'),/Возвращение · 1/);
     const group=tab.locator('#favList').getByText('Возвращение · 1',{exact:true});

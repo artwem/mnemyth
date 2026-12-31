@@ -368,7 +368,6 @@ dialog.book-search{width:min(640px,96vw);max-width:96vw;padding:0 16px 14px;max-
 #v-facts .learn-card>.learn-row small{flex:1 1 115px}
 #v-facts .learn-card [aria-pressed]{min-width:44px;min-height:44px;font-size:1.35em;padding:4px}
 #v-facts .control{min-height:40px}
-#v-favorites .backup{margin-top:var(--section-gap);padding-top:var(--block-gap)}
 .backup>div>p:empty{display:none}
 .person-row+.control{margin-top:var(--control-gap)}
 #v-favorites .home-line h2{margin:0}
@@ -1078,3 +1077,15 @@ body[data-view=study]:has(.round-progress)>header{display:none}
 #v-study .review-art .portrait{width:72px;height:72px}
 #v-study .review-links{flex-basis:100%;overflow-wrap:anywhere}
 #v-study .review-links summary{min-height:44px;padding-block:12px}
+#savedSearch{box-sizing:border-box;width:100%;margin-bottom:var(--block-gap);min-height:44px}
+#favList .saved-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;border-bottom:1px solid var(--line);padding-block:8px}
+#favList .saved-item{grid-column:1/-1;text-align:left;background:none;color:var(--ink);font:inherit;line-height:1.4;border:0;min-height:44px;padding:6px 0;overflow-wrap:anywhere;cursor:pointer}
+#favList .saved-entry .control,#favList .saved-person [aria-label^="В коллекцию"]{width:auto;min-width:44px;min-height:44px;padding-inline:10px;justify-self:start}
+#editCollections form{display:flex;flex-wrap:wrap;gap:8px}
+#editCollections form input{flex:1 1 10em;min-width:0;max-width:100%}
+#editCollections [role=status]{overflow-wrap:anywhere}
+.saved-notice{position:fixed;inset:auto 0 calc(82px + env(safe-area-inset-bottom));margin:auto;box-sizing:border-box;width:min(94vw,480px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 4px 18px #0003;z-index:30}
+.saved-notice{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.saved-notice.above{top:max(8px,env(safe-area-inset-top));bottom:auto}
+.saved-notice span{flex:1 1 7em;overflow-wrap:anywhere}
+.saved-notice button{min-width:44px;min-height:44px}

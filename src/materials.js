@@ -43,7 +43,7 @@ const materials=(()=>{
     }
     return data;
   }
-  function toggle(data,item,add,name){
+  function toggle(data,item,add,name,position){
     if(!reference(item))throw Error('Неверная ссылка');
     const collection=name!==undefined;
     let group;
@@ -53,12 +53,14 @@ const materials=(()=>{
       if(!group){
         if(!add)return;
         group={name,items:[],facts:[]};
-        data.collections.push(group);
+        data.collections.splice(position?.group??data.collections.length,0,group);
       }
     }
     const list=collection?group.items:data.saved;
     const index=list.findIndex(r=>identity(r)===identity(item));
-    if(add&&index<0)list.push({...item});
+    // Undo inserts just this reference into the latest profile, preserving other edits.
+    const removed=!add&&index>=0?{index,group:data.collections.indexOf(group)}:null;
+    if(add&&index<0)list.splice(position?.index??list.length,0,{...item});
     if(!add&&index>=0)list.splice(index,1);
     if(collection){
       group.facts=keys(list,'fact');
@@ -68,6 +70,7 @@ const materials=(()=>{
       data.learning??={stars:[],done:[],seen:[],reviews:{},safe:false};
       data.learning.stars=keys(list,'fact');
     }
+    return removed;
   }
   return {migrate:sync,sync,valid,toggle};
 })();

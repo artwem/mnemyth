@@ -34,7 +34,7 @@ async function check(browser,width,colorScheme) {
   const key = await card.getAttribute('data-fact');
   await card.locator('[aria-label^="В избранное"]').click();
   await card.locator('[aria-pressed=true]').waitFor();
-  await card.getByText('В коллекцию').click();
+  await page.locator('.saved-notice').getByText('В коллекцию').click();
   const name = 'ДлинноеНазвание'.repeat(5);
   await page.getByPlaceholder('Новая коллекция').fill(name);
   await page.locator('#editCollections').getByText('Добавить').click();
@@ -47,7 +47,7 @@ async function check(browser,width,colorScheme) {
   assert.equal(await page.locator('[data-fact]').count(),1);
   await fits();
   async function download() {
-    await page.click('header [data-tab=favorites]');
+    await require('./menu.cjs')(page,'settings');
     const [file] = await Promise.all([page.waitForEvent('download'),page.click('.backup button')]);
     return JSON.parse(await fs.readFile(await file.path(),'utf8'));
   }

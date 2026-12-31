@@ -12,7 +12,8 @@ const userStorage = (() => {
     'mnem-olympus':['true','false'], 'mnem-density':['normal','compact','roomy'],
     'mnem-contrast':['normal','high'], 'mnem-motion':['system','off'], 'mnem-ornament':['on','off'],
     'mnem-reader-typeface':['serif','sans'], 'mnem-reader-leading':['1.4','1.65','2'],
-    'mnem-reader-measure':['46','62','80'], 'mnem-recent':null, 'mnem-visits':null
+    'mnem-reader-measure':['46','62','80'], 'mnem-recent':null, 'mnem-visits':null,
+    'mnem-history-enabled':['0','1'], 'mnem-history-facts':null
   };
   function validLocal(local) {
     return Object.entries(local).every(([key,value])=>{
@@ -20,6 +21,7 @@ const userStorage = (() => {
       if(options[key])return options[key].includes(value);
       const list=JSON.parse(value);
       return Array.isArray(list)&&list.every(v=>key==='mnem-recent'?typeof v==='string':
+        key==='mnem-history-facts'?typeof v?.key==='string'&&Number.isFinite(v.at):
         ['person','episode','place'].includes(v?.type)&&typeof v.key==='string'&&
         Number.isFinite(v.at)&&(v.version===undefined||typeof v.version==='string'));
     });
@@ -29,6 +31,7 @@ const userStorage = (() => {
     return {
       getItem(key) { return localStorage.getItem(prefix+key)??row.local?.[key]??null; },
       setItem(key,value) { localStorage.setItem(prefix+key,value); },
+      removeItem(key) { localStorage.removeItem(prefix+key); },
       snapshot() {
         return Object.fromEntries(Object.keys(options).map(k=>[k,this.getItem(k)]).filter(([,v])=>v!==null));
       }

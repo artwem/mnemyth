@@ -191,7 +191,9 @@ async function check(browser,partial){
   await page.goto(pathToFileURL('index.html').href+'#odysseus');
   await page.reload();
   await page.waitForFunction(()=>window.mnemTab);
-  assert.deepEqual((await profile(page)).collections,collections);
+  assert.deepEqual((await profile(page)).collections,collections.map(group=>({
+    ...group,items:group.facts.map(key=>({type:'fact',key}))
+  })));
   assert.equal(await page.inputValue('#contextVisibility'),'read');
   assert.equal(await page.isVisible('#v-personal'),partial);
   assert.equal(await page.locator('#profile [data-art],#profile [data-act=family]').count(),0);

@@ -42,11 +42,11 @@ async function check(browser,width,colorScheme){
   await fit();
   await view('history');
   assert.equal(await page.getAttribute('.saved-person button','data-saved-person'),'athena');
-  assert((await page.innerText('#favList>button')).includes(titles[0]));
+  assert((await page.innerText('[data-history-type=fact]')).includes(titles[0]));
   await click('[data-saved-person=zeus]');
   await click('#goBack');
   await page.waitForSelector('[data-saved=history][aria-pressed=true]');
-  await click('#favList>button');
+  await click('[data-history-type=fact]');
   await page.waitForSelector('[data-fact]');
   await click('#v-facts button:has-text("Вернуться")');
   await view('collections');
@@ -82,7 +82,7 @@ async function check(browser,width,colorScheme){
   await view('collections');
   assert(!(await page.innerText('#favList')).includes(name));
   await view('history');
-  assert.equal(await page.locator('#favList>button').count(),0);
+  assert.equal(await page.locator('[data-history-type=fact]').count(),0);
   await openMenu(page,'settings');
   await fit();
   assert.equal(await page.inputValue('#palette'),'system');

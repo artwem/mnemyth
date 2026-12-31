@@ -199,6 +199,10 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     if(bank.filter(visible).some(relatedQuestions(rows)))
       return action('Тренироваться по коллекции',()=>startSubset('collection',name,name));
   }
+  function practiceSaved(rows){
+    if(bank.filter(visible).some(relatedQuestions(rows)))
+      return action('Повторить избранное',()=>startSubset('saved','favorites','Избранные материалы'));
+  }
   function practice(container,versions,index,title){
     const tasks=storyTasks(versions,index);
     if(!tasks.size)return;
@@ -254,6 +258,8 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     bar.append(title,close);
     episodeDialog.replaceChildren(bar,body);
     episodeDialog.dataset.episode=id;
+    if(versions.length>1)body.append(window.materialStar({type:'episode',key:id},
+      {title:'Всё событие',label:'В избранное · всё событие'}));
     body.insertAdjacentHTML('beforeend',episodeArt(episode,true));
     currentEpisode=()=>({...snapshot(),readChaptersOnly,trail});
     function source(ref){
@@ -276,7 +282,9 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     for(const v of versions){
       const section=el('section');
       section.dataset.version=v.id;
-      section.append(el('h3',edition(v.book)),el('p',v.summary),row(...v.people.filter(key=>D[key]).map(key=>
+      const star=window.materialStar({type:'episode',key:id,version:v.id},
+        {label:'В избранное · '+edition(v.book)});
+      section.append(row(el('h3',edition(v.book)),star),el('p',v.summary),row(...v.people.filter(key=>D[key]).map(key=>
         button(D[key].name,e=>{
           preview(key,e.currentTarget);
         }))));
@@ -319,39 +327,6 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     close.focus({preventScroll:true});
     episodeDialog.scrollTop=position?.top||0;
   }
-  function editCollections(key){
-    const dialog=el('dialog');
-    dialog.id='editCollections';
-    const name=el('input');
-    name.placeholder='Новая коллекция';name.maxLength=80;
-    const list=el('div');
-    function draw(){
-      list.replaceChildren();
-      const resolve=materialResolver();
-      for(const group of load('collections',[])){
-        if(!resolve(group.items).length)continue;
-        const active=group.facts.includes(key);
-        const toggle=button(group.name,()=>change(group.name,!active));
-        toggle.setAttribute('aria-pressed',active);
-        toggle.prepend(active?'✓ ':'＋ ');
-        list.append(toggle);
-      }
-    }
-    async function change(title,add){
-      if(!title)return;
-      if(await updateProfile(data=>materials.toggle(data,{type:'fact',key},add,title))){
-        name.value='';
-        draw();
-      }
-    }
-    dialog.append(heading('Мои коллекции'),list,row(name,button('Добавить',()=>change(name.value.trim(),true))),
-      button('Готово',()=>dialog.close()));
-    dialog.onclose=()=>{
-      dialog.remove();
-      if(tab==='facts'&&filters.personal)showFeed();
-    };
-    document.body.append(dialog);draw();dialog.showModal();
-  }
   const progress=()=>storyProgress(bank,state,visible);
   async function recordView(article){
     const mark=article.querySelector('.mark-view');
@@ -366,31 +341,23 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
       views[key]={at,count:(views[key]?.count||0)+1};
     });
     if(!saved){mark.disabled=false;return}
+    window.trackVisit('fact',key);
     mark.textContent='Просмотр учтён';
     article.querySelector('.story-status').textContent=progress().info(key).status;
     return true;
   }
   function favoriteButton(x,withTitle=false,onChange){
-    const star=button('',async()=>{
-      await persist(next=>{
-        const others=next.stars.filter(k=>k!==x.key);
-        next.stars=state.stars.includes(x.key)?others:[...others,x.key];
-      });
-      update();
-      if(star.isConnected)onChange?.();
+    return window.materialStar({type:'fact',key:x.key},{
+      title:withTitle?x.title:'',label:'В избранное · '+x.title,onChange
     });
-    function update(){
-      star.textContent=(state.stars.includes(x.key)?'★':'☆')+(withTitle?' '+x.title:'');
-      star.setAttribute('aria-label','В избранное · '+x.title);
-      star.setAttribute('aria-pressed',state.stars.includes(x.key));
-    }
-    update();
-    return star;
   }
   function card(x,info,refreshList){
     const article=el('article',null,'mnem-panel learn-card');
     const star=favoriteButton(x,false,()=>{if(filters.status==='star')refreshList?.()});
-    article.append(row(el('small',edition(x.book)+' · '+x.topic),star,button('В коллекцию',()=>editCollections(x.key))),heading(x.title));
+    const collect=button('В коллекцию',()=>window.savedNavigation.edit({type:'fact',key:x.key},collect,()=>{
+      if(tab==='facts'&&filters.personal)showFeed();
+    }));
+    article.append(row(el('small',edition(x.book)+' · '+x.topic),star,collect),heading(x.title));
     const status=el('span',info.status,'story-status');
     const mark=button('Отметить просмотр',async()=>{
       if(await recordView(article)&&article.isConnected&&filters.status==='fresh')refreshList?.();
@@ -1406,6 +1373,6 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     for(const q of available)panel.append(button(B[q.book]+' · '+q.child,()=>launchQuestion(q.key)));
     box.append(panel);
   }
-  return {navigation,surprise,materialResolver,practiceCollection,policyChanged:()=>sync(state,true),collections:()=>openFacts({collections:true}),savedFacts(){refresh();return facts.filter(visible)},
+  return {navigation,surprise,materialResolver,practiceCollection,practiceSaved,policyChanged:()=>sync(state,true),collections:()=>openFacts({collections:true}),savedFacts(){refresh();return facts.filter(visible)},
     treeExercises,episodes,openEpisode,episodeState,restoreEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,episodeIndex,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
 }

@@ -124,7 +124,11 @@ function render(pos) {
   }
   navigation.fullscreen?.(!!s.full);
   main.innerHTML=s.page==='intro'?intro():toolbar()+content();
-  if(!pos&&s.page==='card'&&!restricted())navigation.visit?.(s.name);
+  if(s.page==='card'&&!restricted()){
+    const star=app&&window.materialStar?.({type:'place',key:s.name});
+    if(star)main.querySelector('h1').after(star);
+    if(!pos)navigation.visit?.(s.name);
+  }
   if (!pos) {
     scrollTo(0,0);
     (s.page==='search'?main.querySelector('input[type=search]'):main).focus({preventScroll:true});

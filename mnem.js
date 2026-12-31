@@ -156,8 +156,9 @@ $('markPlace').onclick=async()=>{
 enableChapterSwipe($('readerContent'));
 $('librarySearch').onclick=()=>openSearch('');
 $('readerSearch').onclick=()=>openSearch(reading.b);
-function renderMarks(){
+function renderMarks(matches){
   for(const id of ['marks','readerMarks','favList']){
+    if(matches&&id!=='favList')continue;
     if(id==='favList'&&!$('v-favorites').querySelector('[data-saved=marks][aria-pressed=true]'))continue;
     const box=$(id),key=id==='readerMarks'?reading?.b:bookScope;
     box.replaceChildren();
@@ -169,6 +170,7 @@ function renderMarks(){
       const row=el('div',null,'mnem-row');
       const hidden=visibility.value==='names'||safe&&!done.includes(chapterKey(m.b,m.file,m.anchor));
       const label=hidden?B[m.b]+' · абз. '+m.p:m.label;
+      if(matches&&!matches({title:label}))continue;
       const open=button(label,()=>{
         if(id==='favList'){
           switchSection('library');
@@ -179,10 +181,15 @@ function renderMarks(){
       open.disabled=hidden;
       restricted||=hidden;
       const remove=button('×',async()=>{
-        if(await update(data=>{
-          const index=data.bookmarks.findIndex(item=>JSON.stringify(item)===JSON.stringify(m));
+        let index;
+        if(!await update(data=>{
+          index=data.bookmarks.findIndex(item=>JSON.stringify(item)===JSON.stringify(m));
           if(index>=0)data.bookmarks.splice(index,1);
-        }))renderMarks();
+        })||index<0)return;
+        renderMarks(matches);
+        savedView.notice('Закладка удалена',null,'Отменить',async()=>{
+          if(await update(data=>data.bookmarks.splice(index,0,m)))renderMarks(matches);
+        });
       });
       remove.setAttribute('aria-label','Удалить закладку '+label);
       row.append(open,remove);
@@ -692,7 +699,29 @@ function enableChapterSwipe(content){
 }
 
 // Personal learning: favorite cards, active recall and scheduled reviews.
+const stars=new WeakMap();
+window.materialStar=(ref,{title,label,onChange}={})=>{
+  // The atlas can temporarily show books outside the global selection.
+  if(ref.type==='place'&&!learning.materialResolver()([ref]).length)return null;
+  const star=button('',()=>savedView.toggle(ref,star,onChange));
+  star.dataset.star=ref.type;
+  if(label)star.setAttribute('aria-label',label);
+  const render=()=>{
+    const active=load('saved',[]).some(item=>item.type===ref.type&&item.key===ref.key&&item.version===ref.version);
+    const text=title===undefined?(active?'★ В избранном':'☆ Избранное'):
+      (active?'★':'☆')+(title?' '+title:'');
+    star.setAttribute('aria-pressed',active);
+    if(star.textContent!==text)star.textContent=text;
+  };
+  stars.set(star,render);
+  render();
+  return star;
+};
 function refreshButtons(){
+  for(const root of [document,$('v-atlas').shadowRoot]){
+    if(!root)continue;
+    for(const star of root.querySelectorAll('[data-star]'))stars.get(star)?.();
+  }
   for(const x of document.querySelectorAll('[data-fav]')){
     const active=favorites.has(x.dataset.fav);
     const label=active?'★ В избранном':'☆ Избранное';
@@ -701,21 +730,16 @@ function refreshButtons(){
   }
 }
 new MutationObserver(refreshButtons).observe($('out'),{childList:true,subtree:true});
-function backupPanel(className){
-  const backup=el('div',null,className);
+function backupPanel(){
+  const backup=el('div',null,'settings-copy backup');
   const exportStatus=el('p');exportStatus.role='status';
   backup.append(el('h3','Сохранить данные'),el('p','Данные хранятся на устройстве. Очистка данных браузера удалит их. Скачай JSON с историей, коллекциями, закладками, позициями, настройками, результатами и текущим занятием с оценкой. EPUB сохрани отдельно.','muted'),
     button('Создать резервную копию',()=>exportData(exportStatus)),exportStatus,importControl());
   return backup;
 }
-function setFavorite(id,enabled){
-  return update(data=>{
-    materials.toggle(data,{type:'person',key:id},enabled);
-  });
-}
 document.addEventListener('click',event=>{
-  const id=event.target.closest('[data-fav]')?.dataset.fav;
-  if(id)setFavorite(id,!favorites.has(id));
+  const star=event.target.closest('[data-fav]');
+  if(star)savedView.toggle({type:'person',key:star.dataset.fav},star);
 });
 
 function composition(data){
@@ -727,7 +751,7 @@ function composition(data){
     if('learning' in data)parts.push('вопросов с ответами '+count(data.learning?.reviews));
   }
   parts.push('позиций '+count(data.positions),'закладок '+data.bookmarks.length);
-  if(data.local)parts.push('история '+(['mnem-visits','mnem-recent'].some(k=>JSON.parse(data.local[k]||'[]').length)?'есть':'нет'),
+  if(data.local)parts.push('история '+(['mnem-visits','mnem-recent','mnem-history-facts'].some(k=>JSON.parse(data.local[k]||'[]').length)?'есть':'нет'),
     'занятие '+(data.practice?'есть':'нет'));
   return parts.join(', ');
 }
@@ -767,31 +791,7 @@ async function exportData(status){
   }
 }
 
-let visits=[];
-try{
-  const stored=JSON.parse(userStorage.local.getItem('mnem-visits')||'[]');
-  visits=stored.filter(v=>typeof v?.key==='string'&&Number.isFinite(v.at));
-}catch{}
-window.trackVisit=(type,key,version='')=>{
-  visits=[{type,key,version,at:Date.now()},...visits.filter(v=>v.type!==type||v.key!==key)].slice(0,60);
-  try{userStorage.local.setItem('mnem-visits',JSON.stringify(visits))}catch{}
-};
-let recent=[];
-try{recent=JSON.parse(userStorage.local.getItem('mnem-recent')||'[]').filter(id=>D[id])}catch{}
-function renderRecent(){
-  const visible=recent.filter(id=>D[id]);
-  $('recent').hidden=!!window.directory?.restricted()||!visible.length;
-  $('recentList').innerHTML=chips(visible);
-}
-window.trackRecent=id=>{
-  if(!D[id])return;
-  window.trackVisit('person',id);
-  if(recent[0]===id)return;
-  recent=[id,...recent.filter(i=>i!==id)].slice(0,12);
-  try{userStorage.local.setItem('mnem-recent',JSON.stringify(recent))}catch{}
-  renderRecent();
-};
-renderRecent();
+const timeline=installHistory({el,button,load,openMaterial,resolve:items=>learning.materialResolver()(items)});
 
 // A modal keeps the reading position and the question underneath intact.
 const sheet=el('dialog',null,'person-sheet');
@@ -879,8 +879,8 @@ for(const root of [$('personaltree'),$('overviewcontent'),$('v-kin')]){
   });
 }
 const learning=createStudy({button,el,load,storedRound:()=>profile.practice,updateProfile:update,openRef,preview});
-$('copySettings').append(backupPanel('settings-copy'));
-const savedView=installSaved({el,button,load,learning,setFavorite,renderMarks,backupPanel,timeline,openMaterial});
+$('copySettings').append(backupPanel());
+const savedView=installSaved({el,button,load,learning,update,renderMarks,timeline,openMaterial});
 window.savedNavigation=savedView;
 let settingsPlace=null;
 const applyTheme=installSettings({load,save,renderSettings:learning.renderSettings,
@@ -922,6 +922,7 @@ profile.changed=data=>{
     const safe=!!data.learning?.safe;
     if(lastSafe!==safe&&visibility.value!=='names')visibility.value=safe?'read':'all';
     lastSafe=safe;
+    timeline.renderRecent();
     if(sheet.open)sheet.close();
     for(const dialog of document.querySelectorAll('.portrait-browser[open],.enlarged[open],#refDialog[open]'))dialog.close();
     if(tab==='cards')renderCards();
@@ -1414,6 +1415,7 @@ visibility.onchange=()=>{
   if(panel.open)globalSearch();
   resetSearch();
   learning.policyChanged();
+  timeline.renderRecent();
   if(tab==='atlas')window.geography.enter(bookScope);
   if(!panel.open)show(tab);
   else if(tab==='library')renderLibrary();
@@ -1427,36 +1429,6 @@ function homeMaterials(){
   const facts=learning.daily();
   const episodes=names?new Map():learning.episodeIndex().byId;
   return {people,episodes,facts};
-}
-function timeline({people,episodes,facts}=homeMaterials()){
-  const byPerson=new Map(people.map(p=>[p.id,p]));
-  const byFact=new Map(facts.map(f=>[f.key,f]));
-  const state=load('learning',{});
-  const rows=[];
-  let atlas,places;
-  for(const {type,key,version,at} of visits){
-    if(type==='place'&&!directory.restricted()){
-      atlas??=Atlas.select(bookScope?[bookScope]:undefined);
-      places??=new Set(atlas.search());
-      if(places.has(key)&&atlas.card(key).mentions.length)
-        rows.push({type,key,title:key,at});
-    }
-    if(type==='episode'){
-      const episode=episodes.get(key);
-      if(episode&&(!version||episode.versions.some(v=>v.id===version)))
-        rows.push({type,key,version,title:episode.title,at});
-    }
-  }
-  for(const key of recent){
-    const p=byPerson.get(key);
-    if(p)rows.push({type:'person',key,title:directory.personName(p),
-      at:visits.find(v=>v.type==='person'&&v.key===key)?.at||0});
-  }
-  for(const key of [...(state.seen||[])].reverse()){
-    const f=byFact.get(key);
-    if(f)rows.push({type:'fact',key,title:B[f.book]+' · '+f.title,at:state.factViews?.[key]?.at||0});
-  }
-  return rows.sort((a,b)=>b.at-a.at);
 }
 function openMaterial({type,key,version},link){
   if(type==='person')go(key,'card',link);
@@ -1472,7 +1444,7 @@ function renderHomeIndex(){
 }
 function renderHomeRecent(materials){
   const {episodes}=materials;
-  const rows=timeline(materials).slice(0,3);
+  const rows=timeline.rows().slice(0,3);
   const focus=$('homeList').contains(document.activeElement)?document.activeElement.id:null;
   $('homeRecent').hidden=!rows.length;
   $('homeList').replaceChildren();
@@ -1606,7 +1578,7 @@ function selectBook(value){
   if(tab==='atlas')window.geography.enter(bookScope);
   window.scrollTo(0,0);
   saveScreen();
-  renderRecent();
+  timeline.renderRecent();
   if($('readerStatus'))renderLibrary();
   if(profile.data.bookScope!==bookScope)save('bookScope',bookScope);
 }
@@ -1626,6 +1598,7 @@ window.episodeNavigation={
   }
 };
 window.directory=createDirectory({learning,load,el,button,openRef,previewPerson:preview});
+timeline.renderRecent();
 const savedBook=load('bookScope','');
 tab='home';
 if(savedBook)selectBook(savedBook);

@@ -252,7 +252,7 @@ function showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEp
             if(!cover){
               cover=el('summary');
               cover.innerHTML=episodeArt(episode)+'<b>'+esc(story.title)+'</b>'+glyph(6);
-              section.append(cover);
+              section.append(cover,window.materialStar({type:'plot',key:story.id}));
               if(story.era&&!safe)section.append(note(story.era));
             }
             if(!box){

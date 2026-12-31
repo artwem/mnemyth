@@ -96,8 +96,8 @@ async function check(browser,partial){
         expected[i]?[name+' · '+expected[i]]:[]),[scope,mode,partial].join('/'));
       await page.click('[data-saved=stars]');
       assert.equal(await page.locator('#favList .saved-person').count(),+athena);
-      assert.equal(await page.locator('#favList>button').count(),+k+t+city+k+(k||t));
-      assert.equal(await page.locator('#favList>button').filter({hasText:'Спор за доспехи'}).count(),+k+t);
+      assert.equal(await page.locator('#favList .saved-item').count(),+k+t+city+k+(k||t));
+      assert.equal(await page.locator('#favList .saved-item').filter({hasText:'Спор за доспехи'}).count(),+k+t);
       await menu(page,'study');
       const select=page.locator('#v-study').getByLabel('Содержание');
       const options=await select.locator('option').allTextContents();

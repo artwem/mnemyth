@@ -75,7 +75,7 @@ async function check(browser,width,colorScheme){
     await fit();
     await click('#allHistory');
     await page.waitForSelector('[data-saved=history][aria-pressed=true]');
-    assert.equal(await page.innerText('#favList>button:first-child'),'Итака');
+    assert.equal(await page.innerText('[data-history-type=place]'),'Итака');
     await click('#favoritesBack');
     await page.waitForSelector('#featured');
     for(const book of ['m','h','t','k']){
