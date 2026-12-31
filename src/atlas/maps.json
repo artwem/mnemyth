@@ -1,0 +1,705 @@
+{
+  "map-earth": {
+    "standardParallel": 38,
+    "widths": [
+      56,
+      8,
+      1.6,
+      0.32
+    ],
+    "frames": [
+      {
+        "label": "Общий вид",
+        "west": -10,
+        "south": 28,
+        "east": 46,
+        "north": 48
+      },
+      {
+        "label": "Эгеида",
+        "west": 19.5,
+        "south": 34,
+        "east": 27.5,
+        "north": 41
+      },
+      {
+        "label": "Восток Чёрного моря",
+        "west": 37,
+        "south": 39,
+        "east": 45,
+        "north": 46
+      }
+    ],
+    "markers": [
+      {
+        "label": "Олимп",
+        "places": [
+          "Олимп"
+        ],
+        "lat": 40.086,
+        "lon": 22.359,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Митикас",
+        "source": "https://en.wikipedia.org/wiki/Mount_Olympus",
+        "note": "Вершина массива. Дворы богов показаны условно."
+      },
+      {
+        "label": "Офрис",
+        "places": [
+          "Офрис"
+        ],
+        "lat": 39.017,
+        "lon": 22.71,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Othrys",
+        "source": "https://en.wikipedia.org/wiki/Mount_Othrys",
+        "note": "Хребет. Место засады Кроноса неизвестно."
+      },
+      {
+        "label": "Парнас",
+        "places": [
+          "Парнас"
+        ],
+        "lat": 38.536,
+        "lon": 22.624,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Parnassus",
+        "source": "https://en.wikipedia.org/wiki/Mount_Parnassus",
+        "note": "Горный массив к северо-востоку от Дельф."
+      },
+      {
+        "label": "Дельфы",
+        "places": [
+          "Дельфы"
+        ],
+        "lat": 38.482,
+        "lon": 22.501,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Delphi",
+        "source": "https://en.wikipedia.org/wiki/Delphi",
+        "note": "Археологический комплекс на склоне Парнаса."
+      },
+      {
+        "label": "Афины",
+        "places": [
+          "Афины"
+        ],
+        "lat": 37.972,
+        "lon": 23.726,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Акрополь",
+        "source": "https://en.wikipedia.org/wiki/Acropolis_of_Athens",
+        "note": "Ориентир внутри города."
+      },
+      {
+        "label": "Фивы",
+        "places": [
+          "Фивы"
+        ],
+        "lat": 38.321,
+        "lon": 23.318,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Thiva",
+        "source": "https://en.wikipedia.org/wiki/Thebes,_Greece",
+        "note": "Только город в Беотии.",
+        "sense": "Беотия"
+      },
+      {
+        "label": "Коринф",
+        "places": [
+          "Коринф"
+        ],
+        "lat": 37.905,
+        "lon": 22.88,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": null,
+        "source": "https://en.wikipedia.org/wiki/Ancient_Corinth",
+        "note": "Район древнего города. Положение дворца условно.",
+        "sense": "город"
+      },
+      {
+        "label": "Микены",
+        "places": [
+          "Микены"
+        ],
+        "lat": 37.73,
+        "lon": 22.758,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Mycenae",
+        "source": "https://en.wikipedia.org/wiki/Mycenae",
+        "note": "Археологический памятник.",
+        "sense": "город"
+      },
+      {
+        "label": "Аргос",
+        "places": [
+          "Аргос"
+        ],
+        "lat": 37.617,
+        "lon": 22.717,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Argos",
+        "source": "https://en.wikipedia.org/wiki/Argos,_Peloponnese",
+        "note": "Город в Арголиде.",
+        "sense": "город"
+      },
+      {
+        "label": "Спарта",
+        "places": [
+          "Спарта"
+        ],
+        "lat": 37.082,
+        "lon": 22.424,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Sparta",
+        "source": "https://en.wikipedia.org/wiki/Sparta",
+        "note": "Ориентир древнего города.",
+        "sense": "город"
+      },
+      {
+        "label": "Иолк",
+        "places": [
+          "Иолк"
+        ],
+        "lat": 39.383,
+        "lon": 22.983,
+        "kind": "point",
+        "confidence": "условная локализация",
+        "modern": "Волос",
+        "source": "https://en.wikipedia.org/wiki/Iolcus",
+        "note": "Район города. Место спуска «Арго» условно.",
+        "sense": "город"
+      },
+      {
+        "label": "Делос",
+        "places": [
+          "Делос"
+        ],
+        "lat": 37.393,
+        "lon": 25.271,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Delos",
+        "source": "https://en.wikipedia.org/wiki/Delos",
+        "note": "Остров в Кикладах. На обзорной береговой основе отсутствует."
+      },
+      {
+        "label": "Итака",
+        "places": [
+          "Итака"
+        ],
+        "lat": 38.367,
+        "lon": 20.717,
+        "kind": "point",
+        "confidence": "традиционное отождествление",
+        "modern": "Ithaki",
+        "source": "https://en.wikipedia.org/wiki/Ithaca_%28island%29",
+        "note": "Традиционное отождествление с родиной Одиссея.",
+        "sense": "остров"
+      },
+      {
+        "label": "Крит",
+        "places": [
+          "Крит"
+        ],
+        "lat": 35.21,
+        "lon": 24.91,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Crete",
+        "source": "https://en.wikipedia.org/wiki/Crete",
+        "note": "Ориентир острова.",
+        "sense": "остров"
+      },
+      {
+        "label": "Ираклион",
+        "places": [
+          "Ираклион"
+        ],
+        "lat": 35.34,
+        "lon": 25.134,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Heraklion",
+        "source": "https://en.wikipedia.org/wiki/Heraklion",
+        "note": "Город на северном берегу. Причал пленников показан условно."
+      },
+      {
+        "label": "Кносс",
+        "places": [
+          "Кносс"
+        ],
+        "lat": 35.298,
+        "lon": 25.163,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Кефала",
+        "source": "https://knossosdocumenta.gr/en/the-palace-of-knossos/",
+        "note": "Дворцовый комплекс. У Лабиринта нет точной географической привязки."
+      },
+      {
+        "label": "Ида (Крит)",
+        "places": [
+          "Ида (Крит)"
+        ],
+        "lat": 35.227,
+        "lon": 24.773,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Psiloritis",
+        "source": "https://en.wikipedia.org/wiki/Mount_Ida_%28Crete%29",
+        "note": "Гора. Положение пещеры не уточняется."
+      },
+      {
+        "label": "Ида (Троада)",
+        "places": [
+          "Ида (Фригия)"
+        ],
+        "lat": 39.7,
+        "lon": 26.833,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Kaz Dağı",
+        "source": "https://en.wikipedia.org/wiki/Mount_Ida_%28Turkey%29",
+        "note": "Гора в Троаде, на территории современной Турции."
+      },
+      {
+        "label": "Троя",
+        "places": [
+          "Троя"
+        ],
+        "lat": 39.958,
+        "lon": 26.239,
+        "kind": "point",
+        "confidence": "ориентир",
+        "modern": "Гиссарлык",
+        "source": "https://en.wikipedia.org/wiki/Troy",
+        "note": "Археологический памятник. Переправа, ворота и дворец условны.",
+        "sense": "город"
+      },
+      {
+        "label": "Колхида",
+        "places": [
+          "Колхида"
+        ],
+        "lat": 42.0,
+        "lon": 42.0,
+        "kind": "area",
+        "confidence": "условная локализация",
+        "modern": null,
+        "source": "https://en.wikipedia.org/wiki/Colchis",
+        "note": "Только положение надписи вдоль восточного берега Чёрного моря. Границы не определены."
+      },
+      {
+        "label": "Устье Фасиса",
+        "places": [
+          "Фасис (река)",
+          "Фасис (порт)"
+        ],
+        "lat": 42.15,
+        "lon": 41.667,
+        "kind": "point",
+        "confidence": "условная локализация",
+        "modern": "Поти",
+        "source": "https://en.wikipedia.org/wiki/Poti",
+        "note": "Современный ориентир у устья Риони. Точное положение древнего порта не установлено.",
+        "portSource": "https://en.wikipedia.org/wiki/Phasis_%28town%29"
+      }
+    ]
+  },
+  "map-cosmos": {
+    "places": [
+      {
+        "place": "Олимп",
+        "books": [
+          "m",
+          "h",
+          "t",
+          "k"
+        ]
+      },
+      {
+        "place": "Земля",
+        "books": [
+          "m",
+          "h",
+          "t",
+          "k"
+        ],
+        "sense": "мир"
+      },
+      {
+        "place": "Океан",
+        "books": [
+          "h",
+          "k"
+        ],
+        "sense": "вода"
+      },
+      {
+        "place": "царство Аида",
+        "books": [
+          "m",
+          "h",
+          "t",
+          "k"
+        ],
+        "sense": "мир"
+      },
+      {
+        "place": "Тартар",
+        "books": [
+          "m",
+          "h",
+          "t",
+          "k"
+        ],
+        "sense": "мир"
+      }
+    ],
+    "detail": [
+      "Стикс",
+      "Ахерон",
+      "Лета",
+      "Елисейские поля",
+      "Асфоделевые луга",
+      "Блаженные острова",
+      "Тартар"
+    ],
+    "source": "docs/atlas/underworld-art.md#разрез-мира"
+  },
+  "p01": {
+    "place": "Офрис",
+    "book": "m",
+    "file": "ch1-5.xhtml",
+    "p": 63,
+    "end": 63,
+    "version": "gaia-sickle-m",
+    "caption": "Расщелина и серп, в просвете равнина и залив"
+  },
+  "p02": {
+    "place": "Олимп",
+    "book": "m",
+    "file": "ch1-12.xhtml",
+    "p": 121,
+    "end": 121,
+    "version": "skolio-climb-m",
+    "caption": "Сколио в вечерней тени, две вершины над Прометеем"
+  },
+  "p03": {
+    "place": "Парнас",
+    "book": "k",
+    "file": "ch1-10.xhtml",
+    "p": 12,
+    "end": 13,
+    "version": "deucalion-flood-k",
+    "caption": "Ящик у скалы и два гребня над затопленной долиной"
+  },
+  "p04": {
+    "place": "Дельфы",
+    "book": "m",
+    "file": "ch1-10.xhtml",
+    "p": 51,
+    "end": 51,
+    "version": "delphi-riddle-m",
+    "caption": "Подъём между сокровищницами к храмовой террасе"
+  },
+  "p05": {
+    "place": "Делос",
+    "book": "m",
+    "file": "ch1-10.xhtml",
+    "p": 14,
+    "end": 14,
+    "version": "delos-birth-m",
+    "caption": "Вид от дюн между редкими соснами на зелёную долину у Кинфа до рождения близнецов"
+  },
+  "p06": {
+    "place": "Крит",
+    "book": "h",
+    "file": "ch1-29.xhtml",
+    "p": 314,
+    "end": 315,
+    "version": "knossos-song-h",
+    "caption": "От пристани Ираклиона вглубь острова ведут пленников, у причала корабли"
+  },
+  "p07": {
+    "place": "Лабиринт",
+    "book": "h",
+    "file": "ch1-30.xhtml",
+    "p": 38,
+    "end": 38,
+    "version": "bronze-reflection-h",
+    "caption": "Поворот в лунном свете и нить, по которой Тесей узнаёт свой путь"
+  },
+  "p08": {
+    "place": "Афины",
+    "book": "k",
+    "file": "ch1-14.xhtml",
+    "p": 143,
+    "end": 143,
+    "version": "athens-olive-k",
+    "caption": "Олива и солёный источник на скале Акрополя до решения богов"
+  },
+  "p09": {
+    "place": "Фивы",
+    "book": "m",
+    "file": "ch1-18.xhtml",
+    "p": 102,
+    "end": 102,
+    "version": "cadmea-gates-m",
+    "caption": "Бронзовые ворота городской стены, за проёмом поднимается Кадмея"
+  },
+  "p10": {
+    "place": "Коринф",
+    "book": "k",
+    "file": "ch1-12.xhtml",
+    "p": 110,
+    "end": 110,
+    "version": "pegasus-bridle-k",
+    "caption": "Пегас у Пирены, крылья над скальным уступом, голова у воды"
+  },
+  "p11": {
+    "place": "Аргос",
+    "book": "h",
+    "file": "ch1-6.xhtml",
+    "p": 3,
+    "end": 7,
+    "version": "danae-rain-h",
+    "caption": "Золотой дождь, узкая полоса света пересекает тёмные бронзовые покои Данаи"
+  },
+  "p12": {
+    "place": "Микены",
+    "book": "t",
+    "file": "ch1-8.xhtml",
+    "p": 196,
+    "end": 196,
+    "version": "aulis-call-t",
+    "caption": "Гонцы Агамемнона, от входа во дворец люди разбегаются в разные стороны"
+  },
+  "p13": {
+    "place": "Спарта",
+    "book": "t",
+    "file": "ch1-8.xhtml",
+    "p": 175,
+    "end": 175,
+    "version": "spartan-guests-t",
+    "caption": "Дары Париса, Менелай и Елена встречают троянцев во главе с Парисом и Энеем"
+  },
+  "p14": {
+    "place": "Иолк",
+    "book": "h",
+    "file": "ch1-21.xhtml",
+    "p": 117,
+    "end": 117,
+    "version": "argo-crew-h",
+    "caption": "Голуби над «Арго», родители машут с причала"
+  },
+  "p15": {
+    "place": "Колхида",
+    "book": "h",
+    "file": "ch1-21.xhtml",
+    "p": 389,
+    "end": 393,
+    "version": "argo-nets-h",
+    "caption": "«Арго» под сетями с зеленью на берегу Фасиса"
+  },
+  "p16": {
+    "place": "Троя",
+    "book": "t",
+    "file": "ch1-16.xhtml",
+    "p": 77,
+    "end": 77,
+    "version": "scaean-breach-t",
+    "caption": "Деревянный конь на главном мосту, Скейские ворота ещё целы"
+  },
+  "p17": {
+    "place": "Итака",
+    "book": "k",
+    "file": "ch1-30.xhtml",
+    "p": 101,
+    "end": 101,
+    "version": "phaeacian-ship-k",
+    "caption": "Спящего Одиссея несут на берег у грота наяд"
+  },
+  "p18": {
+    "place": "царство Аида",
+    "book": "m",
+    "file": "ch1-13.xhtml",
+    "p": 76,
+    "end": 76,
+    "version": "charon-crossing-m",
+    "caption": "Ладонь Харона над чёрной водой у слияния Ахерона со Стиксом"
+  },
+  "p19": {
+    "place": "Тартар",
+    "book": "m",
+    "file": "ch1-21.xhtml",
+    "p": 159,
+    "end": 161,
+    "version": "sisyphus-stone-m",
+    "caption": "Сизиф и валун у самого края пандуса в тёмной пещере"
+  },
+  "local-delphi": {
+    "place": "Дельфы",
+    "landmarks": [
+      "Парнас",
+      "Кастальский ключ",
+      "Храм Аполлона"
+    ],
+    "scenes": [
+      "Дельфы",
+      "Омфал",
+      "Храм Аполлона"
+    ],
+    "note": "Кастальский ключ вне ограды. Омфал у сокровищниц и камень в сцене с Орестом показаны отдельно.",
+    "source": "docs/atlas/four-art.md#местный-план-дельф",
+    "anchors": [
+      {
+        "place": "Дельфы",
+        "book": "m",
+        "file": "ch1-10.xhtml",
+        "p": 51,
+        "version": "delphi-riddle-m"
+      },
+      {
+        "place": "Дельфы",
+        "book": "m",
+        "file": "ch1-13.xhtml",
+        "p": 56,
+        "version": "deucalion-flood-m"
+      },
+      {
+        "place": "Дельфы",
+        "book": "k",
+        "file": "ch1-33.xhtml",
+        "p": 43,
+        "version": "delphi-flight-k"
+      },
+      {
+        "place": "Храм Аполлона",
+        "book": "k",
+        "file": "ch1-33.xhtml",
+        "p": 43,
+        "version": "delphi-flight-k"
+      }
+    ]
+  },
+  "local-knossos": {
+    "place": "Кносс",
+    "landmarks": [
+      "Кносский дворец"
+    ],
+    "scenes": [
+      "Ираклион",
+      "Кносс",
+      "Лабиринт"
+    ],
+    "note": "Западный и Центральный дворы разделены западным крылом. Ворота на пути пленников показаны отдельно от входов дворца.",
+    "source": "docs/atlas/crete-art.md#местный-план-кносса",
+    "anchors": [
+      {
+        "place": "Ираклион",
+        "book": "h",
+        "file": "ch1-29.xhtml",
+        "p": 315,
+        "version": "knossos-song-h"
+      },
+      {
+        "place": "Кносс",
+        "book": "h",
+        "file": "ch1-29.xhtml",
+        "p": 315,
+        "version": "knossos-song-h"
+      },
+      {
+        "place": "Кносс",
+        "book": "h",
+        "file": "ch1-29.xhtml",
+        "p": 278,
+        "version": "asterion-labyrinth-h"
+      },
+      {
+        "place": "Лабиринт",
+        "book": "h",
+        "file": "ch1-29.xhtml",
+        "p": 278,
+        "version": "asterion-labyrinth-h"
+      },
+      {
+        "place": "Лабиринт",
+        "book": "k",
+        "file": "ch1-14.xhtml",
+        "p": 217,
+        "version": "daedalus-nephew-k"
+      },
+      {
+        "place": "Лабиринт",
+        "book": "k",
+        "file": "ch1-15.xhtml",
+        "p": 47,
+        "version": "labyrinth-thread-k"
+      }
+    ]
+  },
+  "local-troy": {
+    "place": "Троя",
+    "landmarks": [
+      "Гиссарлык"
+    ],
+    "scenes": [
+      "Равнина Илиона",
+      "Скамандр",
+      "Скейские ворота",
+      "Троя"
+    ],
+    "note": "Входы цитадели поздней Трои VI показаны отдельно от пути посольства. Место переправы и положение дворца неизвестны.",
+    "source": "docs/atlas/shores-art.md#местный-план-трои",
+    "anchors": [
+      {
+        "place": "Равнина Илиона",
+        "book": "t",
+        "file": "ch1-11.xhtml",
+        "p": 47,
+        "version": "troy-envoys-t"
+      },
+      {
+        "place": "Скамандр",
+        "book": "t",
+        "file": "ch1-11.xhtml",
+        "p": 47,
+        "version": "troy-envoys-t"
+      },
+      {
+        "place": "Скейские ворота",
+        "book": "t",
+        "file": "ch1-11.xhtml",
+        "p": 47,
+        "version": "troy-envoys-t"
+      },
+      {
+        "place": "Троя",
+        "book": "t",
+        "file": "ch1-11.xhtml",
+        "p": 47,
+        "version": "troy-envoys-t"
+      },
+      {
+        "place": "Троя",
+        "book": "k",
+        "file": "ch1-20.xhtml",
+        "p": 10,
+        "version": "antenor-counsel-k"
+      }
+    ]
+  }
+}
