@@ -7,7 +7,7 @@
 | Олимп | 40.086 | 22.359 | [Митикас](https://en.wikipedia.org/wiki/Mount_Olympus), вершина массива. Дворы богов показывать условно |
 | Офрис | 39.017 | 22.710 | [Othrys](https://en.wikipedia.org/wiki/Mount_Othrys), ориентир хребта. Не обозначать место засады Кроноса |
 | Парнас | 38.536 | 22.624 | [Parnassus](https://en.wikipedia.org/wiki/Mount_Parnassus), горный массив |
-| Дельфы | 38.482 | 22.501 | [Delphi](https://en.wikipedia.org/wiki/Delphi), археологический комплекс. Отдельная точка к юго-западу от вершины |
+| Дельфы | 38.482 | 22.501 | [Delphi](https://en.wikipedia.org/wiki/Delphi), археологический комплекс. Отдельная точка к юго-западу от вершины. [План святилища](four-art.md#местный-план-дельф) |
 | Афины | 37.972 | 23.726 | [Акрополь](https://en.wikipedia.org/wiki/Acropolis_of_Athens), ориентир внутри города |
 | Фивы | 38.321 | 23.318 | [Thiva](https://en.wikipedia.org/wiki/Thebes,_Greece), город в Беотии |
 | Коринф | 37.905 | 22.880 | [Коринф](https://en.wikipedia.org/wiki/Ancient_Corinth), ориентир района. Не использовать для размещения дворца |
