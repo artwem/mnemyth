@@ -199,8 +199,9 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.reload();
  await study();
  await p.selectOption(topic,'Римские имена');
- const due=p.locator('#v-study button:has-text("Пора повторить")');
- assert.equal(await due.innerText(),'Пора повторить · 1');
+ await p.selectOption('#v-study select[aria-label="Режим"]','Пора повторить');
+ const due=p.locator('#studyStart');
+ assert.equal(await due.innerText(),'Начать · 1');
  assert.match(await p.locator('#v-study').innerText(),/Освоено 1 из/);
  await due.click();
  assert.match(await p.locator('#v-study .learn-row p').first().innerText(),/1 \/ 1$/);
@@ -214,7 +215,8 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  assert.equal(failed.failed,true);
  assert.match(await p.locator('#v-study').innerText(),/Освоено 0 из/);
  await p.selectOption('#v-study select[aria-label="Режим"]','Только новые');
- assert.equal(await due.count(),0);
+ assert.equal(await due.count(),1);
+ assert.doesNotMatch(await p.locator('#v-study').innerText(),/Освоено 1 из/);
  await openMenu.selectBook(p,'m');
  await openMenu(p,'library');
  await p.locator('#importEPUB').setInputFiles('books/'+fs.readdirSync('books').find(x=>x.startsWith('M')));
@@ -447,7 +449,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await click('#studyReturn');
  await openMenu(p,'study');
  await openMenu.selectBook(p,'');
- await click('#v-study button:has-text("Подборка")');
+ await p.selectOption('#v-study [aria-label="Содержание"]','pilot:pilot');
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 80/);
  await p.selectOption('#v-study select[aria-label="Тематика"]','Связи между мифами');
  assert.match(await p.locator('#v-study').innerText(),/Доступно вопросов · 3/);

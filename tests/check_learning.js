@@ -379,9 +379,10 @@ for(const [list,field] of [[facts,'fact'],[questions,'question']]){
 // Вопрос по двум главам не должен выдавать ответ на вопрос из второй.
 const combined={key:'ab',episodes:['a','b']},same={key:'b',episode:'b'},other={key:'c',episode:'c'};
 const trio=[combined,same,other];
-assert.deepEqual(Array.from(ctx.arrange(trio,2),q=>q.key).sort(),['ab','c']);
-assert.equal(ctx.arrange(trio,3).length,3);
-assert.equal(new Set(ctx.arrange(questions).map(q=>q.key)).size,questions.length);
+const trioReviews={ab:{due:1},b:{due:2},c:{due:3}};
+assert.deepEqual(Array.from(ctx.dailyQueue(trio,trioReviews,2,4),q=>q.key),['ab','c']);
+assert.deepEqual(Array.from(ctx.dailyQueue(trio,trioReviews,3,4),q=>q.key),['ab','c','b']);
+assert.equal(new Set(ctx.dailyQueue(questions,{},Infinity).map(q=>q.key)).size,questions.length);
 for(const q of questions.filter(q=>q.refs)){
   assert.ok(q.episodes.includes(q.episode),q.key);
 }
@@ -416,17 +417,35 @@ for(const group of ['due','wrong','fresh','link']){
     if(['wrong','due'].includes(group))sampleReviews[key]={due:10,failed:group==='wrong'};
   }
 }
+const originalReviews=structuredClone(sampleReviews);
+const short=ctx.dailyQueue(sampleItems,sampleReviews,undefined,20);
+assert.deepEqual(Array.from(short,q=>q.kind).sort(),['due','due','fresh','link','wrong']);
 const plan=ctx.dailyQueue(sampleItems,sampleReviews,10,20);
 assert.deepEqual(Array.from(plan,q=>q.kind).sort(),['due','due','due','due','fresh','fresh','fresh','link','wrong','wrong']);
 assert.equal(new Set(plan.map(q=>q.key)).size,10);
 assert.equal(ctx.dailyQueue([],{}).length,0);
 assert.equal(ctx.dailyQueue([...sampleItems.slice(0,3),sampleItems[0]],{}).length,3);
 assert.equal(ctx.dailyQueue(sampleItems.filter(q=>q.kind==='fresh'),{},5).length,5);
-const pending=sampleItems.slice(1,8);
-ctx.returnMistake(pending,sampleItems[0]);
-assert.equal(pending[4].key,sampleItems[0].key);
-ctx.returnMistake(pending,pending[4]);
-assert.equal(pending.length,8);
+for(const limit of [5,10,20,Infinity]){
+  const queue=ctx.dailyQueue([...sampleItems,...sampleItems],sampleReviews,limit,20);
+  assert.equal(queue.length,Math.min(limit,sampleItems.length));
+  assert.equal(new Set(queue.map(q=>q.key)).size,queue.length);
+}
+assert.deepEqual(sampleReviews,originalReviews);
+const mixed=Array.from({length:10},(_,i)=>({key:String(i),episode:i,kind:i%2?'order':'match'}));
+const alternating=ctx.dailyQueue(mixed,{},10);
+assert(alternating.every((q,i)=>!i||q.kind!==alternating[i-1].kind));
+// После исчерпания плановых и новых можно заняться ещё раз в тот же день.
+const again=Object.fromEntries(short.map(q=>[q.key,ctx.recordReview(null,true,false,100)]));
+const repeated=ctx.dailyQueue(short,again,5,101);
+assert.equal(repeated.length,5);
+for(const q of repeated){
+  const early=ctx.recordReview(again[q.key],true,false,101);
+  assert.equal(early.stage,1);
+  assert.equal(early.due,100+day);
+  assert.deepEqual(Array.from(early.history,h=>h[0]),[100,101]);
+}
+assert(ctx.dailyQueue([...short,...mixed],again,5,101).every(q=>!again[q.key]));
 const failed=ctx.recordReview(review,false,false,clock);
 assert.equal(ctx.correction(failed,true,clock+1).stage,failed.stage);
 assert.equal(ctx.correction(failed,false,clock+1).stage,failed.stage);

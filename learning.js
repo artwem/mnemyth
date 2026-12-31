@@ -45,40 +45,54 @@ function correction(previous,correct,now){
   }
   return review;
 }
-function dailyQueue(items,reviews,limit=10,now=Date.now()){
+function dailyQueue(items,reviews,limit=5,now=Date.now()){
   const groups={due:[],wrong:[],fresh:[],link:[],early:[]};
   const seen=new Set();
   for(const q of mix(items)){
     if(seen.has(q.key))continue;
     seen.add(q.key);
     const r=reviews[q.key];
-    const group=r?.failed?'wrong':r?r.due<=now?'due':'early':q.kind==='link'||q.category==='family'?'link':'fresh';
+    const link=q.kind==='link'||q.kind==='tree'||q.category==='family';
+    const group=r?.failed?'wrong':r?r.due<=now?'due':'early':link?'link':'fresh';
     groups[group].push(q);
   }
   for(const group of [groups.due,groups.wrong,groups.early])group.sort((a,b)=>reviews[a.key].due-reviews[b.key].due);
   const motive=q=>Number(/почему|зачем|к чему|причин|последств|для чего/i.test(q.question));
   groups.fresh.sort((a,b)=>motive(b)-motive(a));
-  const slots=['due','wrong','fresh','due','link','fresh','due','wrong','fresh','due'];
+  const slots=['due','fresh','due','link','wrong','fresh','due','fresh','wrong','due'];
   const selected=[],used=new Set();
-  const next=group=>{
-    const pool=groups[group];
-    if(!pool.length)return;
-    const i=pool.findIndex(q=>!(q.episodes||[q.episode]).some(id=>used.has(id)));
-    const [q]=pool.splice(Math.max(0,i),1);
-    for(const id of q.episodes||[q.episode])used.add(id);
-    return q;
-  };
+  const episodes=q=>q.episodes||[q.episode??q.key];
+  const format=q=>q.kind||q.category||'choice';
+  // Для сопоставлений учитываем все эпизоды. Вопросы из занятых
+  // эпизодов откладываем один раз даже в непрерывном занятии.
+  const priority=Object.keys(groups);
+  const deferred=Object.fromEntries(priority.map(name=>[name,[]]));
   const n=Math.min(seen.size,limit);
   for(let i=0;i<n;i++){
     const slot=slots[i%slots.length];
-    const q=next(slot)||next('due')||next('wrong')||next('fresh')||next('link')||next('early');
+    const group=[slot,...priority].find(name=>groups[name].length||deferred[name].length);
+    const pool=groups[group],later=deferred[group],prev=selected.at(-1);
+    const different=q=>!prev||format(q)!==format(prev);
+    let j=0;
+    while(j<pool.length){
+      if(episodes(pool[j]).some(id=>used.has(id)))later.push(pool.splice(j,1)[0]);
+      else if(different(pool[j]))break;
+      else j++;
+    }
+    let q;
+    if(pool.length)q=pool.splice(j<pool.length?j:0,1)[0];
+    else{
+      const last=episodes(prev);
+      const separate=item=>!episodes(item).some(id=>last.includes(id));
+      let index=later.findIndex(item=>different(item)&&separate(item));
+      if(index<0)index=later.findIndex(separate);
+      if(index<0)index=later.findIndex(different);
+      q=later.splice(Math.max(0,index),1)[0];
+    }
+    for(const id of episodes(q))used.add(id);
     selected.push(q);
   }
   return selected;
-}
-function returnMistake(queue,q){
-  if(q.retry)return;
-  queue.splice(Math.min(4,queue.length),0,{...q,retry:true});
 }
 function learningStatus(r){
   return !r?'Новый':r.failed?'Повторить':r.stage>=5?'Освоен':r.stage>=2?'Знаком':'Изучаю';
@@ -90,27 +104,6 @@ function mix(items){
     [a[i],a[j]]=[a[j],a[i]];
   }
   return a;
-}
-function arrange(items,max=Infinity){
-  // Сначала берём разные эпизоды. Разбор ответа может раскрыть
-  // и вторую часть сопоставления из другой главы.
-  const selected=[],deferred=[],episodes=new Set();
-  for(const q of items){
-    if(selected.length>=max)break;
-    const ids=q.episodes||[q.episode];
-    if(ids.some(id=>episodes.has(id)))deferred.push(q);
-    else{
-      selected.push(q);
-      ids.forEach(id=>episodes.add(id));
-    }
-  }
-  const queue=mix(selected.concat(deferred.slice(0,max-selected.length))),result=[];
-  while(queue.length){
-    const prev=result.at(-1);
-    const i=queue.findIndex(q=>!prev||!(q.episodes||[q.episode]).some(id=>(prev.episodes||[prev.episode]).includes(id)));
-    result.push(queue.splice(Math.max(i,0),1)[0]);
-  }
-  return result;
 }
 function checkSelection(q,picked){
   if(q.kind==='list'){

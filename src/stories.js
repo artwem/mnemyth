@@ -289,7 +289,7 @@ function showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEp
               if(!loaded.includes(story.id))loaded.push(story.id);
               for(const add of introductions)add();
               related(section,story);
-              practice(section,story.branches.flatMap(b=>b.map(n=>n.version)),index);
+              practice(section,story.branches.flatMap(b=>b.map(n=>n.version)),index,story.title);
             }
             if(section.open||loaded.includes(story.id))expand();
             else cover.addEventListener('click',expand,{once:true});

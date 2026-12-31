@@ -15,7 +15,8 @@ async function check(browser){
   const study=page.locator('#v-study');
   const press=name=>study.getByRole('button',{name,exact:true}).click();
   await openMenu(page,'study');
-  await study.getByLabel('Режим',{exact:true}).selectOption('Перечни');
+  await study.locator('.advanced summary').click();
+  await study.getByLabel('Формат').selectOption('list');
   await press('Начать · 4');
   for(let i=0;i<4;i++){
     const title=await study.locator('h2').first().innerText();
@@ -41,7 +42,8 @@ async function check(browser){
     await press(i===3?'Итоги':'Дальше →');
   }
   await press('Завершить');
-  await study.getByLabel('Режим',{exact:true}).selectOption('Все');
+  await study.locator('.advanced summary').click();
+  await study.getByLabel('Формат').selectOption('');
   await study.getByLabel('Длина раунда').selectOption('Infinity');
   await page.click('#freeMode');
   await press('Начать · 2997');

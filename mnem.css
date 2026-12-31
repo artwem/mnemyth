@@ -1066,3 +1066,8 @@ dialog.episode{
 .atlas-expanded>header,.atlas-expanded>.primary-nav,.atlas-expanded>footer,
 .atlas-expanded #worldTabs:not([hidden]),.atlas-expanded #treeTools{display:none}
 .atlas-expanded #v-atlas{margin-inline:calc(-1 * min(2vw, 8px))}
+
+#v-study .advanced select,#v-study>select{display:block;width:100%;min-height:44px;margin:0 0 var(--control-gap)}
+#v-study .advanced label{display:flex;align-items:center;gap:10px;min-height:44px}
+#v-study .advanced input{width:20px;height:20px;accent-color:var(--acc)}
+#v-study :is(button,select,input,summary){scroll-margin-block:85px}

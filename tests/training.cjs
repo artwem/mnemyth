@@ -17,7 +17,8 @@ async function check(browser,width,colorScheme){
   await page.waitForFunction(()=>window.mnemTab);
   await page.evaluate(()=>document.documentElement.style.fontSize='20px');
   await openMenu(page,'study');
-  await press('На сегодня · 10');
+  await study.getByLabel('Длина раунда').selectOption('10');
+  await press('Начать · 10');
   const daily=await study.locator('h2').first().innerText();
   await press('Отложить');
   await openMenu(page,'study');
@@ -111,7 +112,8 @@ async function check(browser,width,colorScheme){
   await press('Назад');
   await page.selectOption('#v-study select[aria-label="Тематика"]','Римские имена');
   await page.selectOption('#v-study select[aria-label="Режим"]','Только новые');
-  await press('На сегодня · 10');
+  await study.getByLabel('Длина раунда').selectOption('10');
+  await press('Начать · 10');
   const prompt=()=>study.locator('h2').first().innerText();
   const original=await prompt();
   const self=async label=>{await press('Показать ответ');await press(label)};
@@ -121,20 +123,22 @@ async function check(browser,width,colorScheme){
     assert.notEqual(await prompt(),original);
     await self('Вспомнил');
   }
-  await press('Дальше →');
+  for(let i=5;i<10;i++){
+    await press('Дальше →');
+    assert.notEqual(await prompt(),original);
+    await self('Вспомнил');
+  }
+  await press('Итоги');
+  assert.equal(await prompt(),'Верно · 9 из 10');
+  await study.locator('.mistakes summary').click();
+  assert.equal(await study.locator('.mistakes h4').innerText(),original);
+  await press('Повторить ошибки · 1');
   assert.equal(await prompt(),original);
   await self('Вспомнил');
-  await press('Дальше →');
+  await press('Итоги');
   const corrected=(await reviews()).find(r=>r.history.length===2);
   assert.equal(corrected.stage,0);
   assert.equal(corrected.failed,false);
-  for(let i=0;i<5;i++){
-    await self('Вспомнил');
-    await press(i===4?'Итоги':'Дальше →');
-  }
-  await study.locator('.mistakes summary').click();
-  assert.equal(await study.locator('.mistakes h4').innerText(),original);
-  assert.match(await study.locator('.mistakes').innerText(),/Исправлено/);
   await fit();
   await press('Завершить');
   await study.locator('#freeMode').click();
@@ -153,20 +157,22 @@ async function check(browser,width,colorScheme){
   });
   await page.reload();
   await openMenu(page,'study');
-  await press('Моя · Мой выбор');
+  await study.getByLabel('Содержание').selectOption('collection:Мой выбор');
   await study.locator('.primary').click();
   assert.match(await prompt(),/прилёта орла|терзал каждое утро/);
   await press('Завершить');
   await openMenu.selectBook(page,'m');
-  assert.equal(await study.getByText('Моя · Мой выбор').count(),0);
+  assert.equal(await study.getByText('Мой выбор').count(),0);
   await fit();
-  const mode='#v-study select[aria-label="Режим"]';
-  await page.selectOption(mode,'Обратные вопросы');
+  const format=study.getByLabel('Формат',{exact:true});
+  await study.locator('.advanced summary').click();
+  await format.selectOption('reverse');
   await press('Начать · 2');
   assert.match(await prompt(),/«Мифах» Фрая/);
   await press('Завершить');
   await openMenu.selectBook(page,'k');
-  await page.selectOption(mode,'Перечни');
+  await study.locator('.advanced summary').click();
+  await format.selectOption('list');
   await press('Начать · 1');
   assert.match(await prompt(),/сыновей Европы/);
   await press('Сарпедон');

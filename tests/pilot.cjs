@@ -28,7 +28,7 @@ async function check(browser){
     await page.waitForFunction(()=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===3,null,{timeout:15000});
   }
   await openMenu(page,'study');
-  await study.getByLabel('Режим',{exact:true}).selectOption('Одиссей и Тесей');
+  await study.getByLabel('Содержание').selectOption('pilot:pilot');
   await study.getByLabel('Длина раунда').selectOption('Infinity');
   await press('Начать · 80');
   for(let i=0;i<questions.length;i++){

@@ -104,6 +104,18 @@ async function check(browser,width,colorScheme,size,protectedMode=false){
   assert.deepEqual(await dialog.locator('[data-task]').evaluateAll(ns=>ns.map(n=>n.dataset.task).sort()),
     scene.questions.filter(q=>q.sources.every(k=>version.facts.includes(k))).map(q=>q.key).sort());
   assert(await dialog.evaluate(n=>n.scrollWidth<=n.clientWidth));
+  if(width===375&&size===16){
+    const batch=dialog.getByRole('button',{name:/^Все вопросы ·/});
+    await center(batch);
+    const offset=await dialog.evaluate(n=>n.scrollTop);
+    await enter(batch);
+    await page.locator('#studyStart').waitFor();
+    assert.equal(await dialog.isVisible(),false);
+    assert.equal(await page.inputValue('#v-study [aria-label="Содержание"]'),'tasks');
+    await page.goBack();
+    await batch.and(page.locator(':focus')).waitFor();
+    assert.equal(await dialog.evaluate(n=>n.scrollTop),offset);
+  }
   const i=branch.findIndex(s=>s.version===version.id);
   for(const step of [branch[i-1],branch[i+1]]){
     const jump=dialog.locator('[data-next='+step.version+']');
@@ -120,6 +132,15 @@ async function check(browser,width,colorScheme,size,protectedMode=false){
   await event.and(page.locator(':focus')).waitFor();
   assert.equal(await page.evaluate(()=>scrollY),top);
   assert(await focused(event));
+  const batch=plot.getByRole('button',{name:/^Все вопросы ·/});
+  await center(batch);
+  const y=await page.evaluate(()=>scrollY);
+  await enter(batch);
+  assert.equal(await page.inputValue('#v-study [aria-label="Содержание"]'),'tasks');
+  assert.match(await page.innerText('#v-study'),/Тесей/);
+  await page.goBack();
+  await batch.and(page.locator(':focus')).waitFor();
+  assert.equal(await page.evaluate(()=>scrollY),y);
   const question=await plotTask.innerText();
   await enter(plotTask);
   await page.locator('#v-study').getByText(question,{exact:true}).waitFor();
