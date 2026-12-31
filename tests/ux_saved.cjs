@@ -87,8 +87,8 @@ async function check(browser,width,colorScheme,size){
   await undo();
   await page.waitForSelector('#favList .mnem-row');
   assert.deepEqual((await profile(page)).bookmarks,initial.bookmarks);
-  await menu(page,'settings');
-  await page.click('#studySettings button');
+  await menu(page,'settings','protection');
+  await menu.protection(page,'read');
   await page.click('#closeOptions');
   await search.fill('глава');
   assert.equal(await page.locator('#favList .mnem-row').count(),0);

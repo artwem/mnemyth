@@ -10,7 +10,7 @@ async function reveal(page){
 const {profile,failOnce}=require('./profile.cjs');
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 async function checkEdition(p){
- await openMenu(p,'settings');
+ await openMenu(p,'settings','data');
  const position={b:'k',file:'previous-edition.xhtml',anchor:'old',p:12345,chapter:42};
  const copy={version:2,favorites:[],positions:{k:position},bookmarks:[],
    learning:null,font:19,links:true,theme:null,bookScope:'k'};
@@ -66,7 +66,7 @@ async function checkBookSearch(p){
  await p.selectOption('#visibility','read');
  await ready();
  assert.equal(await hits.count(),0);
- await openMenu(p,'settings');
+ await openMenu(p,'settings','protection');
  await p.click('#readingSettings [data-book=k]');
  await p.locator('.chapter-checklist input').nth(25).check();
  await p.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');
@@ -103,7 +103,7 @@ async function checkBookSearch(p){
  await p.waitForSelector('#v-cards');
  await home();
  await ready();
- await openMenu(p,'settings');
+ await openMenu(p,'settings','protection');
  await p.click('#readingSettings [data-book=k]');
  await p.locator('.chapter-checklist input').nth(25).uncheck();
  await p.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 0 из")');
@@ -378,7 +378,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
    await next.click();
  }
  assert.match(await p.locator('#v-study').innerText(),/Верно ·/);
- await openMenu(p,'settings');
+ await openMenu(p,'settings','data');
  const download=p.waitForEvent('download');
  await click('.backup button');
  const path=await (await download).path();

@@ -59,7 +59,7 @@ async function check(browser){
     await page.waitForSelector('#sections',{state:'hidden'});
     await search(null);
   }
-  await menu(page,'settings');
+  await menu(page,'settings','protection');
   await page.click('#readingSettings [data-book=k]');
   await page.locator('.chapter-checklist input').nth(122).check();
   await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');

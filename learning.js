@@ -219,6 +219,7 @@ function backupChanges(data){
   check(Number.isFinite(font)&&font>=15&&font<=30&&typeof links==='boolean'&&[null,'light','dark'].includes(theme));
   check(bookScope===''||book(bookScope));
   if(learning!==null){
+    check(learning?.intro===undefined||typeof learning.intro==='boolean');
     check(obj(learning)&&strings(learning.done)&&strings(learning.seen)&&strings(learning.stars)&&typeof learning.safe==='boolean'&&obj(learning.reviews));
     if(learning.factViews!==undefined){
       check(obj(learning.factViews));

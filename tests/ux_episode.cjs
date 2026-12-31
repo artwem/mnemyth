@@ -32,7 +32,7 @@ async function check(browser,width,colorScheme,size,protectedMode=false){
   const book=protectedMode||colorScheme==='light'?'k':'h';
   if(protectedMode){
     // Все книги выбраны, но открыт только Тесей Куна.
-    await menu(page,'settings');
+    await menu(page,'settings','protection');
     await page.click('#readingSettings [data-book=k]');
     await page.locator('.chapter-checklist').getByLabel('ТЕСЕЙ[149]',{exact:true}).check();
     await page.locator('#chapterProgress [aria-live]').filter({hasText:'Прочитано 1 из'}).waitFor();

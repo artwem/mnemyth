@@ -99,7 +99,7 @@ async function check(browser,width,colorScheme){
     await mode('read');
     assert.equal(await page.locator('#homeContent button:visible').count(),0);
     assert(await page.isVisible('#homeSearch'));
-    await menu(page,'settings');
+    await menu(page,'settings','protection');
     await click('#readingSettings [data-book=k]');
     await page.locator('.chapter-checklist input').nth(122).check();
     await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');

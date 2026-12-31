@@ -47,7 +47,7 @@ async function check(browser,width,colorScheme) {
   assert.equal(await page.locator('[data-fact]').count(),1);
   await fits();
   async function download() {
-    await require('./menu.cjs')(page,'settings');
+    await require('./menu.cjs')(page,'settings','data');
     const [file] = await Promise.all([page.waitForEvent('download'),page.click('.backup button')]);
     return JSON.parse(await fs.readFile(await file.path(),'utf8'));
   }

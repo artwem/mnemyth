@@ -14,7 +14,7 @@ const featured={
 };
 
 async function markChapters(page){
-  await menu(page,'settings');
+  await menu(page,'settings','protection');
   for(const [book,title] of Object.entries({
     k:'ПРОИСХОЖДЕНИЕ МИРА И БОГОВ',m:'Тройняшки',h:'Мужчины',t:'Троянцы и их союзники'
   })){

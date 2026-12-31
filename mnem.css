@@ -754,9 +754,18 @@ body:has(#readerTools[open]){overflow:hidden}
 #favList .saved-person button:last-child,#favList .mnem-row button:last-child{min-width:44px}
 #favList .mnem-row{display:grid;grid-template-columns:minmax(0,1fr) 44px}
 #favList .mnem-row button:first-child{text-align:left}
-#settingsIndex{margin-top:12px}
-#settingsIndex button:last-child{grid-column:1/-1}
-#settingsIndex button{background:var(--soft);border:none;border-radius:6px;color:var(--ink);font:500 .9rem system-ui;cursor:pointer}
+#options{margin:auto auto 0;border-radius:18px 18px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom));overflow-wrap:anywhere}
+#options:has(>section:not([hidden]):not([data-page=training])){height:90dvh}
+#settingsIndex{margin-top:8px;grid-template-columns:1fr}
+#settingsIndex button{position:relative;text-align:left;background:var(--soft);border:none;border-radius:8px;
+  color:var(--ink);font:600 1rem system-ui;cursor:pointer;padding:9px 30px 9px 12px}
+#settingsIndex small{display:block;color:var(--mut);font:400 .85rem/1.4 system-ui;margin-top:2px}
+#settingsIndex button::after{content:'›';position:absolute;right:12px;top:50%;transform:translateY(-50%);font:1.5rem Georgia;color:var(--acc)}
+#studySettings select{display:block;width:100%;font:inherit;min-height:44px}
+#options #readingSettings{display:grid;gap:var(--control-gap)}
+#options #typeOptions label{flex-wrap:wrap}
+#options #typeOptions select{max-width:100%;font:inherit}
+#options :is(.backup,.backup>div){min-width:0}
 #options>section{margin-top:var(--block-gap);padding-block:var(--control-gap);border-top:1px solid var(--line)}
 #options>section h3{margin:8px 0;font:600 1.15rem Georgia,serif;color:var(--acc)}
 #options>section>label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-block:var(--control-gap)}

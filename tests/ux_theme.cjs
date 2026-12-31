@@ -128,7 +128,7 @@ async function check(browser,width,colorScheme,size){
   await layout('#profile,.identity,.directory-card,.attributes');
   await measure('#profile .identity h2');
 
-  await openMenu(page,'settings');
+  await openMenu(page,'settings','appearance');
   assert.equal(await page.inputValue('#palette'),'system');
   await layout('#options,#options button,#options select,#settingsIndex');
   await measure('#palette');

@@ -83,7 +83,7 @@ async function check(browser,width,colorScheme){
   assert(!(await page.innerText('#favList')).includes(name));
   await view('history');
   assert.equal(await page.locator('[data-history-type=fact]').count(),0);
-  await openMenu(page,'settings');
+  await openMenu(page,'settings','appearance');
   await fit();
   assert.equal(await page.inputValue('#palette'),'system');
   for(const value of ['light','dark','olympus']){
@@ -93,27 +93,28 @@ async function check(browser,width,colorScheme){
   for(const [key,value] of Object.entries({density:'roomy',contrast:'high',motion:'off',ornament:'off'}))
     await page.selectOption('[data-style='+key+']',value);
   assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('header'),'::after').display),'none');
-  await click('#settingsIndex button:has-text("Чтение")');
+  await openMenu.category(page,'reading');
   await click('#fontMore');
   await page.selectOption('#typeface','sans');
   await page.selectOption('#leading','2');
   await page.selectOption('#measure','46');
   assert.equal(await page.locator('#typeSample').evaluate(x=>getComputedStyle(x).fontSize),'20px');
   await fit();
-  await click('#studySettings button');
-  await page.waitForSelector('#studySettings [aria-pressed=true]');
+  await openMenu.category(page,'protection');
+  await openMenu.protection(page,'read');
   await click('#closeOptions');
   assert.equal(await page.locator('.saved-person').count(),0);
   await page.waitForFunction(()=>!history.state.layer);
   await page.reload();
   await page.waitForSelector('html[data-palette=olympus][data-density=roomy][data-motion=off][data-contrast=high][data-ornament=off]');
-  await openMenu(page,'settings');
+  await openMenu(page,'settings','reading');
   assert.equal(await page.inputValue('#measure'),'46');
   assert.equal(await page.innerText('#fontSize'),'20 px');
+  await openMenu.category(page,'appearance');
   await page.selectOption('#palette','system');
   await page.waitForSelector('html[data-palette='+colorScheme+']');
-  await click('#studySettings button');
-  await page.waitForSelector('#studySettings [aria-pressed=false]');
+  await openMenu.category(page,'protection');
+  await openMenu.protection(page,'all');
   await click('#closeOptions');
   await star();
   await failOnce(page,'put');

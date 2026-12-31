@@ -9,7 +9,7 @@ const userStorage = (() => {
   const options = {
     'fry-atlas-v4-audit':['0','1'], 'mnem-tree':['great','personal','parts','kin','atlas','close','overview'],
     'mnem-help-seen':['1'], 'mnem-directory-view':['gallery','list','cards'],
-    'mnem-olympus':['true','false'], 'mnem-density':['normal','compact','roomy'],
+    'mnem-size':['100','112','125'], 'mnem-olympus':['true','false'], 'mnem-density':['normal','compact','roomy'],
     'mnem-contrast':['normal','high'], 'mnem-motion':['system','off'], 'mnem-ornament':['on','off'],
     'mnem-reader-typeface':['serif','sans'], 'mnem-reader-leading':['1.4','1.65','2'],
     'mnem-reader-measure':['46','62','80'], 'mnem-recent':null, 'mnem-visits':null,

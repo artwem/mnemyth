@@ -164,7 +164,7 @@ async function run(browser,partial){
   await page.waitForFunction(()=>window.mnemTab);
   let done=[];
   if(partial){
-    await menu(page,'settings');
+    await menu(page,'settings','protection');
     await page.click('#readingSettings [data-book=k]');
     await page.locator('.chapter-checklist input').nth(122).check();
     await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');

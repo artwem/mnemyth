@@ -13,7 +13,7 @@ async function check(browser,width,colorScheme,size){
   await page.waitForFunction(()=>window.mnemTab);
   if(size===20)await page.addStyleTag({content:'html{font-size:125%!important}'});
   await openMenu.selectBook(page,'k');
-  await openMenu(page,'settings');
+  await openMenu(page,'settings','appearance');
   const motion=()=>page.evaluate(()=>{
     const toggle=document.querySelector('#auditToggle span');
     return getComputedStyle(toggle,'::before').transitionDuration;

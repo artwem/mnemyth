@@ -18,7 +18,7 @@ async function check(browser,width){
   await page.waitForFunction(()=>window.mnemTab);
   const palette=value=>page.waitForFunction(v=>document.documentElement.dataset.palette===v,value);
   for(const theme of ['system','light','dark','olympus']){
-    await openMenu(page,'settings');
+    await openMenu(page,'settings','appearance');
     await page.selectOption('#palette',theme);
     await palette(theme==='system'?'light':theme);
     await click('#closeOptions');

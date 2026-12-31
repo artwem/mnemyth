@@ -16,6 +16,7 @@ try{
   return;
 }finally{document.body.inert=false}
 const load=(key,def)=>profile.data[key]??def;
+if(profile.data.learning?.intro)$('visibility').value='names';
 profile.stale=()=>{
   if(!$('reloadRequired')){
     const dialog=el('dialog');
@@ -826,7 +827,7 @@ new MutationObserver(refreshButtons).observe($('out'),{childList:true,subtree:tr
 function backupPanel(){
   const backup=el('div',null,'settings-copy backup');
   const exportStatus=el('p');exportStatus.role='status';
-  backup.append(el('h3','Сохранить данные'),el('p','Данные хранятся на устройстве. Очистка данных браузера удалит их. Скачай JSON с историей, коллекциями, закладками, позициями, настройками, результатами и текущим занятием с оценкой. EPUB сохрани отдельно.','muted'),
+  backup.append(el('p','Профиль хранится только на устройстве, без аккаунта и синхронизации. Очистка данных браузера удалит профиль и книги. Скачай JSON с историей, коллекциями, закладками, позициями, настройками, результатами и текущим занятием с оценкой. EPUB сохрани отдельно.','muted'),
     button('Создать резервную копию',()=>exportData(exportStatus)),exportStatus,importControl());
   return backup;
 }
@@ -856,6 +857,7 @@ function importControl(){
   input.onchange=async()=>{
     const file=input.files[0];if(!file)return;
     input.value='';
+    status.textContent='';
     try{
       const data=JSON.parse(await file.text());
       const changes=backupChanges(data);
@@ -994,7 +996,8 @@ $('openLibrary').onclick=()=>{
   switchSection('library');
 };
 window.storyNavigation=learning.navigation;
-const accessKey=state=>JSON.stringify([!!state?.safe,state?.done||[]]);
+const accessKey=state=>JSON.stringify([!!state?.safe,!!state?.intro,state?.done||[]]);
+let lastIntro=!!profile.data.learning?.intro;
 let lastAccess=accessKey(profile.data.learning),lastSafe=!!profile.data.learning?.safe;
 profile.changed=data=>{
   favorites=new Set(data.favorites);
@@ -1013,7 +1016,10 @@ profile.changed=data=>{
     $('globalCount').textContent='';
     resetSearch();
     const safe=!!data.learning?.safe;
-    if(lastSafe!==safe&&visibility.value!=='names')visibility.value=safe?'read':'all';
+    const intro=!!data.learning?.intro;
+    if(lastIntro!==intro)visibility.value=intro?'names':safe?'read':'all';
+    else if(lastSafe!==safe&&visibility.value!=='names')visibility.value=safe?'read':'all';
+    lastIntro=intro;
     lastSafe=safe;
     timeline.renderRecent();
     if(sheet.open)sheet.close();
@@ -1721,7 +1727,7 @@ else show('home');
 window.refreshBookContext(lastSafe);
 const libraryReady=initBooks().then(()=>{if(tab==='home')renderHome();if(tab==='library')renderLibrary()}).catch(e=>{if(tab==='library')message('Локальное хранилище недоступно: '+e.message)});
 const status=el('p','Автономный режим: проверка…','mnem-status');
-$('options').append(status);
+$('options').querySelector('section[data-page=about]').append(status);
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(async registration=>{
     await navigator.serviceWorker.ready;

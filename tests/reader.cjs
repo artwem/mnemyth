@@ -56,6 +56,7 @@ async function check(browser,width,colorScheme){
   await click('readerMenu');
   await click('readingMenu');
   await click('sections #settings');
+  await click('settingsIndex [data-page=reading]');
   assert.equal(await page.inputValue('#typeface'),'sans');
   await page.selectOption('#measure','62');
   await click('closeOptions');

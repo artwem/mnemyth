@@ -52,7 +52,7 @@ async function check(browser,width,colorScheme){
   await page.selectOption('#visibility','read');
   assert.equal(await results.locator('.search-hit').count(),0);
   const mark=async(book,index)=>{
-    await openMenu(page,'settings');
+    await openMenu(page,'settings','protection');
     await page.click('#readingSettings [data-book='+book+']');
     const box=page.locator('.chapter-checklist input').nth(index);
     const before=await page.innerText('#chapterProgress [aria-live]');
@@ -130,9 +130,8 @@ async function check(browser,width,colorScheme){
   await query('печень орёл');
   assert.equal(await results.locator('.search-hit').count(),0);
   await page.selectOption('#visibility','all');
-  await openMenu(page,'settings');
-  await page.click('#studySettings button');
-  await page.waitForSelector('#studySettings [aria-pressed=true]');
+  await openMenu(page,'settings','protection');
+  await openMenu.protection(page,'read');
   await page.click('#closeOptions');
   assert.equal(await page.inputValue('#visibility'),'read');
   assert.equal(await results.locator('.search-hit').count(),0);
@@ -147,9 +146,8 @@ async function check(browser,width,colorScheme){
   await page.getByRole('button',{name:'Отложить',exact:true}).click();
   await page.click('#clearGlobal');
   assert(await page.isVisible('#surprise'));
-  await openMenu(page,'settings');
-  await page.click('#studySettings button');
-  await page.waitForSelector('#studySettings [aria-pressed=false]');
+  await openMenu(page,'settings','protection');
+  await openMenu.protection(page,'all');
   await page.click('#closeOptions');
   await query('три барана');
   await page.selectOption('#visibility','all');

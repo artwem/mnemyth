@@ -55,7 +55,7 @@ async function main() {
       await tab.waitForSelector('#homeSearch');
       await tab.click('header [data-tab=favorites]');
       await tab.click('[data-saved=history]');
-      await openMenu(tab,'settings');
+      await openMenu(tab,'settings','appearance');
       await tab.waitForSelector('#palette');
       await tab.click('#closeOptions');
       await tab.click('.primary-nav [data-tab=home]');

@@ -128,7 +128,7 @@ async function upgrade(version,baseline){
     assert.equal(await tab.getAttribute('html','data-theme'),'dark');
     assert.equal(await tab.getAttribute('#auditToggle','aria-checked'),'true');
     assert.deepEqual(await tab.evaluate(()=>JSON.parse(localStorage.getItem('mnem-recent'))),['zeus','athena']);
-    await require('./menu.cjs')(tab,'settings');
+    await require('./menu.cjs')(tab,'settings','data');
     const [download]=await Promise.all([tab.waitForEvent('download'),tab.click('.backup button')]);
     assert.deepEqual(JSON.parse(fs.readFileSync(await download.path(),'utf8')),{version:4,...expected,local,practice:null});
     await tab.click('#closeOptions');

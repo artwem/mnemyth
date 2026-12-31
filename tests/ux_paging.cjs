@@ -103,10 +103,13 @@ async function check(browser){
   await page.click('#goBack');
   await page.waitForSelector('#v-cards');
   assert.equal(await tiles.count(),0);
-  await menu(page,'settings');
+  await menu(page,'settings','protection');
   await page.click('#readingSettings [data-book=t]');
-  await page.locator('.chapter-checklist').getByLabel('Троянцы и их союзники',{exact:true}).check();
+  const chapters=page.locator('.chapter-checklist');
+  assert.equal(await chapters.getByText('Троянцы и их союзники',{exact:true}).count(),0);
+  await chapters.getByLabel('Глава 80',{exact:true}).check();
   await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');
+  assert(await chapters.getByLabel('Троянцы и их союзники',{exact:true}).isChecked());
   await page.click('#chapterProgress button:has-text("Готово")');
   await page.click('#closeOptions');
   const known=await order();

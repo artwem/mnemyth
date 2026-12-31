@@ -64,10 +64,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     const out=$('out');
     if(readOnly()&&!candidates().length){
       out.replaceChildren(el('p','В отмеченных главах пока нет доступных персонажей.','noresults'),
-        button('Отметить главы',()=>{
-          $('settings').click();
-          $('readingSettings').querySelector(bookScope?'[data-book="'+bookScope+'"]':'button').focus();
-        }));
+        button('Отметить главы',openChapterSettings));
     }else{
       out.replaceChildren(el('p','Совпадений нет.','noresults'),button('Сбросить поиск и фильтры',()=>{
         resetFilters();

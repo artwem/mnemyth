@@ -216,6 +216,7 @@ async function layers(browser){
     const c=s=>p.click(s);
     await c('#moreMenu');
     await c('#settings');
+    await c('#settingsIndex [data-page=protection]');
     await c('#readingSettings [data-book=m]');
     await p.goBack();
     await p.waitForSelector('#chapterProgress',{state:'hidden'});

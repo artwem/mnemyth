@@ -33,7 +33,7 @@ async function check(browser,mode,partial){
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
   if(partial){
-    await openMenu(page,'settings');
+    await openMenu(page,'settings','protection');
     await page.click('#readingSettings [data-book=k]');
     await page.locator('.chapter-checklist input').nth(122).check();
     await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');

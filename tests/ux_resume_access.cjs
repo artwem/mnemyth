@@ -7,7 +7,7 @@ const menu=require('./menu.cjs');
 const {profile}=require('./profile.cjs');
 
 async function chapter(page,read){
-  await menu(page,'settings');
+  await menu(page,'settings','protection');
   await page.click('#readingSettings [data-book=k]');
   // В режиме «По прочитанному» до отметки виден только номер главы.
   await page.locator('.chapter-checklist input').nth(46).setChecked(read);

@@ -23,8 +23,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
   const accessLabel=()=>namesOnly()?'Изменить режим сведений':'Отметить главы';
   function changeAccess(){
     if(namesOnly())return $('bookContext').click();
-    $('settings').click();
-    $('readingSettings').querySelector(bookScope?'[data-book="'+bookScope+'"]':'button').focus();
+    openChapterSettings();
   }
   const accessAction=()=>button(accessLabel(),changeAccess);
   const has=(q,k)=>q.chapters?.includes(k);
@@ -56,7 +55,8 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     facts.sort((a,b)=>Number(state.seen.includes(a.key))-Number(state.seen.includes(b.key)));
   }
   function safety(){
-    const b=button('Без спойлеров · '+(state.safe?'вкл':'выкл'),()=>persist(next=>{next.safe=!next.safe}));
+    if(namesOnly())return button('Только знакомство',openProtection);
+    const b=button('Без спойлеров · '+(state.safe?'вкл':'выкл'),()=>persist(next=>{next.safe=!next.safe;delete next.intro}));
     b.setAttribute('aria-pressed',state.safe);
     return b;
   }
@@ -660,7 +660,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
   }
   function sync(latest,policyChanged=false){
     latest??=empty();
-    const policy=policyChanged||latest.safe!==state.safe;
+    const policy=policyChanged||latest.safe!==state.safe||!!latest.intro!==!!state.intro;
     const changed=policy||latest.done.length!==state.done.length||
       latest.done.some((key,i)=>key!==state.done[i]);
     if(policy||changed&&readOnly()){
@@ -1236,16 +1236,38 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     }
     for(const control of reading.children){
       const key=control.dataset.book,{toc}=chapterBook(key);
+      control.hidden=!!bookScope&&key!==bookScope;
       const n=toc.filter(c=>state.done.includes(chapterKey(key,c.file,c.anchor))).length;
       control.textContent=B[key]+' · '+n+' из '+toc.length;
     }
-    const controls=$('studySettings');
-    const focused=controls.contains(document.activeElement);
+    const mode=$('protectionMode');
+    const visibility=$('visibility');
+    const saved=state.intro?'names':state.safe?'read':'all';
+    if(!mode.length)for(const option of visibility.options)mode.add(new Option(option.text,option.value));
+    mode.value=visibility.value;
+    $('rememberMode').hidden=saved===mode.value;
+    $('modeHint').textContent=saved===mode.value?'Режим сохранён на устройстве.':
+      'До перезапуска. Сохранено «'+mode.querySelector('[value="'+saved+'"]').text+'».';
+    mode.onchange=$('rememberMode').onclick=async()=>{
+      const value=mode.value;
+      mode.disabled=true;
+      const ok=await persist(next=>{
+        next.safe=value==='read';
+        if(value==='names')next.intro=true;
+        else delete next.intro;
+      });
+      if(ok)$('options').querySelector('#writeError')?.remove();
+      if(ok&&visibility.value!==value){
+        visibility.value=value;
+        visibility.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      mode.disabled=false;
+      renderSettings();
+      mode.focus({preventScroll:true});
+    };
     const label=el('label','Длина нового раунда до перезагрузки');
     label.append(roundLength());
-    controls.replaceChildren(safety());
     $('roundSettings').replaceChildren(label);
-    if(focused)controls.firstChild.focus({preventScroll:true});
   }
   function openProgress(book,listButton,index=-1){
     const keys=book.toc.map(c=>chapterKey(book.key,c.file,c.anchor));

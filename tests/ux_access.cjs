@@ -42,7 +42,7 @@ async function check(browser,partial){
   await page.evaluate(()=>document.documentElement.style.fontSize='20px');
   let done=[];
   if(partial){
-    await menu(page,'settings');
+    await menu(page,'settings','protection');
     await click('#readingSettings [data-book=k]');
     await page.locator('.chapter-checklist input').nth(122).check();
     await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');
@@ -181,10 +181,10 @@ async function check(browser,partial){
   await tab('home');
   await page.fill('#homeSearch','Прометей');
   assert.doesNotMatch(await page.innerText('#globalResults'),/огонь/);
-  await menu(page,'settings');
+  await menu(page,'settings','appearance');
   await click('#auditToggle');
-  await click('#studySettings button');
-  await page.waitForSelector('#studySettings [aria-pressed=true]');
+  await menu.category(page,'protection');
+  await menu.protection(page,'read');
   await click('#closeOptions');
   await menu(page,'library');
   assert(!await page.isVisible('#readTabs'));

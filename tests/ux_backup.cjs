@@ -56,7 +56,7 @@ const url=pathToFileURL('index.html').href;
       userStorage.local.setItem('mnem-history-enabled','0');
       userStorage.local.setItem('mnem-history-facts','[{"key":"k110a","at":123}]');
     });
-    await menu(a,'settings');
+    await menu(a,'settings','data');
     const [download]=await Promise.all([a.waitForEvent('download'),a.click('.backup button')]);
     const copy=JSON.parse(await fs.readFile(await download.path(),'utf8'));
     assert.deepEqual(copy,await snapshot(a));
@@ -79,7 +79,7 @@ const url=pathToFileURL('index.html').href;
     });
     assert.deepEqual(continuous,[true,true,true,true]);
     const b=await fresh();
-    await menu(b,'settings');
+    await menu(b,'settings','data');
     const before=await snapshot(b);
     const upload=data=>b.locator('.backup input').setInputFiles({
       name:'profile.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))
@@ -89,6 +89,8 @@ const url=pathToFileURL('index.html').href;
       d=>d.local['mnem-history-enabled']='false',
       d=>d.local['mnem-history-facts']='[{"key":"k110a"}]',
       d=>d.local.foreign='bad',
+      d=>d.local['mnem-size']='999',
+      d=>d.learning.intro='false',
       d=>d.practice.settings.excluded={},
       d=>d.practice.answers=[],
       d=>d.practice.queue[0]='absent',

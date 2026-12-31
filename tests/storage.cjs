@@ -13,7 +13,7 @@ async function start(page){
   await page.getByRole('button',{name:'Показать варианты',exact:true}).click();
 }
 async function download(page){
-  await openMenu(page,'settings');
+  await openMenu(page,'settings','data');
   const file=page.waitForEvent('download');
   await page.click('.backup button');
   return JSON.parse(fs.readFileSync(await (await file).path(),'utf8'));

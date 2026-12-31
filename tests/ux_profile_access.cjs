@@ -15,7 +15,7 @@ const samples=[
 ];
 
 async function markChapters(page){
-  await menu(page,'settings');
+  await menu(page,'settings','protection');
   for(const [book,title] of samples){
     if(!book)continue;
     await page.click('#readingSettings [data-book='+book+']');

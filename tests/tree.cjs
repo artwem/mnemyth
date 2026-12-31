@@ -431,16 +431,15 @@ async function check(browser,width,colorScheme){
     await parts();
   }
   await page.selectOption('#treeTabs','kin');
-  await openMenu(page,'settings');
-  await click('#studySettings button');
-  await page.waitForSelector('#studySettings [aria-pressed=true]');
+  await openMenu(page,'settings','protection');
+  await openMenu.protection(page,'read');
   await click('#closeOptions');
   assert(!await page.locator('#branchmenu').isVisible());
   assert(!await page.isVisible('#treeTabs'));
   assert(await page.isVisible('#treeAtlas'));
   assert.equal(await page.locator('.tree-nav:visible,.zoom-window:visible,#kinLookup:visible').count(),0);
   assert(!await page.locator('#treeTools summary').count());
-  await openMenu(page,'settings');
+  await openMenu(page,'settings','protection');
   await click('#readingSettings [data-book=t]');
   await page.locator('.chapter-checklist input').nth(78).check();
   await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');

@@ -9,7 +9,7 @@ const {cycles}=require('../data/stories.json');
 
 // У Куна открыт весь сюжет Тесея, у Фрая есть разрыв на месте лабиринта.
 async function markChapters(page){
-  await menu(page,'settings');
+  await menu(page,'settings','protection');
   for(const [book,names] of Object.entries({
     k:['ТЕСЕЙ[149]'],m:['Ио'],h:['Бык из моря','Человек-бык'],t:['Парис возвращается домой']
   })){

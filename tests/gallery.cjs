@@ -246,7 +246,7 @@ async function check(browser,width,colorScheme){
   await openMenu(page,'library');
   assert.equal(await page.locator('#importEPUB').count(),1);
   await tab('home');
-  await openMenu(page,'settings');
+  await openMenu(page,'settings','protection');
   await fit();
   const chapters='#readingSettings [data-book=m]';
   await click(chapters);
@@ -271,8 +271,8 @@ async function check(browser,width,colorScheme){
   await total(1);
   await click('#chapterProgress button:has-text("Готово")');
   await page.waitForFunction(s=>document.activeElement.matches(s),chapters);
-  await click('#studySettings button');
-  await page.waitForSelector('#studySettings [aria-pressed=true]');
+  await openMenu.protection(page,'read');
+  await openMenu.category(page,'data');
   const [copy]=await Promise.all([page.waitForEvent('download'),click('#copySettings button:has-text("Создать резервную копию")')]);
   const data=JSON.parse(await require('node:fs/promises').readFile(await copy.path(),'utf8'));
   assert.deepEqual(data.learning.done,['m:ch1-4.xhtml:id3']);
