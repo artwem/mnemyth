@@ -1,0 +1,38 @@
+.plan-modes {display:flex;flex-wrap:wrap;gap:.35rem}
+.plan-list {display:grid;gap:.32rem;margin:.5rem 0 1rem}
+.plan-list button {text-align:left}
+.plan-list button[aria-pressed=true]::after {content:" ✓"}
+.plan-drawing {
+  position:relative;
+  margin:.6rem auto;
+  aspect-ratio:300 / 220;
+  max-width:26rem;
+  background:radial-gradient(ellipse at center,var(--panel),var(--paper));
+  border:3px double var(--line);
+  border-radius:.4rem;
+}
+.plan-drawing svg {
+  display:block;
+  width:100%;
+  fill:none;
+  stroke:var(--ink);
+  stroke-linejoin:round;
+  stroke-width:2;
+}
+.plan-drawing .relief {fill:var(--hatch);stroke:var(--muted)}
+.plan-drawing .water {stroke:var(--muted);stroke-width:9;stroke-linecap:round}
+.plan-drawing .wall {stroke-width:7}
+.plan-drawing .road,.plan-drawing .thread {stroke:var(--accent);stroke-width:4}
+.plan-drawing .thread {stroke-dasharray:7 5}
+.plan-drawing button {
+  position:absolute;
+  transform:translate(-50%,-50%);
+  border:2px solid var(--accent);
+  border-radius:50%;
+  width:44px;
+  height:44px;
+  padding:0;
+  font-weight:bold;
+}
+.plan-drawing button[aria-pressed=true] {border-radius:.3rem;box-shadow:0 0 0 2px var(--paper)}
+.local-plan [data-plan-book]:not([data-plan-book=""]) .plan-drawing button {border-style:dashed}
