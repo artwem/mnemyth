@@ -40,7 +40,7 @@ async function check(browser,width,colorScheme) {
   await page.locator('#editCollections [aria-pressed=true]').waitFor();
   await fits();
   await page.locator('#editCollections').getByText('Готово').click();
-  await page.getByRole('button',{name:'Коллекции',exact:true}).click();
+  await page.getByRole('button',{name:'Мои коллекции',exact:true}).click();
   await fits();
   await page.getByText('Моя · '+name).click();
   assert.equal(await page.locator('[data-fact]').count(),1);

@@ -183,8 +183,8 @@ async function check(browser,width,colorScheme){
   await click('#favList button:has-text("Все коллекции")');
   await page.waitForSelector('#v-facts .collection-list');
   await page.locator('.story-navigation').getByRole('button',{name:'Детали',pressed:true}).waitFor();
-  await page.locator('.story-details').getByRole('button',{name:'Коллекции',pressed:true}).waitFor();
-  await page.locator('.story-details').getByRole('button',{name:'Факты',exact:true}).click();
+  await page.locator('#v-facts h2').getByText('Мои коллекции').waitFor();
+  await page.locator('.story-navigation').getByRole('button',{name:'Детали',exact:true}).click();
   await tab('cards');
   await page.click('#openFilters');
   await click('#clear');

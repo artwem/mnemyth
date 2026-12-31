@@ -363,7 +363,7 @@ function saveScreen(push=false,link=document.activeElement,atlas){
     const frames=tabScreens.get(key)||[];
     const fromDirectory=state.order?.length&&frames[0]?.tab==='cards';
     const fromGrid=state.stories?.filters.picture&&frames[0]?.stories?.filters.gallery;
-    const base=fromDirectory||fromGrid?1:0;
+    const base=fromDirectory||fromGrid?1:state.stories?.filters.parents||0;
     const summary=frames[base];
     const fromProfile=state.tab==='personal'&&profileTab!=='card'&&summary?.tab==='personal'&&
       summary.profileTab==='card'&&summary.selected===selected&&summary.bookScope===bookScope;

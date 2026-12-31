@@ -3,6 +3,8 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const menu=require('./menu.cjs');
+const {profile}=require('./profile.cjs');
+const sets=require('../data/stories.json').sets;
 
 async function check(browser,partial){
   const page=await browser.newPage({offline:true,viewport:{width:320,height:568},
@@ -19,6 +21,24 @@ async function check(browser,partial){
   };
   await page.goto(pathToFileURL('index.html').href);
   await page.waitForFunction(()=>window.mnemTab);
+  const collections=[
+    {name:'Четыре книги',facts:['o4','k110b','m1a','h29g','t61c']},
+    {name:'Только Аякс',facts:['k110b']}
+  ];
+  await page.evaluate(async groups=>{
+    const store=await userStorage.open();
+    try{
+      await store.update(data=>{
+        data.collections=groups;
+        const seen=groups[0].facts;
+        const at=Date.now()-14*86400000;
+        const factViews=Object.fromEntries(seen.map(key=>[key,{at,count:1}]));
+        data.learning={done:[],stars:[],seen,factViews,reviews:{},safe:false};
+      });
+    }finally{store.close()}
+  },collections);
+  await page.reload();
+  await page.waitForFunction(()=>window.mnemTab);
   await page.evaluate(()=>document.documentElement.style.fontSize='20px');
   let done=[];
   if(partial){
@@ -28,7 +48,7 @@ async function check(browser,partial){
     await page.waitForSelector('#chapterProgress [aria-live]:has-text("Прочитано 1 из")');
     await click('#chapterProgress button:has-text("Готово")');
     await click('#closeOptions');
-    done=(await require('./profile.cjs').profile(page)).learning.done;
+    done=(await profile(page)).learning.done;
   }
   await menu.selectBook(page,'k');
   await page.fill('#homeSearch','Одиссей');
@@ -79,30 +99,66 @@ async function check(browser,partial){
         await click('[data-saved='+saved+']');
         assert.equal(await page.isVisible('[data-saved-person=odysseus]'),people&&available);
       }
+      const allowed=new Set(await page.evaluate(({book,policy,done})=>catalog.facts.filter(f=>
+        (!book||f.book===book)&&(policy==='all'||policy==='read'&&f.chapters.every(k=>done.includes(k)))
+      ).map(f=>f.key),{book,policy,done}));
+      const personal=collections[0].facts.filter(key=>allowed.has(key));
+      const labels=collections.flatMap(c=>{
+        const n=c.facts.filter(key=>allowed.has(key)).length;
+        return n?[c.name+' · '+n]:[];
+      });
+      await click('[data-saved=collections]');
+      assert.deepEqual(await page.locator('#favList button').filter({hasText:/ · /}).allTextContents(),labels);
       await tab('facts');
       const feed=page.locator('#v-facts');
       assert.deepEqual(await feed.locator('.story-navigation button').allTextContents(),['Сюжеты','Детали']);
-      const views=policy==='names'?['Сюжеты','Детали']:['Сюжеты','Галерея','Список','Детали','Подборки','Коллекции','Факты'];
+      const views=policy==='names'?['Сюжеты','Детали']:['Сюжеты','Галерея','Список','Детали'];
       for(const title of views){
         const view=feed.getByRole('button',{name:title,exact:true});
         await view.click();
         assert.equal(await view.getAttribute('aria-pressed'),'true');
-        if(policy==='names')assert.equal(await feed.getByRole('button',{name:/^(Галерея|Список|Факты|Подборки|Коллекции)$/}).count(),0);
+        if(policy==='names')assert.equal(await feed.getByRole('button',{name:/^(Галерея|Список|Мои коллекции|Удивить меня)$/}).count(),0);
         if(!content)assert.equal(await feed.locator('[data-plot],[data-picture],[data-fact],[data-art]').count(),0);
       }
+      const cards=feed.locator('[data-fact]');
+      const keys=()=>cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.fact));
+      assert((await keys()).every(key=>allowed.has(key)));
+      assert.doesNotMatch(await feed.textContent(),/Давно не встречались|Случайная подборка/);
+      const surprise=feed.getByRole('button',{name:'Удивить меня',exact:true});
+      if(!content&&await surprise.count())assert(await surprise.isDisabled());
       if(content){
-        await feed.getByRole('button',{name:'Случайный',exact:true}).click();
-        const key=await feed.locator('[data-fact]').first().getAttribute('data-fact');
-        assert(await page.evaluate(({key,book,read,done})=>{
-          const f=catalog.facts.find(f=>f.key===key);
-          return (!book||f.book===book)&&(!read||f.chapters.every(k=>done.includes(k)));
-        },{key,book,read,done}));
+        await feed.locator('summary').filter({hasText:'Подборки'}).click();
+        for(const group of sets){
+          const n=group.keys.filter(key=>allowed.has(key)).length;
+          const link=feed.getByRole('button',{name:new RegExp('^'+group.title+' · ')});
+          assert.equal(await link.count(),Number(n>0));
+          if(n)assert.equal(await link.innerText(),group.title+' · '+n);
+        }
+        await feed.getByRole('button',{name:'Мои коллекции',exact:true}).click();
+        const list=feed.locator('.collection-list');
+        assert.deepEqual(await list.locator('button').allTextContents(),labels.map(label=>'Моя · '+label));
+        await list.locator('button').first().click();
+        assert.deepEqual((await keys()).sort(),[...personal].sort());
+        await feed.getByRole('button',{name:'Детали',exact:true}).click();
+        await surprise.click();
+        assert.equal(await cards.count(),1);
+        assert(allowed.has((await keys())[0]));
       }
       await tab('study');
       assert.equal(await page.isEnabled('#v-study .primary'),content);
       await click('#v-study button:has-text("Статистика")');
       assert.equal(await page.isVisible('#v-study .knowledge'),content);
       await click('#v-study button:has-text("Назад")');
+      const old=page.locator('#v-study').getByRole('button',{name:/^Давно не встречались/});
+      assert.equal(await old.count(),Number(personal.length>0));
+      if(personal.length){
+        assert.equal(await old.innerText(),'Давно не встречались · '+personal.length);
+        await old.click();
+        assert.equal(await cards.count(),1);
+        assert(personal.includes((await keys())[0]));
+        await page.goBack();
+        await old.waitFor();
+      }
       await tab('home');
       assert.equal(await page.inputValue('#contextVisibility'),policy);
       console.log(book||'all books',policy,partial?'partial':'empty');
@@ -135,6 +191,7 @@ async function check(browser,partial){
   await page.goto(pathToFileURL('index.html').href+'#odysseus');
   await page.reload();
   await page.waitForFunction(()=>window.mnemTab);
+  assert.deepEqual((await profile(page)).collections,collections);
   assert.equal(await page.inputValue('#contextVisibility'),'read');
   assert.equal(await page.isVisible('#v-personal'),partial);
   assert.equal(await page.locator('#profile [data-art],#profile [data-act=family]').count(),0);

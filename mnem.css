@@ -351,8 +351,17 @@ dialog.book-search{width:min(640px,96vw);max-width:96vw;padding:0 16px 14px;max-
 #v-facts>.control,.fact-list>.control,.backup .control{justify-self:start}
 .collection-list .control,#favList>.control{text-align:left;padding:12px;line-height:1.4}
 @media(min-width:560px){.collection-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#v-facts .learn-row:has(input) select{height:48px}
-#v-facts>.learn-row:has(input)+.learn-row button{flex:auto}
+.fact-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--control-gap)}
+.fact-controls>.learn-row,.fact-list>.learn-row,.fact-list>.learn-row p{margin:0}
+.fact-controls input{min-width:0;min-height:44px}
+.fact-controls select{width:100%}
+.fact-controls .learn-row:has(select){display:grid;grid-template-columns:1.2fr 1fr}
+.fact-groups{flex:auto}
+.fact-groups[open]{flex-basis:100%}
+.fact-groups summary{min-height:44px;padding:10px 4px;color:var(--acc);cursor:pointer}
+.fact-list>.learn-row p{flex:1 1 145px}
+#v-facts .learn-card>.learn-row small{flex:1 1 115px}
+#v-facts .learn-card [aria-pressed]{min-width:44px;min-height:44px;font-size:1.35em;padding:4px}
 #v-facts .control{min-height:40px}
 #v-favorites .backup{margin-top:var(--section-gap);padding-top:var(--block-gap)}
 .backup>div>p:empty{display:none}

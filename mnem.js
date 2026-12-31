@@ -1511,7 +1511,11 @@ function renderSurprise({people,episodes,facts}){
     ...[...episodes.keys()].map(key=>({type:'episode',key})),
     ...facts.map(f=>({type:'fact',key:f.key}))];
   $('surprise').hidden=!choices.length;
-  $('surprise').onclick=!choices.length?null:()=>openMaterial(choices[Math.floor(Math.random()*choices.length)],$('surprise'));
+  $('surprise').onclick=!choices.length?null:()=>{
+    const choice=choices[Math.floor(Math.random()*choices.length)];
+    if(choice.type==='fact')learning.surprise(facts,facts.find(f=>f.key===choice.key));
+    else openMaterial(choice,$('surprise'));
+  };
 }
 function renderHome(){
   if(panel.open)return;

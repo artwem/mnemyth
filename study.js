@@ -30,7 +30,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   const row=(...children)=>{const box=el('div',null,'learn-row');box.append(...children);return box};
   const action=(t,f)=>button(t,f,'control primary');
   function resetStorySelection(){
-    const section=['gallery','plots','sets','collections'].find(key=>filters[key]);
+    const section=['gallery','plots','collections'].find(key=>filters[key]);
     filters=section?{[section]:true}:{};
   }
   function choose(label,items,value,fn){
@@ -69,11 +69,11 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     const samePlace=(a,b)=>a.b===b.b&&a.f===b.f&&a.anchor===b.anchor&&(!precise||a.p===b.p);
     for(const ref of refs.filter((r,i)=>refs.findIndex(v=>samePlace(v,r))===i))out.append(button(
       (precise?edition(ref.b)+' · '+ref.c+' · § '+ref.p:'Книга · '+ref.c)+' ↗',()=>{
-      const origin=tab,y=scrollY;
+      const origin=tab;
       openRef(ref);
       $('studyReturn')?.remove();
       const back=button('← '+(origin==='study'?'К вопросу':'К фактам'),()=>{
-        back.remove();switchSection(origin);scrollTo(0,y);
+        back.remove();previousScreen();
       });back.id='studyReturn';$('v-library').prepend(back);
     }));
     return out;
@@ -102,6 +102,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   }
   function openFacts(f={}){
     rememberReader();
+    if(tab==='facts'&&(f.deck||f.collections||f.back))f.parents=(filters.parents||0)+1;
     switchSection('facts',f);
   }
   // History contains only transient controls. Never replay a selection across access changes.
@@ -292,8 +293,11 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       }
     }
     dialog.append(heading('Мои коллекции'),list,row(name,button('Добавить',()=>change(name.value.trim(),true))),
-      button('Готово',()=>{dialog.close();if(filters.personal)showFeed()}));
-    dialog.onclose=()=>dialog.remove();
+      button('Готово',()=>dialog.close()));
+    dialog.onclose=()=>{
+      dialog.remove();
+      if(tab==='facts'&&filters.personal)showFeed();
+    };
     document.body.append(dialog);draw();dialog.showModal();
   }
   const progress=()=>storyProgress(bank,state,visible);
@@ -312,14 +316,16 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(!saved){mark.disabled=false;return}
     mark.textContent='Просмотр учтён';
     article.querySelector('.story-status').textContent=progress().info(key).status;
+    return true;
   }
-  function favoriteButton(x,withTitle=false){
+  function favoriteButton(x,withTitle=false,onChange){
     const star=button('',async()=>{
       await persist(next=>{
         const others=next.stars.filter(k=>k!==x.key);
         next.stars=state.stars.includes(x.key)?others:[...others,x.key];
       });
       update();
+      if(star.isConnected)onChange?.();
     });
     function update(){
       star.textContent=(state.stars.includes(x.key)?'★':'☆')+(withTitle?' '+x.title:'');
@@ -329,12 +335,14 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     update();
     return star;
   }
-  function card(x,info){
+  function card(x,info,refreshList){
     const article=el('article',null,'mnem-panel learn-card');
-    const star=favoriteButton(x);
+    const star=favoriteButton(x,false,()=>{if(filters.status==='star')refreshList?.()});
     article.append(row(el('small',edition(x.book)+' · '+x.topic),star,button('В коллекцию',()=>editCollections(x.key))),heading(x.title));
     const status=el('span',info.status,'story-status');
-    const mark=button('Отметить просмотр',()=>recordView(article),'control mark-view');
+    const mark=button('Отметить просмотр',async()=>{
+      if(await recordView(article)&&article.isConnected&&filters.status==='fresh')refreshList?.();
+    },'control mark-view');
     const text=el('p',x.fact,'story-text');
     if(x.fact.split(/\s+/).length>120){
       const more=el('details');more.append(el('summary','Читать разбор'),text);article.append(more);
@@ -360,47 +368,55 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     article.dataset.fact=x.key;return article;
   }
   let watcher;
-  function showSets(){
-    const available=facts.filter(visible),byKey=new Map(available.map(f=>[f.key,f]));
-    const out=el('div',null,'collection-list');
-    function offer(title,items){
-      if(!items.length)return;
-      out.append(button(title+' · '+Math.min(items.length,5),()=>openFacts({
-        sets:true,title,deck:items.slice(0,5).map(x=>x.key),at:0
-      })));
-    }
-    function menu(){
-      out.replaceChildren();
-      offer('Случайная подборка',mix(available));
-      for(const group of DATA.stories.sets)offer(group.title,group.keys.map(k=>byKey.get(k)).filter(Boolean));
-      const old=progress().forgotten(available);
-      offer('Давно не встречались',old);
-      if(!available.length)out.append(note('Нет доступных историй. Проверь книгу и отметки глав.'));
-      else if(!old.length)out.append(note('Пока нет историй для возвращения. Здесь появятся детали, которые ты не встречал хотя бы неделю.'));
-    }
+  function startDeck(title,items){
+    openFacts({title,deck:items.slice(0,5).map(x=>x.key),at:0});
+  }
+  function surprise(items,first){
+    const pool=mix(items.filter(x=>x.key!==first?.key));
+    const seen=new Set(state.seen);
+    pool.sort((a,b)=>Number(seen.has(a.key))-Number(seen.has(b.key)));
+    if(first)pool.unshift(first);
+    startDeck('Удивить меня',pool);
+  }
+  function showDeck(){
+    const available=new Map(facts.filter(visible).map(f=>[f.key,f]));
+    const out=el('div',null,'fact-list');
+    const back=button('← Вернуться',previousScreen);
     feed.append(out);
-    if(!filters.deck){menu();return}
-    const deck=filters.deck.filter(key=>byKey.has(key));
-    filters.at=filters.deck.slice(0,filters.at).filter(key=>byKey.has(key)).length;
-    filters.deck=deck;
-    const next=()=>{
+    function draw(){
       watcher?.stop();
       out.replaceChildren();
-      if(!deck.length){menu();return}
-      if(filters.at>=deck.length){
-        out.append(heading('Подборка завершена'),action('Новая подборка',()=>openFacts({sets:true})));
+      const {deck,at,title}=filters;
+      if(at>=deck.length){
+        out.append(heading('Подборка завершена'),back);
         return;
       }
-      const x=byKey.get(deck[filters.at]);
+      const x=available.get(deck[at]);
+      if(!x){out.append(note('Эта история недоступна.'),back);return}
       const article=card(x,progress().info(x.key));
-      out.append(note(filters.title+' · '+(filters.at+1)+' из '+deck.length),article,
-        row(action(filters.at+1===deck.length?'Завершить подборку':'Следующая история →',()=>{
-          filters.at++;next();scrollTo(0,0);
-        }),button('К подборкам',()=>openFacts({sets:true}))));
+      function turn(delta){
+        filters.at+=delta;draw();scrollTo(0,0);
+        back.focus({preventScroll:true});
+      }
+      const advance=action(at+1===deck.length?'Завершить подборку':'Следующая история →',()=>turn(1));
+      out.append(row(back,note(title+' · '+(at+1)+' из '+deck.length)),article,advance);
+      let start;
+      article.ontouchstart=e=>{
+        const t=e.touches[0];
+        start=e.touches.length===1&&t.clientX>24&&t.clientX<innerWidth-24?t:null;
+      };
+      article.ontouchend=e=>{
+        const t=e.changedTouches[0];
+        if(!start||Math.abs(t.clientY-start.clientY)>50)return;
+        const dx=t.clientX-start.clientX;
+        if(dx<-70&&at+1<deck.length)turn(1);
+        if(dx>70&&at>0)turn(-1);
+      };
+      if(at)out.append(button('← Предыдущая история',()=>turn(-1)));
       watcher=watchStories(feed,recordView);
       watcher.add(article);
-    };
-    next();
+    }
+    draw();
   }
   function showFeed(){
     refresh();watcher?.stop();
@@ -423,68 +439,118 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       if(!filters.picture)feed.querySelector('.story-views').append(safety());
       return;
     }
-    const details=row();
-    details.classList.add('story-details');
-    const active=filters.collections?'collections':filters.sets?'sets':'facts';
-    for(const [key,title] of [['facts','Факты'],['sets','Подборки'],['collections','Коллекции']]){
-      const nav=button(title,()=>openFacts(key==='facts'?{}:{[key]:true}));
-      nav.setAttribute('aria-pressed',String(key===active));
-      details.append(nav);
-    }
-    feed.append(details,row(safety()));
-    if(filters.sets){showSets();return}
+    if(filters.deck){showDeck();return}
+    showDetails();
+  }
+  function showDetails(){
+    const available=facts.filter(visible);
     const search=el('input');search.type='search';search.placeholder='Поиск по фактам';search.value=filters.search||'';
+    search.setAttribute('aria-label',search.placeholder);
     const out=el('div',null,filters.collections?'collection-list':'fact-list');
-    const select=choose('Темы',[['','Все темы'],...[...new Set(facts.filter(visible).map(x=>x.topic))].map(t=>[t,t])],filters.topic||'',v=>openFacts({topic:v,collections:filters.collections,search:search.value}));
-    feed.append(row(search,select));
-    if(!filters.collections)feed.append(row(
-      button('Все',()=>openFacts()),button('Новые',()=>openFacts({fresh:true})),button('Избранные',()=>openFacts({star:true})),
-      button('Случайный',()=>openFacts({random:true}))));
+    const themes=[...new Set(available.map(x=>x.topic))];
+    const topicChoice=choose('Темы',[['','Все темы'],...themes.map(t=>[t,t])],filters.topic||'',v=>{
+      filters.topic=v;redraw();
+    });
+    const status=choose('Показывать',[['','Все'],['fresh','Новые'],['star','Избранные']],filters.status||'',v=>{
+      filters.status=v;redraw();
+    });
+    const groups=el('details',null,'fact-groups'),menu=el('div',null,'collection-list');
+    groups.append(el('summary','Подборки'),menu);
+    const random=button('Удивить меня');
+    if(filters.back||filters.collections)feed.append(button('← Вернуться',previousScreen));
+    if(filters.collections)feed.append(heading('Мои коллекции'));
+    if(!filters.single){
+      const controls=el('div',null,'fact-controls');
+      controls.append(search,row(topicChoice,status));
+      if(!filters.collections){
+        const actions=row(random,button('Мои коллекции',()=>openFacts({collections:true})));
+        actions.classList.add('story-details');
+        controls.append(actions);
+        if(!filters.personal&&!filters.pilotOnly&&!filters.focus)controls.append(row(groups,safety()));
+      }
+      feed.append(controls);
+    }
     feed.append(out);
-    const collections={'Устройство мира':'Как устроен Космос','Хитрости':'Как перехитрить судьбу','Вмешательство богов':'Когда вмешиваются боги','Чудесные вещи':'Вещи с секретом','Цена решения':'Цена одного решения','Знаки и обычаи':'От жребия до знамения','Семейные тайны':'О чём молчат близкие'};
-    function draw(advance=false){
-      watcher?.stop();out.replaceChildren();
-      const stats=progress();
-      let list=facts.filter(visible).filter(x=>(!filters.pilotOnly||pilot.facts.includes(x))&&subset(x,filters.focus)&&(!filters.topic||x.topic===filters.topic)&&(!filters.star||state.stars.includes(x.key))&&(!filters.fresh||stats.info(x.key).status==='Новый')&&(!filters.single||x.key===filters.single)&&norm([x.title,x.fact,...x.people.map(i=>D[i]?.name)].join(' ')).includes(norm(search.value)));
+
+    const topicTitles={'Устройство мира':'Как устроен Космос','Хитрости':'Как перехитрить судьбу','Вмешательство богов':'Когда вмешиваются боги','Чудесные вещи':'Вещи с секретом','Цена решения':'Цена одного решения','Знаки и обычаи':'От жребия до знамения','Семейные тайны':'О чём молчат близкие'};
+    function redraw(){
+      filters.shown=0;
+      draw();
+    }
+    function draw(actionsOnly=false){
+      if(!actionsOnly){watcher?.stop();out.replaceChildren()}
+      const stats=progress(),query=norm(search.value);
       const personal=load('collections',[]);
-      if(filters.personal)list=list.filter(x=>personal.find(c=>c.name===filters.personal)?.facts.includes(x.key));
+      const group=personal.find(c=>c.name===filters.personal);
+      const list=available.filter(x=>
+        (!filters.pilotOnly||pilot.facts.includes(x))&&subset(x,filters.focus)&&
+        (!filters.topic||x.topic===filters.topic)&&
+        (filters.status!=='star'||state.stars.includes(x.key))&&
+        (filters.status!=='fresh'||stats.info(x.key).status==='Новый')&&
+        (!filters.single||x.key===filters.single)&&
+        (!filters.personal||group?.facts.includes(x.key))&&
+        (!query||norm([x.title,x.fact,...x.people.map(i=>D[i]?.name)].join(' ')).includes(query)));
+      const openGroup=selection=>openFacts({topic:filters.topic,status:filters.status,search:search.value,...selection,back:true});
+      const filtered=query||filters.topic||filters.status;
+      function emptyResults(){
+        out.append(note('Совпадений нет.'),button('Сбросить фильтры',()=>{
+          filters.topic=filters.status=filters.search='';
+          search.value=topicChoice.value=status.value='';
+          redraw();search.focus();
+        }));
+      }
       if(filters.collections){
-        const openGroup=group=>openFacts({topic:filters.topic,search:search.value,...group,back:true});
         for(const group of personal){
           const n=list.filter(x=>group.facts.includes(x.key)).length;
           if(n)out.append(button('Моя · '+group.name+' · '+n,()=>openGroup({personal:group.name})));
         }
-        const nPilot=list.filter(x=>pilot.facts.includes(x)).length;
-        if(nPilot)out.append(button('Одиссей и Тесей · '+nPilot,()=>openGroup({pilotOnly:true})));
-        for(const [value,title] of Object.entries(collections)){
-          const n=list.filter(x=>x.topic===value).length;
-          if(n)out.append(button(title+' · '+n,()=>openGroup({topic:value})));
+        if(!out.children.length){
+          if(filtered)emptyResults();
+          else out.append(note(personal.length?'Для выбранных книг и глав нет коллекций.':'Открой деталь и нажми «В коллекцию», чтобы создать первую коллекцию.'),
+            button('К деталям',()=>openFacts()));
         }
-        if(!out.children.length)out.append(note('Для выбранных глав пока нет коллекций.'));
         return;
       }
-      if(filters.back)out.append(button('← Вернуться',previousScreen));
-      out.append(note((filters.personal||filters.focus?.label||collections[filters.topic]||'Историй')+' · '+list.length));
-      if(!list.length){out.append(note(readOnly()?'Отметь прочитанные главы в настройках или измени фильтры.':'Попробуй другую тему или книгу.'));return}
+      random.disabled=!list.length;
+      random.onclick=()=>surprise(list);
+      if(groups.isConnected){
+        menu.replaceChildren();
+        const byKey=new Map(list.map(f=>[f.key,f]));
+        for(const {title,keys} of DATA.stories.sets){
+          const items=keys.map(k=>byKey.get(k)).filter(Boolean);
+          if(items.length)menu.append(button(title+' · '+items.length,()=>startDeck(title,items)));
+        }
+        const nPilot=list.filter(x=>pilot.facts.includes(x)).length;
+        if(nPilot)menu.append(button('Одиссей и Тесей · '+nPilot,()=>openGroup({pilotOnly:true})));
+        for(const [value,title] of Object.entries(topicTitles)){
+          const n=list.filter(x=>x.topic===value).length;
+          if(n)menu.append(button(title+' · '+n,()=>openGroup({topic:value})));
+        }
+        groups.hidden=!menu.children.length;
+      }
+      // Automatic reading marks must not move the text under the reader.
+      if(actionsOnly)return;
+      if(!list.length){
+        if(filtered)emptyResults();
+        else out.append(note(!available.length?'Нет доступных историй. Проверь книгу и отметки глав.':'Здесь пока нет историй.'));
+        return;
+      }
+      const label=filters.personal||filters.focus?.label||topicTitles[filters.topic];
+      if(label||filtered||filters.pilotOnly)out.append(note((label||'Историй')+' · '+list.length));
       if(filters.personal&&bank.some(q=>visible(q)&&list.some(f=>f.key===q.source))){
         const name=filters.personal;
         out.append(action('Тренироваться по коллекции',()=>startSubset('collection',name,name)));
       }
-      if(filters.random){
-        const next=()=>draw(true);
-        const pool=advance&&list.length>1?list.filter(x=>x.key!==filters.current):list;
-        const x=pool.find(x=>x.key===filters.current)||mix(pool.filter(x=>!state.seen.includes(x.key)))[0]||mix(pool)[0];
-        if(list.length>1)out.append(action('Ещё факт →',next));
-        filters.current=x.key;list=[x];
-        let start;
-        out.ontouchstart=e=>start=e.touches[0].clientX;
-        out.ontouchend=e=>{if(Math.abs(e.changedTouches[0].clientX-start)>70)next()};
-      }
-      watcher=watchStories(feed,recordView);
+      watcher=watchStories(feed,async article=>{
+        if(await recordView(article)&&article.isConnected&&filters.status==='fresh')draw(true);
+      });
       let i=0;
       function page(){
         const end=Math.min(i===0?(filters.shown||12):i+12,list.length);
-        for(;i<end;i++){const node=card(list[i],stats.info(list[i].key));out.append(node);watcher.add(node)}
+        for(;i<end;i++){
+          const node=card(list[i],stats.info(list[i].key),draw);
+          out.append(node);watcher.add(node);
+        }
         if(i<list.length){const more=button('Показать ещё',()=>{more.remove();filters.shown=i+12;page()});out.append(more)}
         else if(filters.topic)out.append(action('Проверить себя',()=>startSubset('topic',filters.topic,filters.topic)));
       }
@@ -492,7 +558,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     }
     returnToReader(feed);
     if(filters.question)feed.prepend(button('← К вопросу',()=>switchSection('study')));
-    search.oninput=()=>{filters.search=search.value;draw()};draw();
+    search.oninput=()=>{filters.search=search.value;redraw()};draw();
   }
   function start(list,max=limit,marathon=false,daily=false){
     if(!list.length)return;
@@ -519,10 +585,14 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
   }
   function sync(latest,policyChanged=false){
     latest??=empty();
-    const changed=policyChanged||latest.safe!==state.safe||latest.done.length!==state.done.length||
+    const policy=policyChanged||latest.safe!==state.safe;
+    const changed=policy||latest.done.length!==state.done.length||
       latest.done.some((key,i)=>key!==state.done[i]);
-    if(policyChanged||latest.safe!==state.safe||changed&&readOnly())resetStorySelection();
-    if(policyChanged||latest.safe!==state.safe){
+    if(policy||changed&&readOnly()){
+      resetStorySelection();
+      accessRevision++;
+    }
+    if(policy){
       mode='Все';
       round=null;focus=null;topic='';
     }
@@ -530,7 +600,6 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     if(changed){
       if(readOnly()&&focus?.key==='chapter'&&!state.done.includes(focus.value))focus=null;
       if(topic&&!bank.some(q=>q.topic===topic&&visible(q)))topic='';
-      accessRevision++;
       currentEpisodes=null;
       episodeDialog.close();
       if(!policyChanged&&['study','stats','facts','home','favorites','personal','parts','overview','kin','great','sources'].includes(tab))show(tab);
@@ -863,6 +932,8 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     const toggle=button(free?'Свободный режим · без записи':'Свободный режим · выкл',()=>{free=!free;render()});
     toggle.setAttribute('aria-pressed',String(free));toggle.id='freeMode';
     study.append(toggle);
+    const old=progress().forgotten(facts.filter(visible)).slice(0,5);
+    if(old.length)study.append(button('Давно не встречались · '+old.length,()=>startDeck('Давно не встречались',old)));
     const opts=a=>a.map(v=>[v,v]);
     study.append(el('h3','Настроить тренировку'),row(
       choose('Режим',opts(Object.keys(modes)),mode,v=>{mode=v;render()}),
@@ -1051,6 +1122,6 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
     for(const q of available)panel.append(button(B[q.book]+' · '+q.child,()=>launchQuestion(q.key)));
     box.append(panel);
   }
-  return {navigation,policyChanged:()=>sync(state,true),collections:()=>openFacts({collections:true}),savedFacts(){refresh();return facts.filter(visible)},
+  return {navigation,surprise,policyChanged:()=>sync(state,true),collections:()=>openFacts({collections:true}),savedFacts(){refresh();return facts.filter(visible)},
     treeExercises,episodes,openEpisode,episodeState,restoreEpisode,launchQuestion,questions(){refresh();return bank},renderSettings,episodeIndex,sync,render,showFeed,profile,reader,refresh,hasPendingAnswer:()=>round?.pending!==undefined,daily(){refresh();return catalog.facts.filter(visible)},story:key=>openFacts({single:key})};
 }

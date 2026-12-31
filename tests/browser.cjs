@@ -272,12 +272,12 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  const click=async selector=>p.locator(selector).first().click();
  await click('.primary-nav [data-tab=facts]');
  await click('.story-navigation button:has-text("Детали")');
- await click('#v-facts button:has-text("Случайный")');
+ await click('#v-facts button:has-text("Удивить меня")');
  const currentFact=()=>p.locator('#v-facts [data-fact]').getAttribute('data-fact');
  const before=await currentFact();
- await click('#v-facts button:has-text("Ещё факт")');
- assert.notEqual(await currentFact(),before,'Ещё факт должна сменить карточку');
- await p.getByRole('button',{name:'Все',exact:true}).click();
+ await click('#v-facts button:has-text("Следующая история")');
+ assert.notEqual(await currentFact(),before,'Следующая история должна сменить карточку');
+ await click('#v-facts button:has-text("Вернуться")');
  const factSearch=p.getByPlaceholder('Поиск по фактам');
  await factSearch.fill('Срок для погребения');
  const comparison=p.locator('[data-fact=k106c] .fact-comparison');
@@ -388,8 +388,7 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await openMenu(p,'study');
  await click('.primary-nav [data-tab=facts]');
  await click('.story-navigation button:has-text("Детали")');
- await click('.story-details button:has-text("Подборки")');
- await click('#v-facts button:has-text("Коллекции")');
+ await click('.fact-groups summary');
  await click('#v-facts button:has-text("Одиссей и Тесей · 50")');
  assert.match(await p.locator('#v-facts').innerText(),/Историй · 50/);
  for(const [book,key,title,chapter] of [

@@ -110,6 +110,7 @@ async function check(browser,width,colorScheme){
     assert.equal(await page.locator('#homeContent [data-art]').count(),0);
     await page.evaluate(()=>Math.random=()=>0.999999);
     await click('#surprise');
+    await page.locator('#v-facts').getByText('Удивить меня · 1 из 5').waitFor();
     const key=await page.getAttribute('#v-facts [data-fact]','data-fact');
     assert(await page.evaluate(key=>{
       const f=catalog.facts.find(x=>x.key===key);

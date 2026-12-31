@@ -145,7 +145,9 @@ async function check(browser,width,colorScheme){
   await cards.getByText(/Второй приём у Эола/).click();
   await press('← Вернуться');
   assert.equal(await cards.getAttribute('data-fact'),'o4');
-  await press('Подборки');
+  await press('Детали');
+  const groups=feed.locator('.fact-groups summary');
+  await groups.click();
   await feed.getByText(/Когда видимость обманывает/).click();
   const history=[];
   for(let i=0;i<4;i++){
@@ -156,12 +158,19 @@ async function check(browser,width,colorScheme){
   }
   assert.equal(new Set(history).size,4);
   assert.match(await feed.innerText(),/Подборка завершена/);
-  await press('Новая подборка');
-  await feed.getByText('Случайная подборка · 5').click();
-  assert.equal(await cards.count(),1);
-  await press('К подборкам');
+  await press('← Вернуться');
+  await feed.locator('.fact-groups[open]').waitFor();
+  await press('Удивить меня');
+  const random=new Set();
+  for(let i=0;i<5;i++){
+    assert.equal(await cards.count(),1);
+    random.add(await cards.getAttribute('data-fact'));
+    await press(i===4?'Завершить подборку':'Следующая история →');
+  }
+  assert.equal(random.size,5);
+  await press('← Вернуться');
+  await feed.locator('.fact-groups[open]').waitFor();
   assert(!(await profile(page)).learning?.seen.includes(first));
-  await press('Коллекции');
   await feed.getByText('Одиссей и Тесей · 50').click();
   await press('← Вернуться');
   await feed.locator('.collection-list').waitFor();
@@ -225,10 +234,7 @@ async function check(browser,width,colorScheme){
   assert.match(await feed.innerText(),/Нет доступных иллюстраций/);
   assert.equal(await grid.count(),0);
   await press('Детали');
-  await press('Подборки');
-  await press('Коллекции');
-  assert.match(await feed.innerText(),/нет коллекций/);
-  await press('Подборки');
+  assert(await feed.getByRole('button',{name:'Удивить меня'}).isDisabled());
   assert.match(await feed.innerText(),/Нет доступных историй/);
   await press('Сюжеты');
   assert.equal(await feed.locator('[data-plot]').count(),0);
@@ -241,7 +247,7 @@ async function check(browser,width,colorScheme){
   assert.equal(await feed.locator('[data-plot]').count(),7);
   assert(!/Аякс|доспехи/.test(await feed.innerText()));
   await press('Детали');
-  await press('Подборки');
+  await groups.click();
   await feed.getByText('Когда видимость обманывает · 2').click();
   await press('Отметить просмотр');
   await cards.getByText('Просмотрен',{exact:true}).waitFor();
@@ -264,10 +270,8 @@ async function check(browser,width,colorScheme){
       store.close();
     });
     await page.reload();
-    await click('.primary-nav [data-tab=facts]');
-    await press('Детали');
-    await press('Подборки');
-    await press('Давно не встречались · 2');
+    await click('.primary-nav [data-tab=study]');
+    await page.getByRole('button',{name:'Давно не встречались · 2'}).click();
     assert.equal(await cards.getAttribute('data-fact'),'o3');
     assert.equal(await cards.locator('.story-status').innerText(),'Проверен');
     await press('Следующая история →');
