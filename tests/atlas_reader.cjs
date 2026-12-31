@@ -18,7 +18,6 @@ const root = path.resolve(__dirname, '..');
     });
     await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
     await page.waitForFunction(() => window.testReader, null, {timeout:5000});
-    await page.addScriptTag({path:path.join(root, 'src/atlas/reader.js')});
     const result = await page.evaluate(async () => {
       const file = 'ch1-10.xhtml', book = 'm';
       const zip = {

@@ -1,6 +1,12 @@
 'use strict';
 
-window.AtlasCards = ({btn,esc,pressed,art=()=>null,canRead=()=>false,library=()=>''})=>{
+window.atlasAddress = r=>{
+  const chapter=r.file.replace('.xhtml','').replace('ch1-','').replace('ch2-','прим. № ').replace('ch2','прим.').replace('ch1','заглавие');
+  return Atlas.books[r.book]+' · '+chapter+' §'+r.p+(r.end>r.p?'–'+r.end:'');
+};
+
+window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,library=()=>''})=>{
+  const address=window.atlasAddress;
   const markers=Atlas.select().graphic('map-earth').markers;
   const kinds={
     alias:'Другое имя',summary:'Главное',landscape:'Пейзаж',state:'Сцена',
@@ -24,9 +30,17 @@ window.AtlasCards = ({btn,esc,pressed,art=()=>null,canRead=()=>false,library=()=
       '<path d="M0 135Q49 113 109 142T233 143Q295 110 360 120V180H0Z" fill="var(--ink)" opacity=".8"/>'+
       '<path d="M14 164Q64 157 93 159T197 151T310 146" fill="none" stroke="var(--paper)" stroke-width="2"/></svg>';
   }
-  function address(r) {
-    const chapter=r.file.replace('.xhtml','').replace('ch1-','').replace('ch2-','прим. № ').replace('ch2','прим.').replace('ch1','заглавие');
-    return Atlas.books[r.book]+' · '+chapter+' §'+r.p+(r.end>r.p?'–'+r.end:'');
+  function character(id,book) {
+    const p=id&&DATA.people.find(x=>x.id===id);
+    if(!p) return '';
+    return integrated?btn(p.name,'character',id,'data-book="'+esc(book)+'"'):btn(p.name,'person',id);
+  }
+  function reference(episode,version) {
+    if(!integrated||!version) return '';
+    const names=version.people.map(id=>character(id,version.book)).join('');
+    return '<nav>'+btn('Открыть эпизод','episode',episode.id,
+      'data-book="'+esc(version.book)+'" data-version="'+esc(version.id)+'"')+'</nav>'+
+      (names?'<h2>Персонажи эпизода</h2><div class="row">'+names+'</div>':'');
   }
   function refs(s,v,keys) {
     return keys.map(key=>{
@@ -41,18 +55,16 @@ window.AtlasCards = ({btn,esc,pressed,art=()=>null,canRead=()=>false,library=()=
     const version=episode?.versions.find(x=>x.id===r.version&&x.book===r.book);
     return '<h1>'+esc(episode?.title||'Книжный адрес')+'</h1><p>'+esc(address(r))+'</p>'+
       '<p>'+esc(r.basis||r.caption)+'</p><p class="meta">'+esc([r.role,r.binding,r.version].filter(Boolean).join(' · '))+'</p>'+
-      (version?'<p>'+esc(version.summary)+'</p>':'')+
-      (canRead(r)?btn('Сверить в EPUB','read','','class="primary"'):'')+
-      '<p role="status"></p>'+library(r);
+      (integrated||canRead(r)?btn('Сверить в EPUB','read','','class="primary"'):'')+
+      '<p role="status"></p>'+library(r)+
+      (version?'<p>'+esc(version.summary)+'</p>'+reference(episode,version):'');
   }
   function extra(v,c) {
     const items=[];
-    function fact(kind,text,ref,person) {
-      if(v.resolve(ref)) items.push({kind,text,refs:[ref],person});
+    function fact(kind,text,ref) {
+      if(v.resolve(ref)) items.push({kind,text,refs:[ref]});
     }
     if(c.name==='Дельфы') {
-      fact('resident','Аполлон живёт здесь весной и летом.','Дельфы|k|ch1-6.xhtml|27','apollo');
-      fact('visitor','Артемида приходит отдохнуть с нимфами.','Дельфы|k|ch1-6.xhtml|64','artemis');
       fact('location','Храмы, оракул и стадион в Дельфах. Пелагон царствует в Фокиде.','Дельфы|m|ch1-18.xhtml|37');
       fact('state','Орест у омфала внутри храма.','Дельфы|k|ch1-33.xhtml|43');
     }
@@ -98,8 +110,7 @@ window.AtlasCards = ({btn,esc,pressed,art=()=>null,canRead=()=>false,library=()=
       if(!group.length) continue;
       html+='<h2>'+kinds[kind]+'</h2>';
       for(const f of group) {
-        const p=DATA.people.find(x=>x.id===f.person);
-        html+='<article>'+(p?btn(p.name,'person',p.id):'')+'<p>'+esc(f.text)+'</p>'+refs(s,v,f.refs)+'</article>';
+        html+='<article>'+character(f.person,f.book)+'<p>'+esc(f.text)+'</p>'+refs(s,v,f.refs)+'</article>';
       }
     }
     const links=[...c.links];
@@ -121,10 +132,18 @@ window.AtlasCards = ({btn,esc,pressed,art=()=>null,canRead=()=>false,library=()=
     return html+(c.mentions.length?rows(c.mentions,'Все адреса'):'<p>В выбранных книгах нет упоминаний этого места.</p>')+
       rows(c.homonyms,'Омонимы')+'<details><summary>Написания</summary>'+esc(c.forms.join(', '))+'</details>';
   }
+  function stopKey(s,stop) {
+    return stop.refs.includes(s.ref)?s.ref:stop.refs[0];
+  }
+  function stopPlace(s,stop) {
+    const key=stopKey(s,stop);
+    // У выхода в Адриатику основание размечено по Истру.
+    return btn(stop.place,'place',stop.place,key.startsWith(stop.place+'|')?'data-ref="'+esc(key)+'"':'');
+  }
   function routeDiagram(s,v,route) {
     const nodes=route.stops.map((stop,i)=>{
       if(s.hidePlans&&stop.kind==='plan') return '';
-      const key=stop.refs[0], row=v.resolve(key);
+      const key=stopKey(s,stop), row=v.resolve(key);
       return btn((i+1)+' · '+stop.place+' · '+kinds[stop.kind]+' · §'+row.p,'stop',key,
         'class="'+stop.kind+'" '+pressed(stop.refs.includes(s.ref)));
     });
@@ -152,7 +171,7 @@ window.AtlasCards = ({btn,esc,pressed,art=()=>null,canRead=()=>false,library=()=
       (list.length?'':'<p>Для этой книги маршруты ещё не размечены.</p>')+
       list.map(r=>'<h2>'+esc(r.title)+'</h2><p class="meta">'+Atlas.books[r.book]+'</p>'+routeDiagram(s,v,r)+
         r.stops.map((stop,i)=>s.hidePlans&&stop.kind==='plan'?'':'<article class="route '+stop.kind+'"><small>'+
-        (i+1)+' · '+kinds[stop.kind]+'</small><p>'+btn(stop.place,'place',stop.place)+'</p>'+
+        (i+1)+' · '+kinds[stop.kind]+'</small><p>'+stopPlace(s,stop)+'</p>'+
         esc(stop.text)+'<br>'+refs(s,v,stop.refs)+'</article>').join('')).join('');
   }
   return {landscape,card,routes,source,address};

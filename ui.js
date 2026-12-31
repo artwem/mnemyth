@@ -210,6 +210,7 @@ $('applyFilters').onclick=()=>{
   window.scrollTo(0,0);
 };
 function returnLink(link){
+  if(link?.dataset.placeRef)return {placeRef:link.dataset.placeRef,dialog:!!link.closest('dialog.episode')};
   if(!link||!link.closest('#v-'+tab))return;
   if(link.id==='openAtlas')return {atlasEntry:true};
   const top=link.getBoundingClientRect().top;
@@ -224,6 +225,11 @@ function returnLink(link){
 }
 function restoreLink(saved){
   if(!saved)return;
+  if(saved.placeRef){
+    const root=saved.dialog?document.querySelector('dialog.episode[open]'):$('profile');
+    root?.querySelector('[data-place-ref="'+CSS.escape(saved.placeRef)+'"]')?.focus({preventScroll:true});
+    return;
+  }
   if(saved.node!=null){
     const target=$('v-'+tab).querySelectorAll('[data-person]')[saved.node];
     if(target?.dataset.person===saved.id)target.focus({preventScroll:true});
@@ -290,6 +296,7 @@ window.addEventListener('popstate',event=>{
   if(prev.search){
     $('homeSearch').value=prev.search.query;
     $('resultKind').value=prev.search.kind;
+    window.atlasPanel.restoreHome(prev.search);
   }
   if(prev.saved)window.savedNavigation.restore(prev.saved);
   if(prev.stories)window.storyNavigation.restore(prev.stories);
@@ -302,9 +309,10 @@ window.addEventListener('popstate',event=>{
   if(prev.tab==='library'&&window.readerNavigation.restore(prev.reader))return;
   if(!prev.atlas)window.scrollTo(0,prev.y);
   if(prev.link?.atlasEntry)$('openAtlas').focus({preventScroll:true});
-  restoreLink(prev.link);
+  if(!prev.link?.dialog)restoreLink(prev.link);
   if(prev.overlay)window.atlasPanel.open(prev.overlay);
   window.episodeNavigation.restore(prev.episode);
+  if(prev.link?.dialog)restoreLink(prev.link);
 });
 function go(id,act='card',origin){
   if(!D[id])return;
@@ -392,6 +400,41 @@ function mountPager(){
     step(dx<0?1:-1);
   };
 }
+function atlasPlaces(box,{person,version}){
+  // A chapter can contain several sections with different reading permissions.
+  if(directory.restricted())return;
+  const list=document.createElement('details');
+  const summary=document.createElement('summary');
+  list.append(summary);
+  function add(name,row){
+    const ref=Atlas.key(name,row);
+    const link=document.createElement('button');
+    link.className='control';
+    link.dataset.placeRef=ref;
+    link.textContent=name+' · '+atlasAddress(row)+(row.binding==='контекст'?' · контекст':'');
+    link.onclick=()=>window.openGeography({name,book:row.book,ref},link);
+    list.append(link);
+  }
+  if(person){
+    const view=Atlas.select(bookScope?[bookScope]:undefined);
+    for(const fact of AtlasData.facts){
+      if(fact.person!==person)continue;
+      for(const ref of fact.refs){
+        const row=view.resolve(ref);
+        if(row)add(fact.place,row);
+      }
+    }
+  }else{
+    for(const {name,mentions} of AtlasData.entries){
+      for(const row of mentions){
+        if(row.version===version.id&&row.book===version.book&&row.role!=='омоним')add(name,row);
+      }
+    }
+  }
+  const count=list.childElementCount-1;
+  summary.textContent='Атлас · адреса мест · '+count;
+  if(count)box.append(list);
+}
 function renderPersonal(){
   const o=D[selected];
   if(directory.restricted()&&profileTab!=='books')profileTab='card';
@@ -402,6 +445,7 @@ function renderPersonal(){
       <div class="directory-card"></div>`;
     mountPager();
     directory.mount(o,$('profile').querySelector('.directory-card'));
+    if(profileTab==='card')atlasPlaces($('profile'),{person:o.id});
   }
   $('goBack').onclick=previousScreen;
   $('personaltree').hidden=!personalDiagram();

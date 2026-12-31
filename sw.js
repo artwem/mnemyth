@@ -1,10 +1,10 @@
-const CACHE = 'mnem-df1e2ddd577df7a1803bc128d63fbaf97c0235e9d3c0173cfe16f2da6847d91f';
+const CACHE = 'mnem-d49b2c360aaa9d5518df29802e331dd5ccd43ed2b407ff6962d142108c76cad7';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 // Keep this list in JSON format for tools/cache.cjs.
 const paths = [
   "index.html", "data/reference.js", "src/reference.js", "src/search.js", "src/episodes.js", "src/stories.js", "src/directory.js", "src/kinship.js", "src/pair.js", "src/tree.js", "src/olive.js", "src/chapters.js", "src/storage.js", "src/reader.js", "src/saved.js", "src/settings.js", "mnem.js", "ui.js", "icons/temple.svg", "quiz.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "src/training.js", "study.js", "cycles.js", "data/hints-reference.js", "data/hints-mask.js", "data/hints-m.js", "data/hints-h.js", "data/hints-k.js", "data/hints-t.js", "data/training.js", "scope.js", "mnem.css",
-  "data/atlas.js", "src/atlas/model.js", "src/atlas/earth.js", "src/atlas/cosmos.js", "src/atlas/plans.js", "src/atlas/cards.js", "src/atlas/view.js", "src/atlas/app.js", "src/atlas/atlas.css", "src/atlas/earth.css", "src/atlas/cosmos.css", "src/atlas/plans.css",
+  "data/atlas.js", "src/atlas/model.js", "src/atlas/reader.js", "src/atlas/earth.js", "src/atlas/cosmos.js", "src/atlas/plans.js", "src/atlas/cards.js", "src/atlas/view.js", "src/atlas/app.js", "src/atlas/atlas.css", "src/atlas/earth.css", "src/atlas/cosmos.css", "src/atlas/plans.css",
   "data/portraits.js",
   "icons/batch-01.webp", "icons/batch-02.webp", "icons/batch-03.webp", "icons/batch-04.webp", "icons/batch-05.webp",
   "icons/batch-06.webp", "icons/batch-07.webp", "icons/batch-08.webp", "icons/batch-09.webp", "icons/batch-10.webp",

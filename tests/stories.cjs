@@ -44,7 +44,7 @@ async function check(browser,width,colorScheme){
   assert.equal(await feed.locator('.plot').count(),1);
   assert.equal(await feed.locator('.plot h3').count(),2);
   await click('[data-plot=danae-rain-h]');
-  await dialog.locator('summary').click();
+  await dialog.getByText(/Детали и источники/).click();
   await dialog.locator('details button').first().click();
   await cards.waitFor();
   await page.goBack();
@@ -130,7 +130,7 @@ async function check(browser,width,colorScheme){
   await press('Эпизод · Подарок повелителя ветров');
   await click('[data-next=return-aeolus-k]');
   assert.match(await dialog.innerText(),/Прямая причина/);
-  await dialog.locator('summary').click();
+  await dialog.getByText(/Детали и источники/).click();
   await dialog.getByLabel(/абзац 34/).click();
   await click('#studyReturn');
   await dialog.locator('details[open]').waitFor();

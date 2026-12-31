@@ -24,6 +24,17 @@
   window.geography=createAtlas(main,{
     hasBack:()=>depth>0,
     back:previousScreen,
+    open:({act,value,book,version})=>{
+      if(bookScope&&bookScope!==book) return false;
+      if(act==='character'){
+        if(!D[value]) return false;
+        go(value);
+        return true;
+      }
+      saveScreen();
+      return window.episodeNavigation.openAtlas(value,version);
+    },
+    read:(row,current)=>window.readerNavigation.openAtlas(row,()=>tab==='atlas'&&current()),
     changed:()=>saveScreen(),
     save:saved=>saveScreen(false,null,saved),
     push:()=>{
@@ -31,11 +42,13 @@
       saveScreen(true);
     }
   });
-  $('openAtlas').onclick=()=>{
-    saveScreen(false,$('openAtlas'));
+  window.openGeography=({name,book,ref},origin)=>{
+    saveScreen(false,origin);
+    origin.closest('dialog.episode')?.close();
     depth++;
     show('atlas');
-    geography.enter(bookScope);
+    geography.enter(book??bookScope,name,ref);
     saveScreen(true);
   };
+  $('openAtlas').onclick=e=>openGeography({},e.currentTarget);
 })();

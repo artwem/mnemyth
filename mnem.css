@@ -494,7 +494,7 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 .search-options select{min-width:0;width:100%;min-height:44px;font:14px system-ui;padding-inline:5px}
 #searchPolicy{font-size:.9rem;margin:10px 0}
 #searchPolicy:empty{display:none}
-#backToSearch{width:100%;margin-bottom:6px;min-height:44px}
+#backToSearch,#backToAtlas{width:100%;margin-bottom:6px;min-height:44px}
 
 #v-study .recall-answer{background:var(--soft);border-radius:12px;padding:14px;font:600 1.25rem/1.35 Georgia,serif;overflow-wrap:anywhere}
 #v-study button.control{min-height:44px}

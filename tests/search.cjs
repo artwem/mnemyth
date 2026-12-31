@@ -99,6 +99,7 @@ async function check(browser,width,colorScheme){
   assert.equal(await first.getAttribute('data-key'),'escape-polyphemus');
   await first.click();
   assert.equal(await dialog.locator('[data-task]').count(),5);
+  assert.equal(await dialog.locator('[data-place-ref]').count(),0);
   await closeEpisode();
   await mark('k',122);
   assert.equal(await results.locator('.search-hit').count(),0);
@@ -153,7 +154,16 @@ async function check(browser,width,colorScheme){
   await page.click('#profile [data-act=books]');
   await page.click('#profile '+episodeButton);
   assert.equal(await dialog.getAttribute('data-episode'),'escape-polyphemus');
-  await dialog.locator('summary').click();
+  await dialog.getByText(/Атлас · адреса мест/).click();
+  const ref='Остров циклопов|k|ch1-30.xhtml|8';
+  const place=dialog.locator('[data-place-ref="'+ref+'"]');
+  await place.click();
+  await page.click('#v-atlas [data-act="start"]');
+  await page.waitForSelector('#v-atlas [data-act="again"][data-value="'+ref+'"]');
+  await page.click('#v-atlas [data-act="back"]');
+  await place.waitFor();
+  assert(await place.evaluate(el=>document.activeElement===el));
+  await dialog.getByText(/Детали и источники/).click();
   assert.equal(await dialog.locator('details button[aria-label]').count(),4);
   page.once('dialog',d=>d.accept());
   await dialog.locator('[data-task=q-o1]').click();

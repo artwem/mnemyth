@@ -1,6 +1,6 @@
 # Локальная модель атласа · схема 1
 
-Этап 9 подключает обычные скрипты в порядке [data/atlas.js](../../data/atlas.js), [model.js](../../src/atlas/model.js), [reader.js](../../src/atlas/reader.js). Они работают через file:// без fetch, EPUB и профиля. Добавить все три пути в список ресурсов sw.js при подключении экрана и пересобрать кеш. До входа показать предупреждение о спойлерах. Внутри атласа видны все главы выбранных книг. Выбор и историю переходов ведёт экран.
+Приложение подключает обычные скрипты в порядке [data/atlas.js](../../data/atlas.js), [model.js](../../src/atlas/model.js), [reader.js](../../src/atlas/reader.js). Они работают через file:// без fetch, EPUB и профиля. Все три пути входят в кеш sw.js. До входа показать предупреждение о спойлерах. Внутри атласа видны все главы выбранных книг. Выбор и историю переходов ведёт экран.
 
 ## Как получить данные
 
@@ -51,7 +51,8 @@ const thebes = view.card(marker.places[0], marker.sense);
 ```js
 const edition = books[source.book]?.exact ? await getBook(source.book) : null;
 const target = await AtlasReader.resolve(source, edition, searchBlocks);
-if (target) await navigate(target.book, target.file, '', target.p, true, target.hit);
+// current проверяет, что исходный экран атласа всё ещё открыт.
+if (target && current()) await navigate(target.book, target.file, '', target.p, false, target.hit, 0, current);
 ```
 
 В реестре file задан относительно OPS, p с единицы включает каждый элемент p, даже пустой. Читалка считает только p.p1. Для прочих абзацев преобразователь возвращает hit с индексом блока поиска. Не подставлять p из CSV напрямую в navigate или rid.

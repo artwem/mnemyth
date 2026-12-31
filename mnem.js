@@ -412,9 +412,16 @@ function setFont(n){
   $('fontLess').disabled=font===15;
   $('fontMore').disabled=font===30;
 }
-async function navigate(k,file,anchor='',p=null,push=true,hit=null,offset=0){try{
+let atlasReading='';
+const backToAtlas=button('← К адресу в атласе',previousScreen);
+backToAtlas.id='backToAtlas';
+backToAtlas.hidden=true;
+$('reader').querySelector('.reader-nav').prepend(backToAtlas);
+async function navigate(k,file,anchor='',p=null,push=true,hit=null,offset=0,fromAtlas=null){try{
   if(sheet.open)sheet.close();
-  if(bookScope&&bookScope!==k)return false;
+  const allowed=()=>fromAtlas?fromAtlas():!bookScope||bookScope===k||
+    (atlasReading===k&&readerVisible());
+  if(!allowed())return false;
   const b=await getBook(k);
   const missing=!b.zip.entries.has(file);
   if(missing){
@@ -433,13 +440,21 @@ async function navigate(k,file,anchor='',p=null,push=true,hit=null,offset=0){try
   }
   const doc=xml(await b.zip.text(file)),body=tags(doc,'body')[0];
   if(!body)throw Error('Нет текста раздела');
-  if(bookScope&&k!==bookScope)return false;
+  if(!allowed())return false;
+  if(fromAtlas){
+    if(missing||!(p?body.querySelectorAll('p.p1')[p-1]:searchBlocks(body)[hit.index]))return false;
+    switchSection('library');
+    atlasReading=k;
+  }
+  backToAtlas.hidden=!atlasReading;
   if(!readerVisible())readingHistory=[];
   if(tools.open){tools.place=null;tools.close()}
   reading={b:k,file,anchor};
 
-  if(searchOrigin?.overlay&&tab!=='library')switchSection('library');
-  else show('library');
+  if(!fromAtlas){
+    if(searchOrigin?.overlay&&tab!=='library')switchSection('library');
+    else show('library');
+  }
   $('reader').hidden=false;
   const sel=$('chapterSelect');
   sel.replaceChildren();
@@ -460,7 +475,8 @@ async function navigate(k,file,anchor='',p=null,push=true,hit=null,offset=0){try
   setFont(font);
   const target=counter.target||(p?content.querySelector('[data-para="'+Number(p)+'"]'):
     [...content.querySelectorAll('[data-anchor]')].find(x=>x.dataset.anchor===anchor));
-  if(counter.target)highlight(target,hit.terms);
+  if(counter.target&&fromAtlas)target.classList.add('target');
+  else if(counter.target)highlight(target,hit.terms);
   if(p&&target&&!counter.target)target.classList.add('target');
   const chapter=reading;
   offset=Number.isFinite(offset)&&!missing?Math.max(0,Math.min(1,offset)):0;
@@ -475,6 +491,7 @@ async function navigate(k,file,anchor='',p=null,push=true,hit=null,offset=0){try
     if(match)match.scrollIntoView({block:'center'});
     else if(target&&p)restorePlace({p,offset});
     else scrollReaderTo(target||$('reader'));
+    if(fromAtlas)saveScreen();
     if(p&&!target&&counter.n)message('Абзац не найден. Открыт раздел.');
   };
   if(target&&counter.images.length)Promise.all(counter.images).then(scrollToPlace);
@@ -903,12 +920,26 @@ installTreeControls(el,button);
 
 window.savePlace=rememberPosition;
 window.readerNavigation={
+  async openAtlas(row,current){
+    const unavailable='Не удалось открыть абзац';
+    try{
+      await libraryReady;
+      if(!books[row.book])return 'Добавьте книгу в библиотеку';
+      if(!books[row.book].exact)return 'Другое издание. Для сверки нужен исходный EPUB';
+      const target=await AtlasReader.resolve(row,await getBook(row.book),searchBlocks);
+      if(!target||!current())return unavailable;
+      const opened=await navigate(target.book,target.file,'',target.p,false,target.hit,0,current);
+      return opened?'':unavailable;
+    }catch{return unavailable}
+  },
   snapshot(){
     if(!readerVisible())return null;
-    return {place:tools.place||readingPlace(),focus:document.body.classList.contains('reading-focus')};
+    return {place:tools.place||readingPlace(),atlas:atlasReading,focus:document.body.classList.contains('reading-focus')};
   },
   restore(saved){
     const place=saved?.place;
+    atlasReading=saved?.atlas||'';
+    backToAtlas.hidden=!atlasReading;
     $('reader').hidden=!place||!books[place.b];
     if(tools.open){tools.place=null;tools.close()}
     document.body.classList.toggle('reading-focus',!!saved?.focus&&!$('reader').hidden);
@@ -924,7 +955,10 @@ const homeInput=$('homeSearch'),visibility=$('visibility'),kind=$('resultKind');
 // The home page and the dialog share one index, one set of controls and one visibility policy.
 const panel=$('atlasSearchPanel'),slot=$('homeSearchSlot'),fields=$('atlasFields');
 let underlying=null,restoreHit=null;
-function currentQuery(){return {query:homeInput.value,kind:kind.value}}
+function currentQuery(){
+  const place=slot.querySelector('[data-type="place"] .search-hit:focus');
+  return {query:homeInput.value,kind:kind.value,...(place?{type:'place',key:place.dataset.key}:{})};
+}
 function panelSnapshot(){
   if(!underlying)return null;
   const active=underlying.hit||panel.querySelector('.search-hit:focus');
@@ -969,6 +1003,7 @@ function dismissAtlasPanel(navigating=false){
   scrollTo(0,y);
 }
 window.atlasPanel={homeQuery:()=>underlying?.search||currentQuery(),snapshot:panelSnapshot,
+  restoreHome:saved=>{restoreHit=saved.type==='place'?saved:null},
   open:openAtlasPanel,dismiss:()=>dismissAtlasPanel(true)};
 $('findAtlas').onclick=()=>openAtlasPanel();
 $('findAtlas').setAttribute('aria-haspopup','dialog');
@@ -1009,6 +1044,10 @@ function restrictions(){
 }
 function openHit(hit,link){
   if(underlying)underlying.hit=link;
+  if(hit.type==='place'){
+    link.focus({preventScroll:true});
+    return window.openGeography({name:hit.key,book:bookScope},link);
+  }
   if(hit.type==='person'){
     preview(hit.key,link);
   }else if(hit.type==='relation')go(hit.person,'family');
@@ -1052,7 +1091,7 @@ function searchGroup(title,hits){
     const index=hits.findIndex(hit=>hit.key===restoreHit.key);
     while(shown<=index)page();
     section.querySelectorAll('.search-hit')[index]?.focus({preventScroll:true});
-    panel.scrollTop=restoreHit.top;
+    if(panel.open)panel.scrollTop=restoreHit.top;
     restoreHit=null;
   }
 }
@@ -1095,6 +1134,18 @@ function searchCount(total){
   $('globalCount').textContent=total?'Найдено · '+total:'Совпадений нет';
   if(!total)$('globalResults').append(el('p','Попробуй другое имя или меньше деталей.','muted'));
 }
+function searchPlaces(query){
+  const view=Atlas.select(bookScope?[bookScope]:undefined);
+  const term=norm(query);
+  const hits=[];
+  for(const name of view.search(query)){
+    const card=view.card(name);
+    if(!card.mentions.length)continue;
+    const exact=norm(name)===term||card.forms.some(form=>norm(form)===term);
+    hits.push({type:'place',key:name,title:name,detail:'Атлас · есть спойлеры',exact});
+  }
+  return hits.sort((a,b)=>b.exact-a.exact);
+}
 function globalSearch(){
   if(underlying)underlying.hit=null;
   const version=++searchVersion;
@@ -1118,11 +1169,20 @@ function globalSearch(){
   const type=kind.value;
   const keys=availableBooks().filter(k=>!safe||books[k].exact);
   let hits=[];
-  if(type!=='book'){
+  if(type!=='book'&&type!=='place'){
     searchIndex??=atlasSearch.build({episodes:learning.episodes,people:L,facts:catalog.facts,questions:learning.questions(),book:bookScope,safe,done,namesOnly});
     hits=searchIndex.find(query).filter(x=>!type||x.type===type);
     for(const [key,label] of Object.entries({person:'Персонажи',fact:'Факты',episode:'Эпизоды',relation:'Связи',question:'Тренировки'}))
       searchGroup(label,hits.filter(x=>x.type===key));
+  }
+  // Atlas addresses count every paragraph and have no reliable chapter boundary.
+  if(!safe&&(!type||type==='place')){
+    const places=searchPlaces(query);
+    searchGroup('Места',places);
+    hits.push(...places);
+  }else if(type==='place'){
+    $('globalCount').textContent='Места скрыты в режиме «По прочитанному».';
+    return;
   }
   if(!namesOnly&&(!type||type==='book')&&keys.length){
     $('globalCount').textContent='Ищу в книгах…';
@@ -1232,6 +1292,7 @@ function renderHome(){
   $('knowledge').textContent=practice.progress;
 }
 window.mnemTab=t=>{
+  if(t!=='library'||$('reader').hidden)atlasReading='';
   dismissAtlasPanel(true);
   document.querySelector('.episode[open]')?.close();
   if(t==='home')renderHome();
@@ -1274,13 +1335,24 @@ function selectBook(value){
 }
 $('book').onchange=()=>selectBook($('book').value);
 window.episodeNavigation={
+  openAtlas(id,version){
+    learning.openEpisode(id,false,version);
+    if(!learning.episodeState())return false;
+    depth++;
+    saveScreen(true);
+    return true;
+  },
   snapshot:learning.episodeState,
   restore(saved){
     if(!saved)return;
     const {safe,namesOnly}=restrictions();
-    if(!namesOnly)learning.restoreEpisode({...saved,readChaptersOnly:safe||saved.readChaptersOnly});
+    if(tab==='atlas')learning.restoreEpisode(saved);
+    else if(!namesOnly)learning.restoreEpisode({...saved,readChaptersOnly:safe||saved.readChaptersOnly});
   }
 };
+document.querySelector('dialog.episode').addEventListener('close',()=>{
+  if(tab==='atlas'&&history.state?.episode&&!learning.episodeState())previousScreen();
+});
 window.directory=createDirectory({learning,load,el,button,openRef,previewPerson:preview,resetSearch(){
   searchIndex=null;
   resetTemporary();
@@ -1290,7 +1362,7 @@ tab='home';
 if(savedBook)selectBook(savedBook);
 if(initial&&D[initial])go(initial);
 else show('home');
-initBooks().then(()=>{if(tab==='home')renderHome();if(tab==='library')renderLibrary()}).catch(e=>{if(tab==='library')message('Локальное хранилище недоступно: '+e.message)});
+const libraryReady=initBooks().then(()=>{if(tab==='home')renderHome();if(tab==='library')renderLibrary()}).catch(e=>{if(tab==='library')message('Локальное хранилище недоступно: '+e.message)});
 const status=el('p','Автономный режим: проверка…','mnem-status');
 $('options').append(status);
 if('serviceWorker' in navigator&&location.protocol!=='file:'){

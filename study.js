@@ -205,6 +205,7 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       details.append(el('summary','Детали и источники · '+v.items.length));
       for(const f of v.items)details.append(row(button(f.title,()=>openFacts({single:f.key,back:true})),source(f.ref)));
       section.append(details);
+      if(!readChaptersOnly)atlasPlaces(section,{version:v});
       for(const edge of index.transitions.get(v.id)||[]){
         const forward=edge.from.version===v;
         const target=forward?edge.to:edge.from;

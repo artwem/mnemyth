@@ -12,7 +12,7 @@ function btn(label,action,value='',attrs='') {
 }
 const pressed = yes=>'aria-pressed="'+!!yes+'"';
 
-const helpers={btn,esc,pressed,art};
+const helpers={btn,esc,pressed,art,integrated:!!navigation.open};
 const {earth,earthAction}=AtlasEarth(helpers);
 const {cosmos,cosmosAction}=AtlasCosmos(helpers);
 const {plan,planAction}=AtlasPlans(helpers);
@@ -29,7 +29,7 @@ function filter() {
 }
 function toolbar() {
   const back = navigation.hasBack() ? btn('← Назад','back') : '';
-  if (['source','reader','person'].includes(s.page)) return '<nav>'+back+'</nav>';
+  if (['source','reader','person','version'].includes(s.page)) return '<nav>'+back+'</nav>';
   return '<nav>'+back+btn('Поиск','search')+btn('Пути','routes')+btn('Справка','info','',pressed(s.info))+'</nav>'+
     filter();
 }
@@ -52,10 +52,19 @@ function content() {
     case 'search': return '<h1>Поиск мест</h1><input type="search" aria-label="Название" value="'+esc(s.query)+'"><div id="results">'+results()+'</div>';
     case 'routes': return routes(s,v);
     case 'source': return source(s,v);
+    case 'version': {
+      const episode=DATA.episodes.find(e=>e.id===s.episode);
+      const version=episode.versions.find(x=>x.id===s.version);
+      return '<h1>'+esc(episode.title)+'</h1><p>'+esc(Atlas.books[version.book])+'</p><p>'+esc(version.summary)+'</p>'+
+        version.people.map(id=>btn(DATA.people.find(p=>p.id===id).name,'character',id,'data-book="'+esc(version.book)+'"')).join('')+
+        '<p class="meta">Полная карточка недоступна с текущим выбором книг или защитой от спойлеров.</p>';
+    }
     case 'reader': return '<h1>'+esc(address(s.row))+'</h1>'+s.excerpt;
     case 'person': {
       const p=DATA.people.find(x=>x.id===s.person);
-      return '<h1>'+esc(p.name)+'</h1><p>'+esc(p.role)+'</p>'+DATA.episodes.flatMap(e=>e.versions)
+      return '<h1>'+esc(p.name)+'</h1><p>'+esc(p.role)+'</p>'+
+        (navigation.open?'<p class="meta">Краткая карточка по книге атласа. В справочнике выбрана другая книга.</p>':'')+
+        DATA.episodes.flatMap(e=>e.versions)
         .filter(x=>s.books.includes(x.book)&&x.people?.includes(p.id)).slice(0,6)
         .map(x=>'<article><small>'+Atlas.books[x.book]+'</small><p>'+esc(x.summary)+'</p></article>').join('');
     }
@@ -152,13 +161,23 @@ main.onclick=async e=>{
   const {act,value,sense}=el.dataset;
   const pos=remember(el);
   switch(act) {
-    case 'start': navigation.accepted=true; s.page='map'; return update();
+    case 'start':
+      navigation.accepted=true;
+      s.page=s.name&&Atlas.select(s.books).search().includes(s.name)?'card':'map';
+      if(s.page==='map') s.name='';
+      return update();
     case 'back': return navigation.back();
     case 'search': return go({page:'search',query:''},pos);
     case 'routes': return go({page:'routes'},pos);
     case 'info': s.info=!s.info; return update(pos);
     case 'plans': s.hidePlans=!s.hidePlans; return update(pos);
     case 'person': return go({page:'person',person:value},pos);
+    case 'episode':
+    case 'character':
+      el.focus({preventScroll:true});
+      if(navigation.open(el.dataset)) return;
+      return go(act==='character'?{page:'person',person:value,books:[el.dataset.book]}:
+        {page:'version',episode:value,version:el.dataset.version},pos);
     case 'scene':
       s.ref=value;
       return update(pos);
@@ -171,7 +190,7 @@ main.onclick=async e=>{
     case 'selected':
     case 'result':
     case 'place': {
-      const place={name:value,sense:sense||'',ref:s.name===value&&s.sense===(sense||'')?s.ref:''};
+      const place={name:value,sense:sense||'',ref:el.dataset.ref||(s.name===value&&s.sense===(sense||'')?s.ref:'')};
       if(s.page==='map' && !(s.map==='cosmos'&&s.deep)) Object.assign(s,place);
       return go({...place,page:'card'},pos);
     }
@@ -186,6 +205,14 @@ main.onclick=async e=>{
     }
     case 'read': {
       const current=s;
+      if(navigation.read){
+        el.focus({preventScroll:true});
+        const status=main.querySelector('[role=status]');
+        status.textContent='Открываем книгу…';
+        const error=await navigation.read(s.row,()=>s===current&&el.isConnected);
+        if(error&&s===current) status.textContent=error+' · '+address(s.row);
+        return;
+      }
       const text=await excerpt(s.row,esc).catch(()=>null);
       if(s!==current) return;
       if(text) return go({page:'reader',excerpt:text},pos);
@@ -199,9 +226,11 @@ main.onclick=async e=>{
 
 return {
   snapshot, restore,
-  enter(book) {
+  enter(book,name='',ref='') {
     s=initial(book);
-    if(navigation.accepted) s.page='map';
+    s.name=name;
+    s.ref=ref;
+    if(navigation.accepted) s.page=name?'card':'map';
     render();
   }
 };
