@@ -20,7 +20,14 @@ STRAITS = {'Аттика', 'Беотия', 'Фтия', 'Саламин', 'Эги
            'Фракия', 'Геллеспонт', 'Босфор', 'Пропонтида', 'Симплегады',
            'Троада', 'Фригия', 'Лидия', 'Иония', 'Ликия', 'Скамандр', 'Дардан',
            'Ида (Фригия)', 'Скейские ворота', 'Ахейский лагерь', 'Равнина Илиона'}
+EGYPT = {'Египет', 'Нил', 'Ливия', 'Африка', 'Кипр', 'Сериф', 'Аркадия', 'Писа',
+         'Элида', 'Алфей', 'Калидон', 'Этолия', 'Ахелой', 'Ойхалия', 'Элевсин',
+         'Киферон', 'Истм', 'Марафон', 'Додона', 'Колон', 'Омфал', 'Истр',
+         'Лесбос', 'Мизия', 'Сицилия', 'Турция', 'Кавказ', 'Ида (Крит)',
+         'Пирам', 'Фисба', 'Эреб', 'Хаос', 'Космос', 'Верхний мир'}
 REGISTERS = {
+    **{f'egypt-{b}.csv': (EGYPT, b, count)
+       for b, count in zip('mhtk', (129, 190, 39, 201), strict=True)},
     **{f'straits-{b}.csv': (STRAITS, b, count)
        for b, count in zip('mhtk', (45, 100, 219, 192), strict=True)},
     **{f'world-{b}.csv': (WORLD, b, count)
@@ -43,6 +50,34 @@ for slug, place, sizes in [
 
 CITY = {'город', 'владения', 'неясно'}
 SENSES = {
+    'Египет': {'страна', 'имя'},
+    'Нил': {'река', 'имя', 'река + имя'},
+    'Ливия': {'страна', 'область', 'имя'},
+    'Африка': {'часть света'},
+    **{name: {'остров'} for name in ('Кипр', 'Сериф', 'Лесбос', 'Сицилия')},
+    'Аркадия': {'область'},
+    **{name: {'город', 'владения'} for name in ('Писа', 'Калидон', 'Ойхалия', 'Элевсин')},
+    'Элида': {'область', 'владения'},
+    'Этолия': {'область', 'владения'},
+    'Алфей': {'река', 'имя'},
+    'Ахелой': {'река', 'имя', 'река + имя'},
+    'Киферон': {'гора'},
+    'Истм': {'перешеек'},
+    'Марафон': {'равнина', 'город'},
+    'Додона': {'город'},
+    'Колон': {'город', 'название'},
+    'Омфал': {'камень', 'имя'},
+    'Истр': {'река'},
+    'Мизия': {'город', 'область', 'владения'},
+    'Турция': {'страна'},
+    'Кавказ': {'горы'},
+    'Ида (Крит)': {'гора'},
+    'Пирам': {'имя', 'название', 'река + имя'},
+    'Фисба': {'имя', 'название', 'ручей + имя'},
+    'Эреб': {'мир', 'имя', 'стихия', 'стихия + имя'},
+    'Хаос': {'начало', 'имя'},
+    'Космос': {'мир'},
+    'Верхний мир': {'мир'},
     **{name: {'область'} for name in ('Аттика', 'Беотия', 'Фтия', 'Фракия',
                                     'Троада', 'Фригия', 'Лидия', 'Иония')},
     'Ликия': {'страна'},
@@ -104,6 +139,13 @@ THEBES_EXCEPTIONS = {
 }
 # The same paragraph can name a deity and describe a physical place.
 MIXED = {
+    ('Нил', 'm', 'ch1-5.xhtml', '17'),
+    ('Нил', 'h', 'ch1-8.xhtml', '225'),
+    ('Нил', 'h', 'ch1-35.xhtml', '35'),
+    ('Ахелой', 'k', 'ch1-36.xhtml', '97'),
+    ('Пирам', 'm', 'ch1-25.xhtml', '144'),
+    ('Фисба', 'm', 'ch1-25.xhtml', '144'),
+    ('Эреб', 'm', 'ch1-4.xhtml', '16'),
     ('Дардан', 't', 'ch1-3.xhtml', '7'),
     ('Скамандр', 't', 'ch1-13.xhtml', '91'),
     ('Скамандр', 'k', 'ch1-26.xhtml', '24'),
@@ -151,13 +193,14 @@ for file, (places, book, size) in REGISTERS.items():
                 and (book is None or r['Книга'] == book)]
     part = rows(file)
     assert len(part) == size and Counter(map(address, part)) == Counter(expected), file
-    if places in (PELOP, ROUTES, WORLD, STRAITS):
+    if places in (PELOP, ROUTES, WORLD, STRAITS, EGYPT):
         assert list(map(address, part)) == expected, file
     review.extend(part)
     print(file, size, dict(Counter(r['Роль'] for r in part)),
           dict(Counter(r['Привязка'] for r in part)))
 assert Counter(map(address, review)) == Counter(hits.keys())
-assert {address(r) for r in review if r['Название'] in ROUTES | WORLD | STRAITS and '+' in r['Место']} == MIXED
+assert {address(r) for r in review
+        if r['Название'] in ROUTES | WORLD | STRAITS | EGYPT and '+' in r['Место']} == MIXED
 episodes = json.loads((ROOT / 'data/episodes.json').read_text(encoding='utf-8'))
 versions = {(e['id'], v['book'], v['id']) for e in episodes for v in e['versions']}
 for r in review:
@@ -214,6 +257,25 @@ def catalog_addresses(name):
 
 assert catalog_addresses('Ида (Крит)') & senses('Ида (Фригия)').keys() == {
     ('m', 'ch2-122.xhtml', '2')}
+assert senses('Ида (Крит)') == {
+    ('m', 'ch1-5.xhtml', '158'): 'гора', ('m', 'ch2-122.xhtml', '2'): 'гора'}
+africa = catalog_addresses('Северная Африка') | catalog_addresses('Восточная Африка')
+assert len(africa) == 7 and africa <= senses('Африка').keys()
+mysia = catalog_addresses('Мисия')
+assert len(mysia) == 4 and mysia <= senses('Мизия').keys()
+assert {r['Версия'] for r in review if r['Название'] in {'Ида (Крит)', 'Ида (Фригия)'}
+        and address(r)[1:] == ('m', 'ch2-122.xhtml', '2')} == {'salmacis-stream-m'}
+assert Counter(senses('Алфей').values()) == {'река': 5, 'имя': 15}
+assert senses('Алфей')['h', 'ch1-11.xhtml', '81'] == 'река'
+assert senses('Ахелой')['k', 'ch1-36.xhtml', '98'] == 'река'
+assert senses('Египет')['k', 'ch1-11.xhtml', '91'] == 'страна'
+assert Counter(senses('Омфал').values()) == {'камень': 5, 'имя': 7}
+for name, water, count in [('Пирам', 'река', 3), ('Фисба', 'ручей', 1)]:
+    change = ('m', 'ch1-25.xhtml', '144')
+    assert hits[name, *change] == count
+    assert {k: v for k, v in senses(name).items() if v != 'имя'} == {
+        ('m', 'ch1-25.xhtml', '131'): 'название', change: water + ' + имя'}
+
 bridges = catalog_addresses('Мост через Скамандр')
 assert len(bridges) == 2 and all(river[k] == 'река' for k in bridges)
 plain = senses('Равнина Илиона').keys()
@@ -222,8 +284,10 @@ assert plain <= senses('Троя').keys() | catalog_addresses('Дардания'
 
 # Atlas coordinates count every p, including empty elements and captions.
 index = [r for r in rows('index.csv') if r['Название'] in PLACES]
-forms = {word: r['Название'] for r in index
-         for word in r['Формы в поиске'].split(', ')}
+by_place = {r['Название']: r['Формы в поиске'].split(', ') for r in index}
+assert set(by_place['Ида (Крит)']) == {'Ида', 'Иды'} <= set(by_place['Ида (Фригия)'])
+forms = {word: place for place, words in by_place.items() if place != 'Ида (Крит)'
+         for word in words}
 # Count phrases independently of single words, including both names of Styx.
 phrases = re.compile(r'(?<![а-яёА-ЯЁa-zA-Z0-9-])(?:' + '|'.join(
     re.escape(form) for form in forms if ' ' in form
@@ -253,6 +317,10 @@ for book, prefix in [('m', 'Mif'), ('h', 'Gieroi'), ('t', 'Troia'), ('k', 'Kun')
                         if word in {'Ксанф', 'Ксанфа'} and location not in river_aliases:
                             excluded[book, 'Ксанф'] += 1
                             continue
+                        # The plural in note 122 refers to both mountains.
+                        if (word, location) in {('Ида', ('m', 'ch1-5.xhtml', 158)),
+                                                ('Иды', ('m', 'ch2-122.xhtml', 2))}:
+                            actual['Ида (Крит)', book, path[4:], str(i)] += 1
                         if word == 'Ида' and location == ('m', 'ch1-5.xhtml', 158):
                             excluded[book, word] += 1
                             continue
