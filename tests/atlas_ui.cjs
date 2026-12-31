@@ -60,6 +60,7 @@ async function cards(page,keyboard,books,app=false) {
     }
     for(const n of ['Фокида','Омфал']) {
       await press('place',n);
+      if(n==='Фокида') assert.ok(await button('place','Дельфы').isVisible());
       await check(n==='Фокида'?'Фокида|m|ch1-18.xhtml|37':'Дельфы|k|ch1-33.xhtml|43');
       await back();
     }
@@ -127,6 +128,9 @@ async function cards(page,keyboard,books,app=false) {
     await press('plans');
     await press('info');
     for(const part of ['ch1-18.xhtml|6','ch1-18.xhtml|12','ch2.xhtml|381']) await check('Истр|k|'+part);
+    await press('place','Адриатическое море');
+    assert.ok(await button('again','Адриатическое море|k|ch1-18.xhtml|12').isVisible());
+    await back();
     await back();
     await back();
     await filter('');

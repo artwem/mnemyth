@@ -123,7 +123,7 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
     const links=[...c.links];
     if(s.books.includes('k')&&['Парнас','Итака'].includes(c.name))
       links.push({kind:'memory',from:'Итака',to:'Парнас',text:'Эвриклея узнаёт шрам от давней охоты. Одиссей не возвращается на гору.',refs:['Парнас|k|ch1-31.xhtml|43']});
-    if(c.name==='Дельфы'&&s.books.includes('m'))
+    if(['Дельфы','Фокида'].includes(c.name)&&s.books.includes('m'))
       links.push({kind:'location',from:'Фокида',to:'Дельфы',text:'Город находится в Фокиде.',refs:['Фокида|m|ch1-18.xhtml|37']});
     if(links.length) html+='<h2>Связи</h2>';
     for(const link of links) {
@@ -142,10 +142,11 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
   function stopKey(s,stop) {
     return stop.refs.includes(s.ref)?s.ref:stop.refs[0];
   }
-  function stopPlace(s,stop) {
+  function stopPlace(s,v,stop) {
     const key=stopKey(s,stop);
-    // У выхода в Адриатику основание размечено по Истру.
-    return btn(stop.place,'place',stop.place,key.startsWith(stop.place+'|')?'data-ref="'+esc(key)+'"':'');
+    // Один абзац может описывать и путь по Истру, и прибытие в Адриатику.
+    const ref=Atlas.key(stop.place,v.resolve(key));
+    return btn(stop.place,'place',stop.place,v.resolve(ref)?'data-ref="'+esc(ref)+'"':'');
   }
   function routeDiagram(s,v,route) {
     const nodes=route.stops.map((stop,i)=>{
@@ -167,7 +168,7 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
     }
     if(s.books.includes('h')) list.push({title:'Арго · Симплегады',book:'h',stops:[
       {place:'Симплегады',kind:'plan',text:'Нестор предлагает обход по суше.',refs:['Симплегады|h|ch1-21.xhtml|256']},
-      {place:'Симплегады',kind:'pass',text:'Корабль проходит между скалами.',refs:['Симплегады|h|ch1-21.xhtml|316']}
+      {place:'Симплегады',kind:'pass',text:'После прохода «Арго» скалы больше не сходятся.',refs:['Симплегады|h|ch1-21.xhtml|316']}
     ]});
     if(s.books.includes('k')) list.push({title:'Арго · Обратный путь',book:'k',stops:[
       {place:'Истр',kind:'plan',text:'Намечен выход в Адриатику.',refs:['Истр|k|ch1-18.xhtml|6']},
@@ -178,7 +179,7 @@ window.AtlasCards = ({btn,esc,pressed,integrated,art=()=>null,canRead=()=>false,
       (list.length?'':'<p>Для этой книги маршруты ещё не размечены.</p>')+
       list.map(r=>'<h2>'+esc(r.title)+'</h2><p class="meta">'+Atlas.books[r.book]+'</p>'+routeDiagram(s,v,r)+
         r.stops.map((stop,i)=>s.hidePlans&&stop.kind==='plan'?'':'<article class="route '+stop.kind+'"><small>'+
-        (i+1)+' · '+kinds[stop.kind]+'</small><p>'+stopPlace(s,stop)+'</p>'+
+        (i+1)+' · '+kinds[stop.kind]+'</small><p>'+stopPlace(s,v,stop)+'</p>'+
         esc(stop.text)+'<br>'+refs(s,v,stop.refs)+'</article>').join('')).join('');
   }
   return {landscape,card,routes,source,address};
