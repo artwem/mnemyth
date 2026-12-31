@@ -15,8 +15,42 @@ function rememberConfusion(review,pair){
   const [correct,chosen]=pair;
   if(!correct||!chosen||correct===chosen)return;
   const others=confusionPairs(review).filter(([a,b])=>a!==correct||b!==chosen);
+  if(others.length<confusionPairs(review).length){
+    const repeated=review.repeatedConfusions||[];
+    if(!repeated.some(([a,b])=>a===correct&&b===chosen))review.repeatedConfusions=[...repeated,pair];
+  }
   review.confusions=[pair,...others];
   review.confusion=pair;
+}
+function frequentConfusions(items,reviews){
+  const seen=new Set(),frequent=new Map();
+  for(const q of items){
+    const review=reviews[q.key];
+    const unique=new Map(confusionPairs(review).map(pair=>[JSON.stringify(pair),pair]));
+    for(const pair of unique.values()){
+      const key=JSON.stringify([...pair].sort());
+      if(seen.has(key)||review.repeatedConfusions?.some(([a,b])=>a===pair[0]&&b===pair[1]))frequent.set(key,pair);
+      seen.add(key);
+    }
+  }
+  return [...frequent.values()];
+}
+function recentResults(items,reviews,now=Date.now()){
+  const days=new Map();
+  let independent=0,helped=0,forgotten=0,attempts=0;
+  for(const q of items)for(const [at,ok,help] of reviews[q.key]?.history||[]){
+    if(at<=now-7*86400000||at>now)continue;
+    if(!help)attempts++;
+    if(!ok)forgotten++;
+    else if(help)helped++;
+    else independent++;
+    const date=new Date(at).setHours(0,0,0,0);
+    const day=days.get(date)||{total:0,independent:0};
+    day.total++;
+    if(ok&&!help)day.independent++;
+    days.set(date,day);
+  }
+  return {independent,helped,forgotten,attempts,days};
 }
 function knowledge(items,reviews){
   let answered=0,correct=0,independent=0,latest=0,mastered=0;
@@ -196,6 +230,7 @@ function backupChanges(data){
       const pair=p=>strings(p)&&p.length===2;
       if(r.confusion!==undefined)check(pair(r.confusion));
       if(r.confusions!==undefined)check(Array.isArray(r.confusions)&&r.confusions.every(pair));
+      if(r.repeatedConfusions!==undefined)check(Array.isArray(r.repeatedConfusions)&&r.repeatedConfusions.every(pair));
       check(Array.isArray(r.history)&&r.history.every(h=>Array.isArray(h)&&Number.isFinite(h[0])&&typeof h[1]==='boolean'&&typeof h[2]==='boolean'));
     }
   }

@@ -38,6 +38,9 @@ function createTrainingView({el,button,note}){
       if(shown<items.length)panel.append(more);
     }
     panel.ontoggle=()=>{if(panel.open&&!shown)page()};
+    panel.restoreCount=count=>{
+      while(shown<Math.min(count,items.length))page();
+    };
     parent.append(panel);
   }
   return {position,progress,review,answerText};

@@ -491,10 +491,24 @@ const savedPair=ctx.correction(nextPair,true,103);
 assert.deepEqual([...ctx.confusionPairs(savedPair)],[['zeus','apollo'],['zeus','ares']]);
 assert.deepEqual(savedPair.confusion,['zeus','apollo']);
 assert.equal(oldPair.confusions,undefined);
+assert.equal(ctx.frequentConfusions(hundred,{[one]:oldPair}).length,0);
+assert.deepEqual([...ctx.frequentConfusions(hundred,{[one]:savedPair})],[['zeus','apollo']]);
+assert.equal(ctx.frequentConfusions(hundred,{[one]:oldPair,[two]:{confusion:['ares','zeus']}}).length,1);
+assert.equal(ctx.frequentConfusions(hundred.slice(1),{[one]:oldPair,[two]:oldPair}).length,0);
+const recent=ctx.recentResults(hundred,answers,7*day+99);
+assert.equal(recent.independent,9);
+assert.equal(recent.helped,2);
+assert.equal(recent.forgotten,1);
+assert.equal(recent.attempts,10);
+assert.equal(recent.days.size,1);
+assert.equal(ctx.recentResults(hundred,answers,7*day+100).attempts,1);
+assert.equal(ctx.recentResults(hundred,answers,7*day+101).days.size,0);
+assert.equal(ctx.recentResults(hundred,answers,99).days.size,0);
 const withReview=r=>({...backup,version:3,lastBook:'',collections:[],learning:{done:[],stars:[],seen:[],safe:false,reviews:{one:r}}});
 assert.doesNotThrow(()=>ctx.backupChanges(withReview(oldPair)));
 assert.doesNotThrow(()=>ctx.backupChanges(withReview(savedPair)));
 assert.throws(()=>ctx.backupChanges(withReview({...savedPair,confusions:[['zeus']]})));
+assert.throws(()=>ctx.backupChanges(withReview({...savedPair,repeatedConfusions:[['zeus']]})));
 vm.runInContext(fs.readFileSync('src/stories.js','utf8'),ctx);
 const testState={
   seen:['old','favorite','often','recent','legacy'],stars:['favorite'],

@@ -334,7 +334,9 @@ dialog.book-search{width:min(640px,96vw);max-width:96vw;padding:0 16px 14px;max-
 @media(max-width:365px){#learnTools,#learnTools button{font-size:13px}#learnTools button{padding-inline:6px}}
 .learn-card details button,#v-study details button,.learn-answer{display:block;width:100%;margin:var(--control-gap) 0 0;text-align:left;white-space:normal;line-height:1.4;padding:12px}
 #v-study .knowledge{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:14px;background:var(--soft);border-radius:12px}
-.knowledge :is(h4,.learn-row,p){margin:0}
+.knowledge :is(h3,h4,.learn-row,p){margin:0}
+.knowledge-details .knowledge{margin-top:var(--block-gap)}
+#v-study :is(.knowledge,.knowledge-details) summary{min-height:44px;padding-block:10px}
 .knowledge h4{font:600 1.15rem/1.35 Georgia,serif;overflow-wrap:anywhere}
 .knowledge .learn-row{gap:2px 10px}
 .knowledge progress{accent-color:var(--acc);width:100%;height:8px}

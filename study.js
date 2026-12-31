@@ -589,8 +589,9 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     const keys=[saved.key,...saved.queue,...saved.answers.map(a=>a.key)];
     if(!keys.every(key=>questions.has(key)&&visible(questions.get(key))))return;
     const {key,retry,queue,wrong,mistakes,...fields}=structuredClone(saved);
+    if(retry)for(const answer of fields.answers)answer.help=true;
     const get=key=>retry?{...questions.get(key),retry:true}:questions.get(key);
-    return {...fields,q:get(key),queue:queue.map(get),
+    return {...fields,reinforcement:retry,q:get(key),queue:queue.map(get),
       wrong:wrong.map(key=>({...get(key),retry:true})),
       mistakes:new Map(mistakes.map(([key,picked])=>[key,{q:get(key),picked}]))};
   }
@@ -653,7 +654,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     if(!list.length)return;
     const queue=dailyQueue(list,state.reviews,max);
     if(selection)for(const q of queue)selection.add(q.key);
-    round={queue,selection,free,answers:[],score:0,n:0,wrong:[],mistakes:new Map(),token:token??undefined};
+    round={queue,selection,free,reinforcement:!!queue[0].retry,answers:[],score:0,n:0,wrong:[],mistakes:new Map(),token:token??undefined};
     advance();
   }
   function advance(){
@@ -728,7 +729,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     r.hard=hard;r.at??=Date.now();
     for(const button of study.querySelectorAll('button'))button.disabled=true;
     const before={...r};
-    if(!r.free)r.answers=[...r.answers,{key:q.key,ok,hard,help:r.hint>0||r.view==='choices'}];
+    r.answers=[...r.answers,{key:q.key,ok,hard,help:!!q.retry||r.hint>0||r.view==='choices'}];
     delete r.pending;
     r.result=ok;r.n++;if(ok)r.score++;
     if(!ok){
@@ -808,14 +809,19 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     const r=round,q=r.q,exit=button('Завершить',()=>{checkpoint(true);scrollTo(0,0)});
     if(r.free)study.append(note('Без оценки · результаты не записываются.'));
     if(!q){
-      study.append(heading('Верно · '+r.score+' из '+r.n),exit);
+      const helped=r.answers.filter(a=>a.ok&&a.help).length;
+      study.append(heading('Верно · '+r.score+' из '+r.n),
+        breakdown(r.score-helped,helped,r.n-r.score),exit);
+      if(r.wrong.length)study.append(action('Повторить ошибки · '+r.wrong.length,()=>start(r.wrong,Infinity)),
+        note('Закрепление по желанию. Ступень не повысится.'));
+      if(r.reinforcement)
+        study.append(note('При закреплении верный ответ учитывается как ответ с помощью.'));
       if(r.selection){
         const more=selectedQuestions(bank.filter(visible)).filter(q=>!r.selection.has(q.key));
         if(more.length)study.append(action('Ещё '+Math.min(5,more.length),()=>start(more,5,r.selection)));
         else study.append(note('Все вопросы из этого набора пройдены. Чтобы выбрать заново, нажми «Завершить».'));
       }
       training.review(study,[...r.mistakes.values()].filter(item=>visible(item.q)));
-      if(r.wrong.length)study.append(action('Повторить ошибки · '+r.wrong.length,()=>start(r.wrong,Infinity)));
       return;
     }
     const list=q.kind==='list',multi=['match','order'].includes(q.kind),done=r.result!==null;
@@ -949,12 +955,36 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     study.append(note(namesOnly()?'Нет доступных вопросов в режиме «Только знакомство».':'Нет доступных вопросов. Измени фильтры или отметь главы в настройках.'));
     if(directory.restricted())study.append(accessAction());
   }
+  function breakdown(independent,helped,forgotten){
+    const box=el('section',null,'knowledge');
+    for(const [label,n] of [['Самостоятельно',independent],['С помощью',helped],['Забыто',forgotten]])
+      box.append(row(el('span',label),el('b',String(n))));
+    return box;
+  }
   function showKnowledge(list){
     if(!list.length){
       noQuestions();
       return;
     }
     const reviews=state.reviews;
+    const recent=recentResults(list,reviews);
+    const {independent,helped,forgotten,attempts,days}=recent;
+    const overview=breakdown(independent,helped,forgotten);
+    overview.prepend(el('h3','За последние 7 суток'));
+    if(!days.size)overview.append(note('За этот период ответов нет.'));
+    else {
+      overview.append(note(attempts<5?'Для оценки точности нужно хотя бы 5 попыток без помощи.':
+        'Точность без помощи · '+percentage(100*independent/attempts)+' · '+independent+' из '+attempts),
+        note('Подсказки, варианты, угадывание и закрепление не входят в точность.'));
+      const dates=el('details');
+      dates.append(el('summary','Занятия по дням'));
+      for(const [date,day] of [...days].sort(([a],[b])=>b-a))
+        dates.append(note(new Date(date).toLocaleDateString('ru-RU')+' · самостоятельно '+day.independent+' из '+day.total));
+      overview.append(dates);
+    }
+    study.append(overview);
+    const details=el('details',null,'knowledge-details');
+    details.append(el('summary','Подробности за всё время'));
     function summary(label,k,practice=false){
       const box=el('section',null,'knowledge');
       box.append(el('h4',label));
@@ -979,7 +1009,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
           }));
         }
       }
-      study.append(box);
+      details.append(box);
     }
     const failed=list.filter(q=>reviews[q.key]?.failed);
     summary('Все доступные задания',knowledge(list,reviews));
@@ -988,9 +1018,15 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
       if(tab==='stats')switchSection('study');
       start(failed);
     }));
-    study.append(note('Охват учитывает вопросы с ответом. Точность учитывает первый ответ на каждый из них, включая ответы с помощью. Повторить можно ошибки и вопросы на нулевой ступени.'));
+    const frequent=frequentConfusions(list,reviews).filter(canCompare);
+    if(frequent.length){
+      study.append(el('h3','Часто путаешь'),note('Две или больше ошибок за всё время.'));
+      for(const pair of frequent)comparePair(pair);
+    }
+    study.append(details);
+    details.append(note('Охват учитывает вопросы с ответом. Точность первой попытки включает ответы с помощью. Повторить можно ошибки и вопросы на нулевой ступени.'));
     for(const field of ['topic','book','status']){
-      study.append(el('h3',({book:'Книги',topic:'Темы',status:'Состояние'})[field]));
+      details.append(el('h3',({book:'Книги',topic:'Темы',status:'Состояние'})[field]));
       const groups=new Map();
       for(const q of list){
         const key=field==='status'?learningStatus(reviews[q.key]):field==='book'?B[q.book]||(q.book==='all'?'Несколько книг':'Справочник'):q.topic;
@@ -998,7 +1034,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
         groups.get(key).push(q);
       }
       if(field==='status'){
-        for(const [label,items] of groups)study.append(row(el('span',label),el('b',String(items.length))));
+        for(const [label,items] of groups)details.append(row(el('span',label),el('b',String(items.length))));
         continue;
       }
       const rows=[...groups].map(([label,items])=>[label,knowledge(items,reviews)]);
@@ -1008,10 +1044,10 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     if(!directory.restricted()){
       const pairs=new Map();
       for(const q of list)for(const pair of confusionPairs(reviews[q.key])){
-        if(canCompare(pair))pairs.set(JSON.stringify(pair),pair);
+        if(canCompare(pair)&&!frequent.some(p=>p.includes(pair[0])&&p.includes(pair[1])))pairs.set(JSON.stringify(pair),pair);
       }
-      if(pairs.size)study.append(el('h3','Перепутанные персонажи'),note('Первым указан верный ответ, вторым — выбранный.'));
-      for(const pair of pairs.values())comparePair(pair);
+      if(pairs.size)details.append(el('h3','Разовые ошибки'),note('Первым указан верный ответ, вторым — выбранный.'));
+      for(const pair of pairs.values())comparePair(pair,details);
     }
   }
   const formats={choice:'Обычные вопросы',reverse:'Обратные вопросы',list:'Перечни',tree:'Восстановить древо',
@@ -1093,7 +1129,9 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     const token=storedRound()?.token??null;
     const launch=action((saved?'Начать заново · ':'Начать · ')+Math.min(limit,list.length),()=>start(list,limit,new Set(),token));
     launch.id='studyStart';launch.disabled=!list.length;
-    const info=note('Доступно вопросов · '+list.length+' · Освоено '+count(list));
+    const {independent,helped,forgotten}=recentResults(list,state.reviews);
+    const total=independent+helped+forgotten;
+    const info=note('Доступно вопросов · '+list.length+(total?' · За 7 суток самостоятельно '+independent+' из '+total:''));
     info.setAttribute('aria-live','polite');
     study.append(info);
     if(list.length&&limit!==Infinity&&limit>list.length)study.append(note('В этом наборе меньше вопросов. Пройдём все без повторов.'));
@@ -1127,7 +1165,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
       }
     }
     const rules=el('details');
-    rules.append(el('summary','Как меняется ступень'),note('После самостоятельного ответа интервалы составляют 1, 3, 7, 14, 30, 60 и 120 дней. «С трудом» сокращает интервал вдвое. Подсказка, варианты или «Я угадал» отменяют повышение. Досрочный верный ответ сохраняет срок. Ошибка снижает ступень на две, до нуля.'));
+    rules.append(el('summary','Как меняется ступень'),note('Освоено '+count(list)),note('После самостоятельного ответа интервалы составляют 1, 3, 7, 14, 30, 60 и 120 дней. «С трудом» сокращает интервал вдвое. Подсказка, варианты или «Я угадал» отменяют повышение. Досрочный верный ответ сохраняет срок. Ошибка снижает ступень на две, до нуля.'));
     study.append(advanced,rules);
     if(focus||topic||mode!=='Все'||format||level||excluded.size)
       study.append(button('Сбросить фильтры',()=>{resetPractice();render();$('studyStart').focus()}));

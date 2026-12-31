@@ -206,6 +206,8 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  await p.selectOption('#v-study select[aria-label="Режим"]','Пора повторить');
  const due=p.locator('#studyStart');
  assert.equal(await due.innerText(),'Начать · 1');
+ const stages=p.getByText('Как меняется ступень',{exact:true});
+ await stages.click();
  assert.match(await p.locator('#v-study').innerText(),/Освоено 1 из/);
  await due.click();
  await p.locator('#v-study .round-progress').waitFor();
@@ -219,9 +221,11 @@ async function checkStudy(browser,width=375,colorScheme='light'){
  const failed=(await profile(p)).learning.reviews[roman.key];
  assert.equal(failed.stage,5);
  assert.equal(failed.failed,true);
+ await stages.click();
  assert.match(await p.locator('#v-study').innerText(),/Освоено 0 из/);
  await p.selectOption('#v-study select[aria-label="Режим"]','Только новые');
  assert.equal(await due.count(),1);
+ await stages.click();
  assert.doesNotMatch(await p.locator('#v-study').innerText(),/Освоено 1 из/);
  await openMenu.selectBook(p,'m');
  await openMenu(p,'library');

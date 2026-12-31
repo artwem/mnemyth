@@ -375,6 +375,10 @@ function saveScreen(push=false,link=document.activeElement,atlas){
     stories:tab==='facts'?window.storyNavigation.snapshot():null,
     focus:focusState(link?.id==='treeAtlas'?lastControl:link),link:returnLink(link),episode:window.episodeNavigation?.snapshot(),
     comparison:tab==='personal'?directory.comparisonState():null,
+    knowledge:(tab==='study'||tab==='stats')&&$('v-study').querySelector('.knowledge-details')?{
+      expanded:[...$('v-study').querySelectorAll('details')].map(d=>d.open&&d.querySelector('summary').textContent),
+      shown:$('v-study').querySelectorAll('.mistakes article').length
+    }:null,
     expanded:tab==='personal'&&!personalDiagram()?[...$('profile').querySelectorAll('details')].map(d=>d.open):null,
     filters:tab==='cards'?cardFilters():null,
     search:tab==='home'?window.atlasPanel.homeQuery():null,
@@ -481,6 +485,12 @@ function restoreContent(prev){
   if(prev.stories)window.storyNavigation.expand(prev.stories);
   restoreTree(prev.tree);
   if(prev.comparison)directory.restoreComparison(prev.comparison);
+  if(prev.knowledge&&$('v-study').querySelector('.knowledge-details')){
+    $('v-study').querySelector('.mistakes')?.restoreCount(prev.knowledge.shown);
+    $('v-study').querySelectorAll('details').forEach((d,i)=>{
+      d.open=prev.knowledge.expanded[i]===d.querySelector('summary').textContent;
+    });
+  }
   if(prev.expanded)$('profile').querySelectorAll('details').forEach((d,i)=>d.open=!!prev.expanded[i]);
   if(prev.tab==='library'&&window.readerNavigation.restore(prev.reader))return;
   if(!prev.atlas)window.scrollTo(0,prev.y);
