@@ -16,4 +16,26 @@ const failOnce = (page,method,field) => page.evaluate(([method,field]) => {
   };
 }, [method,field]);
 
-module.exports = {profile,failOnce};
+async function bookHashes(page,keys){
+  return page.evaluate(async keys=>{
+    const read=request=>new Promise((resolve,reject)=>{
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error);
+    });
+    const db=await read(indexedDB.open('MNEMYTH-local'));
+    try{
+      const books=db.transaction('books').objectStore('books');
+      keys??=Object.keys(B);
+      const [count,...rows]=await Promise.all([read(books.count()),...keys.map(key=>read(books.get(key)))]);
+      if(count!==keys.length)throw Error('Unexpected EPUB count');
+      return Promise.all(rows.map(async (row,i)=>{
+        const key=keys[i];
+        if(!row?.exact)throw Error('Missing exact EPUB '+key);
+        const hash=await crypto.subtle.digest('SHA-256',await row.blob.arrayBuffer());
+        return [key,...new Uint8Array(hash)];
+      }));
+    }finally{db.close()}
+  },keys);
+}
+
+module.exports = {profile,failOnce,bookHashes};

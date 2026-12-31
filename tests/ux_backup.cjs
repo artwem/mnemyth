@@ -1,17 +1,38 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
+const os=require('node:os');
+const path=require('node:path');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
+const {bookHashes,failOnce}=require('./profile.cjs');
 const menu=require('./menu.cjs');
 const url=pathToFileURL('index.html').href;
+const withBooks=process.argv.includes('--books');
+
+async function addBooks(page,prefixes){
+  const files=await fs.readdir('books');
+  await menu(page,'library');
+  await page.setInputFiles('#importEPUB',prefixes.map(prefix=>'books/'+files.find(name=>name.startsWith(prefix))));
+  await page.waitForFunction(count=>document.querySelector('#bookList').innerText.split('Точные ссылки').length===count+1,prefixes.length);
+}
+
+async function download(page){
+  const [file]=await Promise.all([page.waitForEvent('download'),page.click('.backup button')]);
+  return JSON.parse(await fs.readFile(await file.path(),'utf8'));
+}
 
 (async()=>{
-  const browser=await chromium.launch();
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'mnemyth-backup-'));
+  let context;
   const errors=[];
   try{
-    async function fresh(){
-      const page=await browser.newPage({offline:true,viewport:{width:375,height:670},reducedMotion:'reduce'});
+    async function launch(profile){
+      await context?.close();
+      context=await chromium.launchPersistentContext(path.join(dir,profile),{
+        offline:true,viewport:{width:375,height:670},reducedMotion:'reduce'
+      });
+      const page=context.pages()[0];
       page.setDefaultTimeout(5000);
       page.on('pageerror',e=>errors.push(e.message));
       page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
@@ -24,7 +45,7 @@ const url=pathToFileURL('index.html').href;
       const store=await userStorage.open();
       try{return JSON.parse(JSON.stringify(await store.backup()))}finally{store.close()}
     });
-    const a=await fresh();
+    const a=await launch('sender');
     await a.evaluate(async()=>{
       const store=await userStorage.open();
       const position={b:'k',file:'chapter.xhtml',p:5,anchor:'start',offset:0.25};
@@ -38,6 +59,8 @@ const url=pathToFileURL('index.html').href;
           materials.toggle(data,{type:'fact',key:catalog.facts[0].key},true,name);
         }
         materials.toggle(data,{type:'person',key:'athena'},true);
+        materials.toggle(data,{type:'fact',key:catalog.facts[0].key},true);
+        materials.toggle(data,{type:'place',key:'Итака'},true);
       });
       store.close();
       window.trackRecent('athena');
@@ -57,10 +80,15 @@ const url=pathToFileURL('index.html').href;
       userStorage.local.setItem('mnem-history-facts','[{"key":"k110a","at":123}]');
     });
     await menu(a,'settings','data');
-    const [download]=await Promise.all([a.waitForEvent('download'),a.click('.backup button')]);
-    const copy=JSON.parse(await fs.readFile(await download.path(),'utf8'));
+    const copy=await download(a);
     assert.deepEqual(copy,await snapshot(a));
     assert.equal(copy.practice.result,false);
+    if(withBooks){
+      await a.click('#closeOptions');
+      await addBooks(a,['K']);
+      await menu(a,'settings','data');
+      assert.deepEqual(await download(a),copy);
+    }
     // A continuous round selected from a story also carries two filter sets.
     const continuous=await a.evaluate(async()=>{
       const store=await userStorage.open();
@@ -78,7 +106,7 @@ const url=pathToFileURL('index.html').href;
       }finally{store.close()}
     });
     assert.deepEqual(continuous,[true,true,true,true]);
-    const b=await fresh();
+    let b=await launch('receiver');
     await menu(b,'settings','data');
     const before=await snapshot(b);
     const upload=data=>b.locator('.backup input').setInputFiles({
@@ -106,12 +134,18 @@ const url=pathToFileURL('index.html').href;
       await b.getByText(/Не удалось восстановить/).waitFor();
       assert.deepEqual(await snapshot(b),before);
     }
-    b.once('dialog',d=>d.accept());
-    await Promise.all([b.waitForEvent('load'),upload(copy)]);
-    await b.waitForFunction(()=>window.mnemTab);
-    assert.deepEqual(await snapshot(b),copy);
+    async function restore(data,expected){
+      b.once('dialog',d=>d.accept());
+      await Promise.all([b.waitForEvent('load'),upload(data)]);
+      await b.waitForFunction(()=>window.mnemTab);
+      await menu(b,'settings','data');
+      assert.deepEqual(await download(b),expected);
+    }
+    await restore(copy,copy);
+    assert.deepEqual(await bookHashes(b,[]),[]);
     assert.equal(await b.locator('html').getAttribute('data-contrast'),'high');
     assert.equal(await b.locator('#leading').inputValue(),'2');
+    await b.click('#closeOptions');
     await menu(b,'study');
     await study(b,/^Продолжить/);
     await study(b,'Дальше →');
@@ -136,7 +170,64 @@ const url=pathToFileURL('index.html').href;
     await b.waitForSelector('#v-study:not([inert])');
     const corrected=await snapshot(b);
     assert.equal(corrected.learning.reviews[copy.practice.key].history.length,2);
+    // Keep a different library and settings on the receiving device.
+    if(withBooks)await addBooks(b,['K','G','M','T']);
+    const library=()=>bookHashes(b,withBooks?undefined:[]);
+    const hashes=await library();
+    await b.evaluate(()=>userStorage.local.setItem('mnem-contrast','normal'));
+    const original=await snapshot(b);
+    await menu(b,'settings','data');
+    async function unchanged(){
+      b=await launch('receiver');
+      await menu(b,'settings','data');
+      assert.deepEqual(await download(b),original);
+      assert.deepEqual(await library(),hashes);
+    }
+    const cancel=b.waitForEvent('dialog').then(async d=>{
+      await d.dismiss();
+      const [current,incoming,note]=d.message().split('\n');
+      assert.equal(current,'Сейчас — звёзд 3, коллекций 2, вопросов с ответами 5, позиций 1, закладок 1, история есть, занятие нет');
+      assert.equal(incoming,'Копия v4 — звёзд 3, коллекций 2, вопросов с ответами 1, позиций 1, закладок 1, история есть, занятие есть');
+      assert.match(note,/без объединения.*EPUB останутся.*Создать резервную копию/);
+    });
+    await Promise.all([cancel,upload(copy)]);
+    await unchanged();
+    await b.locator('.backup input').setInputFiles({
+      name:'broken.json',mimeType:'application/json',buffer:Buffer.from('{"version":4,')
+    });
+    await b.getByText(/Не удалось восстановить/).waitFor();
+    await unchanged();
+    await failOnce(b,'put','practice');
+    b.once('dialog',d=>d.accept());
+    await upload(copy);
+    await b.getByText(/Не удалось восстановить/).waitFor();
+    await unchanged();
+    await restore(copy,copy);
+    assert.deepEqual(await library(),hashes);
+
+    // Every partial import starts with the same active round and mixed collections.
+    const position={b:'m',file:'OPS/page.xhtml',anchor:'',p:1};
+    const v1={version:1,favorites:['zeus'],positions:{m:position},bookmarks:[{...position,label:'Маяк'}]};
+    const {key,chapters}=await b.evaluate(()=>catalog.facts.find(f=>f.book==='m'));
+    assert(!copy.learning.stars.includes(key));
+    const v2={...v1,version:2,theme:'dark',font:23,links:false,bookScope:'m',
+      learning:{safe:true,done:chapters,seen:[key],stars:[key],reviews:{}}};
+    const v3={...v2,version:3,lastBook:'m',collections:[{name:'Перенос',facts:[key]}]};
+    for(const legacy of [v1,v2,v3]){
+      const expected={...copy,...legacy,version:4,saved:[{type:'person',key:'zeus'},...copy.saved.slice(1)]};
+      if(legacy.version>=2){
+        expected.practice=null;
+        expected.saved[1]={type:'fact',key};
+      }
+      if(legacy.version===3)expected.collections=[{...v3.collections[0],items:[expected.saved[1]]}];
+      await restore(legacy,expected);
+      assert.deepEqual(await library(),hashes);
+      if(legacy.version<3)await restore(copy,copy);
+    }
     assert.deepEqual(errors,[]);
-    console.log('Offline v4 transfer, corruption checks, resume, five answers and reinforcement OK');
-  }finally{await browser.close()}
+    console.log('Offline v1–v4 restore, cancellation, corruption, write retry, resume and reinforcement OK, EPUBs:',hashes.length);
+  }finally{
+    await context?.close();
+    await fs.rm(dir,{recursive:true,force:true,maxRetries:3});
+  }
 })().catch(error=>{console.error(error);process.exitCode=1});

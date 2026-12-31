@@ -37,11 +37,52 @@ const {profile,failOnce}=require('./profile.cjs');
     await ready(a);
     assert.equal(await study(a).locator('[data-art]').count(),0);
     const initial=await draft(a);
+    // Keep a pending answer in a tab that has not received the restore notification.
+    const late=await context.newPage();
+    await late.addInitScript(()=>{
+      window.BroadcastChannel=class extends BroadcastChannel{
+        constructor(name){
+          super(name);
+          if(name==='MNEMYTH-user')this.addEventListener('message',e=>e.stopImmediatePropagation());
+        }
+      };
+    });
+    await resume(late);
+    // Abort after IndexedDB accepted the put, before the transaction commits.
+    await late.evaluate(()=>{
+      const put=IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put=function(...args){
+        const request=put.apply(this,args);
+        if(this.name==='profile'){
+          IDBObjectStore.prototype.put=put;
+          request.addEventListener('success',()=>this.transaction.abort());
+        }
+        return request;
+      };
+    });
+    await press(late,'Забыл');
+    await study(late).getByRole('alert').waitFor();
+    assert.deepEqual(await draft(a),initial);
+    assert.deepEqual(await reviews(),[]);
+    // Same question and token. Only the profile generation distinguishes this copy.
+    await a.evaluate(async()=>{
+      const store=await userStorage.open();
+      try{await store.restore(backupChanges(JSON.parse(JSON.stringify(await store.backup()))))}
+      finally{store.close()}
+    });
+    await a.locator('#reloadRequired').waitFor();
+    await press(late,'Повторить запись');
+    await late.locator('#reloadRequired').waitFor();
+    assert.deepEqual(await draft(a),initial);
+    assert.deepEqual(await reviews(),[]);
+    await late.close();
+    await resume(a);
     await resume(b);
     await failOnce(a,'put');
     await press(a,'Вспомнил');
     await study(a).getByRole('alert').waitFor();
     assert.deepEqual(await reviews(),[]);
+    assert.deepEqual(await draft(a),initial);
     // Both tabs refer to the same revealed question. Only one transaction may win.
     await Promise.all([press(a,'Повторить запись'),press(b,'Вспомнил')]);
     await Promise.all([a,b].map(p=>study(p).getByText(/другой вкладке|^Верно$/).first().waitFor()));
@@ -50,6 +91,8 @@ const {profile,failOnce}=require('./profile.cjs');
     assert.equal(first.stage,1);
     assert.equal((await reviews()).length,1);
     await resume(a);
+    assert.deepEqual(await reviews(),[first]);
+    assert.equal((await draft(a)).answers.length,1);
     assert.deepEqual((await draft(a)).queue,initial.queue);
     await press(a,'Я угадал');
     await study(a).getByText('Ступень не повышена.').waitFor();

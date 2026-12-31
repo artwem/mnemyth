@@ -96,9 +96,103 @@ async function check(browser,width,colorScheme,size){
   await page.close();
   console.log('Saved search, return and undo OK',width,colorScheme,size);
 }
+async function checkAccess(browser,partial){
+  const page=await browser.newPage({offline:true,colorScheme:partial?'dark':'light',
+    reducedMotion:'reduce',viewport:{width:375,height:670}});
+  const errors=[];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+  await page.goto(pathToFileURL('index.html').href);
+  await page.waitForFunction(()=>window.mnemTab);
+  // Two chapters per book. Only the first is marked on the partial profile.
+  const rows=await page.evaluate(async partial=>{
+    const pairs=[['n1','a1'],['old:m:chaos','m1a'],['s1','d1'],['old:t:dardanus','t1a']];
+    const rows=pairs.flatMap(pair=>pair.map((key,i)=>{
+      const {book,chapters,title,people}=catalog.facts.find(f=>f.key===key);
+      return {book,key,chapter:chapters[0],read:partial&&i===0,title:B[book]+' · '+title,person:i?'':people[0]};
+    }));
+    const store=await userStorage.open();
+    try{
+      await store.update(data=>{
+        for(const {key,person,chapter,book} of rows){
+          const [,file,anchor]=chapter.split(':');
+          data.bookmarks.push({b:book,file:'OPS/'+file,anchor,p:1,label:'Глава '+key});
+          const items=[{type:'fact',key}];
+          if(person)items.push({type:'person',key:person});
+          for(const item of items){
+            materials.toggle(data,item,true);
+            materials.toggle(data,item,true,'Чтение');
+          }
+        }
+        data.learning.done=rows.filter(r=>r.read).map(r=>r.chapter);
+        data.learning.seen=rows.map(r=>r.key);
+      });
+    }finally{store.close()}
+    return rows;
+  },partial);
+  await page.reload();
+  await page.waitForFunction(()=>window.mnemTab);
+  const initial=await profile(page);
+  const star=page.locator('header [data-tab=favorites]');
+  const view=name=>page.click('[data-saved='+name+']');
+  for(const scope of ['','k','m','h','t']){
+    if(scope)await menu.selectBook(page,scope);
+    const selected=rows.filter(r=>!scope||r.book===scope);
+    for(const mode of ['all','names','read']){
+      const label=[scope||'all books',mode,partial?'partial':'empty'].join(' ');
+      if(await page.inputValue('#contextVisibility')!==mode){
+        await page.click('#moreMenu');
+        await page.selectOption('#contextVisibility',mode);
+        await page.waitForSelector('#sections',{state:'hidden'});
+      }
+      const available=selected.filter(r=>mode==='all'||mode==='read'&&r.read);
+      const titles=available.map(r=>r.title).sort();
+      const details=async()=>assert.deepEqual((await page.locator('#favList .saved-item')
+        .allTextContents()).filter(t=>t.startsWith('Деталь · ')).sort(),titles.map(t=>'Деталь · '+t),label);
+      await page.focus('#homeSearch');
+      await star.press('Enter');
+      await details();
+      const person=page.locator('[data-saved-person='+selected[0].person+']');
+      if(mode==='read'&&!partial)assert.equal(await page.locator('.saved-person').count(),0,label);
+      else{
+        await person.focus();
+        const y=await page.evaluate(()=>scrollY);
+        await person.press('Enter');
+        await page.waitForSelector('#profile h2');
+        await page.goBack();
+        await person.waitFor();
+        assert(await person.evaluate(el=>el===document.activeElement),label);
+        assert.equal(await page.evaluate(()=>scrollY),y,label);
+        await details();
+      }
+      await view('collections');
+      await page.fill('#savedSearch','Чтение');
+      await details();
+      await view('history');
+      assert.deepEqual((await page.locator('[data-history-type=fact]').allTextContents()).sort(),titles,label);
+      await view('marks');
+      const marks=page.locator('#favList .mnem-row button:first-child');
+      assert.equal(await marks.count(),selected.length,label);
+      assert.deepEqual(await marks.evaluateAll(nodes=>nodes.filter(n=>!n.disabled).map(n=>n.textContent)),
+        available.map(r=>'Глава '+r.key),label);
+      for(const row of selected)if(!available.includes(row))
+        assert(!(await page.innerText('#favList')).includes('Глава '+row.key),label);
+      await page.click('#favoritesBack');
+      await page.waitForSelector('#homeSearch:focus');
+      const after=await profile(page);
+      for(const key of ['saved','collections','bookmarks','favorites','learning'])
+        assert.deepEqual(after[key],initial[key],label+' '+key);
+    }
+  }
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log('Saved access, protected keys and return OK',partial?'partial':'empty');
+}
 (async()=>{
   const browser=await chromium.launch();
   try{
+    for(const partial of [false,true])await checkAccess(browser,partial);
     for(const width of [320,375,430])for(const theme of ['light','dark'])for(const size of [16,20])
       await check(browser,width,theme,size);
   }finally{await browser.close()}
