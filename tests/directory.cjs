@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 
 async function check(browser,width,colorScheme){
-  const page=await browser.newPage({viewport:{width,height:700},colorScheme,reducedMotion:'reduce'});
+  const page=await browser.newPage({viewport:{width,height:670},colorScheme,offline:true,reducedMotion:'reduce'});
   page.setDefaultTimeout(5000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -23,45 +23,58 @@ async function check(browser,width,colorScheme){
   await cards();
   const view=name=>click('#directoryViews [data-view='+name+']');
   const radius=selector=>page.locator(selector).first().evaluate(e=>getComputedStyle(e).borderRadius);
-  assert(await page.isVisible('.entries-cards .entry-role'));
-  assert.equal(await radius('.entries-cards .portrait'),'12%');
+  const people=require('../data/people.json');
+  const ids=()=>page.locator('#out .tile').evaluateAll(nodes=>nodes.map(n=>n.dataset.person));
+  const checkKinds=async kinds=>assert.deepEqual((await ids()).sort(),
+    people.filter(p=>kinds.includes(p.k)).map(p=>p.id).sort());
+  const reload=async expected=>{
+    await page.reload();
+    await page.waitForFunction(()=>window.mnemTab);
+    await page.addStyleTag({content:'html {font-size:125% !important}'});
+    await cards();
+    assert.equal(await page.getAttribute('#directoryViews [aria-pressed=true]','data-view'),expected);
+    assert(await page.isVisible('.entries-'+expected+' .tile'));
+  };
   await view('list');
-  assert.equal(await page.locator('#out .portrait').count(),0);
-  await page.reload();
-  await page.waitForFunction(()=>window.mnemTab);
-  await page.addStyleTag({content:'html {font-size:125% !important}'});
-  await cards();
-  await click('#leg [data-kind=o]');
-  assert(await page.isVisible('.entries-list .tile'));
-  await fit();
-  await page.click('#openFilters');
-  await click('#clear');
-  await page.click('#applyFilters');
-  const kinds=()=>page.locator('#out .tile small').evaluateAll(nodes=>[...new Set(nodes.map(n=>n.innerText))]);
-  assert.match(await page.locator('#out h2').first().innerText(),/Первобоги и духи/);
-  assert.equal(await page.locator('#leg button:visible').count(),9);
+  await reload('list');
+  assert(await page.isVisible('.entries-list .entry-role'));
+  assert.equal(await radius('.entries-list .portrait'),'12%');
+  await view('gallery');
+  await reload('gallery');
+  await page.evaluate(()=>localStorage.setItem('mnem-directory-view','cards'));
+  await reload('list');
+  assert(await page.isHidden('#count'));
+  assert.equal(await page.locator('#entryKind,#pictured').count(),0);
   assert(await page.locator('#leg button').evaluateAll(buttons=>buttons.every(b=>
     b.offsetHeight>=44&&b.scrollWidth<=b.clientWidth+1)));
-  await click('#leg [data-kind=o]');
-  assert.deepEqual(await kinds(),['Олимпийцы']);
-  await click('#leg [data-kind=p]');
-  assert.deepEqual(await kinds(),['Первобоги']);
-  await page.click('#openFilters');
+  for(const [key,kinds] of [['gods','pton'],['r','r'],['h','h'],['m','m'],['g','g']]){
+    await click('#leg [data-kind='+key+']');
+    await checkKinds(kinds);
+    assert(await page.isVisible('#count'));
+  }
+  await click('#allKinds');
+  assert(await page.isHidden('#count'));
+  await click('#openFilters');
+  await fit();
+  await click('#filterKinds [data-kind=o]');
+  await click('#applyFilters');
+  await checkKinds('o');
+  await click('#openFilters');
+  await click('#filterKinds [data-kind=p]');
+  await page.selectOption('#group','cosmos');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#filtersPanel',{state:'hidden'});
+  await checkKinds('o');
+  await click('#openFilters');
+  assert.equal(await page.inputValue('#group'),'');
   await page.check('#multipleKinds');
-  await page.click('#applyFilters');
-  await click('#leg [data-kind=o]');
-  assert.deepEqual((await kinds()).sort(),['Олимпийцы','Первобоги']);
-  await page.click('#openFilters');
-  await page.check('#pictured');
-  await page.click('#applyFilters');
+  await click('#filterKinds [data-kind=p]');
+  await click('#applyFilters');
+  await checkKinds('op');
   await view('gallery');
   assert.equal(await radius('.entries-gallery .portrait'),'12%');
-  await page.locator('.entries-gallery .tile').first().click();
-  assert.equal(await radius('.portrait-browser .picture-frame'),'12%');
-  await page.keyboard.press('Escape');
-  assert.deepEqual((await kinds()).sort(),['Олимпийцы','Первобоги']);
   assert.equal(await page.locator('#out .initial').count(),0);
-  await view('cards');
+  await view('list');
   const zeus=page.locator('#out [data-person=zeus]');
   await zeus.evaluate(e=>e.scrollIntoView({block:'center'}));
   const top=(await zeus.boundingBox()).y;
@@ -75,60 +88,56 @@ async function check(browser,width,colorScheme){
   await back();
   assert(await zeus.evaluate(e=>e===document.activeElement));
   assert(Math.abs((await zeus.boundingBox()).y-top)<=1);
-  assert(await page.isChecked('#pictured')&&await page.isChecked('#multipleKinds'));
-  await page.click('#openFilters');
-  await page.uncheck('#pictured');
-  await page.click('#applyFilters');
-  await click('#allKinds');
-  await page.click('#openFilters');
-  await page.selectOption('#group','cosmos');
-  await page.click('#applyFilters');
-  assert.equal(await page.locator('#out section').count(),1);
-  await page.click('#openFilters');
+  await checkKinds('op');
+  await click('#openFilters');
+  assert(await page.isChecked('#multipleKinds'));
   await click('#clear');
-  await page.click('#applyFilters');
-  await page.click('#openFilters');
-  await click('#alpha');
-  await page.click('#applyFilters');
+  await click('#applyFilters');
+  assert.equal(await page.locator('#out .tile').count(),people.length);
+  assert(await page.isHidden('#letter'));
+  await page.selectOption('#directorySort','group');
+  assert(await page.isHidden('#letter'));
+  assert.match(await page.locator('#out h2').first().innerText(),/Первобоги и духи/);
+  await click('#openFilters');
+  await page.selectOption('#group','cosmos');
+  await click('#applyFilters');
+  assert.equal(await page.locator('#out section').count(),1);
+  assert.deepEqual((await ids()).sort(),people.filter(p=>p.group==='cosmos').map(p=>p.id).sort());
+  await click('#openFilters');
+  await click('#clear');
+  await click('#applyFilters');
+  await page.selectOption('#directorySort','alpha');
   assert.equal(await page.locator('#out section').count(),0);
   assert.equal(await page.locator('#out .tile b').first().innerText(),'Абант');
-  await page.click('#openFilters');
-  await click('#alpha');
-  await page.click('#applyFilters');
+  assert(await page.isVisible('#letter'));
+  await page.selectOption('#letter',{label:'Я'});
+  assert(await page.evaluate(()=>scrollY>0));
+  assert(await page.isVisible('#out [data-person=jason]:focus'));
+  await page.selectOption('#directorySort','featured');
+  assert(await page.isHidden('#letter'));
   await fit();
-  for(const [type,part] of [['places','Пещера'],['objects','Доспехи'],['m','Полифем'],['events','Побег'],['g','Циклопы']]){
-    await page.selectOption('#entryKind',type);
-    assert((await page.innerText('#otherEntries')).includes(part));
-    if(type==='events'){
-      const images=page.locator('#otherEntries [data-art]');
-      const expected=require('../data/episodes.json').map(e=>'episode-'+e.id);
-      assert.deepEqual(await images.evaluateAll(nodes=>nodes.map(n=>n.dataset.art)),expected);
-      for(const number of [100,200,300,420,421,780,781,876,expected.length]){
-        await images.nth(number-1).click();
-        await page.waitForSelector('.episode[open] [data-zoom="'+expected[number-1]+'"]');
-        await page.getByLabel('Закрыть эпизод').click();
-      }
-      await images.first().click();
+  await click('.primary-nav [data-tab=facts]');
+  const stories=page.locator('#v-facts');
+  const press=name=>stories.getByRole('button',{name,exact:true}).click();
+  await press('Иллюстрации');
+  const images=stories.locator('[data-picture] [data-art]');
+  const expected=require('../data/episodes.json').map(e=>'episode-'+e.id);
+  assert.deepEqual(await images.evaluateAll(nodes=>nodes.map(n=>n.dataset.art)),expected);
+  for(const number of [100,200,300,420,421,780,781,876,expected.length,1]){
+    await images.nth(number-1).click();
+    await press('Открыть эпизод');
+    await page.waitForSelector('.episode[open] [data-zoom="'+expected[number-1]+'"]');
+    if(number===1){
       await click('.episode[open] [data-zoom=episode-escape-polyphemus]');
       await page.waitForSelector('.enlarged [data-art=episode-escape-polyphemus]');
       await fit();
       await page.keyboard.press('Escape');
-      await page.getByLabel('Закрыть эпизод').click();
-      for(const value of ['read','names']){
-        await page.selectOption('#directoryPolicy select',value);
-        assert.equal(await images.count(),0);
-      }
-      await page.selectOption('#directoryPolicy select','all');
     }
-    if(type==='places'||type==='objects'){
-      const id=type==='places'?'polyphemusCave':'achillesArmor';
-      await click('#otherEntries [data-zoom='+id+']');
-      await page.waitForSelector('.enlarged [data-art='+id+']');
-      await page.keyboard.press('Escape');
-    }
-    await fit();
+    await page.getByLabel('Закрыть эпизод').click();
+    await press('К галерее');
+    await images.first().waitFor();
   }
-  await page.selectOption('#entryKind','');
+  await cards();
   await page.fill('#q','Одиссей');
   await click('#out [data-person=odysseus]');
   assert.match(await profile.innerText(),/Царь Итаки/);

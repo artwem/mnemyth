@@ -25,11 +25,13 @@ async function check(browser,width){
     await cards();
     await fit();
     await click('#openFilters');
-    await page.check('#pictured');
+    await page.check('#multipleKinds');
     await fit();
     await page.keyboard.press('Escape');
-    assert.equal(await page.isChecked('#pictured'),false);
-    await click('#leg [data-kind=o]');
+    assert.equal(await page.isChecked('#multipleKinds'),false);
+    await click('#openFilters');
+    await click('#filterKinds [data-kind=o]');
+    await click('#applyFilters');
     const ids=await page.locator('#out .tile').evaluateAll(nodes=>nodes.map(b=>b.dataset.person));
     assert.equal(ids.length,16);
     await page.locator('#out .tile').first().click();
@@ -57,7 +59,7 @@ async function check(browser,width){
   await cards();
   assert.equal(await page.evaluate(()=>scrollY),y);
   await click('#openFilters');
-  await page.check('#pictured');
+  await click('#filterKinds [data-kind=r]');
   await click('#applyFilters');
   assert.equal(await page.innerText('#openFilters'),'1');
   const ids=await page.locator('#out .tile').evaluateAll(nodes=>nodes.map(b=>b.dataset.person));

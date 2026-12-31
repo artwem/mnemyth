@@ -193,6 +193,16 @@ function createStudy({el,button,load,updateProfile,openRef,preview}){
       return b;
     }
     if(!versionId&&episode.difference)body.append(note('Различие версий · '+episode.difference));
+    for(const item of [...DATA.directory.objects,...DATA.directory.places]){
+      const facts=versions.flatMap(v=>v.items.filter(f=>item.facts.includes(f.key)));
+      if(!facts.length)continue;
+      const article=el('article',null,'mnem-panel');
+      article.append(el('h3',item.name));
+      article.insertAdjacentHTML('beforeend',artwork(item));
+      article.append(el('p',item.label+' · '+item.value));
+      for(const f of facts)article.append(row(note(edition(f.book)),source(f.ref)));
+      body.append(article);
+    }
     const labels={cause:'Прямая причина',order:'Порядок событий',influence:'Влияние'};
     const evidence={direct:'По тексту',inference:'Вывод',alternative:'Другой вариант',tradition:'Общая традиция'};
     for(const v of versions){

@@ -127,30 +127,29 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <button class="tab" id="treeAtlas">Географический атлас</button></nav>
 <div id="v-atlas" hidden></div>
 <nav aria-label="Чтение" class="tabs" id="readTabs" hidden><button class="tab" data-tab="library">Библиотека</button><button class="tab fry-ui" data-tab="sources">Источники</button></nav>
-<div id="v-cards"><h2>Персонажи</h2>
-<div class="learn-row"><select id="entryKind" aria-label="Тип записи">
-<option value="">Персонажи</option><option value="places">Места</option><option value="objects">Предметы</option><option value="m">Существа и великаны</option><option value="events">События</option><option value="g">Группы</option>
-</select><span id="directoryPolicy"></span></div>
-<div id="personEntries"><div class="tools"><div class="searchrow"><input aria-label="Поиск по именам и сфере влияния" autocomplete="off" id="q" placeholder="Имя или роль" type="search"/><button class="control" id="openFilters" aria-haspopup="dialog" aria-controls="filtersPanel" aria-label="Фильтры"></button><div class="suggest" hidden="" id="suggest"></div></div></div>
+<div id="v-cards"><div class="directory-heading"><h2>Персонажи</h2>
+<details id="recent" hidden><summary>Недавние</summary><div id="recentList"></div></details></div>
+<div class="tools"><div class="searchrow"><input aria-label="Поиск по именам и сфере влияния" autocomplete="off" id="q" placeholder="Имя или роль" type="search"/><button class="control" id="openFilters" aria-haspopup="dialog" aria-controls="filtersPanel" aria-label="Фильтры"></button><div class="suggest" hidden="" id="suggest"></div></div></div>
 <div id="cardfilters">
-  <button class="control" id="galleryKinds" aria-controls="leg" aria-expanded="false">Категории</button>
   <div id="leg" role="group" aria-label="Категории персонажей"></div>
-</div></div>
-<div id="directoryViews" role="group" aria-label="Вид справочника">
-<button data-view="gallery">Галерея</button><button data-view="cards">Карточки</button><button data-view="list">Список</button>
 </div>
-<div id="otherEntries" hidden></div>
+<div class="directory-controls"><select id="directorySort" aria-label="Порядок персонажей"><option value="featured">Ключевые</option><option value="alpha">По алфавиту</option><option value="group">По родам</option></select>
+<div id="directoryViews" role="group" aria-label="Вид справочника">
+<button data-view="gallery">Галерея</button><button data-view="list">Список</button>
+</div>
+</div>
+<select id="letter" aria-label="Перейти к букве" hidden></select>
 <div id="personResults">
   <span class="count" id="count" aria-live="polite"></span>
-<details id="recent" hidden><summary>Недавние</summary><div id="recentList"></div></details>
 <div id="out"></div></div></div>
 <dialog id="filtersPanel" aria-labelledby="filtersTitle">
   <div class="home-line"><h2 id="filtersTitle">Фильтры</h2><button id="closeFilters" aria-label="Закрыть">×</button></div>
   <div class="filter-options">
-    <label class="illustrated"><input type="checkbox" id="pictured"> С портретами</label>
+    <span id="directoryPolicy"></span>
+    <div id="filterKinds" role="group" aria-label="Категории и подкатегории"></div>
     <label class="illustrated"><input type="checkbox" id="multipleKinds" aria-label="Выбирать несколько категорий"> Несколько категорий</label>
   </div>
-  <div class="filters"><select aria-label="Род" id="group"><option value="">Все роды</option></select><select aria-label="Степень сверки" class="fry-ui" id="verify"><option value="">Все записи</option><option value="parents">Есть основание для родства</option><option value="refs">Найден источник / упоминание</option><option value="previous">Требует повторной сверки</option><option value="none">Без привязки к книге</option></select><button class="control" id="alpha">По алфавиту</button></div>
+  <div class="filters"><select aria-label="Род" id="group"><option value="">Все роды</option></select><select aria-label="Степень сверки" class="fry-ui" id="verify"><option value="">Все записи</option><option value="parents">Есть основание для родства</option><option value="refs">Найден источник / упоминание</option><option value="previous">Требует повторной сверки</option><option value="none">Без привязки к книге</option></select></div>
   <div class="filter-actions"><button class="control" id="clear">Сбросить</button>
     <button class="control primary" id="applyFilters"></button></div>
 </dialog>
@@ -210,7 +209,7 @@ let cardsY=0,profileOrder=[];
 let L=DATA.people,D=Object.fromEntries(L.map(o=>[o.id,o])),bookScope='';
 const G=DATA.groups,K={p:'Первобоги',t:'Титаны и титаниды',o:'Олимпийцы',n:'Младшие божества и нимфы',m:'Существа и великаны',h:'Смертные',r:'Герои',g:'Группы'},B={m:'Мифы',h:'Герои',t:'Троя',k:'Кун'};
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=s=>String(s??'').toLowerCase().replace(/ё/g,'е').trim(),unique=a=>[...new Set(a)],sort=(a,b)=>a.name.localeCompare(b.name,'ru'),names=ids=>ids.map(id=>D[id]?.name||'').join(' и '),blank='<span class="muted">Не указано в справочнике</span>';
-let tab='cards',selected='zeus',branch='cosmos',alpha=false,on=new Set(Object.keys(K)),mode='family';
+let tab='cards',selected='zeus',branch='cosmos',on=new Set(Object.keys(K)),mode='family';
 const primaryTabs={home:'home',cards:'cards',personal:'cards',facts:'facts',atlas:'great',parts:'great',great:'great',overview:'great',kin:'great',study:'study',stats:'study'};
 
 let groups=Object.entries(G),bygroup=Object.fromEntries(groups.map(([id])=>[id,L.filter(o=>o.group===id)]));
@@ -230,45 +229,52 @@ function alternateChildren(o,act='card'){
 }
 const partnerLabel=g=>g.other.length?'Другой родитель: '+g.other.map(id=>chip(id,'tree')).join(''):'Другой родитель не указан / особое происхождение';
 const box=(title,body,wide=false)=>`<div class="relbox${wide?' wide':''}"><h4>${title}</h4>${body}</div>`;
-function match(useFilters=true){if(window.directory?.restricted())return directory.matchNames();const t=norm($('q').value),terms=t.split(/\s+/).filter(Boolean);let a=L.filter(o=>(!useFilters||(on.has(o.k)&&(!$('verify').value||($('verify').value==='parents'&&o.fryCheck==='parents')||($('verify').value==='refs'&&o.refs.length)||($('verify').value==='previous'&&o.fryCheck==='previous')||($('verify').value==='none'&&!o.refs.length))&&(!$('book').value||o.fryBooks.includes($('book').value))&&(!$('group').value||o.group===$('group').value)))&&terms.every(w=>DATA.readerForms[w]?.includes(o.id)||norm([o.name,o.roman,o.alias,o.role,K[o.k],...(o.nameForms||[]).map(x=>x.name)].join(' ')).includes(w)));if(t||alpha||!useFilters){const rank=o=>norm(o.name)===t||norm(o.roman)===t||DATA.readerForms[t]?.includes(o.id)?0:norm(o.name).startsWith(t)?1:norm(o.roman).startsWith(t)?2:3;a.sort((a,b)=>(t?rank(a)-rank(b):0)||sort(a,b))}return a}
-function filteredCards(){
-  const people=match();
-  return !window.directory?.restricted()&&$('pictured').checked?people.filter(o=>portraitIndex.has(o.id)):people;
-}
 function renderCards(){window.directory?.renderEntries()}
-const kindLabels={p:'Первобоги',t:'Титаны',o:'Олимпийцы',n:'Божества',m:'Существа',h:'Смертные',r:'Герои',g:'Группы'};
-$('galleryKinds').onclick=()=>{
-  const b=$('galleryKinds');
-  b.setAttribute('aria-expanded',String(b.getAttribute('aria-expanded')!=='true'));
-};
+const kindLabels={p:'Первобоги',t:'Титаны',o:'Олимпийцы',n:'Божества',r:'Герои',h:'Смертные',m:'Существа',g:'Группы'};
+const gods=['p','t','o','n'];
 function renderLegend(){
-  const legend=$('leg');
-  if(!legend.children.length){
-    legend.innerHTML='<button id="allKinds" data-kind="">Все</button>'+
-      Object.entries(kindLabels).map(([k,label])=>
-        `<button class="k-${k}" data-kind="${k}" title="${K[k]}" aria-label="${K[k]}">${label}</button>`
-      ).join('');
-  }
   const all=on.size===Object.keys(K).length;
-  $('galleryKinds').textContent=all?'Категории':on.size===1?kindLabels[[...on][0]]:'Категории · '+on.size;
-  for(const button of legend.children){
-    const key=button.dataset.kind;
-    button.setAttribute('aria-pressed',key?!all&&on.has(key):all);
+  for(const id of ['leg','filterKinds']){
+    const legend=$(id);
+    if(!legend.children.length){
+      const labels=id==='leg'?{gods:'Боги',r:'Герои',h:'Смертные',m:'Существа',g:'Группы'}:kindLabels;
+      legend.innerHTML='<button '+(id==='leg'?'id="allKinds"':'')+' data-kind="">Все</button>'+
+        Object.entries(labels).map(([k,label])=>
+          `<button class="k-${k==='gods'?'o':k}" data-kind="${k}">${label}</button>`
+        ).join('');
+    }
+    for(const button of legend.children){
+      const key=button.dataset.kind;
+      const active=key==='gods'?gods.every(k=>on.has(k)):on.has(key);
+      button.setAttribute('aria-pressed',String(key?!all&&active:all));
+    }
   }
 }
 function selectKind(key){
+  const keys=key==='gods'?gods:[key];
   if(!key)on=new Set(Object.keys(K));
-  else if(!$('multipleKinds').checked||on.size===Object.keys(K).length)on=new Set([key]);
-  else if(!on.delete(key))on.add(key);
+  else if(!$('multipleKinds').checked||on.size===Object.keys(K).length)on=new Set(keys);
+  else if(keys.every(k=>on.has(k)))keys.forEach(k=>on.delete(k));
+  else keys.forEach(k=>on.add(k));
   if(!on.size)on=new Set(Object.keys(K));
   renderLegend();
-  renderCards();
 }
 $('leg').onclick=e=>{
   const button=e.target.closest('[data-kind]');
-  if(button)selectKind(button.dataset.kind);
+  if(!button)return;
+  selectKind(button.dataset.kind);
+  renderCards();
 };
-function resetFilters(){cardsY=0;profileOrder=[];$('multipleKinds').checked=false;$('entryKind').value='';$('pictured').checked=false;on=new Set(Object.keys(K));$('q').value='';$('group').value='';$('verify').value='';$('suggest').hidden=true;renderLegend()}
+function resetFilters(){
+  cardsY=0;
+  profileOrder=[];
+  $('multipleKinds').checked=false;
+  on=new Set(Object.keys(K));
+  $('q').value=$('group').value=$('verify').value='';
+  $('directorySort').value='featured';
+  $('suggest').hidden=true;
+  renderLegend();
+}
 function show(t,olive){
   if(tab==='great')$('v-great').dispose?.();
   if(window.directory?.restricted()&&(['overview','kin','great'].includes(t)||(t==='personal'&&standaloneTree())))t='parts';
@@ -323,7 +329,7 @@ document.addEventListener('click',e=>{
   if(section?.matches('.bottom-tab'))return switchPrimary(section.dataset.tab);
   if(section)return switchSection(section.dataset.tab);
   const person=e.target.closest('[data-person]');
-  if(person)return go(person.dataset.person,person.dataset.act,person.closest('#out,#otherEntries')?person:undefined);
+  if(person)return go(person.dataset.person,person.dataset.act,person.closest('#out')?person:undefined);
   if(!e.target.closest('.tools'))$('suggest').hidden=true;
 });
 function renderIndex(){

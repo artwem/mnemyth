@@ -92,15 +92,16 @@ async function check(browser,width,colorScheme,size){
   const cards='.bottom-tab[data-tab=cards]';
   await focused(cards);
   await page.keyboard.press('Enter');
+  await page.click('#directoryViews [data-view=list]');
   await page.waitForSelector('#out .entry-role');
   assert.equal(await page.getAttribute(cards,'aria-current'),'page');
   assert.notEqual(await style(cards,'fontWeight'),await style('.bottom-tab[data-tab=home]','fontWeight'));
-  await layout('#v-cards,#q,#leg button,#directoryViews,.entries-cards .tile,.entry-role');
+  await layout('#v-cards,#q,#leg button,#directoryViews,.entries-list .tile,.entry-role');
   await page.focus('.brand');
   await page.keyboard.press('Tab');
   await focused('#findAtlas');
   await measure('#q','.entry-role');
-  await contrast(page,['#q','.entry-role','.entries-cards .tile b','#directoryViews [aria-pressed=true]']);
+  await contrast(page,['#q','.entry-role','.entries-list .tile b','#directoryViews [aria-pressed=true]']);
   const portraits=await page.evaluate(()=>{
     const bottom=document.querySelector('.primary-nav').getBoundingClientRect().top;
     return [...document.querySelectorAll('#out .portrait[data-art]')].filter(e=>{

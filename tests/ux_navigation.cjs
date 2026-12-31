@@ -46,13 +46,17 @@ async function route(browser,width,colorScheme,large,source,system){
       await view('list').click();
     }
     await center(hero);
-    // После первого просмотра над списком появляются «Недавние».
+    const sourceY=await position();
     const sourceTop=(await hero.boundingBox()).y;
     const checkSource=async()=>{
       await focused(hero);
       assert(Math.abs((await hero.boundingBox()).y-sourceTop)<=1,'Положение Ахилла в выдаче');
       assert.equal(await query.inputValue(),'Ахилл');
-      if(!home){await pressed(heroes);await pressed(view('list'))}
+      if(!home){
+        assert.equal(await position(),sourceY);
+        await pressed(heroes);
+        await pressed(view('list'));
+      }
     };
     if(home&&system){
       await hero.click();
@@ -155,6 +159,44 @@ async function route(browser,width,colorScheme,large,source,system){
   }finally{await page.close()}
 }
 
+async function directoryReturn(browser){
+  const p=await browser.newPage({offline:true,viewport:{width:375,height:670},reducedMotion:'reduce'});
+  try{
+    p.setDefaultTimeout(5000);
+    await p.goto(pathToFileURL('index.html').href);
+    await p.waitForFunction(()=>window.mnemTab);
+    const tab=name=>p.click('.bottom-tab[data-tab='+name+']');
+    await tab('cards');
+    await p.click('#leg [data-kind=r]');
+    await p.fill('#q','а');
+    await p.selectOption('#directorySort','alpha');
+    const order=()=>p.locator('#out .tile').evaluateAll(nodes=>nodes.map(n=>n.dataset.person));
+    const ids=await order();
+    const target=p.locator('#out [data-person=jason]');
+    for(const view of ['gallery','list']){
+      await p.click('#directoryViews [data-view='+view+']');
+      await target.evaluate(e=>{e.scrollIntoView({block:'center'});e.focus({preventScroll:true})});
+      const y=await p.evaluate(()=>scrollY);
+      assert(y>0);
+      await p.keyboard.press('Enter');
+      await p.waitForSelector('#profile [data-zoom=jason]');
+      await tab('facts');
+      await tab('cards');
+      await p.waitForSelector('#profile [data-zoom=jason]');
+      if(view==='gallery')await p.goBack();
+      else await p.click('#goBack');
+      await p.waitForSelector('#out [data-person=jason]:focus');
+      assert.equal(await p.evaluate(()=>scrollY),y);
+      assert.equal(await p.inputValue('#q'),'а');
+      assert.equal(await p.inputValue('#directorySort'),'alpha');
+      assert.equal(await p.getAttribute('#directoryViews [aria-pressed=true]','data-view'),view);
+      assert.equal(await p.getAttribute('#leg [data-kind=r]','aria-pressed'),'true');
+      assert.deepEqual(await order(),ids);
+      console.log('Ясон',view,ids.length,y);
+    }
+  }finally{await p.close()}
+}
+
 async function layers(browser){
   const p=await browser.newPage({offline:true,viewport:{width:320,height:670}});
   try{
@@ -175,10 +217,10 @@ async function layers(browser){
     await p.waitForSelector('#moreMenu:focus');
     await c('.primary-nav [data-tab=cards]');
     await c('#openFilters');
-    await p.check('#pictured');
+    await p.check('#multipleKinds');
     await p.goBack();
     await p.waitForSelector('#openFilters:focus');
-    assert(!await p.isChecked('#pictured'));
+    assert(!await p.isChecked('#multipleKinds'));
     await c('#out [data-person=zeus]');
     await c('[data-zoom=zeus]');
     await p.goBack();
@@ -192,6 +234,7 @@ async function layers(browser){
 (async()=>{
   const browser=await chromium.launch();
   try{
+    await directoryReturn(browser);
     await layers(browser);
     for(const width of [375,320,430])for(const theme of ['light','dark'])for(const large of [false,true]){
       for(const source of ['home','cards']){

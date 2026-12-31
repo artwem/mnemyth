@@ -73,7 +73,7 @@ async function main() {
       await tab.waitForSelector('#globalResults [data-key=prometheus]');
       await tab.click('.primary-nav [data-tab=cards]');
       await tab.click('#openFilters');
-      await tab.check('#pictured');
+      await tab.click('#filterKinds [data-kind=o]');
       await tab.click('#applyFilters');
       await tab.click('#out [data-person=poseidon]');
       await tab.click('[data-zoom=poseidon]');

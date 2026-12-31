@@ -64,7 +64,6 @@ for(const [sheet,cuts,ids,columns] of portraitSheets){
       y:100*top/(total-height),height:100*total/height});
   });
 }
-const art=[...portraitIndex.keys()].filter(id=>D[id]);
 function portrait(p){
   const cell=portraitIndex.get(p.id);
   if(!cell||D[p.id]&&window.directory?.restricted())return `<span class="portrait initial" aria-hidden="true">${esc(p.name[0])}</span>`;
@@ -73,7 +72,7 @@ function portrait(p){
 }
 
 function tile(o){
-  return `<button class="tile" data-person="${o.id}">${portrait(o)}<b>${esc(directory.personName(o))}</b><small class="k-${o.k}">${esc(K[o.k])}</small></button>`;
+  return `<button class="tile" data-person="${o.id}">${portrait(o)}<b>${esc(directory.personName(o))}</b></button>`;
 }
 function episodeArt(episode,zoom=false){
   const item={id:'episode-'+episode.id,name:episode.title};
@@ -153,28 +152,24 @@ function restoreTree(state){
   }
 }
 function cardFilters(){
-  return {alpha,view:$('directoryViews').querySelector('[aria-pressed=true]')?.dataset.view,kinds:[...on],query:$('q').value,entry:$('entryKind').value,
-    group:$('group').value,verify:$('verify').value,multi:$('multipleKinds').checked,pictured:$('pictured').checked};
+  return {order:$('directorySort').value,view:$('directoryViews').querySelector('[aria-pressed=true]')?.dataset.view,
+    kinds:[...on],query:$('q').value,group:$('group').value,verify:$('verify').value,multi:$('multipleKinds').checked};
 }
 function restoreFilters(filters){
   if(filters.view)directory.restoreView(filters.view);
-  alpha=filters.alpha;
-  $('alpha').textContent=alpha?'По родам':'По алфавиту';
+  $('directorySort').value=filters.order;
   on=new Set(filters.kinds);
   $('q').value=filters.query;
-  $('entryKind').value=filters.entry;
   $('group').value=filters.group;
   $('verify').value=filters.verify;
   $('multipleKinds').checked=filters.multi;
-  $('pictured').checked=filters.pictured;
   renderLegend();
 }
 const filtersPanel=$('filtersPanel');
 let originalFilters;
 const plurals=new Intl.PluralRules('ru');
 function refreshFilters(count){
-  const extra=directory.restricted()?[]:[$('pictured').checked,$('group').value,$('verify').value];
-  const n=[$('multipleKinds').checked,alpha,...extra].filter(Boolean).length;
+  const n=[on.size<Object.keys(K).length,$('group').value,$('verify').value].filter(Boolean).length;
   $('openFilters').innerHTML=glyph(19)+(n?'<span>'+n+'</span>':'');
   $('openFilters').setAttribute('aria-label',n?'Фильтры, активно '+n:'Фильтры');
   const unit={one:'результат',few:'результата',many:'результатов'}[plurals.select(count)];
@@ -182,7 +177,6 @@ function refreshFilters(count){
 }
 $('openFilters').onclick=()=>{
   originalFilters=cardFilters();
-  if(alpha)$('alpha').textContent=$('v-cards').classList.contains('portrait-mode')?'По иллюстрациям':'По родам';
   filtersPanel.showModal();
 };
 function cancelFilters(){
@@ -192,25 +186,35 @@ function cancelFilters(){
 }
 $('closeFilters').onclick=cancelFilters;
 filtersPanel.oncancel=e=>{e.preventDefault();cancelFilters()};
-filtersPanel.onchange=()=>{
-  if(!$('multipleKinds').checked&&on.size>1)on=new Set(Object.keys(K));
-  refreshFilters(filteredCards().length);
+function previewFilters(){
+  const policy=$('directoryPolicy').firstChild.value;
+  $('group').hidden=$('verify').hidden=policy!=='all';
+  refreshFilters(directory.filteredCards(policy).length);
+}
+$('filterKinds').onclick=e=>{
+  const button=e.target.closest('[data-kind]');
+  if(!button)return;
+  selectKind(button.dataset.kind);
+  previewFilters();
 };
-$('alpha').onclick=()=>{
-  alpha=!alpha;
-  $('alpha').textContent=alpha?($('v-cards').classList.contains('portrait-mode')?'По иллюстрациям':'По родам'):'По алфавиту';
-  refreshFilters(filteredCards().length);
+filtersPanel.onchange=e=>{
+  if(e.target===$('multipleKinds')&&!e.target.checked&&on.size>1){
+    on=new Set(Object.keys(K));
+    renderLegend();
+  }
+  previewFilters();
 };
 $('clear').onclick=()=>{
   resetFilters();
-  alpha=false;
-  $('alpha').textContent='По алфавиту';
-  refreshFilters(filteredCards().length);
+  previewFilters();
 };
 $('applyFilters').onclick=()=>{
+  const policy=$('directoryPolicy').firstChild.value;
   filtersPanel.close();
-  renderLegend();
-  renderCards();
+  if(policy!==$('visibility').value){
+    $('visibility').value=policy;
+    $('visibility').dispatchEvent(new Event('change',{bubbles:true}));
+  }else renderCards();
   window.scrollTo(0,0);
 };
 function returnLink(link){
@@ -361,7 +365,10 @@ function saveScreen(push=false,link=document.activeElement,atlas){
   const key=primarySection();
   if(key){
     const layers=Number(!!state.overlay)+Number(!!state.episode);
-    const stack=(tabScreens.get(key)||[]).slice(0,layers);
+    // A profile opened from a tile needs the original selection beneath it on tab return.
+    const frames=tabScreens.get(key)||[];
+    const fromDirectory=state.order?.length&&frames[0]?.tab==='cards';
+    const stack=frames.slice(0,layers+(fromDirectory?1:0));
     stack.push(structuredClone(state));
     tabScreens.set(key,stack);
   }
@@ -453,7 +460,7 @@ function go(id,act='card',origin){
   if(push){
     saveScreen(false,origin);
     depth++;
-    const results=origin?.closest('#out,#otherEntries');
+    const results=origin?.closest('#out');
     profileOrder=results?[...results.querySelectorAll('.tile[data-person]')].map(b=>b.dataset.person):[];
   }
   profileTab=act;

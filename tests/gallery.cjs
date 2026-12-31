@@ -3,9 +3,10 @@ const {profile,failOnce}=require('./profile.cjs');
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
+const people=require('../data/people.json');
 
 async function check(browser,width,colorScheme){
-  const page=await browser.newPage({viewport:{width,height:640},colorScheme,reducedMotion:'reduce'});
+  const page=await browser.newPage({viewport:{width,height:670},colorScheme,offline:true,reducedMotion:'reduce'});
   page.setDefaultTimeout(5000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
@@ -30,16 +31,57 @@ async function check(browser,width,colorScheme){
   }
   await tab('cards');
   const counts=()=>page.locator('#out .tile').count();
+  const ids=()=>page.locator('#out .tile').evaluateAll(nodes=>nodes.map(e=>e.dataset.person));
+  const filterCategory=async kind=>{
+    const before=new Set(await ids());
+    const keys=kind==='gods'?'pton':kind;
+    const expected=people.filter(p=>before.has(p.id)&&keys.includes(p.k)).map(p=>p.id);
+    assert(expected.length>0);
+    await click('#leg [data-kind='+kind+']');
+    assert.deepEqual((await ids()).sort(),expected.sort());
+    await click('#allKinds');
+  };
   assert.equal(await counts(),739);
+  assert.deepEqual(await page.locator('#directoryViews button').allInnerTexts(),['Галерея','Список']);
+  assert.deepEqual(await page.locator('#leg button').allInnerTexts(),
+    ['Все','Боги','Герои','Смертные','Существа','Группы']);
+  const view=name=>page.locator('#directoryViews [data-view='+name+']');
+  assert.equal(await view('gallery').getAttribute('aria-pressed'),'true');
+  const focusVisible=async target=>assert(await target.evaluate(e=>{
+    const css=getComputedStyle(e),rect=e.getBoundingClientRect();
+    return e.matches(':focus-visible')&&css.outlineStyle!=='none'&&parseFloat(css.outlineWidth)>=2&&
+      rect.top>=0&&rect.bottom<=document.querySelector('.primary-nav').getBoundingClientRect().top;
+  }),await target.innerText());
+  for(const size of [16,20]){
+    await page.evaluate(n=>{document.documentElement.style.fontSize=n+'px';scrollTo(0,0)},size);
+    await fit();
+    const nav=await page.locator('.primary-nav').boundingBox();
+    for(const selector of ['#leg','#directoryViews']){
+      const box=await page.locator(selector).boundingBox();
+      assert(box&&box.y>=0&&box.y+box.height<=nav.y,selector);
+    }
+    const row=await page.locator('#out .entries-gallery').first().evaluate(e=>{
+      const boxes=[...e.querySelectorAll('.portrait[data-art]')].slice(0,4).map(p=>p.getBoundingClientRect());
+      return boxes.filter(b=>b.top===boxes[0].top);
+    });
+    assert.equal(row.length,width===320||size===20?2:3);
+    assert(row.every(b=>b.height>0&&b.top>=0&&b.bottom<=nav.y),'Портреты на первом экране');
+    await view('gallery').focus();
+    await page.keyboard.press('Tab');
+    await focusVisible(view('list'));
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('.entries-list .tile .entry-role');
+    assert.equal(await page.locator('.entries-list .tile [data-art]').count(),739);
+    await fit();
+    await page.keyboard.press('Shift+Tab');
+    await focusVisible(view('gallery'));
+    await page.keyboard.press('Space');
+    await page.waitForSelector('.entries-gallery');
+  }
   await openMenu.selectBook(page,'k');
   const selectedCount=await counts();
   assert(selectedCount>0&&selectedCount<739);
-  const count=await page.locator('#out .k-o').count();
-  assert(count>0);
-  await click('#leg [data-kind=o]');
-  assert.equal(await page.locator('#out .tile').count(),count);
-  assert.equal(await page.locator('#out .k-o').count(),count);
-  await click('#allKinds');
+  await filterCategory('gods');
   await openMenu.selectBook(page,'');
   await tab('study');
   await click('#v-study .primary');
@@ -80,7 +122,7 @@ async function check(browser,width,colorScheme){
   await click('#clear');
   await page.click('#applyFilters');
   await page.click('#openFilters');
-  await page.check('#pictured');
+  await page.click('#filterKinds [data-kind=o]');
   await page.click('#applyFilters');
   await page.fill('#q','Гера');
   await click('#findAtlas');
@@ -117,7 +159,7 @@ async function check(browser,width,colorScheme){
   await page.waitForFunction(()=>!history.state.overlay);
   assert.equal(await page.evaluate(()=>scrollY),before);
   await page.click('#openFilters');
-  await page.check('#pictured');
+  await page.click('#filterKinds [data-kind=o]');
   await page.click('#applyFilters');
   await page.fill('#q','Гера');
   await tab('great');
@@ -129,7 +171,8 @@ async function check(browser,width,colorScheme){
   await page.goBack();
   await page.goBack();
   assert.equal(await page.inputValue('#q'),'Гера');
-  assert(await page.isChecked('#pictured'));
+  assert.equal(await page.locator('#out .tile').count(),1);
+  assert(await page.isVisible('#out [data-person=hera]'));
   await page.goBack();
   await page.waitForSelector('#profile [data-fav=athena]');
   await page.goBack();
@@ -146,11 +189,8 @@ async function check(browser,width,colorScheme){
   await page.click('#applyFilters');
   await click('#directoryViews [data-view=gallery]');
   assert.equal(await page.locator('#out .initial').count(),0);
-  await page.click('#openFilters');
-  await page.check('#pictured');
-  await page.click('#applyFilters');
   const pictured=await page.locator('#out [data-art]').evaluateAll(nodes=>nodes.map(n=>n.dataset.art));
-  const expected=require('../data/people.json').map(p=>p.id);
+  const expected=people.map(p=>p.id);
   assert.deepEqual(pictured.sort(),expected.sort());
   const names=['Афина','Зевс','Гера','Посейдон','Деметра','Аполлон',
     'Артемида','Гермес','Арес','Афродита','Гефест','Дионис'];
@@ -159,20 +199,13 @@ async function check(browser,width,colorScheme){
     .map(e=>{
       const style=getComputedStyle(e);
       return {x:parseFloat(style.backgroundPositionX),y:parseFloat(style.backgroundPositionY),
-        label:e.parentElement.innerText,category:e.parentElement.querySelector('.k-o')?.innerText};
+        label:e.parentElement.innerText};
     }).sort((a,b)=>a.y-b.y||a.x-b.x));
   assert.deepEqual(portraits.map(p=>p.label),names);
-  assert(portraits.every(p=>p.category==='Олимпийцы'));
   assert.equal(new Set(portraits.map(p=>[p.x,p.y].join())).size,12);
   await fit();
   await click('#out [data-person=hades]');
-  const frame=page.locator('.portrait-browser .picture-frame');
-  await frame.locator('[data-art=hades]').waitFor();
-  await frame.press('ArrowRight');
-  await frame.press('ArrowLeft');
-  await frame.press('+');
-  await page.locator('.portrait-browser').getByText('150%').waitFor();
-  await click('.portrait-browser button:has-text("О персонаже")');
+  assert.equal(await page.locator('.portrait-browser').count(),0);
   const thumbnail=page.locator('.person-row [data-art=cronus]:visible').first();
   await thumbnail.waitFor();
   assert.deepEqual(await thumbnail.evaluate(e=>[e.clientWidth,e.clientHeight,getComputedStyle(e).borderRadius]),
@@ -247,13 +280,9 @@ async function check(browser,width,colorScheme){
   assert.deepEqual((await profile(page)).learning.done,data.learning.done);
   await tab('cards');
   assert(await counts()>0&&await counts()<739);
-  await click('#galleryKinds');
-  const allowed=page.locator('#out .tile small').first();
-  const kind=(await allowed.getAttribute('class')).slice(2);
-  const n=await page.locator('#out .k-'+kind).count();
-  await click('#leg [data-kind='+kind+']');
-  assert.equal(await counts(),n);
-  await click('#allKinds');
+  const first=(await ids())[0];
+  const kind=people.find(p=>p.id===first).k;
+  await filterCategory('pton'.includes(kind)?'gods':kind);
   await click('#findAtlas');
   await page.fill('#homeSearch','Прометей');
   assert.equal(await page.inputValue('#visibility'),'read');

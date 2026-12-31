@@ -39,21 +39,29 @@ async function check(browser,width,colorScheme,size){
   await page.locator('#directoryViews [data-view=list]').evaluate(e=>e.scrollIntoView({block:'start'}));
   await page.focus('#directoryViews [data-view=list]');
   await page.keyboard.press('Shift+Tab');
-  assert(await page.locator('#directoryViews [data-view=cards]').evaluate(e=>{
+  assert(await page.locator('#directoryViews [data-view=gallery]').evaluate(e=>{
     const r=e.getBoundingClientRect();
     return e.matches(':focus-visible')&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
   }));
-  await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Enter');
   await page.locator('#out [data-person=hades]').press('Enter');
-  const dialog=page.locator('.portrait-browser');
+  await page.locator('#profile [data-zoom=hades]').press('Enter');
+  await page.waitForSelector('.enlarged [data-art=hades]');
+  await fits();
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#profile [data-zoom=hades]:focus');
+  await page.locator('.primary-nav [data-tab=facts]').press('Enter');
+  await page.getByRole('button',{name:'Иллюстрации',exact:true}).click();
+  await page.locator('#v-facts [data-picture]').first().click();
+  const dialog=page.locator('.picture-viewer');
   const frame=dialog.locator('.picture-frame');
   const button=name=>dialog.getByRole('button',{name,exact:true});
   const art=()=>frame.evaluate(e=>e.firstElementChild.dataset.art);
+  const first=await art();
   await button('Следующая иллюстрация').press('Enter');
-  assert.notEqual(await art(),'hades');
+  assert.notEqual(await art(),first);
   await button('Предыдущая иллюстрация').press('Enter');
-  assert.equal(await art(),'hades');
+  assert.equal(await art(),first);
   await button('Увеличить').press('Enter');
   await fits();
   const right=button('Сместить область просмотра вправо');
