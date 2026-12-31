@@ -12,8 +12,24 @@ async function check(browser) {
   const dir = path.resolve(__dirname, '../assets/atlas')
   await page.goto(pathToFileURL(path.join(dir, 'preview.html')).href)
   const samples = await page.evaluate(() => atlasSamples)
-  assert.deepEqual(samples.map(s => s.id), ['map-earth','map-cosmos','local-delphi','p01','p03'])
-  for (const {file, size} of samples) {
+  const ids = Array.from({length:19}, (_,i) => 'p' + String(i+1).padStart(2,'0'))
+  assert.deepEqual(samples.map(s => s.id), ['map-earth','map-earth','map-cosmos','local-delphi','local-knossos','local-troy',...ids])
+  const registry = fs.readFileSync(path.resolve(dir, '../../docs/atlas/art.md'), 'utf8')
+  for (const {id,key,size} of samples.filter(s => ids.includes(s.id))) {
+    assert.equal(size[0], size[1]*2)
+    assert(registry.split('\n').find(row => row.startsWith('| ' + id + ' |')).includes('`' + key + '`'))
+  }
+  for (const {anchors,projection} of samples.filter(s => s.anchors)) {
+    const {west,north,unitsPerDegree:[dx,dy]} = projection
+    for (const {lat,lon,at:[x,y]} of anchors) {
+      assert(Math.abs((lon-west)*dx-x)<.1 && Math.abs((north-lat)*dy-y)<.1)
+    }
+  }
+  assert.equal(await page.locator('.small').count(), samples.length)
+  for (const {file, size, bytes, thumb, thumbBytes} of samples) {
+    assert.equal(fs.statSync(path.join(dir, thumb)).size, thumbBytes)
+    const source = fs.readFileSync(path.join(dir, file))
+    assert.equal(file.endsWith('.svg') ? Buffer.byteLength(source.toString().replaceAll('\r\n', '\n')) : source.length, bytes, file)
     if (!file.endsWith('.svg')) continue
     const svg = fs.readFileSync(path.join(dir, file), 'utf8')
     assert(svg.includes('viewBox="0 0 ' + size.join(' ') + '"'))
@@ -26,9 +42,9 @@ async function check(browser) {
         await page.click('#theme')
       assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), '20px')
       assert(await page.evaluate(() => [...document.images].every(i => i.naturalWidth &&
-        (i.className === 'small' || i.alt && Math.abs(i.width/i.height - i.getAttribute('width')/i.getAttribute('height')) < .01))))
-      for (const {id,spots} of samples.filter(s => s.spots)) {
-        const section = page.locator('#' + id)
+        (i.className === 'small' ? i.naturalWidth === 192 : i.alt && Math.abs(i.width/i.height - i.getAttribute('width')/i.getAttribute('height')) < .01))))
+      for (const {id,view,spots} of samples.filter(s => s.spots)) {
+        const section = page.locator('#' + id + (view ? '-' + view : ''))
         const pins = section.locator('.pin')
         assert.equal(await pins.count(), spots.flatMap(s => s.at).length)
         assert(await pins.evaluateAll(nodes => {

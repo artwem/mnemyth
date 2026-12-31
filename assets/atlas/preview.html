@@ -2,7 +2,7 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Атлас MNEMYTH · Пробные оттиски</title>
+<title>Атлас MNEMYTH · Графика</title>
 <style>
 :root {font:20px/1.35 Georgia,serif; --bg:#eef0ec; --ink:#1c2428; --accent:#1f5f7a}
 :root.dark {--bg:#0e181c; --ink:#e6ebe8; --accent:#8bcce5; color-scheme:dark}
@@ -34,8 +34,8 @@ label {display:flex; align-items:center; min-height:44px; gap:6px}
 input {width:20px; height:20px}
 </style>
 <header><strong>MNEMYTH</strong><button id="theme">Тёмная тема</button></header>
-<h1>Атлас · Пробы</h1>
-<label><input type="checkbox" checked>Метки и линия подъёма</label>
+<h1>Атлас · Карты и панорамы</h1>
+<label><input type="checkbox" checked>Метки и пути</label>
 <main></main>
 <script src="samples.js"></script>
 <script>
@@ -45,18 +45,16 @@ theme.onclick = () => {
   theme.textContent = dark ? 'Светлая тема' : 'Тёмная тема'
 }
 document.querySelector('input').onchange = e => document.body.classList.toggle('bare', !e.target.checked)
-for (const {id, size:[w,h], title, note, alt, file, spots, line} of atlasSamples) {
+for (const {id, size:[w,h], title, note, alt, file, thumb, view, spots, line, sceneGroup} of atlasSamples) {
   const section = document.createElement('section')
-  section.id = id
+  section.id = view ? `${id}-${view}` : id
   document.querySelector('main').append(section)
   section.innerHTML = `<h2>${title}</h2><p>${note}</p>
     <div class="frame"><img src="${file}" width="${w}" height="${h}" alt="${alt}"></div>`
   const frame = section.querySelector('.frame')
-  if (!spots) {
-    section.insertAdjacentHTML('beforeend', `<img class="small" src="${file}" alt="">`)
-    continue
-  }
-  if (line) frame.insertAdjacentHTML('beforeend', `<svg aria-hidden="true" viewBox="0 0 ${w} ${h}" fill="none" stroke-linejoin="round">
+  section.insertAdjacentHTML('beforeend', `<img class="small" src="${thumb}" alt="">`)
+  if (!spots) continue
+  if (line) frame.insertAdjacentHTML('beforeend', `<svg aria-hidden="true" viewBox="0 0 ${w} ${h}" fill="none" stroke-linejoin="round" stroke-dasharray="${sceneGroup ? '16 10' : 'none'}">
     <path d="${line}" stroke="#fff6dd" stroke-width="14"/>
     <path d="${line}" stroke="#73280d" stroke-width="7"/></svg>`)
   section.insertAdjacentHTML('beforeend', '<output></output><div class="list"></div>')
