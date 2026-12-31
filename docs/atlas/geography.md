@@ -18,6 +18,7 @@
 | Делос | 37.393 | 25.271 | [Delos](https://en.wikipedia.org/wiki/Delos), остров в Кикладах. [Кинф и границы локализации](delos-art.md#на-земле) |
 | Итака | 38.367 | 20.717 | [Ithaki](https://en.wikipedia.org/wiki/Ithaca_%28island%29), современный остров. Отождествление с родиной Одиссея оставить традиционным |
 | Крит | 35.210 | 24.910 | [Crete](https://en.wikipedia.org/wiki/Crete), ориентир острова |
+| Ираклион | 35.340 | 25.134 | [Heraklion](https://en.wikipedia.org/wiki/Heraklion), город на северном берегу. Причал на [плане Кносса](crete-art.md#местный-план-кносса) условный |
 | Кносс | 35.298 | 25.163 | [Knossos](https://en.wikipedia.org/wiki/Knossos), дворцовый комплекс. Лабиринту не присваивать эту координату |
 | Ида на Крите | 35.227 | 24.773 | [Psiloritis](https://en.wikipedia.org/wiki/Mount_Ida_%28Crete%29), гора, без конкретизации пещеры |
 | Ида в Троаде | 39.700 | 26.833 | [Kaz Dağı](https://en.wikipedia.org/wiki/Mount_Ida_%28Turkey%29), современная Турция |
