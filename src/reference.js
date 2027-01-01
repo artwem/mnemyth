@@ -27,6 +27,9 @@ const referenceNames = (() => {
   function passageIds(word,{book,file,p}){
     const ids=lookup(word,book);
     const at=(b,ch,...rows)=>book===b&&file==='OPS/ch1-'+ch+'.xhtml'&&(!rows.length||rows.includes(p));
+    if(ids.includes('iasion'))return at('m',18,16)?['iasion']:ids.filter(i=>i!=='iasion');
+    if(word.toLowerCase()==='дочь свою')return at('k',19,45)?['batea']:[];
+    if(ids.includes('kratos')&&ids.includes('bia'))return at('k',11)?ids:[];
     if(word==='Египт'&&ids.includes('aegyptus')&&book==='k'&&!at('k',11,74))return [];
     if(ids.includes('menoeceusSon')&&book==='k')return at('k',36,25)?['menoeceusSon']:['menoeceus'];
     if(ids.includes('creusaC')&&book==='k'&&at('k',18))return ['creusaC'];

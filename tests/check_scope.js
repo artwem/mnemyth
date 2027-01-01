@@ -156,6 +156,20 @@ for(const v of tree.versions){
   assert.equal(q.choices[0],kinship.graph(v.book).get(answer).name.split(' (')[0]);
 }
 assert.notEqual(missingParent('h',[],false),missingParent('t',[],false));
+assert.deepEqual(passage('m','1-18',16,'ЯСОНА'),['iasion']);
+assert.deepEqual(passage('m','1-20',12,'Ясона'),['jason']);
+assert.deepEqual(passage('k','1-11',3,'Сила и Власть'),['kratos','bia']);
+assert.deepEqual(passage('k','1-5',14,'Сила и Власть'),[]);
+assert.deepEqual(passage('k','1-19',45,'дочь свою'),['batea']);
+assert.deepEqual(passage('k','1-19',44,'дочь свою'),[]);
+assert.deepEqual([...kun.get('batea').parents],['teucerK']);
+assert(kun.get('dardanus').partners.includes('batea'));
+assert.deepEqual([...kun.get('calypso').parents],[]);
+assert.deepEqual([...kun.get('belus').parents],['epaphus']);
+assert(!kun.has('heliades'));
+assert.deepEqual([...kinship.graph('m').get('iasion').parents],['zeus','electraP']);
+assert.deepEqual([...kinship.graph('m').get('calypso').parents],['oceanus','tethys']);
+assert(!kinship.graph('h').get('erechtheus').parents.length);
 const original=JSON.stringify(DATA);
 for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;
@@ -172,7 +186,20 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   }
   for(const person of people){
     checkAncestors(person.id);
-    if(!book)assert(['parents','kids','alt','altKids','partners','related'].some(key=>person[key].length),person.id);
+    if(!book){
+      for(const field of ['parents','partners']){
+        for(const id of person[field]){
+          const linked=['m','h','t','k'].some(b=>kinship.graph(b).get(person.id)?.[field].includes(id));
+          if(!linked){
+            assert.deepEqual([person.id,field,id],['heliades','parents','clymene']);
+            assert(person.otherEdition&&D[id].otherEdition);
+          }
+        }
+      }
+      if(!person.refs.length&&!person.otherEdition){
+        for(const key of ['parents','kids','alt','altKids','partners','related'])assert.equal(person[key].length,0,person.id);
+      }
+    }
     for(const key of ['parents','kids','partners','altKids']){
       assert.equal(new Set(person[key]).size,person[key].length,person.id+' '+key);
       assert(!person[key].includes(person.id),person.id+' '+key);
@@ -343,7 +370,10 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   const pool=context.quizPool();
   const legacy=context.legacyBank();
   assert.deepEqual(new Set(legacy.map(q=>q.level)),new Set([1,2,3]));
-  if(!book)assert.equal(pool.length,276);
+  if(!book){
+    assert.equal(pool.length,275);
+    assert(!pool.some(q=>q.category==='family'&&q.id==='callirhoeT'));
+  }
   for(const q of legacy){
     assert.equal(q.hints?.length,2,q.key);
     assert.ok(q.hints.every(h=>h.trim()&&!h.includes('undefined')),q.key);

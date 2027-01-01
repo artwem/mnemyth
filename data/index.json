@@ -1044,5 +1044,8 @@
   {"rid":"k-id41-128","name":"Хтония","desc":"","match":"chthonia"},
   {"rid":"k-id41-127","name":"Эвмолпа","desc":"","match":"eumolpusT"},
   {"rid":"k-id41-127","name":"Иммарад","desc":"","match":"immaradus"},
-  {"rid":"k-note-69","name":"Эфлия","desc":"","match":"aethlius"}
+  {"rid":"k-note-69","name":"Эфлия","desc":"","match":"aethlius"},
+  {"rid":"k-id26-3","name":"Сила и Власть","desc":"слуги Зевса","match":"kratos"},
+  {"rid":"k-id26-3","name":"Сила и Власть","desc":"слуги Зевса","match":"bia"},
+  {"rid":"k-id83-45","name":"дочь свою","desc":"дочь Тевкра, жена Дардана","match":"batea"}
 ]
