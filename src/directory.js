@@ -47,8 +47,8 @@ function createDirectory({learning,el,button,openRef,previewPerson}){
       if(group&&group!==o.group)return false;
       if(verify&&!({parents:o.fryCheck==='parents',refs:o.refs.length,previous:o.fryCheck==='previous',none:!o.refs.length})[verify])return false;
       if(!terms.length)return true;
-      const text=norm([o.name,o.roman,o.alias,o.role,K[o.k],...(o.nameForms||[]).map(x=>x.name)].join(' '));
-      return terms.every(w=>DATA.readerForms[w]?.includes(o.id)||text.includes(w));
+      const role=norm(o.role+' '+K[o.k]);
+      return terms.every(w=>Number.isFinite(nameSearch.rank(o,w))||role.includes(w));
     });
   }
   function emptyResults(){
@@ -78,8 +78,7 @@ function createDirectory({learning,el,button,openRef,previewPerson}){
       const query=norm($('q').value);
       const rank=o=>{
         if(!query)return priority.get(o.id)??priority.size;
-        if(norm(name(o))===query||(norm(o.roman)===query||DATA.readerForms[query]?.includes(o.id)))return 0;
-        return norm(name(o)).startsWith(query)?1:2;
+        return Math.min(5,nameSearch.rank(o,query));
       };
       people.sort((a,b)=>rank(a)-rank(b));
     }else if(!letter.hidden){
@@ -171,8 +170,7 @@ function createDirectory({learning,el,button,openRef,previewPerson}){
       input.setAttribute('aria-label','Поиск · '+label);
       select.setAttribute('aria-label',label);
       function filter(){
-        const q=norm(input.value),matches=people.filter(p=>norm(p.name).includes(q)||DATA.readerForms[q]?.includes(p.id));
-        matches.sort((a,b)=>Number(norm(b.name)===q)-Number(norm(a.name)===q));
+        const matches=nameSearch.find(people,norm(input.value));
         select.replaceChildren(new Option(matches.length?label:'Совпадений нет',''));
         for(const p of matches)select.add(new Option(p.name,p.id));
         select.disabled=!matches.length;
@@ -332,7 +330,7 @@ function createDirectory({learning,el,button,openRef,previewPerson}){
     const choices=candidates().filter(p=>p.id!==o.id).sort(sort);
     function filter(){
       const text=norm(query.value);
-      const matches=choices.filter(p=>norm(personName(p)+' '+p.alias).includes(text));
+      const matches=nameSearch.find(choices,text);
       options.replaceChildren(new Option(matches.length?'Выбери персонажа':'Совпадений нет',''));
       for(const p of matches)options.add(new Option(personName(p),p.id));
       options.disabled=!matches.length;

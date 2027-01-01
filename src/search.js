@@ -20,7 +20,7 @@ const atlasSearch=(()=>{
     return stem.length>=3?stem:word;
   }
   function token(word){
-    const base=root(word);
+    const base=root(nameSearch.token(word));
     return concepts.get(base)||base;
   }
   const tokens=(text,normalize=token)=>new Set(words(text).map(normalize));
@@ -122,6 +122,7 @@ const atlasSearch=(()=>{
     }
     function find(query){
       const terms=[...tokens(query)],raw=norm(query);
+      const exactNames=new Set(nameSearch.lookup(raw));
       if(!terms.length)return [];
       const roots=words(query).map(root);
       const sets=terms.map(t=>index.get(t)||new Set()).sort((a,b)=>a.size-b.size);
@@ -135,7 +136,7 @@ const atlasSearch=(()=>{
         if(row.type==='person'){
           const byName=terms.every(t=>row.nameTerms.has(t));
           const byRole=terms.every(t=>row.nameTerms.has(t)||row.roleTerms.has(t));
-          const score=norm(row.title)===raw?100:row.names.includes(raw)?95:byName?85:byRole?70:60;
+          const score=norm(row.title)===raw?100:row.names.includes(raw)||exactNames.has(row.key)?95:byName?85:byRole?70:60;
           const detail=byRole?row.role:[row.role,'Описание · '+row.note].filter(Boolean).join(' · ');
           keep({...row,score,detail});
         }else if(row.type==='episode'){
@@ -160,7 +161,7 @@ const atlasSearch=(()=>{
         }
       }
       // Prefix suggestions only use names admitted to the current index.
-      for(const p of persons.values())if(p.names.some(name=>name.startsWith(raw)))
+      for(const p of persons.values())if(p.names.some(name=>nameSearch.key(name).startsWith(nameSearch.key(raw))))
         keep({...p,score:75,detail:p.role});
       if(!hits.size)searchRank.suggest(raw,persons,keep,safe||namesOnly);
       return [...hits.values()].sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,'ru'));

@@ -13,10 +13,8 @@ function pairSearch(query){
     .replace(/[,;+&]|\sи\s/g,' ').split(/\s+/).filter(Boolean);
   if(words.length<2||words.length>10)return;
   function resolve(name){
-    name=name.replace(/^фаетон(?=$|а$|у$|ом$|е$)/,'фаэтон');
-    const forms=DATA.readerForms[name];
-    const found=L.filter(p=>norm(p.name)===name||forms?.includes(p.id));
-    return found;
+    const ids=nameSearch.lookup(name);
+    return L.filter(p=>ids.includes(p.id));
   }
   const pairs=[];
   for(let i=1;i<words.length;i++){

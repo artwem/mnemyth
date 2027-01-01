@@ -85,7 +85,7 @@ window.kinSearch=(()=>{
   };
   const aliases=new Map(Object.entries({
     'феникса наставника ахилла':'phoenixA','аякса великого':'ajax','аякса теламонида':'ajax',
-    'афины':'athena','фаетона':'phaethon','троя':'tros','ахиллеса':'achilles'
+    'афины':'athena','троя':'tros','ахиллеса':'achilles'
   }));
   const synonyms=new Map(Object.entries({
     папа:'отец',мама:'мать',супруг:'муж',супруга:'жена',любовник:'возлюбленный',любовница:'возлюбленная'
@@ -114,7 +114,7 @@ window.kinSearch=(()=>{
     const match=/^(воспитательница|воспитанник|друг|брат близнец|сестра близнец|отец|папа|мать|мама|родители|сын|дочь|дети|брат|сестра|муж|жена|супруг|супруга|возлюбленный|возлюбленная|любовник|любовница) (.+)$/.exec(words);
     if(!match)return [];
     const [,term,name]=match,role=synonyms.get(term)||term;
-    const ids=aliases.has(name)?[aliases.get(name)]:DATA.readerForms[name];
+    const ids=aliases.has(name)?[aliases.get(name)]:nameSearch.lookup(name);
     const candidates=book?ids?.filter(id=>kinship.graph(book).has(id)):ids;
     if(candidates?.length!==1)return [];
     const target=candidates[0],hits=new Map();

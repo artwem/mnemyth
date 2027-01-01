@@ -35,7 +35,7 @@ async function check(browser,width,colorScheme,font){
     const missing=await page.evaluate(()=>{
       const missing=[];
       for(const book of ['','m','k','h','t']){
-        const people=peopleForBook(book),search=oliveNameSearch(people);
+        const people=peopleForBook(book),search=query=>nameSearch.find(people,query);
         for(const p of people){
           const names=[p.name,...p.nameForms.map(f=>f.name),...p.alias.split(/\s+/).filter(t=>/^[а-яё]{3,}$/i.test(t))];
           for(const name of new Set(names)){

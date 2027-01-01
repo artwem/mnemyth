@@ -232,15 +232,14 @@ function installTreeControls(el,button){
       }
       let locations=0;
       for(const option of [...jump.options].slice(1)){
-        if(!norm(option.text).includes(query))continue;
         const item=targets[option.value];
+        if(!norm(option.text).includes(query)&&!Number.isFinite(nameSearch.rank(D[item.dataset.person],query)))continue;
         results.append(button('На схеме · '+option.text,()=>locate(item)));
         offerGreatTree(D[item.dataset.person]);
         if(++locations===6)break;
       }
       if(family){
-        const matches=L.filter(p=>norm(p.name).includes(query))
-          .sort((a,b)=>norm(a.name).indexOf(query)-norm(b.name).indexOf(query)||sort(a,b));
+        const matches=nameSearch.find(L,query);
         for(const p of matches.slice(0,8)){
           if(p.id!==selected)results.append(button('В центр · '+p.name,()=>go(p.id,'tree')));
           offerGreatTree(p);

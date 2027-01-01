@@ -220,7 +220,8 @@ function showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEp
     filters.plotQuery=search.value;
     const q=norm(search.value);
     out.replaceChildren();
-    const matches=(e,v)=>norm([e.title,v.summary,...v.items.map(x=>x.title)].join(' ')).includes(q);
+    const match=nameSearch.matcher(q);
+    const matches=(e,v)=>match([e.title,v.summary,...v.items.map(x=>x.title)].join(' '),v.people);
     const included=new Set(),matchedStories=new Set();
     function eventButton(e,v){
       const link=button('',()=>openEpisode(e.id,false,v?.id),'story-event');
@@ -234,7 +235,7 @@ function showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEp
       group.append(el('h2',title));
       for(const story of stories){
         if(cycle&&story!==cycle)continue;
-        const whole=norm(title+' '+story.title).includes(q);
+        const whole=match(title+' '+story.title);
         if(whole)matchedStories.add(story.id);
         const section=el('details',null,'plot');
         section.dataset.cycle=story.id;
@@ -246,7 +247,7 @@ function showStoryCatalog({feed,filters,el,button,row,note,choose,edition,openEp
         for(const branch of story.branches){
           let list,box,previous;
           for(const {episode,version,period,gap} of branch){
-            if(!whole&&!norm(period).includes(q)&&!matches(episode,version)){list=null;continue}
+            if(!whole&&!match(period)&&!matches(episode,version)){list=null;continue}
             included.add(episode.id);
             if(gallery)continue;
             if(!cover){

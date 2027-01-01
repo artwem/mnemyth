@@ -150,7 +150,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
       else if(type==='fact'){
         details??=new Map(facts.map(f=>[f.key,f]));
         const f=details.get(key);
-        if(f)return {title:B[f.book]+' · '+f.title};
+        if(f)return {title:B[f.book]+' · '+f.title,people:f.people};
       }else if(type==='episode'){
         const e=episodeIndex().byId.get(key);
         const versions=e?.versions.filter(v=>!version||v.id===version);
@@ -467,7 +467,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     }
     function draw(actionsOnly=false){
       if(!actionsOnly){watcher?.stop();out.replaceChildren()}
-      const stats=progress(),query=norm(search.value);
+      const stats=progress(),query=norm(search.value),match=nameSearch.matcher(query);
       const personal=load('collections',[]);
       const group=personal.find(c=>c.name===filters.personal);
       const list=available.filter(x=>
@@ -477,7 +477,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
         (filters.status!=='fresh'||stats.info(x.key).status==='Новый')&&
         (!filters.single||x.key===filters.single)&&
         (!filters.personal||group?.facts.includes(x.key))&&
-        (!query||norm([x.title,x.fact,...x.people.map(i=>D[i]?.name)].join(' ')).includes(query)));
+        (!query||match([x.title,x.fact,...x.people.map(i=>D[i]?.name)].join(' '),x.people)));
       const openGroup=selection=>openFacts({topic:filters.topic,status:filters.status,search:search.value,...selection,back:true});
       const filtered=query||filters.topic||filters.status;
       function emptyResults(){

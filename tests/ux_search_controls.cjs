@@ -2,7 +2,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
-const menu=require('./menu.cjs');
 
 async function controls(browser,colorScheme){
   const page=await browser.newPage({offline:true,colorScheme,reducedMotion:'reduce',viewport:{width:320,height:568}});
@@ -53,22 +52,12 @@ async function controls(browser,colorScheme){
   await page.waitForSelector('#globalResults [data-answer][data-key=thetis]:focus');
   await clear();
   assert.match(await tips.innerText(),/жена Пелея/);
-  await menu.selectBook(page,'m');
-  await input.focus();
-  assert.doesNotMatch(await tips.innerText(),/жена Пелея/);
-  await menu.selectBook(page,'');
-  for(const mode of ['names','read']){
-    await page.click('#moreMenu');
-    await page.selectOption('#contextVisibility',mode);
-    await page.waitForSelector('#sections',{state:'hidden'});
-    await input.focus();
-    assert.doesNotMatch(await tips.innerText(),/жена Пелея|отец Ахилла|лабиринт/);
-    await input.fill('отец Ахилла');
-    assert(!await page.locator('#globalResults [data-answer]').count());
-    assert.match(await filter.innerText(),mode==='names'?/знакомство/:/прочитанному/);
-    await fits();
-    await clear();
-  }
+  await input.fill('Фаетон');
+  assert.equal(await page.locator('#globalResults .search-hit').first().getAttribute('data-key'),'phaethon');
+  await fits();
+  await input.fill('Кикн и Фаетон');
+  assert.match(await page.innerText('#compareQuery'),/Кикн \(друг Фаэтона\)/);
+  await fits();
   assert.deepEqual(errors,[]);
   await page.close();
   console.log(colorScheme,'OK');

@@ -147,7 +147,11 @@ function installSaved({el,button,load,learning,update,renderMarks,timeline,openM
     draw(list);
   }
   function draw(list){
-    const matches=item=>norm(item.title).includes(norm(query.trim()));
+    const match=nameSearch.matcher(query);
+    const matches=item=>{
+      if(item.type==='person')return Number.isFinite(nameSearch.rank(D[item.key],query));
+      return match(item.title,item.people||item.versions?.flatMap(v=>v.people)||[]);
+    };
     if(view==='marks'){renderMarks(matches);return}
     const resolve=learning.materialResolver();
     const reference=({type,key,version})=>version?{type,key,version}:{type,key};

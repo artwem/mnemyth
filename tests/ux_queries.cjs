@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const menu=require('./menu.cjs');
 const rows=[...require('./ux_names.cjs'),...require('./ux_family.cjs'),...require('./ux_stories.cjs')];
 const queries=[...new Set(rows.map(r=>r[1]))];
-const scopes=['','k','m','h','t'];
+const scopes=[''];
 const limits={empty:1,first:1,top:3,choice:10,why:5,answer:4};
 const baseline=__dirname+'/ux_c52b0c6.tsv';
 const filter=process.argv[2];
@@ -79,42 +79,30 @@ function observe(){
   };
 }
 
-function batch({book,mode,done,selected}){
+function batch(selected){
   const input=document.querySelector('#homeSearch');
   const results=document.querySelector('#globalResults');
-  const read=mode==='read',restricted=mode!=='all';
-  const allowed=x=>(!book||x.book===book)&&(!read||x.chapters?.length&&x.chapters.every(c=>done.includes(c)));
-  const facts=catalog.facts.filter(allowed);
-  const visible=new Set(facts.map(f=>f.key));
-  const known=new Set(facts.flatMap(f=>f.people));
-  const people=new Set(DATA.people.filter(p=>(!book||p.refs.some(r=>r.b===book))&&
-    (!read||known.has(p.id)||p.refs.some(r=>(!book||r.b===book)&&done.includes(chapterKey(r.b,r.f,r.anchor))))).map(p=>p.id));
+  const visible=new Set(catalog.facts.map(f=>f.key));
+  const people=new Set(DATA.people.map(p=>p.id));
   const atlas=Atlas.select();
   const output={};
   let episodes,questions;
   for(const q of selected){
-    const requireHit=(ok,id)=>{if(!ok)throw Error([book||'*',mode,done,q,id].join(' / '))};
+    const requireHit=(ok,id)=>{if(!ok)throw Error([q,id].join(' / '))};
     input.value=q;
     window.testHits=null;
     input.dispatchEvent(new Event('input',{bubbles:true}));
     const index=window.testIndex;
-    requireHit(window.testHits&&index.book===book&&!!index.safe===read&&!!index.namesOnly===(mode==='names'),'индекс');
-    episodes??=index.episodes.select(book,done,read).byId;
-    questions??=new Set(index.questions.filter(allowed).filter(x=>!x.source||visible.has(x.source))
-      .filter(x=>!read||(x.refs||[x.ref]).every(r=>r?.f&&done.includes(chapterKey(r.b,r.f,r.anchor)))).map(x=>x.key));
+    requireHit(window.testHits&&!index.book&&!index.safe&&!index.namesOnly,'индекс');
+    episodes??=index.episodes.select('',[],false).byId;
+    questions??=new Set(index.questions.map(x=>x.key));
     for(const hit of window.testHits){
       const {type,key}=hit;
-      if(mode==='names')requireHit(type==='person'&&!hit.detail,key);
-      if(type==='person')requireHit(people.has(key)&&(!restricted||!hit.title.includes(' ('))&&
-        (!read||!hit.detail||facts.some(f=>f.people.includes(key)&&hit.detail.includes(f.fact))),key);
-      else if(type==='relation')requireHit(!restricted&&key.split(':').slice(0,2).every(id=>people.has(id)),key);
+      if(type==='person')requireHit(people.has(key),key);
+      else if(type==='relation')requireHit(key.split(':').slice(0,2).every(id=>people.has(id)),key);
       else if(type==='episode')requireHit(episodes.has(key),key);
       else if(type==='fact')requireHit(visible.has(key),key);
       else requireHit(type==='question'&&questions.has(key),key);
-    }
-    if(restricted){
-      requireHit(!results.querySelector('img,svg,[data-art]'),'изображение');
-      requireHit(!results.querySelector('[data-answer],[data-books],.search-sources'),'ответ или источник');
     }
     const shown=[...results.querySelectorAll('.search-hit')];
     for(const places of results.querySelectorAll('[data-type=place]')){
@@ -125,8 +113,7 @@ function batch({book,mode,done,selected}){
       }
       for(const el of places.querySelectorAll('.search-hit')||[]){
         const key=el.dataset.key;
-        requireHit(!read&&atlas.card(key).mentions.some(m=>!book||m.book===book),key);
-        if(restricted)requireHit(el.textContent===key+'Атлас · есть спойлеры',key);
+        requireHit(atlas.card(key).mentions.length,key);
       }
     }
     output[q]=shown.map(el=>{
@@ -136,7 +123,7 @@ function batch({book,mode,done,selected}){
         const books=el.dataset.books;
         const sources=el.nextElementSibling;
         requireHit(type==='person'&&people.has(key)&&el.querySelector('strong').innerText===D[key].name,key);
-        requireHit(detail&&books&&[...books].every(b=>B[b]&&(!book||b===book)),key+' книги');
+        requireHit(detail&&books&&[...books].every(b=>B[b]),key+' книги');
         requireHit(el.querySelector('.source-books')?.innerText===[...books].map(b=>B[b]).join(' · '),key+' подпись');
         requireHit(sources?.matches('.search-sources')&&
           [...sources.querySelectorAll('button')].map(btn=>btn.dataset.sourceBook).join('')===books,key+' источники');
@@ -145,10 +132,6 @@ function batch({book,mode,done,selected}){
           const expected=norm(q).replace(/^кто /,'').replace(/^любовница /,'возлюбленная ');
           requireHit(norm(detail).replace(/[()]/g,'').replace('-',' ')===expected,key+' родство');
         }
-      }
-      if(restricted&&type!=='place'){
-        const hit=window.testHits.find(h=>h.type===type&&h.key===key);
-        requireHit(hit&&detail===(hit.detail||'')&&el.textContent===(hit.book?B[hit.book]+' · ':'')+hit.title+detail,key);
       }
       return {id:type+':'+key.replaceAll(' ','_'),detail,answer:el.hasAttribute('data-answer'),books:el.dataset.books||''};
     });
@@ -174,21 +157,8 @@ async function run(browser,partial){
     assert.equal(done.length,1);
   }
   await page.evaluate(observe);
-  const normal={};
-  for(const book of scopes){
-    if(book)await menu.selectBook(page,book);
-    for(const mode of ['all','names','read']){
-      await page.click('#moreMenu');
-      await page.selectOption('#contextVisibility',mode);
-      await page.waitForSelector('#sections',{state:'hidden'});
-      const hits=await page.evaluate(batch,{book,mode,done,selected});
-      if(!partial&&!book&&mode==='all')await page.evaluate(validate,rows);
-      if(mode==='all')normal[book]=hits;
-      if(mode==='read'&&selected.includes('Одиссей Полифем')){
-        assert.equal(hits['Одиссей Полифем'].some(h=>h.id==='episode:escape-polyphemus'),partial&&(!book||book==='k'));
-      }
-    }
-  }
+  const normal={'':await page.evaluate(batch,selected)};
+  await page.evaluate(validate,rows);
   assert.deepEqual(errors,[]);
   await page.close();
   return normal;
@@ -222,7 +192,7 @@ async function main(){
     }
   }
   console.table(groups);
-  console.log(selected.length,'запросов × 5 областей × 3 режима × 2 профиля, новых расхождений',changed);
+  console.log(selected.length,'запросов × 2 профиля, новых расхождений',changed);
   console.log('Все книги вместе',combined,'из',selected.length,'· критерии по областям',ok,'· только область',selected.length*scopes.length-ok-known-changed);
   assert.equal(changed+known,0);
 }

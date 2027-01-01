@@ -332,12 +332,15 @@ document.addEventListener('click',e=>{
 function renderIndex(){
   const t=norm($('idxq').value),b=$('idxbook').value;
   if(bookScope==='m'){
-    const matches=L.filter(o=>norm([o.name,o.alias,o.roman].join(' ')).includes(t));
+    const matches=nameSearch.find(L,t);
     $('idxcount').textContent='Упоминания в «Мифах» · '+matches.length;
     $('idxout').innerHTML=matches.map(o=>`<div class="indexrow">${chip(o.id)} ${o.refs.map((r,i)=>refButton(r,r.path.join(' → ')+' · абз. '+r.sectionP,o.id,i)).join(' ')}</div>`).join('');
     return;
   }
-const a=DATA.index.filter(r=>(!bookScope||bookScope===r.b)&&(!b||r.b===b)&&t.split(/\s+/).every(w=>norm([r.name,r.desc,D[r.match]?.name,D[r.match]?.roman,D[r.match]?.alias].join(' ')).includes(w)));$('idxcount').textContent=`Найдено: ${a.length} из ${DATA.index.filter(r=>!bookScope||r.b===bookScope).length}`;$('idxout').innerHTML=a.map(r=>`<div class="indexrow"><b>${esc(r.name)}</b> ${r.match?chip(r.match):''}<p>${esc(D[r.match]?.role||'Открыть статью в книге')}</p><small>${r.rid?refButton(r,B[r.b]+' → '+r.path.join(' → ')+' · абз. '+r.sectionP):esc(B[r.b]+' · '+r.c)}</small></div>`).join('')||'<p class="muted">Нет совпадений</p>'};$('idxq').addEventListener('input',renderIndex);$('idxbook').addEventListener('change',renderIndex);
+  const terms=t.split(/\s+/).map(nameSearch.matcher);
+  const a=DATA.index.filter(r=>(!bookScope||bookScope===r.b)&&(!b||r.b===b)&&
+    terms.every(match=>match([r.name,r.desc,D[r.match]?.name,D[r.match]?.roman,D[r.match]?.alias].join(' '),[r.match])));
+  $('idxcount').textContent=`Найдено: ${a.length} из ${DATA.index.filter(r=>!bookScope||r.b===bookScope).length}`;$('idxout').innerHTML=a.map(r=>`<div class="indexrow"><b>${esc(r.name)}</b> ${r.match?chip(r.match):''}<p>${esc(D[r.match]?.role||'Открыть статью в книге')}</p><small>${r.rid?refButton(r,B[r.b]+' → '+r.path.join(' → ')+' · абз. '+r.sectionP):esc(B[r.b]+' · '+r.c)}</small></div>`).join('')||'<p class="muted">Нет совпадений</p>'};$('idxq').addEventListener('input',renderIndex);$('idxbook').addEventListener('change',renderIndex);
 
 let auditOn=false;
 function setAudit(v){auditOn=v;document.body.classList.toggle('hide-proof',!v);$('auditToggle').setAttribute('aria-checked',String(v));try{userStorage.local.setItem('fry-atlas-v4-audit',v?'1':'0')}catch(e){}$('readTabs').hidden=!v||!['library','sources'].includes(tab);if(!v){$('verify').value='';if(tab==='sources')show('cards');else if(tab==='cards'&&window.mnemTab)renderCards()}}

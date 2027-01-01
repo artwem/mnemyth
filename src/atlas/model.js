@@ -5,7 +5,7 @@ globalThis.Atlas = (() => {
   const {schema, books, graphics, entries, facts, links, routes} = globalThis.AtlasData;
   if (schema !== 1) throw Error('Unsupported atlas schema');
   const byName = new Map(entries.map(entry => [entry.name, entry]));
-  const fold = text => text.trim().toLowerCase().replace(/ё/g, 'е').replace(/\u0301/g, '');
+  const fold = text => text.trim().toLowerCase().replace(/ё/g, 'е').replace(/\u0301/g, '').replace(/([а-я])э/g, '$1е');
   const index = entries.map(({name, forms}) => ({name, terms:[name, ...forms].map(fold)}));
   const key = (name, {book, file, p}) => [name, book, file, p].join('|');
   const artwork = new Map();

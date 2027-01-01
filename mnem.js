@@ -723,14 +723,14 @@ async function searchBook(){
   resetSearch();
   const q=norm(query.value).replace(/\s+/g,' ');
   if(!q)return;
-  const terms=$('exactPhrase').checked?[q]:[...new Set(q.split(' '))];
+  const match=nameSearch.bookMatcher(q,$('exactPhrase').checked);
   const seq=searchSeq,hits=[];
   const keys=scope.value?[scope.value]:availableBooks();
   statusLine.textContent='Ищу в книгах…';
   let shown=0;
   function page(){
     more.remove();
-    for(const {k,row} of hits.slice(shown,shown+25)){
+    for(const {k,row,terms} of hits.slice(shown,shown+25)){
       const {file,chapter,text,lower,p,index}=row;
       const pos=Math.min(...terms.map(t=>lower.indexOf(t)));
       const start=Math.max(0,pos-60),end=pos+Math.max(115,q.length+45);
@@ -753,7 +753,10 @@ async function searchBook(){
     for(const k of keys){
       const rows=await indexBook(await getBook(k));
       if(seq!==searchSeq)return;
-      for(const row of rows)if(terms.every(t=>row.lower.includes(t)))hits.push({k,row});
+      for(const row of rows){
+        const terms=match(row.lower);
+        if(terms)hits.push({k,row,terms});
+      }
     }
     statusLine.textContent=hits.length?'Найдено фрагментов: '+hits.length:'Ничего не найдено. Попробуй часть слова.';
     page();

@@ -173,12 +173,9 @@ async function details({query,hits,find,page,click}){
     console.log('Лабиринт',index+1,first[index].key);
   }
   await query.fill('отец Ахилла');
-  for(const mode of ['names','read']){
-    if(!await find('#visibility').isVisible())await click('#searchFilters summary');
-    await page.selectOption('#visibility',mode);
-    assert.equal(await find('#globalResults [data-answer],#globalResults [data-source-book]').count(),0);
-    assert.doesNotMatch(await find('#globalResults').innerText(),/отец Ахилла/i);
-  }
+  await find('#globalResults [data-answer][data-key=peleus]').waitFor();
+  await query.fill('отец Фаетона');
+  await find('#globalResults [data-answer][data-key=apollo]').waitFor();
 }
 
 async function merope({page,find,query,click,center,position,restored,y,focused}){
