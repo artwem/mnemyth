@@ -144,6 +144,8 @@ const kinship=(()=>{
       for(const id of o.partners)if(o.id<id||!people.get(id).partners.includes(o.id))
         add(o.id,id,'pair','Супруги или возлюбленные');
       for(const [id,label] of o.related){
+        if(label==='воспитанник'&&people.get(id).related.some(([to,role])=>to===o.id&&role==='воспитательница'))continue;
+        if(label==='друг'&&id<o.id&&people.get(id).related.some(([to,role])=>to===o.id&&role===label))continue;
         if(label.startsWith('связанный персонаж: ')&&people.get(id).related.some(([to])=>to===o.id))continue;
         add(o.id,id,'related',label.replace('связанный персонаж: ',''));
       }

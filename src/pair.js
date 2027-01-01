@@ -14,14 +14,22 @@ function pairSearch(query){
     .replace(/[,;+&]|\sи\s/g,' ').split(/\s+/).filter(Boolean);
   if(words.length<2||words.length>10)return;
   function resolve(name){
+    name=name.replace(/^фаетон(?=$|а$|у$|ом$|е$)/,'фаэтон');
     const forms=DATA.readerForms[name];
     const found=L.filter(p=>norm(p.name)===name||forms?.includes(p.id));
-    if(found.length===1)return found[0];
+    return found;
   }
   const pairs=[];
   for(let i=1;i<words.length;i++){
     const a=resolve(words.slice(0,i).join(' ')),b=resolve(words.slice(i).join(' '));
-    if(a&&b&&a!==b)pairs.push({a,b});
+    for(const left of a)for(const right of b){
+      if(left===right)continue;
+      // Offer a named comparison for homonyms only with a unique, explicit link.
+      if(a.length>1||b.length>1){
+        if(!left.partners.includes(right.id)&&!left.related.some(([id])=>id===right.id))continue;
+      }
+      pairs.push({a:left,b:right});
+    }
   }
   if(pairs.length===1)return pairs[0];
 }
@@ -216,7 +224,9 @@ function pairResult(a,b,index,{el,button,eventButton,openRef,differences},saved=
   }
   for(const {left,right,ref} of pairEvidence(a,b,bookScope)){
     if(!known.has([ref.b,a,left].join(':'))){
-      add(name(a)+' — '+left.replace(' ','-')+', '+name(b)+' — '+right.replace(' ','-')+'.',ref.b);
+      const role=term=>term.replace(' близнец','-близнец');
+      add(left==='друг'&&right==='друг'?name(a)+' и '+name(b)+' — друзья.':
+        name(a)+' — '+role(left)+', '+name(b)+' — '+role(right)+'.',ref.b);
       known.add([ref.b,a,left].join(':'));
       known.add([ref.b,b,right].join(':'));
     }
@@ -228,6 +238,7 @@ function pairResult(a,b,index,{el,button,eventButton,openRef,differences},saved=
     for(const book of route.books){
       if(edge.kind==='pair'&&partnerRole(a,b,book)!=='пара')continue;
       if(edge.kind==='related'){
+        if(known.has([book,edge.to,edge.label].join(':')))continue;
         known.add([book,edge.to,edge.label].join(':'));
         if(['ближайший друг','друг'].includes(edge.label))
           for(const id of [a,b])known.add([book,id,'друг'].join(':'));

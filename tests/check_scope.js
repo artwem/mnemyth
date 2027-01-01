@@ -45,6 +45,32 @@ const note = names.linkNote({id:'zeus', note:'Зевса и Одиссей'},()=
 assert.match(note,/data-note-name="Одиссей"/);
 assert.doesNotMatch(note,/data-note-name="Зевса"/);
 const kinship=vm.runInContext('kinship',context);
+context.window=context;
+vm.runInContext(read('src/kin-search.js'),context);
+const answers=(book,query)=>Array.from(context.kinSearch(query,{book}),r=>r.key);
+const myth=kinship.graph('m'),kun=kinship.graph('k'),troy=kinship.graph('t');
+for(const [graph,child] of [[myth,'erechtheus'],[kun,'erichthoniusA']]){
+  assert.deepEqual([...graph.get(child).parents],['hephaestus','gaia']);
+  for(const parent of ['hephaestus','gaia'])assert(graph.get(parent).kids.includes(child));
+  assert(graph.get(child).related.some(([id,label])=>id==='athena'&&label==='воспитательница'));
+  assert(graph.get('athena').related.some(([id])=>id===child));
+}
+assert.deepEqual([...kun.get('erechtheus').parents],['pandionA']);
+assert(!kun.get('athena').related.some(([id])=>id==='erechtheus'));
+assert(!kun.get('erechtheus').related.length);
+assert.deepEqual(answers('m','родители Эрехтея'),['hephaestus','gaia']);
+assert.deepEqual(answers('m','воспитательница Эрехтея'),['athena']);
+assert.deepEqual(answers('k','воспитательница Эрехтея'),[]);
+assert.deepEqual(answers('k','воспитанник Афины'),['erichthoniusA']);
+assert.deepEqual(answers('m','друг Фаетона'),['cycnusP']);
+assert.deepEqual(answers('m','возлюбленный Кикна'),['phaethon']);
+assert.deepEqual(answers('t','возлюбленный Кикна'),[]);
+assert.deepEqual(answers('m','отец Фаэтона'),['apollo']);
+assert(!myth.get('helios').kids.includes('phaethon'));
+assert.deepEqual(answers('t','мать Сизифа'),['meropeP']);
+assert(troy.get('poseidon').kids.includes('nauplius'));
+assert(!kun.get('poseidon').kids.includes('nauplius'));
+assert(kun.get('odysseus').related.some(([id])=>id==='mentor'));
 const route=(book,a,b)=>kinship.path(kinship.graph(book),a,b);
 for(const book of ['t','h','k']){
   const cousins=route(book,'ajax','achilles');

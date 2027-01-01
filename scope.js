@@ -12,14 +12,15 @@ function peopleForBook(book){
     'heracles:hippolyta':'h', 'pelops:poseidon':'mt', 'aethra:poseidon':'t'
   };
   const variants={
-    k:{orpheus:['oeagrus','calliope'],eros1:['chaos'],eros2:['aphrodite'],
+    m:{erechtheus:['hephaestus','gaia']},
+    k:{nauplius:[],orpheus:['oeagrus','calliope'],eros1:['chaos'],eros2:['aphrodite'],
       harmonia:['ares','aphrodite'],prometheus:['iapetus','themis'],hesperides:['atlas'],
       bellerophon:['glaucusS'],antiopeT:['asopus'],periphetes:['hephaestus'],
       charon:[],laertes:[],moirai:[],clotho:[],lachesis:[],atropos:[],
       hypnos:['nyx'],thanatos:['nyx'],eris:['nyx'],nemesis:['nyx'],
       sisyphus:['aeolusWind'],athamas:['aeolusWind']},
     h:{ajax:['telamon','periboeaT'],medusa:['poseidon'],tros:['dardanus']},
-    t:{protesilaus:[],...Object.fromEntries(['moirai','clotho','lachesis','atropos','moros'].map(id=>[id,['erebus','nyx']]))}
+    t:{sisyphus:['meropeP'],protesilaus:[],...Object.fromEntries(['moirai','clotho','lachesis','atropos','moros'].map(id=>[id,['erebus','nyx']]))}
   };
   // A scene belongs to its edition, even if everyone in it appears elsewhere.
   function noteForBook(o,noteRef,bookNotes){
@@ -52,7 +53,8 @@ function peopleForBook(book){
       partners:o.partners.filter(id=>{
         const editions=pairBooks[[o.id,id].sort().join(':')];
         return inside(id)&&(!editions||editions.includes(book));
-      }),related:o.related.filter(([id])=>inside(id)),
+      }),related:o.related.filter(([id])=>inside(id)&&
+        (book==='m'||[o.id,id].sort().join(':')!=='athena:erechtheus')),
       nameForms:o.nameForms.filter(a=>a.b===book),nameNote:'',fryNote:'',
       fryCheck:(book==='k'||o.fryCheck==='parents')&&parents.length&&refs.some(r=>/родство|статья/.test(r.type))?'parents':''};
   });

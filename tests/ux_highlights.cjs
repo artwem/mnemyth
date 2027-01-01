@@ -5,10 +5,12 @@ global.DATA={sourceLocations:Object.fromEntries(require('../data/locations.json'
 global.window=global;
 require('../src/highlights.js');
 
-const keys='zeus athena achilles hera heracles odysseus perseus theseus prometheus gaia cronus rhea jason medea atalanta hector paris patroclus agamemnon'.split(' ');
-for(const id of keys){
+const keys='zeus athena achilles hera heracles odysseus perseus theseus prometheus gaia cronus rhea jason medea atalanta hector paris patroclus agamemnon erechtheus erichthoniusA phaethon'.split(' ');
+const single=['cycnusP','mentor','nauplius','sisyphus'];
+for(const id of [...keys,...single]){
   const all=profileHighlights(id,'',false);
-  assert(all.length>=3&&all.length<=4,id);
+  if(single.includes(id))assert.equal(all.length,1,id);
+  else assert(all.length>=3&&all.length<=4,id);
   assert.equal(new Set(all.map(row=>row.id)).size,all.length);
   for(const row of all){
     assert(row.label&&row.id!==id&&row.refs.length);
@@ -28,4 +30,8 @@ assert.deepEqual(profileHighlights('achilles','h',false).map(row=>row.id),['pele
 assert.deepEqual(profileHighlights('zeus','m',false).map(row=>row.refs[0].p),[125,147,40]);
 assert.deepEqual(profileHighlights('cronus','m',false).map(row=>row.refs[0].p),[127,3,3]);
 assert.deepEqual(profileHighlights('ajax','',false),[]);
-console.log('Profile highlights OK',keys.length);
+assert.deepEqual(profileHighlights('erechtheus','m',false).map(row=>row.refs[0].p),[32,32,73]);
+assert.deepEqual(profileHighlights('erechtheus','k',false),[]);
+assert.deepEqual(profileHighlights('cycnus','',false),[]);
+assert.equal(profileHighlights('cycnusP','m',false)[0].id,'phaethon');
+console.log('Profile highlights OK',keys.length+single.length);

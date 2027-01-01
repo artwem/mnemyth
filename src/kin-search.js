@@ -6,6 +6,13 @@ window.kinSearch=(()=>{
   // An explicit paragraph after @ belongs to the same section as the rid.
   const parents=[
     // Child, father, mother, sources. A missing side has no claim here.
+    ['erechtheus','hephaestus','gaia','m-id90-32'],
+    ['erichthoniusA','hephaestus',null,'k-id41-122@121'],
+    ['erichthoniusA',null,'gaia','k-id41-122@124'],
+    ['phaethon','apollo',null,'m-id93-73'],
+    ['phaethon',null,'clymene','m-id92-3@2'],
+    ['nauplius','poseidon',null,'t-id43-133'],
+    ['sisyphus',null,'meropeP','t-id78-41'],
     ['achilles','peleus','thetis','k-id82-41 h-id49-108 t-id79-48'],
     ['achilles',null,'thetis','m-id38-51'],
     ['phoenixA','amyntor',null,'t-id79-81'],
@@ -39,6 +46,11 @@ window.kinSearch=(()=>{
   ];
   // Type comes from the passage, never from partners alone.
   const pairs=[
+    ['воспитательница','воспитанник','athena','erechtheus','m-id175-73'],
+    ['воспитательница','воспитанник','athena','erichthoniusA','k-id41-122@124'],
+    ['друг','друг','mentor','odysseus','k-id116-12'],
+    ['друг','друг','cycnusP','phaethon','m-id96-115'],
+    ['влюблённый друг','возлюбленный','cycnusP','phaethon','m-id96-115'],
     ['муж','жена','peleus','thetis','k-id77-10@13 h-id49-108 t-id78-43'],
     ['муж','жена','odysseus','penelope','k-id130-40 t-id79-70'],
     ['муж','жена','zeus','hera','k-id9-49 m-id56-126@125 h-id102-4 t-id78-7'],
@@ -64,7 +76,7 @@ window.kinSearch=(()=>{
   };
   window.partnerRole=(subject,target,book)=>{
     for(const [left,right,a,b,refs] of pairs){
-      if(left!=='муж'&&left!=='возлюбленный')continue;
+      if(left!=='муж'&&left!=='возлюбленный'&&right!=='возлюбленный')continue;
       if(book&&!refs.split(' ').some(key=>source(key).b===book))continue;
       if(subject===a&&target===b)return right;
       if(subject===b&&target===a)return left;
@@ -73,7 +85,7 @@ window.kinSearch=(()=>{
   };
   const aliases=new Map(Object.entries({
     'феникса наставника ахилла':'phoenixA','аякса великого':'ajax','аякса теламонида':'ajax',
-    'троя':'tros','ахиллеса':'achilles'
+    'афины':'athena','фаетона':'phaethon','троя':'tros','ахиллеса':'achilles'
   }));
   const synonyms=new Map(Object.entries({
     папа:'отец',мама:'мать',супруг:'муж',супруга:'жена',любовник:'возлюбленный',любовница:'возлюбленная'
@@ -99,12 +111,13 @@ window.kinSearch=(()=>{
   return (query,{book,safe,namesOnly})=>{
     if(safe||namesOnly)return [];
     const words=norm(query).replace(/[?,!().-]+/g,' ').replace(/\s+/g,' ').trim().replace(/^кто /,'');
-    const match=/^(брат близнец|сестра близнец|отец|папа|мать|мама|родители|сын|дочь|дети|брат|сестра|муж|жена|супруг|супруга|возлюбленный|возлюбленная|любовник|любовница) (.+)$/.exec(words);
+    const match=/^(воспитательница|воспитанник|друг|брат близнец|сестра близнец|отец|папа|мать|мама|родители|сын|дочь|дети|брат|сестра|муж|жена|супруг|супруга|возлюбленный|возлюбленная|любовник|любовница) (.+)$/.exec(words);
     if(!match)return [];
     const [,term,name]=match,role=synonyms.get(term)||term;
     const ids=aliases.has(name)?[aliases.get(name)]:DATA.readerForms[name];
-    if(ids?.length!==1)return [];
-    const target=ids[0],hits=new Map();
+    const candidates=book?ids?.filter(id=>kinship.graph(book).has(id)):ids;
+    if(candidates?.length!==1)return [];
+    const target=candidates[0],hits=new Map();
     function add(subject,key,label,sources,alternative=false){
       if(subject!==target||!key||!label)return;
       if(role!==label&&!label.startsWith(role+' ')&&

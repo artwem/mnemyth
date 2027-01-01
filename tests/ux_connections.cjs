@@ -101,6 +101,18 @@ async function check(browser,id,other,edition){
 (async()=>{
   const browser=await chromium.launch();
   try{
+    const page=await browser.newPage({offline:true,viewport:{width:375,height:670}});
+    await page.goto(pathToFileURL('index.html').href);
+    for(const query of ['Кикн и Фаэтон','Кикн Фаетон','Фаэтон и Кикн']){
+      await page.fill('#homeSearch',query);
+      await page.locator('#compareQuery').filter({hasText:'Кикн (друг Фаэтона)'}).waitFor({timeout:5000});
+    }
+    await page.click('#compareQuery');
+    const answer=await page.innerText('#kinLookup .pair-answer');
+    assert.match(answer,/влюблённый друг/);
+    assert.match(answer,/Фаэтон — возлюбленный/);
+    assert.doesNotMatch(answer,/троянский воин/);
+    await page.close();
     for(const edition of process.argv.includes('--books')?['missing','other','exact']:['missing']){
       await check(browser,'zeus','hera',edition);
       await check(browser,'cronus','rhea',edition);

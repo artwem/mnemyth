@@ -10,6 +10,25 @@ window.profileHighlights=(()=>{
   const duel='k-id104-41 t-id80-10';
   const fleece='h-id118-37 t-id79-20';
   const picks={
+    erechtheus:[
+      ['hephaestus','отец','m-id90-32'],
+      ['gaia','мать','m-id90-32'],
+      ['athena','воспитательница','m-id175-73']
+    ],
+    erichthoniusA:[
+      ['hephaestus','отец','k-id41-122@121'],
+      ['gaia','мать','k-id41-122@124'],
+      ['athena','воспитательница','k-id41-122@124']
+    ],
+    phaethon:[
+      ['cycnusP','влюблённый друг','m-id96-115'],
+      ['apollo','отец','m-id93-73'],
+      ['clymene','мать','m-id92-3@2']
+    ],
+    cycnusP:[['phaethon','возлюбленный','m-id96-115']],
+    mentor:[['odysseus','друг','k-id116-12']],
+    nauplius:[['poseidon','отец','t-id43-133']],
+    sisyphus:[['meropeP','мать','t-id78-41']],
     zeus:[
       ['hera','жена',marriage],
       ['rhea','мать',mother],
