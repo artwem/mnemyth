@@ -504,7 +504,7 @@ function go(id,act='card',origin){
     saveScreen(false,origin);
     depth++;
     const results=origin?.closest('#out');
-    if(!origin?.closest('.profile-links')||id!==selected){
+    if(!origin?.closest('.profile-links,.person-views')||id!==selected){
       profileOrder=results?[...results.querySelectorAll('.tile[data-person]')].map(b=>b.dataset.person):[];
     }
   }
@@ -516,15 +516,43 @@ function go(id,act='card',origin){
   saveScreen(push);
   if(!standaloneTree())$('goBack')?.focus({preventScroll:true});
 }
+function openGreatTree(id){
+  switchSection('great',null,{id,fitting:true});
+}
+function personViews(o,leaveSheet){
+  const preview=!!leaveSheet;
+  const views=document.createElement('nav');
+  views.className='person-views';
+  views.setAttribute('aria-label','Персонаж · '+o.name);
+  const make=(label,action,active=false)=>{
+    const b=document.createElement('button');
+    b.className='control';
+    b.textContent=label;
+    if(active)b.setAttribute('aria-current','page');
+    b.onclick=()=>{if(!active)action(b)};
+    views.append(b);
+    return b;
+  };
+  const card=make('Карточка',b=>preview?leaveSheet(o.id,'card'):go(o.id,'card',b),!preview&&profileTab==='card');
+  const family=make(preview?'В центр':'Древо',b=>preview?leaveSheet(o.id,'tree'):go(o.id,'pedigree',b),!preview&&personalDiagram());
+  if(preview){
+    card.id='fullCard';
+    family.id='centerTree';
+    family.setAttribute('aria-label','В центр древа');
+  }else family.dataset.act='pedigree';
+  make('Великое древо',()=>preview?leaveSheet(o.id,'great'):openGreatTree(o.id));
+  return views;
+}
 function treePerson(o){
   $('profile').innerHTML=`
     <div class="home-line">
       <button id="goBack">← Назад</button>
+      <strong title="${esc(o.name)}">${esc(o.name)}</strong>
       <button id="familyCompare">Как связаны</button>
-      <button data-person="${o.id}" data-act="card">Карточка · ${esc(o.name)}</button>
     </div>
 `;
   $('familyCompare').onclick=()=>openPair(o.id);
+  $('profile').append(personViews(o));
 }
 function standaloneTree(){
   return profileTab==='tree';
@@ -622,6 +650,7 @@ function renderPersonal(){
     $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
       <div class="identity">${artwork(o)}<div><h2>${esc(directory.personName(o))}</h2>${esc(K[o.k])}</div></div>
       <div class="directory-card"></div>`;
+    $('profile').querySelector('.home-line').after(personViews(o));
     if(profileTab==='card')mountPager();
     directory.mount(o,$('profile').querySelector('.directory-card'));
     if(profileTab==='card')atlasPlaces($('profile'),{person:o.id});

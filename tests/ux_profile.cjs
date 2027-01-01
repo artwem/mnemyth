@@ -33,8 +33,8 @@ async function check(browser,entry){
     const role=await bounds(sheet.locator('.card-role'));
     const note=await bounds(sheet.locator('.note'));
     assert(role[1]<=note[0],name);
-    for(const action of ['[data-fav]','#fullCard','#centerTree']){
-      assert(note[1]<=(await bounds(sheet.locator(action)))[0],name+' '+action);
+    for(const action of ['[data-fav]','#fullCard','#centerTree','.person-views button:last-child']){
+      assert((await bounds(sheet.locator(action)))[1]<=role[0],name+' '+action);
     }
     await page.keyboard.press('Escape');
     await restored();
@@ -119,8 +119,29 @@ async function check(browser,entry){
       if(entry==='gallery'){
         await preview(find('#profile .note [data-note-name=Гектора]'),'Гектор');
         await preview(find('#profile .person-row[data-person=peleus]'),'Пелей');
+        const great=find('#profile .person-views').getByText('Великое древо',{exact:true});
+        const checkMap=async id=>{
+          await page.waitForSelector('#v-great .olive-detail');
+          const state=await find('#v-great').evaluate(root=>root.snapshot());
+          assert.equal(state.id,id);
+          assert(state.fitting);
+          await page.goBack();
+        };
+        await great.click();
+        await checkMap('achilles');
+        await focused(great);
+        const controls=await great.boundingBox();
         const tree=find('#profile [data-act=pedigree]');
         await tree.click();
+        assert.deepEqual(await great.boundingBox(),controls);
+        await great.click();
+        await checkMap('achilles');
+        await focused(great);
+        const father=find('#personaltree [data-person=peleus]').first();
+        await father.click();
+        await sheet.getByText('Великое древо',{exact:true}).click();
+        await checkMap('peleus');
+        await focused(father);
         const branch=find('#personaltree [data-expand=peleus]');
         await branch.click();
         await preview(find('#personaltree [data-person=aeacus]').first(),'Эак');

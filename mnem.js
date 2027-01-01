@@ -811,7 +811,7 @@ function refreshButtons(){
   }
   for(const x of document.querySelectorAll('[data-fav]')){
     const active=favorites.has(x.dataset.fav);
-    const label=active?'★ В избранном':'☆ Избранное';
+    const label=x.hasAttribute('data-icon')?(active?'★':'☆'):(active?'★ В избранном':'☆ Избранное');
     x.setAttribute('aria-pressed',active);
     if(x.textContent!==label)x.textContent=label;
   }
@@ -901,17 +901,13 @@ function preview(id,source=null,back=false){
   window.trackRecent(id);
   const o=D[id];
   sheet.innerHTML=`<div class="sheet-bar"><button class="control" id="sheetBack" ${trail.length<2?'hidden':''}>←</button><h2 id="sheetTitle">${esc(directory.personName(o))}</h2><button class="control" id="sheetClose" aria-label="Закрыть карточку">×</button></div>
-    <div class="sheet-content"><div class="identity">${artwork(o)}<span>${esc(K[o.k])}</span></div>
-    <div class="directory-card"></div>
-    <div class="mnem-row"><button class="control" data-fav="${id}"></button><button class="control" id="fullCard">Полная карточка →</button></div></div>`;
+    <div class="sheet-content"><div class="identity">${artwork(o)}<span>${esc(K[o.k])}</span><button class="control" data-fav="${id}" data-icon aria-label="Избранное" title="Избранное"></button></div>
+    <div class="directory-card"></div></div>`;
+  sheet.querySelector('.sheet-content').prepend(personViews(o,leaveSheet));
   directory.mount(o,sheet.querySelector('.directory-card'),true);
   $('sheetClose').onclick=()=>sheet.close();
   $('sheetBack').setAttribute('aria-label','Предыдущий персонаж');
   $('sheetBack').onclick=()=>{trail.pop();preview(trail.at(-1),null,true)};
-  $('fullCard').onclick=()=>leaveSheet(id,'card');
-  const center=button('В центр древа',()=>leaveSheet(id,'tree'));
-  center.id='centerTree';
-  $('fullCard').after(center);
   refreshButtons();
   if(!sheet.open)sheet.showModal();
   sheet.scrollTop=0;
@@ -931,7 +927,9 @@ function preview(id,source=null,back=false){
 function leaveSheet(id,act){
   if(tab==='library'&&!$('atlasSearchPanel').open&&origin)returnPoint={link:origin,depth};
   sheet.close();
-  if(tab==='personal'&&act===profileTab&&id===selected&&standaloneTree()){
+  if(act==='great')return openGreatTree(id);
+  if(tab==='personal'&&act==='tree'&&profileTab==='pedigree')act='pedigree';
+  if(tab==='personal'&&act===profileTab&&id===selected&&personalDiagram()){
     $('personaltree').querySelector('.focus')?.scrollIntoView({block:'center',inline:'center'});
     return;
   }

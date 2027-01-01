@@ -213,7 +213,7 @@ function renderOlive(saved,el,button){
     <div class="olive-map"><div class="olive-port" tabindex="0" aria-label="Великое Древо. Стрелки перемещают карту, плюс и минус меняют масштаб">
       <div class="olive-title" hidden>Великое древо</div><canvas aria-hidden="true"></canvas><svg class="olive-lines" aria-hidden="true"></svg><div class="olive-nodes"></div>
       <div class="olive-mini" hidden><i></i></div>
-      <div class="olive-actions"><button aria-label="Отдалить">−</button><button>Целиком</button><button aria-label="Приблизить">+</button></div>
+      <div class="olive-actions"><button aria-label="Отдалить">−</button><button>Вписать связи</button><button aria-label="Приблизить">+</button><button>Всё древо</button></div>
     </div>
     <aside class="olive-detail" hidden></aside></div>`;
   const q=s=>root.querySelector(s),port=q('.olive-port'),canvas=q('canvas'),lines=q('.olive-lines'),
@@ -258,7 +258,8 @@ function renderOlive(saved,el,button){
   root.snapshot=()=>({...state,query:input.value,hitsHidden:hits.hidden,layers:[...state.layers],scroll:detail.scrollTop});
   paintOlive(canvas);
   const title=q('.olive-title');
-  const fit=()=>Math.min(port.clientWidth,port.clientHeight-58);
+  const barHeight=58;
+  const fit=()=>Math.min(port.clientWidth,port.clientHeight-barHeight-22);
   const maxZoom=()=>Math.max(1,canvas.width/fit());
   const roles=new Map();
   let links=[],linked=new Set(),size,left,top,centerX,centerY;
@@ -294,12 +295,12 @@ function renderOlive(saved,el,button){
   }
   let layout;
   function paint(){
-    const w=port.clientWidth,h=port.clientHeight-58;
+    const w=port.clientWidth,h=port.clientHeight-barHeight;
     if(w<120||h<120)return;
     detail.classList.toggle('compact',!!state.compact);
     const bottom=state.id&&!state.compact&&detail.offsetWidth===w;
     const freeW=state.id&&!state.compact&&!bottom?w-detail.offsetWidth-12:w;
-    const freeH=bottom?h-detail.offsetHeight:state.compact?h-58:h;
+    const freeH=bottom?h-detail.offsetHeight:state.compact?h-detail.offsetHeight-6:h;
     if(layout&&(layout.w!==freeW||layout.h!==freeH))layout=null;
     const current=state.id&&(layout??={...focusLayout(freeW,freeH),w:freeW,h:freeH});
     const min=state.id?Math.min(1,current.side/fit()):1;
@@ -310,7 +311,7 @@ function renderOlive(saved,el,button){
     if(state.fitting&&current){
       state.x=current.cx;state.y=current.cy;state.z=current.side/fit();
     }
-    reset.textContent=state.id?'Вписать связи':'Целиком';
+    reset.disabled=!state.id;
     state.z=Math.max(min,Math.min(state.z,maxZoom()));
     size=fit()*state.z;
     minus.disabled=state.z<=min;
@@ -323,7 +324,10 @@ function renderOlive(saved,el,button){
     else if(!state.fitting){
       state.x=Math.min(1,Math.max(0,state.x));state.y=Math.min(1,Math.max(0,state.y));
     }
-    centerX=freeW/2;centerY=freeH/2+(bottom||state.compact?58:0);
+    centerX=freeW/2;
+    centerY=barHeight+freeH/2+(state.compact?h-freeH:0);
+    // Leave room under the lowest portrait for its name in the overview.
+    if(!current&&state.z===1)centerY-=10;
     left=centerX-state.x*size;top=centerY-state.y*size;
     const scale=size/canvas.width;
     canvas.style.transform='translate('+left+'px,'+top+'px) scale('+scale+')';
@@ -332,7 +336,7 @@ function renderOlive(saved,el,button){
     lines.style.strokeWidth=current?'':String(4*scale);
     lines.style.opacity=current?'1':String(.22+.63*clarity);
     mini.hidden=state.z<=1||state.compact;
-    Object.assign(mini.firstChild.style,{left:Math.max(0,-left/size*100)+'%',top:Math.max(0,-top/size*100)+'%',
+    Object.assign(mini.firstChild.style,{left:Math.max(0,-left/size*100)+'%',top:Math.max(0,(barHeight-top)/size*100)+'%',
       width:Math.min(100,w/size*100)+'%',height:Math.min(100,h/size*100)+'%'});
     const visible=new Set(),occupied=[];
     const xy=n=>{
@@ -343,7 +347,7 @@ function renderOlive(saved,el,button){
     for(const n of order){
       if(!n)continue;
       const [x,y]=xy(n);
-      if(x< -45||x>w+45||y< -40||y>h+40)continue;
+      if(x< -45||x>w+45||y<barHeight-40||y>h+barHeight+40)continue;
       if(!current&&!n.anchor&&state.z<1.45)continue;
       // Fitted branches also expose every relative in the full-size family list.
       const d=current?Math.min(n.o.id===state.id?55:46,Math.max(12,current.step*size/current.side-(n.o.id===state.id?5:10))):Math.min(54,Math.max(44,Math.min(w,h)*.11+state.z*1.6));
@@ -375,7 +379,7 @@ function renderOlive(saved,el,button){
     // Keep landmarks in their original places behind the highlighted group.
     for(const n of landmarks){
       const x=left+n.x*size,y=top+n.y*size;
-      if(!current||current.points.has(n)||x<0||x>w||y<0||y>h){
+      if(!current||current.points.has(n)||x<0||x>w||y<barHeight||y>h+barHeight){
         n.ghost?.remove();
         continue;
       }
@@ -422,7 +426,8 @@ function renderOlive(saved,el,button){
   }
   function revealSelection(){
     if(root.classList.contains('olive-full'))root.scrollTop=0;
-    else root.scrollIntoView({block:'start'});
+    else if(port.getBoundingClientRect().bottom>document.querySelector('.primary-nav').getBoundingClientRect().top)
+      root.scrollIntoView({block:'nearest'});
   }
   function showBrief(){
     select(state.id);
@@ -439,7 +444,7 @@ function renderOlive(saved,el,button){
     state.id=n?id:null;
     links=[];linked.clear();roles.clear();detail.replaceChildren();detail.hidden=!n;
     if(n){
-      q('.olive-hint')?.remove();
+      if(reset.querySelector('.olive-hint'))reset.textContent='Вписать связи';
       const o=n.o;
       if(move&&!state.fitting){state.center=true;state.z=Math.max(2.4,state.z)}
       const head=el('div',null,'olive-head');
@@ -542,16 +547,19 @@ function renderOlive(saved,el,button){
     state.z=next;paint();
   }
   function move(dx,dy){state.fitting=false;state.x-=dx/size;state.y-=dy/size;paint()}
-  const [minus,reset,plus]=q('.olive-actions').children;
+  const [minus,reset,plus,overview]=q('.olive-actions').children;
   minus.onclick=()=>zoom(state.z/1.5);
   plus.onclick=()=>zoom(state.z*1.5);
-  reset.onclick=()=>{
-    if(state.id){state.compact=false;state.fitting=true;paint()}
-    else{state.z=1;select(null)}
+  overview.onclick=()=>{
+    input.value='';hits.hidden=true;
+    state.x=state.y=.5;state.z=1;
+    select(null);
   };
+  reset.onclick=()=>{state.compact=false;state.fitting=true;paint()};
+  const fitView=()=>state.id?reset.onclick():overview.onclick();
   port.onkeydown=e=>{
     const action={ArrowLeft:()=>move(70,0),ArrowRight:()=>move(-70,0),ArrowUp:()=>move(0,70),
-      ArrowDown:()=>move(0,-70),'+':plus.onclick,'-':minus.onclick,'0':reset.onclick,Home:reset.onclick}[e.key];
+      ArrowDown:()=>move(0,-70),'+':plus.onclick,'-':minus.onclick,'0':fitView,Home:fitView}[e.key];
     if(action){e.preventDefault();action()}
   };
   port.onwheel=e=>{
@@ -618,7 +626,7 @@ function renderOlive(saved,el,button){
   select(state.id,false);
   detail.scrollTop=saved?.scroll||0;
   if(!oliveHintShown&&!state.id){
-    q('.olive-actions').append(el('span','Портрет откроет связи','olive-hint'));
+    reset.replaceChildren(el('span','Выбери портрет','olive-hint'));
     oliveHintShown=true;
   }
   if(saved?.query){

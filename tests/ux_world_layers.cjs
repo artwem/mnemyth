@@ -29,6 +29,12 @@ async function check(browser,width,colorScheme,font){
   await fit();
   assert.equal(await page.inputValue('#treeTabs'),'great');
   assert(await page.isVisible('.olive-hint'));
+  const overview=root.getByRole('button',{name:'Всё древо',exact:true});
+  const coordinates=()=>root.locator('.olive-actions button').evaluateAll(buttons=>buttons.map(b=>{
+    const {x,y,width,height}=b.getBoundingClientRect();
+    return [x,y,width,height];
+  }));
+  const initial=await coordinates();
   assert.deepEqual((await snapshot()).layers,[true,true,true,true,false]);
   const input=root.locator('input[type=search]');
   if(width===375&&colorScheme==='light'&&font===16){
@@ -82,6 +88,24 @@ async function check(browser,width,colorScheme,font){
   assert.equal(await hits.count(),2);
   await input.fill('Зевс');
   await input.press('Enter');
+  assert.deepEqual(await coordinates(),initial);
+  await root.getByLabel('Приблизить',{exact:true}).click();
+  await overview.click();
+  const whole=await snapshot();
+  assert.deepEqual([whole.id,whole.x,whole.y,whole.z],[null,.5,.5,1]);
+  assert.deepEqual(whole.layers,[true,true,true,true,true]);
+  assert.deepEqual(await coordinates(),initial);
+  await input.fill('Зевс');
+  await input.press('Enter');
+  await root.getByRole('button',{name:'Вписать связи'}).click();
+  assert(await root.evaluate(el=>{
+    const top=el.querySelector('.olive-actions').getBoundingClientRect().bottom;
+    const bottom=el.querySelector('.olive-detail').getBoundingClientRect().top;
+    return [...el.querySelectorAll('[data-olive]')].every(node=>{
+      const rect=node.getBoundingClientRect();
+      return rect.top>=top&&rect.bottom<=bottom;
+    });
+  }));
   await page.click('.olive-summary button:first-child');
   assert(await page.locator('.olive-family button:first-child').evaluate(el=>el===document.activeElement));
   const role=font===16?'жена':'сестра';

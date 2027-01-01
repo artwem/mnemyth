@@ -228,7 +228,7 @@ function installTreeControls(el,button){
       function offerGreatTree(p){
         if(offered.has(p.id))return;
         offered.add(p.id);
-        results.append(button('Великое древо · '+p.name,()=>switchSection('great',null,{id:p.id,fitting:true})));
+        results.append(button('Великое древо · '+p.name,()=>openGreatTree(p.id)));
       }
       let locations=0;
       for(const option of [...jump.options].slice(1)){
@@ -241,7 +241,7 @@ function installTreeControls(el,button){
       if(family){
         const matches=nameSearch.find(L,query);
         for(const p of matches.slice(0,8)){
-          if(p.id!==selected)results.append(button('В центр · '+p.name,()=>go(p.id,'tree')));
+          if(p.id!==selected)results.append(button('В центр · '+p.name,()=>go(p.id,profileTab)));
           offerGreatTree(p);
         }
       }
@@ -266,7 +266,7 @@ function installTreeControls(el,button){
       targets=[...content.querySelectorAll('.personnode')].filter(item=>!item.closest('details:not([open])')&&item.getClientRects().length);
       nav.hidden=!family&&!targets.length;
       if(nav.hidden){field.value='';results.replaceChildren();jump.replaceChildren();return}
-      up.hidden=down.hidden=!vertical;
+      up.disabled=down.disabled=!vertical;
       if(previous.length===targets.length&&previous.every((node,i)=>node===targets[i])){
         if(document.activeElement===field)search();
         return;

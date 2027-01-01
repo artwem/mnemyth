@@ -414,7 +414,7 @@ function createDirectory({learning,el,button,openRef,previewPerson}){
     if(events.length)sections.set('stories','Все истории');
     if(notes.length||variants.length)sections.set('versions','Версии');
     if(refs.length||visibleAttrs.length||auditOn)sections.set('books','Источники');
-    if(o.parents.length||o.kids.length)sections.set('pedigree','Древо');
+    if(!quick&&profileTab==='pedigree'){box.replaceChildren();return}
     if(!quick&&!sections.has(profileTab))profileTab='card';
     function draw(){
       const attrs=visibleAttrs;
