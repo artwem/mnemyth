@@ -15,6 +15,32 @@ async function check(browser){
   const first=page.locator('#globalResults .search-hit').first();
   await page.goto(pathToFileURL('index.html').href);
   await page.waitForFunction(()=>window.mnemTab);
+  // Capture the index built by the home screen with the real question bank.
+  const audit=await page.evaluate(()=>{
+    const build=atlasSearch.build;
+    let index;
+    atlasSearch.build=options=>index=build(options);
+    try{
+      const field=document.querySelector('#homeSearch');
+      field.value='Аид';
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+    }finally{atlasSearch.build=build}
+    const missing=[];
+    let checked=0;
+    for(const person of L){
+      const names=new Set([person.name,...person.nameForms.map(f=>f.name),
+        ...person.alias.split(/\s+/).filter(t=>/^[а-яё]{3,}$/i.test(t)),
+        ...person.roman.split(',').map(r=>r.trim()).filter(Boolean)]);
+      for(const name of names){
+        const people=index.find(name).filter(r=>r.type==='person').slice(0,7);
+        if(!people.some(r=>r.key===person.id))missing.push([name,person.id]);
+        checked++;
+      }
+    }
+    return {checked,missing};
+  });
+  assert.deepEqual(audit.missing,[]);
+  console.log('Global name checks',audit.checked);
   for(const [query,id] of [['Фаетон','phaethon'],['Фаэтона','phaethon'],['Лаерт','laertes'],['Гадес','hades'],['Цербер','cerberus'],['Ахиллес','achilles']]){
     await input.fill(query);
     assert.equal(await first.getAttribute('data-key'),id,query);
