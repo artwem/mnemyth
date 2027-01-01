@@ -16,7 +16,6 @@ try{
   return;
 }finally{document.body.inert=false}
 const load=(key,def)=>profile.data[key]??def;
-if(profile.data.learning?.intro)$('visibility').value='names';
 profile.stale=()=>{
   if(!$('reloadRequired')){
     const dialog=el('dialog');
@@ -232,13 +231,10 @@ function renderMarks(matches){
     const box=$(id),key=id==='readerMarks'?reading?.b:bookScope;
     box.replaceChildren();
     if(id==='readerMarks'&&$('readerMarks').hidden)continue;
-    const {safe,done}=restrictions();
-    let restricted=false;
     for(const m of bookmarks){
       if(key&&m.b!==key)continue;
       const row=el('div',null,'mnem-row');
-      const hidden=visibility.value==='names'||safe&&!done.includes(chapterKey(m.b,m.file,m.anchor));
-      const label=hidden?B[m.b]+' · абз. '+m.p:m.label;
+      const label=m.label;
       if(matches&&!matches({title:label}))continue;
       const open=button(label,()=>{
         if(id==='favList')switchSection('library');
@@ -249,8 +245,6 @@ function renderMarks(matches){
         }
         navigate(m.b,m.file,m.anchor,m.p,true,null,m.offset);
       });
-      open.disabled=hidden;
-      restricted||=hidden;
       const remove=button('×',async()=>{
         let index;
         if(!await update(data=>{
@@ -266,7 +260,6 @@ function renderMarks(matches){
       row.append(open,remove);
       box.append(row);
     }
-    if(restricted)box.prepend(el('p','Часть закладок скрыта настройками защиты.','muted'));
     if(!box.childElementCount)box.append(el('p','Нет закладок','muted'));
   }
 }
@@ -293,7 +286,7 @@ function followName(source,ids,fromBook){
   chooseName.replaceChildren(heading);
   for(const id of ids){
     const o=D[id];
-    chooseName.append(button(directory.restricted()?directory.personName(o):o.name+' · '+o.role,()=>visit(id),'control name-choice'));
+    chooseName.append(button(o.name+' · '+o.role,()=>visit(id),'control name-choice'));
   }
   chooseName.append(button('Закрыть',()=>chooseName.close()));
   chooseName.showModal();
@@ -311,7 +304,7 @@ async function findMentions(control){
   const id=control.dataset.mentions;
   const results=[];
   let shown=0;
-  const seq=searchSeq,read=readLimit();
+  const seq=searchSeq;
   const status=el('p','Ищу в локальных книгах…','muted');
   box.replaceChildren(status);
   control.disabled=true;
@@ -331,11 +324,10 @@ async function findMentions(control){
     for(const book of Object.keys(B)){
       if(!books[book]||(bookScope&&book!==bookScope))continue;
       const b=await getBook(book);
-      if(read&&!b.exact)continue;
       scanned.push(B[book]);
       for(const row of await indexBook(b)){
         if(!box.isConnected||seq!==searchSeq)return;
-        if(!row.p||!rowAllowed(row,read))continue;
+        if(!row.p)continue;
         const {file,p,text}=row,chapter=row.chapter?.name||file;
         const passage=b.exact?{book,file,p}:undefined;
         for(const {word,ids,index} of referenceNames.matches(text,undefined,passage)){
@@ -350,7 +342,7 @@ async function findMentions(control){
     }
     status.textContent=scanned.length
       ?scanned.join(', ')+' · абзацев с совпадениями: '+results.length+'. Проверьте имя по контексту.'
-      :read?'Для поиска по прочитанному нужно точное издание.':'Добавьте EPUB в библиотеке, чтобы искать по тексту.';
+      :'Добавьте EPUB в библиотеке, чтобы искать по тексту.';
     page();
   }catch(error){status.textContent=error.message}
   finally{control.disabled=false}
@@ -630,8 +622,6 @@ function resetSearch(){
 function openSearch(key){
   const keys=availableBooks();
   if(!keys.length)return;
-  if(scope.policy!==visibility.value)resetSearch();
-  scope.policy=visibility.value;
   const previous=scope.value;
   scope.replaceChildren();
   if(keys.length>1)scope.add(new Option('Все книги',''));
@@ -733,9 +723,8 @@ async function searchBook(){
   resetSearch();
   const q=norm(query.value).replace(/\s+/g,' ');
   if(!q)return;
-  if(visibility.value==='names'){statusLine.textContent='В режиме «Только знакомство» текст книг скрыт.';return}
   const terms=$('exactPhrase').checked?[q]:[...new Set(q.split(' '))];
-  const seq=searchSeq,hits=[],read=readLimit();
+  const seq=searchSeq,hits=[];
   const keys=scope.value?[scope.value]:availableBooks();
   statusLine.textContent='Ищу в книгах…';
   let shown=0;
@@ -764,9 +753,9 @@ async function searchBook(){
     for(const k of keys){
       const rows=await indexBook(await getBook(k));
       if(seq!==searchSeq)return;
-      for(const row of rows)if(rowAllowed(row,read)&&terms.every(t=>row.lower.includes(t)))hits.push({k,row});
+      for(const row of rows)if(terms.every(t=>row.lower.includes(t)))hits.push({k,row});
     }
-    statusLine.textContent=!hits.length&&read?'Нет совпадений в прочитанных главах точного издания.':hits.length?'Найдено фрагментов: '+hits.length:'Ничего не найдено. Попробуй часть слова.';
+    statusLine.textContent=hits.length?'Найдено фрагментов: '+hits.length:'Ничего не найдено. Попробуй часть слова.';
     page();
     query.blur();
   }catch(e){if(seq===searchSeq)statusLine.textContent='Не удалось выполнить поиск. '+e.message}
@@ -840,7 +829,7 @@ document.addEventListener('click',event=>{
 function composition(data){
   const count=value=>Object.keys(value||{}).length;
   const parts=[];
-  if(!directory.restricted()&&!bookScope){
+  if(!bookScope){
     parts.push('звёзд '+(data.saved?.length??data.favorites.length+(data.learning?.stars.length||0)));
     if(data.collections)parts.push('коллекций '+data.collections.length);
     if('learning' in data)parts.push('вопросов с ответами '+count(data.learning?.reviews));
@@ -909,7 +898,7 @@ function preview(id,source=null,back=false){
   window.trackRecent(id);
   const o=D[id];
   sheet.innerHTML=`<div class="sheet-bar"><button class="control" id="sheetBack" ${trail.length<2?'hidden':''}>←</button><h2 id="sheetTitle">${esc(directory.personName(o))}</h2><button class="control" id="sheetClose" aria-label="Закрыть карточку">×</button></div>
-    <div class="sheet-content"><div class="identity">${artwork(o)}<span>${directory.restricted()?'':esc(K[o.k])}</span></div>
+    <div class="sheet-content"><div class="identity">${artwork(o)}<span>${esc(K[o.k])}</span></div>
     <div class="directory-card"></div>
     <div class="mnem-row"><button class="control" data-fav="${id}"></button><button class="control" id="fullCard">Полная карточка →</button></div></div>`;
   directory.mount(o,sheet.querySelector('.directory-card'),true);
@@ -917,11 +906,9 @@ function preview(id,source=null,back=false){
   $('sheetBack').setAttribute('aria-label','Предыдущий персонаж');
   $('sheetBack').onclick=()=>{trail.pop();preview(trail.at(-1),null,true)};
   $('fullCard').onclick=()=>leaveSheet(id,'card');
-  if(!directory.restricted()){
-    const center=button('В центр древа',()=>leaveSheet(id,'tree'));
-    center.id='centerTree';
-    $('fullCard').after(center);
-  }
+  const center=button('В центр древа',()=>leaveSheet(id,'tree'));
+  center.id='centerTree';
+  $('fullCard').after(center);
   refreshButtons();
   if(!sheet.open)sheet.showModal();
   sheet.scrollTop=0;
@@ -969,7 +956,7 @@ $('profile').addEventListener('click',event=>{
 for(const root of [$('personaltree'),$('overviewcontent'),$('v-kin')]){
   root.addEventListener('click',event=>{
     const link=event.target.closest('[data-person]');
-    if(!link||directory.restricted())return;
+    if(!link)return;
     event.stopPropagation();
     preview(link.dataset.person,link);
   });
@@ -998,8 +985,7 @@ $('openLibrary').onclick=()=>{
 };
 window.storyNavigation=learning.navigation;
 const accessKey=state=>JSON.stringify([!!state?.safe,!!state?.intro,state?.done||[]]);
-let lastIntro=!!profile.data.learning?.intro;
-let lastAccess=accessKey(profile.data.learning),lastSafe=!!profile.data.learning?.safe;
+let lastAccess=accessKey(profile.data.learning);
 profile.changed=data=>{
   favorites=new Set(data.favorites);
   positions=data.positions;
@@ -1010,27 +996,9 @@ profile.changed=data=>{
   const access=accessKey(data.learning);
   if(access!==lastAccess){
     lastAccess=access;
-    searchIndex=null;searchOrigin=null;temporary=false;
-    for(const link of document.querySelectorAll('[data-mentions]'))link.nextElementSibling?.replaceChildren();
-    searchVersion++;clearTimeout(searchTimer);
-    $('globalResults').replaceChildren();
-    $('globalCount').textContent='';
-    resetSearch();
-    const safe=!!data.learning?.safe;
-    const intro=!!data.learning?.intro;
-    if(lastIntro!==intro)visibility.value=intro?'names':safe?'read':'all';
-    else if(lastSafe!==safe&&visibility.value!=='names')visibility.value=safe?'read':'all';
-    lastIntro=intro;
-    lastSafe=safe;
-    timeline.renderRecent();
-    if(sheet.open)sheet.close();
-    for(const dialog of document.querySelectorAll('.portrait-browser[open],.enlarged[open],#refDialog[open]'))dialog.close();
-    if(tab==='cards')renderCards();
-    if(tab==='atlas')window.geography.enter(bookScope);
-    if(tab==='library')show(tab);
+    searchIndex=null;
   }
   learning.sync(data.learning);
-  window.refreshBookContext(lastSafe);
 };
 
 const exitReading=button('Выйти',()=>setFocusMode(false));
@@ -1107,9 +1075,8 @@ window.readerNavigation={
     return true;
   }
 };
-let searchIndex=null,searchVersion=0,searchTimer,searchOrigin=null,temporary=false;
-const homeInput=$('homeSearch'),visibility=$('visibility'),kind=$('resultKind');
-// The home page and the dialog share one index, one set of controls and one visibility policy.
+let searchIndex=null,searchVersion=0,searchTimer,searchOrigin=null;
+const homeInput=$('homeSearch'),kind=$('resultKind');
 const panel=$('atlasSearchPanel'),slot=$('homeSearchSlot'),fields=$('atlasFields');
 let underlying=null,restoreHit=null;
 function currentQuery(){
@@ -1131,7 +1098,7 @@ function panelSnapshot(){
 function openAtlasPanel(saved){
   if(underlying)return;
   if(!restoringScreen)saveScreen();
-  underlying={search:currentQuery(),y:scrollY,policy:visibility.value,origin:searchOrigin};
+  underlying={search:currentQuery(),y:scrollY,origin:searchOrigin};
   slot.style.height=slot.offsetHeight+'px';
   panel.insertBefore(fields,$('atlasHint'));
   const initial=saved||(tab==='home'?underlying.search:{query:'',kind:''});
@@ -1142,11 +1109,11 @@ function openAtlasPanel(saved){
   panel.scrollTop=0;
   homeInput.focus({preventScroll:true});
   restoreHit=saved||null;
-  resetTemporary();
+  globalSearch();
 }
 function dismissAtlasPanel(navigating=false){
   if(!underlying)return;
-  const {search,y,policy,origin}=underlying;
+  const {search,y,origin}=underlying;
   underlying=restoreHit=null;
   if(panel.open)panel.close();
   slot.append(fields);
@@ -1156,16 +1123,12 @@ function dismissAtlasPanel(navigating=false){
   $('searchFilters').open=search.filters;
   searchVersion++;
   clearTimeout(searchTimer);
-  if(temporary){temporary=false;searchIndex=null}
   if(navigating)return;
-  if(tab==='home'){
-    if(policy!==visibility.value)renderHome();
-    else globalSearch();
-  }
+  if(tab==='home')globalSearch();
   else if(tab==='library'){
-    searchOrigin=policy===visibility.value?origin:null;
+    searchOrigin=origin;
     backToSearch.hidden=!searchOrigin;
-  }else if(policy!==visibility.value)show(tab);
+  }
   $('findAtlas').focus({preventScroll:true});
   scrollTo(0,y);
 }
@@ -1205,10 +1168,6 @@ const backToSearch=button('← К результатам поиска',()=>{
 });
 backToSearch.id='backToSearch';
 backToSearch.hidden=true;
-function restrictions(){
-  const {done=[],safe=false}=load('learning',{});
-  return {done,safe:safe||visibility.value==='read',namesOnly:visibility.value==='names'&&!temporary};
-}
 function openHit(hit,link){
   rememberQuery();
   if(underlying)underlying.hit=link;
@@ -1219,7 +1178,7 @@ function openHit(hit,link){
   if(hit.type==='person'){
     go(hit.key,'card',link);
   }else if(hit.type==='relation')go(hit.person,'family');
-  else if(hit.type==='episode')learning.openEpisode(hit.key,restrictions().safe);
+  else if(hit.type==='episode')learning.openEpisode(hit.key);
   else if(hit.type==='fact')learning.story(hit.key);
   else if(hit.type==='question')learning.launchQuestion(hit.key);
   else{
@@ -1235,7 +1194,6 @@ function openHit(hit,link){
 }
 const searchLabels={person:'Персонажи',fact:'Факты',episode:'Эпизоды',relation:'Связи',question:'Тренировки',place:'Места',book:'В книгах'};
 function searchThumbnail(link,hit){
-  if(visibility.value!=='all')return;
   if(hit.type==='person')link.insertAdjacentHTML('beforeend',portrait(D[hit.key]));
   if(hit.type==='episode')link.insertAdjacentHTML('beforeend',episodeArt({id:hit.key,title:hit.title}));
   if(hit.type==='place'&&hit.thumb){
@@ -1258,8 +1216,7 @@ function searchGroup(hits,offset=0,leading=false){
     more.remove();
     const limit=leading?hits.length:shown?shown+4:4-(offset%4);
     for(const hit of hits.slice(shown,limit)){
-      const inline=temporary&&['fact','question','episode','relation'].includes(hit.type);
-      const link=inline?el('article',null,'search-hit'):button('',()=>openHit(hit,link),'search-hit');
+      const link=button('',()=>openHit(hit,link),'search-hit');
       link.dataset.key=hit.key;
       const label=hit.book?(B[hit.book]||'Несколько книг')+' · '+hit.title:hit.title;
       link.append(el('strong',label),el('span',hit.detail));
@@ -1271,7 +1228,7 @@ function searchGroup(hits,offset=0,leading=false){
       }
       searchThumbnail(link,hit);
       section.append(link);
-      if(hit.refs?.length&&!temporary){
+      if(hit.refs?.length){
         const sources=el('div',null,'search-sources');
         for(const ref of hit.refs){
           const source=button(B[ref.b]+' · §'+ref.p,()=>{
@@ -1333,15 +1290,7 @@ function rankedGroups(hits){
     searchGroup(rows.slice(offset),offset);
   }
 }
-function readLimit(){
-  const state=load('learning',{});
-  if(visibility.value==='names')return new Set();
-  return state.safe||visibility.value==='read'?new Set(state.done):null;
-}
-function rowAllowed(row,read){
-  return !read||row.chapterKey&&read.has(row.chapterKey);
-}
-async function searchVolumes(query,keys,read,version,entries){
+async function searchVolumes(query,keys,version,entries){
   const phrase=norm(query);
   const matches=atlasSearch.paragraphMatcher(query),hits=[];
   let failed=false;
@@ -1349,11 +1298,9 @@ async function searchVolumes(query,keys,read,version,entries){
     try{
       const book=await getBook(key);
       if(version!==searchVersion)return;
-      if(read&&!book.exact)continue;
       const rows=await indexBook(book);
       if(version!==searchVersion)return;
       for(const row of rows){
-        if(!rowAllowed(row,read))continue;
         const terms=matches(row);
         if(!terms)continue;
         const pos=Math.min(...terms.map(t=>row.lower.indexOf(t)));
@@ -1387,8 +1334,7 @@ function searchCount(total){
   if($('compareQuery'))total++;
   $('globalCount').textContent=total?'Найдено · '+total:'Совпадений нет';
   if(!total){
-    const restricted=visibility.value!=='all';
-    $('globalResults').append(el('p',restricted?'Отметь прочитанные главы в настройках или измени режим сведений в фильтрах.':'Попробуй другое имя или меньше деталей.','muted'));
+    $('globalResults').append(el('p','Попробуй другое имя или меньше деталей.','muted'));
   }
 }
 function searchPlaces(query){
@@ -1417,26 +1363,18 @@ function globalSearch(){
   $('compareQuery')?.remove();
   delete $('globalResults').dataset.merged;
   $('globalCount').textContent='';
-  const locked=!!load('learning',{}).safe;
-  visibility.options[0].disabled=locked;
-  if(locked&&visibility.value==='all')visibility.value='read';
   suggestQueries();
-  const filters=[bookScope&&B[bookScope],kind.value&&kind.selectedOptions[0].text,visibility.value!=='all'&&visibility.selectedOptions[0].text];
+  const filters=[kind.value&&kind.selectedOptions[0].text];
   $('searchFilters').querySelector('summary').textContent=['Фильтры',...filters.filter(Boolean)].join(' · ');
   if(!query){
     if(!panel.open)renderHomeIndex();
     return;
   }
-  const {safe,done,namesOnly}=restrictions();
-  $('searchPolicy').textContent=temporary?'Раскрыта только выдача этого запроса. Для перехода к сюжетам и вопросам измени режим сведений.':namesOnly?'Только имена. Сюжетные сведения скрыты.':
-    safe?'Только отмеченные главы. Связи без точных источников скрыты.':'';
-  $('revealSearch').hidden=visibility.value!=='names';
-  $('revealSearch').textContent=temporary?'Снова скрыть':'Раскрыть для этого запроса';
   const type=kind.value;
-  const keys=availableBooks().filter(k=>!safe||books[k].exact);
+  const keys=availableBooks();
   let hits=[];
   if(type!=='book'&&type!=='place'){
-    searchIndex??=atlasSearch.build({episodes:learning.episodes,people:L,facts:catalog.facts,questions:learning.questions(),book:bookScope,safe,done,namesOnly});
+    searchIndex??=atlasSearch.build({episodes:learning.episodes,people:L,facts:catalog.facts,questions:learning.questions(),book:bookScope});
     hits=searchIndex.find(query).filter(x=>!type||x.type===type);
     if(!type||type==='relation'){
       const pair=pairSearch(query);
@@ -1454,41 +1392,30 @@ function globalSearch(){
       }
     }
     if(!type||type==='person'){
-      const kin=kinSearch(query,{book:bookScope,safe,namesOnly});
+      const kin=kinSearch(query,{book:bookScope});
       const ids=new Set(kin.map(h=>h.key));
       hits=kin.concat(hits.filter(h=>h.type!=='person'||!ids.has(h.key)));
     }
   }
-  // Atlas addresses count every paragraph and have no reliable chapter boundary.
-  if(!safe&&(!type||type==='place')){
-    const places=searchPlaces(query);
-    hits.push(...places);
-  }else if(type==='place'){
-    $('globalCount').textContent='Места скрыты в режиме «По прочитанному».';
-    return;
-  }
-  const volumes=!namesOnly&&(!type||type==='book')&&keys.length;
+  if(!type||type==='place')hits.push(...searchPlaces(query));
+  const volumes=(!type||type==='book')&&keys.length;
   if(!volumes||!restoreHit?.merged)rankedGroups(hits);
   if(panel.open&&restoreHit)panel.scrollTop=restoreHit.top;
   if(volumes){
     $('globalCount').textContent='Ищу в книгах…';
-    searchTimer=setTimeout(()=>searchVolumes(query,keys,safe?new Set(done):null,version,hits),220);
+    searchTimer=setTimeout(()=>searchVolumes(query,keys,version,hits),220);
   }else{
     restoreHit=null;
     searchCount(hits.length);
-    if(type==='book'&&!keys.length)$('globalResults').append(el('p',safe?'Для поиска по прочитанному нужно точное издание.':'Добавь EPUB в библиотеке.','muted'));
+    if(type==='book'&&!keys.length)$('globalResults').append(el('p','Добавь EPUB в библиотеке.','muted'));
   }
 }
-function resetTemporary(){
-  if(temporary){temporary=false;searchIndex=null}
-  globalSearch();
-}
-// Queries stay in this tab, separated by book. Never suggest private text under protection.
+// Recent queries stay in this tab.
 const recentQueries=new Map();
 const tips=$('searchTips');
 function rememberQuery(){
   const q=homeInput.value.trim();
-  if(!q||visibility.value!=='all')return;
+  if(!q)return;
   const previous=recentQueries.get(bookScope)||[];
   recentQueries.set(bookScope,[q,...previous.filter(item=>norm(item)!==norm(q))].slice(0,5));
 }
@@ -1496,7 +1423,6 @@ function suggestQueries(){
   tips.replaceChildren();
   tips.hidden=!!homeInput.value.trim()||!fields.contains(document.activeElement);
   if(tips.hidden)return;
-  const unrestricted=visibility.value==='all';
   function suggest(q){
     tips.append(button(q,()=>{
       homeInput.value=q;
@@ -1504,7 +1430,7 @@ function suggestQueries(){
       homeInput.oninput();
     },'suggestion'));
   }
-  const recent=unrestricted&&recentQueries.get(bookScope);
+  const recent=recentQueries.get(bookScope);
   if(recent?.length){
     tips.append(el('strong','Недавние запросы'));
     recent.forEach(suggest);
@@ -1514,11 +1440,9 @@ function suggestQueries(){
       suggestQueries();
     },'suggestion'));
   }
-  const examples=unrestricted?['Ахилл','отец Ахилла','лабиринт']:directory.candidates().slice(0,2).map(p=>directory.personName(p));
-  if(examples.length){
-    tips.append(el('strong','Например'));
-    examples.forEach(suggest);
-  }else tips.append(el('p','Отметь прочитанные главы или измени режим сведений.'));
+  const examples=['Ахилл','отец Ахилла','лабиринт'];
+  tips.append(el('strong','Например'));
+  examples.forEach(suggest);
 }
 homeInput.onfocus=suggestQueries;
 homeInput.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)rememberQuery()};
@@ -1527,26 +1451,13 @@ document.addEventListener('click',e=>{if(!fields.contains(e.target))tips.hidden=
 fields.addEventListener('focusout',e=>{
   if(!fields.contains(e.relatedTarget)&&!document.querySelector(':active'))tips.hidden=true;
 });
-homeInput.oninput=()=>{restoreHit=null;resetTemporary()};
-visibility.onchange=()=>{
-  searchIndex=null;
-  temporary=false;
-  if(panel.open)globalSearch();
-  resetSearch();
-  learning.policyChanged();
-  timeline.renderRecent();
-  if(tab==='atlas')window.geography.enter(bookScope);
-  if(!panel.open)show(tab);
-  else if(tab==='library')renderLibrary();
-};
+homeInput.oninput=()=>{restoreHit=null;globalSearch()};
 kind.onchange=()=>{restoreHit=null;globalSearch()};
-$('revealSearch').onclick=()=>{temporary=!temporary;searchIndex=null;globalSearch()};
-$('clearGlobal').onclick=()=>{homeInput.value='';kind.value='';resetTemporary();homeInput.focus()};
+$('clearGlobal').onclick=()=>{homeInput.value='';kind.value='';globalSearch();homeInput.focus()};
 function homeMaterials(){
   const people=directory.candidates();
-  const names=$('visibility').value==='names';
   const facts=learning.daily();
-  const episodes=names?new Map():learning.episodeIndex().byId;
+  const episodes=learning.episodeIndex().byId;
   return {people,episodes,facts};
 }
 function openMaterial({type,key,version},link){
@@ -1574,7 +1485,7 @@ function renderHomeRecent(materials){
     tile.dataset.key=item.key;
     if(item.type==='person')tile.innerHTML=portrait(D[item.key]);
     else {
-      if(item.type==='episode'&&!directory.restricted())tile.innerHTML=episodeArt(episodes.get(item.key));
+      if(item.type==='episode')tile.innerHTML=episodeArt(episodes.get(item.key));
       if(!tile.children.length)tile.innerHTML=glyph(item.type==='place'?27:16);
       tile.append(el('small',{place:'Место',episode:'Эпизод',fact:'Деталь'}[item.type]));
     }
@@ -1617,7 +1528,7 @@ function renderDaily({people,episodes,facts}){
   if(person){
     feature.dataset.person=person.id;
     feature.innerHTML=portrait(person)+'<span class="daily-name"><small>Персонаж дня</small><strong>'+
-      esc(directory.personName(person))+'</strong>'+(directory.restricted()?'':esc(person.role))+'</span>';
+      esc(directory.personName(person))+'</strong>'+esc(person.role)+'</span>';
     if(detail)feature.append(el('span',detail.fact,'detail'));
   }
   story.hidden=!pair;
@@ -1625,7 +1536,7 @@ function renderDaily({people,episodes,facts}){
   story.onclick=null;
   if(pair){
     const {episode,version,fact}=pair;
-    if(!directory.restricted())story.innerHTML=episodeArt(episode);
+    story.innerHTML=episodeArt(episode);
     const label=el('span');
     label.append(el('small','Связанная история · '+B[fact.book]),episode.title);
     story.append(label);
@@ -1669,7 +1580,6 @@ window.mnemTab=t=>{
     searchOrigin=null;
     searchVersion++;clearTimeout(searchTimer);
   }
-  if(t!=='home'&&temporary){temporary=false;searchIndex=null;$('globalResults').replaceChildren();$('globalCount').textContent=''}
   backToSearch.hidden=t!=='library'||!searchOrigin;
   if(!['cards','personal'].includes(t))returnPoint=null;
   if((t!=='library'||$('reader').hidden)&&document.body.classList.contains('reading-focus'))setFocusMode(false);
@@ -1680,32 +1590,10 @@ window.mnemTab=t=>{
   }
   if(t==='study'||t==='stats')learning.render();
   if(t==='facts')learning.showFeed();
-  if(t==='personal'&&profileTab==='card'&&!directory.restricted())learning.profile(selected);
+  if(t==='personal'&&profileTab==='card')learning.profile(selected);
   if(t==='favorites')savedView.render();
   refreshButtons();
 };
-function selectBook(value){
-  searchIndex=null;searchOrigin=null;temporary=false;
-  rememberPosition();
-  returnPoint=null;sourceImport(null);reading=null;readingHistory=[];resetSearch();
-  if($('reader')){
-    $('reader').hidden=true;
-    clearChapter();
-    message('');
-  }
-  depth=0;
-  tabScreens.clear();
-  if(tab==='personal'&&!peopleForBook(value).some(o=>o.id===selected))tab='cards';
-  applyScope(value);
-  learning.refresh();
-  if(tab==='atlas')window.geography.enter(bookScope);
-  window.scrollTo(0,0);
-  saveScreen();
-  timeline.renderRecent();
-  if($('readerStatus'))renderLibrary();
-  if(profile.data.bookScope!==bookScope)save('bookScope',bookScope);
-}
-$('book').onchange=()=>selectBook($('book').value);
 window.episodeNavigation={
   openAtlas(id,version){
     learning.openEpisode(id,false,version);
@@ -1715,19 +1603,14 @@ window.episodeNavigation={
   snapshot:learning.episodeState,
   restore(saved){
     if(!saved)return;
-    const {safe,namesOnly}=restrictions();
-    if(namesOnly||tab==='atlas'&&directory.restricted())return;
-    learning.restoreEpisode({...saved,readChaptersOnly:safe||saved.readChaptersOnly});
+    learning.restoreEpisode(saved);
   }
 };
-window.directory=createDirectory({learning,load,el,button,openRef,previewPerson:preview});
+window.directory=createDirectory({learning,el,button,openRef,previewPerson:preview});
 timeline.renderRecent();
-const savedBook=load('bookScope','');
 tab='home';
-if(savedBook)selectBook(savedBook);
 if(initial&&directory.candidates().some(p=>p.id===initial))go(initial);
 else show('home');
-window.refreshBookContext(lastSafe);
 const libraryReady=initBooks().then(()=>{if(tab==='home')renderHome();if(tab==='library')renderLibrary()}).catch(e=>{if(tab==='library')message('Локальное хранилище недоступно: '+e.message)});
 const status=el('p','Автономный режим: проверка…','mnem-status');
 $('options').querySelector('section[data-page=about]').append(status);

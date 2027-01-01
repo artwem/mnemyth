@@ -9,18 +9,11 @@ const {profile}=require('./profile.cjs');
 async function chapter(page,read){
   await menu(page,'settings','protection');
   await page.click('#readingSettings [data-book=k]');
-  // В режиме «По прочитанному» до отметки виден только номер главы.
   await page.locator('.chapter-checklist input').nth(46).setChecked(read);
   await page.locator('#chapterProgress [aria-live]').filter({hasText:'Прочитано '+Number(read)+' из'}).waitFor();
-  assert.equal(await page.locator('.chapter-checklist').getByLabel('ТЕСЕЙ[149]',{exact:true}).count(),Number(read));
+  assert.equal(await page.locator('.chapter-checklist').getByLabel('ТЕСЕЙ[149]',{exact:true}).count(),1);
   await page.click('#chapterProgress button:has-text("Готово")');
   await page.click('#closeOptions');
-}
-
-async function visibility(page,value){
-  await page.click('#moreMenu');
-  await page.selectOption('#contextVisibility',value);
-  await page.waitForSelector('#sections',{state:'hidden'});
 }
 
 async function check(browser,edition){
@@ -47,7 +40,6 @@ async function check(browser,edition){
     await page.locator('#readerStatus').filter({hasText:edition==='exact'?'Точные отсылки доступны':'Другое издание'}).waitFor();
   }
   await chapter(page,true);
-  await menu.selectBook(page,'k');
   await menu(page,'study');
   await button(/^Без спойлеров/).click();
   await study.locator('[aria-pressed=true]').filter({hasText:'Без спойлеров'}).waitFor();
@@ -68,7 +60,7 @@ async function check(browser,edition){
   const review=async()=>{
     await next.waitFor();
     assert.equal(await nav.isVisible(),false);
-    assert.equal(await study.locator('.review-art, [data-art]').count(),0);
+    assert.equal(await study.locator('.review-art [data-art]').count(),Number(q.people.length>0));
     assert.equal(await study.locator('progress').getAttribute('max'),'5');
     assert.equal(await study.locator('progress').getAttribute('value'),'1');
     assert((await study.innerText()).includes(title));
@@ -95,18 +87,13 @@ async function check(browser,edition){
     for(const text of [title,q.why,'§ '+q.ref.p+' ↗'])assert(!content.includes(text),text);
     assert.deepEqual((await profile(page)).learning.reviews,reviews);
   };
-  for(const book of ['m','h','t']){
-    await menu.selectBook(page,book);
-    await blocked();
-  }
-  await menu.selectBook(page,'k');
-  await resume.waitFor();
-  await visibility(page,'names');
-  await blocked();
-  await visibility(page,'read');
-  await resume.waitFor();
   await chapter(page,false);
   await blocked();
+  if(edition!=='missing'){
+    await page.click('.primary-nav [data-tab=home]');
+    await page.fill('#homeSearch','Тесей');
+    await page.locator('#globalResults [data-type=book] [data-key^="k:"]').first().waitFor();
+  }
   await page.reload();
   await ready();
   await menu(page,'study');

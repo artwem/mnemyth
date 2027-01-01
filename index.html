@@ -76,7 +76,6 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <button class="control icon-action" data-tab="favorites" aria-label="Сохранённое"></button>
 <button class="control icon-action" id="moreMenu" aria-label="Меню" aria-haspopup="dialog" aria-controls="sections"></button>
 </div><span id="meta" hidden></span>
-<button id="bookContext" aria-haspopup="dialog" aria-controls="sections" hidden></button>
 </header><main>
 <div id="v-home" hidden>
 <div id="homeSearchSlot">
@@ -92,13 +91,8 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <option value="place">Места</option>
 <option value="episode">Эпизоды</option><option value="relation">Связи</option><option value="question">Тренировки</option><option value="book">В книгах</option>
 </select>
-<select id="visibility" aria-label="Что показывать">
-<option value="all">Все сведения</option><option value="read">По прочитанному</option><option value="names">Только знакомство</option>
-</select>
 </div>
 </details>
-<p class="muted" id="searchPolicy"></p>
-<button class="control" id="revealSearch" hidden>Раскрыть для этого запроса</button>
 <div id="globalResults"></div>
 </div>
 </div>
@@ -147,7 +141,6 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <dialog id="filtersPanel" aria-labelledby="filtersTitle">
   <div class="home-line"><h2 id="filtersTitle">Фильтры</h2><button id="closeFilters" aria-label="Закрыть">×</button></div>
   <div class="filter-options">
-    <span id="directoryPolicy"></span>
     <div id="filterKinds" role="group" aria-label="Категории и подкатегории"></div>
     <label class="illustrated"><input type="checkbox" id="multipleKinds" aria-label="Выбирать несколько категорий"> Несколько категорий</label>
   </div>
@@ -175,8 +168,6 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
   <button id="settings">Настройки</button>
   <div><button id="quickTheme" aria-label="Сменить тему"></button></div>
   <button id="focusAtlas">Скрыть панели</button>
-  <label>Книга для всех разделов<select aria-label="Книга для всех разделов" id="book"><option value="">Все книги</option><option value="m">Мифы</option><option value="h">Герои</option><option value="t">Троя</option><option value="k">Кун</option></select></label>
-  <label id="contextPolicy">Сведения</label>
 </dialog>
 <dialog aria-labelledby="refTitle" id="refDialog"><div class="refhead"><h2 id="refTitle">Отсылка к книге</h2><button aria-label="Закрыть отсылку" class="control" id="closeRef" type="button">×</button></div><div id="refBody"></div><div class="toolbar"><button class="control primary" id="readRef" type="button">Открыть в читалке →</button></div></dialog><footer><dialog id="options" aria-labelledby="optionsTitle"><div class="home-line"><button id="settingsBack" aria-label="К категориям" hidden>←</button><h2 id="optionsTitle">Настройки</h2><button id="closeOptions" aria-label="Закрыть">✕</button></div>
 <div id="settingsIndex"><button id="openLibrary">Мои книги<small>Главы, закладки и EPUB</small></button></div>
@@ -193,12 +184,10 @@ header,main,footer{max-width:1120px}header .lead{max-width:76ch}.meta{font-size:
 <p id="styleStatus" role="status"></p>
 <button role="switch" aria-checked="false" aria-label="Источники" title="Главы, ссылки на книги и отметки проверки" id="auditToggle" type="button">Источники<span aria-hidden="true"></span></button></section>
 <section data-page="reading" hidden><h3>Чтение</h3><p>Размер и вид текста EPUB не зависят от размера интерфейса.</p><div id="readingStyle"></div></section>
-<section data-page="protection" hidden><h3>Защита</h3>
+<section data-page="protection" hidden><h3>Защита от спойлеров</h3>
 <div id="studySettings">
-<label>Что показывать<select id="protectionMode"></select></label>
-<p id="modeHint" role="status"></p><button class="control" id="rememberMode">Запомнить этот режим</button>
-<p>«По прочитанному» скрывает сведения без привязки к отмеченным главам. «Только знакомство» оставляет имена и безопасные отличия. В обоих режимах скрыты схемы родства.</p>
-<p>Раскрытие карточки действует до закрытия или перехода, в поиске — для текущего запроса. В атласе разрешение действует до выхода или смены книги или защиты.</p>
+<label>Вопросы для проверки знаний<select id="protectionMode"><option value="all">Все вопросы</option><option value="read">По прочитанному</option></select></label>
+<p>«По прочитанному» оставляет в проверке только вопросы по отмеченным главам. Справочник, поиск и иллюстрации всегда доступны по всем книгам.</p>
 </div>
 <h3>Прочитанные главы</h3><p>Можно отмечать без EPUB. Позиция чтения не изменится.</p>
 <div id="readingSettings"></div></section>
@@ -283,22 +272,20 @@ function resetFilters(){
 }
 function show(t,olive){
   if(tab==='great')$('v-great').dispose?.();
-  if(window.directory?.restricted()&&(['kin','great'].includes(t)||(t==='personal'&&standaloneTree())))t='parts';
-  if(t==='sources'&&(!auditOn||window.directory?.restricted()))t='cards';
+  if(t==='sources'&&!auditOn)t='cards';
   document.body.dataset.view=t;
   tab=t;
   for(const v of ['atlas','home','cards','personal','great','parts','kin','sources','library','facts','study','favorites'])
     $('v-'+v).hidden=v!==(t==='stats'?'study':t);
-  const restricted=!!window.directory?.restricted();
   const world=primarySection()==='great';
   $('worldTabs').hidden=!world;
   for(const button of $('worldTabs').children){
     if((button.id==='treeAtlas')===(t==='atlas'))button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
   }
-  $('treeTabs').hidden=!world||restricted||t==='atlas';
+  $('treeTabs').hidden=!world||t==='atlas';
   if(!$('treeTabs').hidden)$('treeTabs').value=t;
-  $('readTabs').hidden=!!window.directory?.restricted()||!auditOn||!['library','sources'].includes(t);
+  $('readTabs').hidden=!auditOn||!['library','sources'].includes(t);
   document.querySelectorAll('.tab').forEach(b=>{
     if(b.dataset.tab===t)b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
@@ -313,7 +300,7 @@ function show(t,olive){
   $('suggest').hidden=true;
   if(t==='cards')renderCards();
   if(t==='personal')renderPersonal();
-  if(world&&!restricted){
+  if(world){
     try{userStorage.local.setItem('mnem-tree',t==='atlas'?'atlas':$('treeTabs').value)}catch{}
   }
   if(t==='great')directory.olive(olive);
@@ -353,7 +340,7 @@ function renderIndex(){
 const a=DATA.index.filter(r=>(!bookScope||bookScope===r.b)&&(!b||r.b===b)&&t.split(/\s+/).every(w=>norm([r.name,r.desc,D[r.match]?.name,D[r.match]?.roman,D[r.match]?.alias].join(' ')).includes(w)));$('idxcount').textContent=`Найдено: ${a.length} из ${DATA.index.filter(r=>!bookScope||r.b===bookScope).length}`;$('idxout').innerHTML=a.map(r=>`<div class="indexrow"><b>${esc(r.name)}</b> ${r.match?chip(r.match):''}<p>${esc(D[r.match]?.role||'Открыть статью в книге')}</p><small>${r.rid?refButton(r,B[r.b]+' → '+r.path.join(' → ')+' · абз. '+r.sectionP):esc(B[r.b]+' · '+r.c)}</small></div>`).join('')||'<p class="muted">Нет совпадений</p>'};$('idxq').addEventListener('input',renderIndex);$('idxbook').addEventListener('change',renderIndex);
 
 let auditOn=false;
-function setAudit(v){auditOn=v;document.body.classList.toggle('hide-proof',!v);$('auditToggle').setAttribute('aria-checked',String(v));try{userStorage.local.setItem('fry-atlas-v4-audit',v?'1':'0')}catch(e){}$('readTabs').hidden=!!window.directory?.restricted()||!v||!['library','sources'].includes(tab);if(!v){$('verify').value='';if(tab==='sources')show('cards');else if(tab==='cards'&&window.mnemTab)renderCards()}}
+function setAudit(v){auditOn=v;document.body.classList.toggle('hide-proof',!v);$('auditToggle').setAttribute('aria-checked',String(v));try{userStorage.local.setItem('fry-atlas-v4-audit',v?'1':'0')}catch(e){}$('readTabs').hidden=!v||!['library','sources'].includes(tab);if(!v){$('verify').value='';if(tab==='sources')show('cards');else if(tab==='cards'&&window.mnemTab)renderCards()}}
 $('auditToggle').onclick=()=>setAudit(!auditOn);
 let activeRef=null;function showRef(rid,pid,idx){const r=(pid&&D[pid]?.refs[Number(idx)])||DATA.sourceLocations[rid];showPassage(r)}function showPassage(r){if(!r)return;activeRef=r;$('refBody').innerHTML=`<p><b>${esc(B[r.b])}</b></p><p class="refpath">${r.path.map(esc).join(' → ')}</p><p>Абзац ${r.sectionP} внутри подраздела.</p>${r.type?`<p class="muted">${esc(r.type)}</p>`:''}<p class="muted">Текст доступен из локально импортированной книги.</p><details><summary>Адрес внутри EPUB</summary><p class="refcode">OPS/${esc(r.f)}#${esc(r.anchor)} · p.p1 № ${r.p}</p></details>`;$('refDialog').showModal();}
 $('closeRef').onclick=()=>$('refDialog').close();$('refDialog').addEventListener('click',e=>{if(e.target===$('refDialog'))$('refDialog').close()});
@@ -371,5 +358,4 @@ let initial='';try{initial=decodeURIComponent(location.hash.slice(1))}catch{}if(
 <script src="src/atlas/cards.js"></script>
 <script src="src/atlas/view.js"></script>
 <script src="src/atlas/app.js"></script>
-<script src="navigation-bar.js"></script>
 <script src="mnem.js"></script></body></html>

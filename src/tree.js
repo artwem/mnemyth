@@ -90,7 +90,6 @@ function branchBody(g){const f=families(g);return f.list.map(unit).join('')+(f.n
 function renderParts(){
   directory.treeTools();
   const menu=$('branchmenu'),roots=$('branchRoots'),content=$('overviewcontent');
-  roots.hidden=directory.restricted();
   $('branchArea').querySelector('.tree-nav input').value='';
   content.replaceChildren();
   roots.replaceChildren();
@@ -130,7 +129,7 @@ function renderParts(){
 }
 // Each person belongs to one group. Follow children even when they belong to another.
 function loadGroup(panel){
-  if(panel.dataset.loaded||directory.restricted())return;
+  if(panel.dataset.loaded)return;
   const group=panel.dataset.overview;
   const roots=[],others=[];
   for(const person of bygroup[group]){
@@ -227,7 +226,7 @@ function installTreeControls(el,button){
       if(!query)return;
       const offered=new Set();
       function offerGreatTree(p){
-        if(offered.has(p.id)||directory.restricted())return;
+        if(offered.has(p.id))return;
         offered.add(p.id);
         results.append(button('Великое древо · '+p.name,()=>switchSection('great',null,{id:p.id,fitting:true})));
       }

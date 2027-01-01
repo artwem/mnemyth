@@ -1,15 +1,8 @@
 'use strict';
 
-function createDirectory({learning,load,el,button,openRef,previewPerson}){
+function createDirectory({learning,el,button,openRef,previewPerson}){
   const source=DATA.directory;
-  const visibility=$('visibility');
-  const settings=()=>load('learning',{});
-  const mode=()=>settings().safe&&visibility.value==='all'?'read':visibility.value;
-  const restricted=()=>mode()!=='all';
-  const readOnly=()=>mode()==='read'||settings().safe;
-  const done=()=>settings().done||[];
-  const readable=r=>!readOnly()||done().includes(chapterKey(r.b,r.f,r.anchor));
-  const episodes=()=>learning.episodes.select(bookScope,done(),readOnly());
+  const episodes=learning.episodeIndex;
   const featured={
     '':['zeus','athena','achilles','hera','heracles','odysseus'],
     k:['heracles','zeus','perseus','theseus','prometheus','odysseus'],
@@ -38,21 +31,19 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     renderCards();
   };
   function entries(people){
-    const describe=!restricted();
     const items=people.map(o=>{
       if(view==='gallery')return tile(o);
-      const role=describe&&o.role?`<span class="entry-role">${esc(o.role)}</span>`:'';
+      const role=o.role?`<span class="entry-role">${esc(o.role)}</span>`:'';
       return `<button class="tile" data-person="${o.id}">${portrait(o)}
         <b>${esc(personName(o))}</b>${role}${glyph(6)}</button>`;
     });
     return `<div class="entries-${view}">${items.join('')}</div>`;
   }
-  function filteredCards(policy=mode()){
-    const limited=policy!=='all',verify=$('verify').value,group=$('group').value;
+  function filteredCards(){
+    const verify=$('verify').value,group=$('group').value;
     const terms=norm($('q').value).split(/\s+/).filter(Boolean);
-    return candidates(policy).filter(o=>{
+    return candidates().filter(o=>{
       if(!on.has(o.k))return false;
-      if(limited)return terms.every(w=>norm(personName(o,true)).includes(w));
       if(group&&group!==o.group)return false;
       if(verify&&!({parents:o.fryCheck==='parents',refs:o.refs.length,previous:o.fryCheck==='previous',none:!o.refs.length})[verify])return false;
       if(!terms.length)return true;
@@ -62,28 +53,15 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
   }
   function emptyResults(){
     const out=$('out');
-    if(readOnly()&&!candidates().length){
-      out.replaceChildren(el('p','В отмеченных главах пока нет доступных персонажей.','noresults'),
-        button('Отметить главы',openChapterSettings));
-    }else{
-      out.replaceChildren(el('p','Совпадений нет.','noresults'),button('Сбросить поиск и фильтры',()=>{
-        resetFilters();
-        renderCards();
-        $('q').focus();
-      }));
-    }
+    out.replaceChildren(el('p','Совпадений нет.','noresults'),button('Сбросить поиск и фильтры',()=>{
+      resetFilters();
+      renderCards();
+      $('q').focus();
+    }));
   }
   function renderEntries(){
-    const limited=restricted();
-    $('group').hidden=$('verify').hidden=order.querySelector('[value=group]').hidden=limited;
-    if(limited){
-      $('group').value=$('verify').value='';
-      if(order.value==='group')order.value='featured';
-    }
-    const choice=policy(false);
-    $('directoryPolicy').replaceChildren(choice);
-    $('recent').hidden=limited||!$('recentList').querySelector('[data-person]');
-    $('q').placeholder=limited?'Имя':'Имя или роль';
+    $('recent').hidden=!$('recentList').querySelector('[data-person]');
+    $('q').placeholder='Имя или роль';
     for(const b of views.children)b.setAttribute('aria-pressed',String(b.dataset.view===view));
     const people=filteredCards();
     refreshFilters(people.length);
@@ -93,14 +71,14 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     letter.hidden=order.value!=='alpha'||!people.length;
     letter.replaceChildren(new Option('К букве…',''));
     if(!people.length)return emptyResults();
-    const name=o=>personName(o,limited);
+    const name=personName;
     people.sort((a,b)=>name(a).localeCompare(name(b),'ru'));
     if(order.value==='featured'){
       const priority=new Map(featured[bookScope].map((id,i)=>[id,i]));
       const query=norm($('q').value);
       const rank=o=>{
         if(!query)return priority.get(o.id)??priority.size;
-        if(norm(name(o))===query||!limited&&(norm(o.roman)===query||DATA.readerForms[query]?.includes(o.id)))return 0;
+        if(norm(name(o))===query||(norm(o.roman)===query||DATA.readerForms[query]?.includes(o.id)))return 0;
         return norm(name(o)).startsWith(query)?1:2;
       };
       people.sort((a,b)=>rank(a)-rank(b));
@@ -119,38 +97,18 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     }).join('');
   }
 
-  function policy(immediate=true){
-    const select=visibility.cloneNode(true);
-    select.removeAttribute('id');
-    select.setAttribute('aria-label','Сведения в справочнике');
-    select.value=mode();
-    select.options[0].disabled=!!settings().safe;
-    if(immediate)select.onchange=()=>{
-      visibility.value=select.value;
-      visibility.dispatchEvent(new Event('change',{bubbles:true}));
-    };
-    return select;
-  }
-  function candidates(policy=mode()){
-    if(policy!=='read'&&!settings().safe)return L;
-    const chapters=new Set(done());
-    const known=new Set(catalog.facts.filter(f=>(!bookScope||bookScope===f.book)&&
-      f.chapters?.length&&f.chapters.every(key=>chapters.has(key))).flatMap(f=>f.people));
-    return L.filter(p=>known.has(p.id)||p.refs.some(r=>chapters.has(chapterKey(r.b,r.f,r.anchor))));
-  }
-  function personName(p,limited=restricted()){
-    return limited?p.name.split(' (')[0]:p.name;
-  }
-  function attributes(o,full=false){
+  const candidates=()=>L;
+  const personName=p=>p.name;
+  function attributes(o){
     const indexed=(source.attributes[o.id]||[]).map(a=>({...a,ref:DATA.sourceLocations[a.rid]}));
     return [...profileRoles(o.id),...indexed].filter(({ref:r})=>{
-      return (!bookScope||bookScope===r.b)&&(full||readable(r));
+      return !bookScope||bookScope===r.b;
     });
   }
   function eventButton(e,version=''){
     return button('Эпизод · '+e.title,event=>{
       event.currentTarget.closest('dialog')?.close();
-      learning.openEpisode(e.id,readOnly(),version);
+      learning.openEpisode(e.id,false,version);
     });
   }
   function biography(o,box,events){
@@ -176,7 +134,6 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     box.append(section);
   }
   function historyOfGroup(root,group){
-    if(restricted())return;
     const rows=kinship.generations(bygroup[group]);
     if(rows.length<2)return;
     const index=episodes(),panel=el('details',null,'tree-lookup');
@@ -197,13 +154,6 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     const root=$('treeTools');
     root.replaceChildren();
     if(depth>0)root.append(button('← Назад',previousScreen));
-    if(restricted()&&mode()!=='names')learning.treeExercises(root);
-    $('branchmenu').hidden=restricted();
-    $('branchArea').hidden=restricted();
-    if(restricted()){
-      root.append(el('p',settings().safe?'Родство скрыто защитой от спойлеров.':'Родство скрыто. Чтобы увидеть связи, выбери «Все сведения».','muted'),policy());
-      return;
-    }
     learning.treeExercises(root);
   }
   function renderKin(){
@@ -298,12 +248,10 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
       for(const attr of attributes(o)){
         add(attr.label,attr.value,attr.ref);
       }
-      if(!restricted()){
-        if(!data.has('Роль'))add('Роль',o.role);
-        if(!data.has('Отец')&&!data.has('Мать'))add('Родители',names(o.parents));
-        add('Римское имя',o.roman);
-        add('Группа',G[o.group]);
-      }
+      if(!data.has('Роль'))add('Роль',o.role);
+      if(!data.has('Отец')&&!data.has('Мать'))add('Родители',names(o.parents));
+      add('Римское имя',o.roman);
+      add('Группа',G[o.group]);
       for(const e of index.person.get(o.id)||[]){
         for(const v of e.versions)if(v.people.includes(o.id))add('События',e.title,v.items[0].ref,{event:e,version:v.id});
       }
@@ -340,7 +288,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
       host.append(row);
     }
     if(labels.has('Роль'))field('Роль');
-    if(withConnections&&!restricted()){
+    if(withConnections){
       const connections=el('details');
       connections.append(el('summary','Родство и общие события'));
       function render(){
@@ -384,7 +332,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     const choices=candidates().filter(p=>p.id!==o.id).sort(sort);
     function filter(){
       const text=norm(query.value);
-      const matches=choices.filter(p=>norm(personName(p)+' '+(restricted()?'':p.alias)).includes(text));
+      const matches=choices.filter(p=>norm(personName(p)+' '+p.alias).includes(text));
       options.replaceChildren(new Option(matches.length?'Выбери персонажа':'Совпадений нет',''));
       for(const p of matches)options.add(new Option(personName(p),p.id));
       options.disabled=!matches.length;
@@ -457,33 +405,22 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
     }
   }
   function mount(o,box,quick=false){
-    let revealed=false;
-    const events=mode()==='names'?[]:episodes().person.get(o.id)||[];
-    const refs=mode()==='names'?[]:o.refs.filter(readable);
-    const visibleAttrs=mode()==='names'?[]:attributes(o);
+    const events=episodes().person.get(o.id)||[];
+    const refs=o.refs;
+    const visibleAttrs=attributes(o);
     const variants=differences(visibleAttrs);
-    const notes=restricted()?[]:o.bookNotes||[];
+    const notes=o.bookNotes||[];
     const sections=new Map();
-    const picks=profileHighlights(o.id,bookScope,restricted());
-    if(!restricted())sections.set('family','Связи');
-    else if(mode()==='read')sections.set('compare','Сравнить');
+    const picks=profileHighlights(o.id,bookScope,false);
+    sections.set('family','Связи');
     if(events.length)sections.set('stories','Все истории');
     if(notes.length||variants.length)sections.set('versions','Версии');
-    if(refs.length||visibleAttrs.length||(!restricted()&&auditOn))sections.set('books','Источники');
-    if(!restricted()&&(o.parents.length||o.kids.length))sections.set('pedigree','Древо');
+    if(refs.length||visibleAttrs.length||auditOn)sections.set('books','Источники');
+    if(o.parents.length||o.kids.length)sections.set('pedigree','Древо');
     if(!quick&&!sections.has(profileTab))profileTab='card';
     function draw(){
-      const full=!restricted()||revealed;
-      const attrs=revealed?attributes(o,true):visibleAttrs;
+      const attrs=visibleAttrs;
       const role=attrs.find(a=>a.label==='Роль');
-      const controls=el('div',null,'learn-row');
-      if(!quick)controls.append(policy());
-      else if(restricted())controls.append(el('span',visibility.querySelector('[value="'+mode()+'"]').textContent,'muted'));
-      if(restricted()&&(quick||profileTab==='card'))controls.append(button(revealed?'Снова скрыть':'Раскрыть эту карточку',()=>{
-        revealed=!revealed;
-        draw();
-        box.querySelector('.learn-row button').focus({preventScroll:true});
-      }));
       box.replaceChildren();
       if(!quick&&profileTab!=='card'){
         const title=el('h3',sections.get(profileTab));
@@ -496,7 +433,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
           box.append(el('h3','Родство по справочнику'));
           box.insertAdjacentHTML('beforeend',familyList(o));
         }
-        if(profileTab==='books')bookDetails(o,box,attrs,refs,full);
+        if(profileTab==='books')bookDetails(o,box,attrs,refs);
         if(profileTab==='stories')biography(o,box,events);
         if(profileTab==='versions'){
           showVariants(box,variants);
@@ -505,24 +442,19 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
             box.insertAdjacentHTML('beforeend',`<p class="note">${linkedNote({...o,note:n.note,noteRef:n})}</p>`);
           }
         }
-        box.append(controls);
         return;
       }
-      if(full||role){
-        box.append(el('p',role?.value||o.role,'card-role'));
-        if(!role&&o.role)box.append(el('small','Роль · общая традиция','muted'));
-      }
-      if(full&&o.note)box.insertAdjacentHTML('beforeend',`<p class="note">${revealed?esc(o.note):linkedNote(o)}</p>`);
-      if(!full)box.append(el('p',mode()==='names'?'Показано только имя.':'Сведения без подтверждения в прочитанных главах скрыты.','muted'));
-      if(role&&visibleAttrs.includes(role)){
+      box.append(el('p',role?.value||o.role,'card-role'));
+      if(!role&&o.role)box.append(el('small','Роль · общая традиция','muted'));
+      if(o.note)box.insertAdjacentHTML('beforeend',`<p class="note">${linkedNote(o)}</p>`);
+      if(role){
         box.append(citation(role.ref,'Роль · '));
       }
-      if(full&&o.note){
+      if(o.note){
         const original=bookScope?DATA.people.find(p=>p.id===o.id):o;
         const book=original.bookNotes?.find(n=>n.b===bookScope)?.b||original.noteRef?.b;
         box.append(el('p',book?'Описание · '+B[book]:'Общая традиция','muted'));
       }
-      if(restricted())box.append(controls);
       if(quick){
         if(events.length)box.append(eventButton(mainEvents(o,events)[0]));
         return;
@@ -538,7 +470,7 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
         box.append(links);
       }
       if(picks.length)important(box,picks,false);
-      else if(!restricted())box.insertAdjacentHTML('beforeend',nearestFamily(o));
+      else box.insertAdjacentHTML('beforeend',nearestFamily(o));
       showVariants(box,variants);
       if(events.length){
         box.append(el('h3','Эпизоды'));
@@ -547,16 +479,13 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
           box.append(eventButton(e,version.id));
         }
       }
-      if(full){
-        if(o.roman)box.append(el('p','Римское имя · '+o.roman));
-        if(o.alias)box.append(el('p','Также · '+o.alias,'muted'));
-        box.append(el('p',K[o.k]+' · '+G[o.group],'muted'));
-      }
-      if(!restricted())box.append(controls);
+      if(o.roman)box.append(el('p','Римское имя · '+o.roman));
+      if(o.alias)box.append(el('p','Также · '+o.alias,'muted'));
+      box.append(el('p',K[o.k]+' · '+G[o.group],'muted'));
     }
     draw();
   }
-  function bookDetails(o,box,attrs,refs,full){
+  function bookDetails(o,box,attrs,refs){
     if(attrs.length){
       const list=el('dl',null,'attributes');
       for(const a of attrs){
@@ -566,18 +495,17 @@ function createDirectory({learning,load,el,button,openRef,previewPerson}){
       }
       box.append(list);
     }
-    if(full)box.insertAdjacentHTML('beforeend',proof(o));
-    if(refs.length&&(!full||!auditOn)){
+    box.insertAdjacentHTML('beforeend',proof(o));
+    if(refs.length&&!auditOn){
       const references=el('details');
       references.append(el('summary','Упоминания в книгах · '+refs.length),
         el('p','Отсылка к имени подтверждает только упоминание.','muted'));
       o.refs.forEach((r,i)=>{
-        if(!full&&!readable(r))return;
         const label=B[r.b]+' · '+r.c+' · § '+r.p;
         references.append(button(label,()=>showRef(r.rid,o.id,i)));
       });
       box.append(references);
     }
   }
-  return {personName,restoreView:value=>{view=value},olive:saved=>renderOlive(saved,el,button),mount,comparisonState,restoreComparison,restricted,mode,done,candidates,renderEntries,filteredCards,comparison,treeTools,renderKin,historyOfGroup};
+  return {personName,restoreView:value=>{view=value},olive:saved=>renderOlive(saved,el,button),mount,comparisonState,restoreComparison,candidates,renderEntries,filteredCards,comparison,treeTools,renderKin,historyOfGroup};
 }

@@ -144,9 +144,8 @@ async function upgrade(version,baseline){
       await checkUpgrade(tab);
       console.log('HTTP 503, offline restart, protected profile and four EPUB hashes OK');
     }
-    assert.equal(await tab.inputValue('#book'),'k');
-    assert.match(await tab.innerText('#bookContext'),/Кун · По прочитанному/);
-    assert(await tab.locator('#contextVisibility option[value=all]').evaluate(option=>option.disabled));
+    assert.equal(await tab.locator('#book,#contextVisibility').count(),0);
+    assert(await tab.evaluate(()=>bookScope===''&&directory.candidates().length===DATA.people.length));
     assert.equal(await tab.getAttribute('html','data-theme'),'dark');
     assert.equal(await tab.getAttribute('#auditToggle','aria-checked'),'true');
     assert.deepEqual(await tab.evaluate(()=>JSON.parse(localStorage.getItem('mnem-recent'))),['zeus','athena']);
@@ -156,25 +155,25 @@ async function upgrade(version,baseline){
     await tab.click('#closeOptions');
     await tab.click('header [data-tab=favorites]');
     await tab.click('[data-saved=collections]');
-    assert.match(await tab.innerText('#favList'),/Возвращение · 1/);
-    const group=tab.locator('#favList').getByText('Возвращение · 1',{exact:true});
+    assert.match(await tab.innerText('#favList'),/Возвращение · 4/);
+    const group=tab.locator('#favList').getByText('Возвращение · 4',{exact:true});
     await group.click();
     const card=tab.locator('#v-facts [data-fact]');
-    await card.waitFor();
-    assert.equal(await card.count(),1);
-    const key=await card.getAttribute('data-fact');
-    assert(before.collections[0].facts.includes(key));
-    assert(await tab.evaluate(key=>catalog.facts.find(f=>f.key===key).book==='k',key));
+    await card.first().waitFor();
+    assert.deepEqual((await card.evaluateAll(nodes=>nodes.map(n=>n.dataset.fact))).sort(),
+      [...before.collections[0].facts].sort());
     await tab.locator('#v-facts').getByText('Удивить меня',{exact:true}).click();
-    await tab.locator('#v-facts').getByText('Удивить меня · 1 из 1').waitFor();
-    assert.equal(await card.getAttribute('data-fact'),key);
+    await tab.locator('#v-facts').getByText('Удивить меня · 1 из 4').waitFor();
+    assert(before.collections[0].facts.includes(await card.getAttribute('data-fact')));
     await tab.goBack();
     await tab.locator('#v-facts').getByText('Удивить меня',{exact:true}).and(tab.locator(':focus')).waitFor();
     await tab.goBack();
     await group.and(tab.locator(':focus')).waitFor();
     assert.deepEqual((await profile(tab)).collections,expected.collections);
     await tab.click('[data-saved=marks]');
-    const mark=tab.locator('#favList .mnem-row button:first-child');
+    const marks=tab.locator('#favList .mnem-row button:first-child');
+    assert.equal(await marks.count(),4);
+    const mark=marks.filter({hasText:'Кун'});
     assert.equal(await mark.count(),1);
     await mark.click();
     await tab.waitForSelector('#readerContent .target[data-para="'+before.positions.k.p+'"]');
@@ -189,7 +188,7 @@ async function upgrade(version,baseline){
     await mark.and(tab.locator(':focus')).waitFor();
     assert.deepEqual((await profile(tab)).bookmarks,before.bookmarks);
     assert.deepEqual(errors,[]);
-    console.log('Upgrade, offline restart, EPUB bytes, v4 export and return from protected bookmark OK');
+    console.log('Upgrade, offline restart, EPUB bytes, v4 export and return from bookmark OK');
   }finally{
     await context?.close();
     server.close();

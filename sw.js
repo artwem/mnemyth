@@ -1,9 +1,9 @@
-const CACHE = 'mnem-9ba9c7014adaa1e52a43ac894d2e7849011a4091adb08a515cff06750999fa20';
+const CACHE = 'mnem-c2374123d7c062b66ecd92f0c25ae1f8268f84cef30883cc416a3b9c7245a288';
 const scope = self.registration.scope;
 const index = new URL('index.html', scope).href;
 // Keep this list in JSON format for tools/cache.cjs.
 const paths = [
-  "index.html", "data/reference.js", "src/reference.js", "src/search.js", "src/search-rank.js", "src/kin-search.js", "src/episodes.js", "src/stories.js", "src/highlights.js", "src/directory.js", "src/kinship.js", "src/pair.js", "src/tree.js", "src/olive.js", "src/chapters.js", "src/storage.js", "src/reader.js", "src/history.js", "src/saved.js", "src/settings.js", "mnem.js", "navigation-bar.js", "ui.js", "quiz.js", "src/materials.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "src/training.js", "study.js", "cycles.js", "data/hints-reference.js", "data/hints-mask.js", "data/hints-m.js", "data/hints-h.js", "data/hints-k.js", "data/hints-t.js", "data/training.js", "scope.js", "mnem.css",
+  "index.html", "data/reference.js", "src/reference.js", "src/search.js", "src/search-rank.js", "src/kin-search.js", "src/episodes.js", "src/stories.js", "src/highlights.js", "src/directory.js", "src/kinship.js", "src/pair.js", "src/tree.js", "src/olive.js", "src/chapters.js", "src/storage.js", "src/reader.js", "src/history.js", "src/saved.js", "src/settings.js", "mnem.js", "ui.js", "quiz.js", "src/materials.js", "learning.js", "pilot.js", "origins.js", "continuation.js", "src/training.js", "study.js", "cycles.js", "data/hints-reference.js", "data/hints-mask.js", "data/hints-m.js", "data/hints-h.js", "data/hints-k.js", "data/hints-t.js", "data/training.js", "scope.js", "mnem.css",
   "assets/atlas/samples.js",
   "assets/atlas/map-earth.svg",
   "assets/atlas/thumb/map-earth.webp",

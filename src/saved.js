@@ -204,7 +204,7 @@ function installSaved({el,button,load,learning,update,renderMarks,timeline,openM
         list.append(section);
       }
       if(!list.children.length)list.append(el('p','Нет доступных коллекций. Нажми «В коллекцию» у сохранённого материала.','muted'));
-      if(!directory.restricted())list.append(button('Все коллекции с деталями →',learning.collections));
+      list.append(button('Все коллекции с деталями →',learning.collections));
       return;
     }
     if(view==='history'){
@@ -224,16 +224,14 @@ function installSaved({el,button,load,learning,update,renderMarks,timeline,openM
       open.innerHTML=portrait(o);
       const info=el('span');
       info.append(el('b',directory.personName(o)));
-      if(!directory.restricted())info.append(el('small',o.role));
+      info.append(el('small',o.role));
       open.append(info);
       row.append(open);
-      if(!directory.restricted()){
-        const tree=button('',()=>go(id,'tree'));
-        tree.innerHTML=glyph(15);
-        tree.title='Древо · '+o.name;
-        tree.setAttribute('aria-label',tree.title);
-        row.append(tree);
-      }
+      const tree=button('',()=>go(id,'tree'));
+      tree.innerHTML=glyph(15);
+      tree.title='Древо · '+o.name;
+      tree.setAttribute('aria-label',tree.title);
+      row.append(tree);
       const item={type:'person',key:id,title:directory.personName(o)};
       row.append(removeButton(item),collectionButton(item));
       list.append(row);

@@ -20,34 +20,16 @@
   new MutationObserver(theme).observe(root,{attributes:true,attributeFilter:['data-theme']});
   theme();
 
-  // Exact paragraph matches take precedence over whole-file coverage.
-  function access(){
-    if(directory.mode()==='names')return ()=>false;
-    const read=new Set(directory.done()), files=new Map(), points=new Map();
-    for(const book of Object.keys(Atlas.books)){
-      for(const {file,anchor} of chapterList(book)){
-        const key=book+'|'+file;
-        files.set(key,(files.get(key)??true)&&read.has(chapterKey(book,file,anchor)));
-      }
-    }
-    for(const {b,f,p,anchor} of Object.values(DATA.sourceLocations)){
-      const key=[b,f,p].join('|');
-      points.set(key,(points.get(key)??true)&&read.has(chapterKey(b,f,anchor)));
-    }
-    return ({book,file,p})=>points.get([book,file,p].join('|'))??files.get(book+'|'+file)??false;
-  }
   // Every screen belongs to the application's browser history, including Back/Forward.
   window.geography=createAtlas(main,{
-    restricted:()=>directory.restricted(),
-    access, scope:()=>bookScope,
-    mode:()=>$('visibility').selectedOptions[0].textContent,
+    scope:()=>bookScope,
     fullscreen:on=>document.body.classList.toggle('atlas-expanded',on),
     people:peopleForBook,
     hasBack:()=>depth>0,
     back:previousScreen,
     open:({act,value,book,version})=>{
       // Restricted journeys stay inside the atlas until the reader leaves it.
-      if(directory.restricted()||bookScope&&bookScope!==book) return false;
+      if(bookScope&&bookScope!==book) return false;
       if(act==='character'){
         if(!D[value]) return false;
         go(value);

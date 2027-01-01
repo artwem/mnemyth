@@ -71,7 +71,7 @@ for(const [sheet,cuts,ids,columns] of portraitSheets){
 }
 function portrait(p){
   const cell=portraitIndex.get(p.id);
-  if(!cell||D[p.id]&&window.directory?.restricted())return `<span class="portrait initial" aria-hidden="true">${esc(p.name[0])}</span>`;
+  if(!cell)return `<span class="portrait initial" aria-hidden="true">${esc(p.name[0])}</span>`;
   const {sheet,x,y,width,height}=cell;
   return `<span aria-hidden="true" class="portrait" data-art="${p.id}" style="--sheet:url(icons/${sheet}.webp);--x:${x}%;--art-width:${width}%;--height:${height}%;--y:${y}%"></span>`;
 }
@@ -85,7 +85,7 @@ function episodeArt(episode,zoom=false){
   return zoom?artwork(item):portrait(item);
 }
 function artwork(o){
-  return portraitIndex.has(o.id)&&!(D[o.id]&&directory.restricted())?`<button class="zoom-art" data-zoom="${o.id}" data-title="${esc(o.name)}" aria-label="Увеличить изображение · ${esc(o.name)}">${portrait(o)}${glyph(21)}</button>`:portrait(o);
+  return portraitIndex.has(o.id)?`<button class="zoom-art" data-zoom="${o.id}" data-title="${esc(o.name)}" aria-label="Увеличить изображение · ${esc(o.name)}">${portrait(o)}${glyph(21)}</button>`:portrait(o);
 }
 document.addEventListener('click',event=>{
   const source=event.target.closest('[data-zoom]');
@@ -127,7 +127,7 @@ function treeState(){
   };
 }
 function restoreTree(state){
-  if(!state||directory.restricted())return;
+  if(!state)return;
   const root=$('v-'+tab);
   if(tab==='kin'&&state.pair)$('kinLookup').restore(state.pair);
   if(tab!=='personal'||personalDiagram()){
@@ -181,9 +181,7 @@ function cancelFilters(){
 $('closeFilters').onclick=cancelFilters;
 filtersPanel.oncancel=e=>{e.preventDefault();cancelFilters()};
 function previewFilters(){
-  const policy=$('directoryPolicy').firstChild.value;
-  $('group').hidden=$('verify').hidden=policy!=='all';
-  refreshFilters(directory.filteredCards(policy).length);
+  refreshFilters(directory.filteredCards().length);
 }
 $('filterKinds').onclick=e=>{
   const button=e.target.closest('[data-kind]');
@@ -203,12 +201,8 @@ $('clear').onclick=()=>{
   previewFilters();
 };
 $('applyFilters').onclick=()=>{
-  const policy=$('directoryPolicy').firstChild.value;
   filtersPanel.close();
-  if(policy!==$('visibility').value){
-    $('visibility').value=policy;
-    $('visibility').dispatchEvent(new Event('change',{bubbles:true}));
-  }else renderCards();
+  renderCards();
   window.scrollTo(0,0);
 };
 function returnLink(link){
@@ -319,7 +313,7 @@ function switchWorld(button){
   const saved=tabScreens.get(button.id);
   if(!saved){
     if(button.id==='treeAtlas')return openGeography({},button);
-    return switchSection(directory.restricted()?'parts':'great');
+    return switchSection('great');
   }
   saveScreen(false,button);
   restoreScreen({...saved,depth:depth+1});
@@ -352,7 +346,6 @@ function switchPrimary(key){
     if(view==='overview')view='parts';
     if(view==='close')view='personal';
     key=['personal','parts','kin'].includes(view)?view:'great';
-    if(directory.restricted())key='parts';
   }
   switchSection(key);
 }
@@ -401,7 +394,7 @@ function saveScreen(push=false,link=document.activeElement,atlas){
     if(state.olive?.full)stack.at(-1).olive.full=false;
     if(state.atlas?.state.full)stack.at(-1).atlas.state.full=false;
     tabScreens.set(key,stack);
-    if(key==='great'&&!layers&&(tab==='atlas'||!directory.restricted())){
+    if(key==='great'&&!layers){
       const saved=stack.at(-1);
       tabScreens.set(tab==='atlas'?'treeAtlas':'treeFamily',saved.link?.atlasEntry?{...saved,link:null}:saved);
     }
@@ -585,7 +578,6 @@ function mountPager(){
 }
 function atlasPlaces(box,{person,version,versions=[version]}){
   // A chapter can contain several sections with different reading permissions.
-  if(directory.restricted())return;
   const list=document.createElement('details');
   const summary=document.createElement('summary');
   list.append(summary);
@@ -625,14 +617,10 @@ function atlasPlaces(box,{person,version,versions=[version]}){
 }
 function renderPersonal(){
   const o=D[selected];
-  if(directory.restricted()&&!['books','stories','versions','compare'].includes(profileTab))profileTab='card';
-  if(directory.restricted()&&!directory.candidates().some(p=>p.id===selected)){
-    profileTab='card';
-    $('profile').innerHTML='<button id="goBack">← Назад</button><p>Карточка скрыта. Отметь прочитанные главы или измени режим сведений.</p>';
-  }else if(standaloneTree())treePerson(o);
+  if(standaloneTree())treePerson(o);
   else{
     $('profile').innerHTML=`<div class="home-line"><button id="goBack">← Назад</button><button data-fav="${o.id}"></button></div>
-      <div class="identity">${artwork(o)}<div><h2>${esc(directory.personName(o))}</h2>${directory.restricted()?'':esc(K[o.k])}</div></div>
+      <div class="identity">${artwork(o)}<div><h2>${esc(directory.personName(o))}</h2>${esc(K[o.k])}</div></div>
       <div class="directory-card"></div>`;
     if(profileTab==='card')mountPager();
     directory.mount(o,$('profile').querySelector('.directory-card'));

@@ -41,7 +41,7 @@ function installHistory({el,button,load,resolve,openMaterial}){
     }
   }
   function renderRecent(){
-    const visible=enabled()&&!directory.restricted()?people().filter(id=>D[id]):[];
+    const visible=enabled()?people().filter(id=>D[id]):[];
     $('recent').hidden=!visible.length;
     $('recentList').innerHTML=chips(visible);
   }

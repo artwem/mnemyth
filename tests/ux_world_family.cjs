@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
-const {selectBook}=require('./menu.cjs');
+const menu=require('./menu.cjs');
 
 async function check(browser,width,colorScheme,font){
   const page=await browser.newPage({offline:true,viewport:{width,height:670},colorScheme,reducedMotion:'reduce'});
@@ -71,8 +71,10 @@ async function check(browser,width,colorScheme,font){
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   if(width===375&&font===16&&colorScheme==='light'){
     await center('Зевс');
-    for(const book of ['','k','m','h','t']){
-      if(book)await selectBook(page,book);
+    for(const mode of ['read','all']){
+      await menu(page,'settings','protection');
+      await menu.protection(page,mode);
+      await page.click('#closeOptions');
       const {expected,actual}=await tree.evaluate(root=>{
         const zeus=D.zeus;
         const ids=s=>[...root.querySelectorAll(s)].map(n=>n.dataset.person);
@@ -83,20 +85,12 @@ async function check(browser,width,colorScheme,font){
               [...ul.querySelectorAll('.personnode')].map(n=>n.dataset.person))]
         };
       });
-      assert.deepEqual(actual,expected,book);
+      assert.deepEqual(actual,expected,mode);
     }
     await page.selectOption('#treeTabs','parts');
     await page.goBack();
     await field.waitFor();
     assert.equal(await page.evaluate(()=>document.activeElement.id),'treeTabs');
-    for(const mode of ['names','read']){
-      await page.click('#moreMenu');
-      await page.selectOption('#contextVisibility',mode);
-      await page.waitForSelector('#sections',{state:'hidden'});
-      assert(!await tree.isVisible());
-      await page.goBack();
-      assert(!await tree.isVisible());
-    }
   }
   assert.deepEqual(errors,[]);
   await page.close();

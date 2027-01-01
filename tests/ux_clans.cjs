@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
-const {selectBook}=require('./menu.cjs');
+const menu=require('./menu.cjs');
 
 async function check(browser,width,colorScheme,font){
   const page=await browser.newPage({viewport:{width,height:670},colorScheme,offline:true,reducedMotion:'reduce'});
@@ -61,8 +61,10 @@ async function check(browser,width,colorScheme,font){
   await page.locator('#branchRoots [data-group=aeacus]').press('Enter');
   assert(await clan.locator('.lineage').isVisible());
   if(width===375&&font===16&&colorScheme==='light'){
-    for(const book of ['','k','m','h','t']){
-      if(book)await selectBook(page,book);
+    for(const mode of ['read','all']){
+      await menu(page,'settings','protection');
+      await menu.protection(page,mode);
+      await page.click('#closeOptions');
       // Both presentations must cover the same people once, irrespective of edition.
       const missing=await page.evaluate(()=>groups.filter(([id])=>{
         const panel=$('ov-'+id);
@@ -72,13 +74,7 @@ async function check(browser,width,colorScheme,font){
         return ids('.childrenline .personnode,.familyunit .nodes .personnode')!==expected||
           ids('.lineage>ul>li>.personnode')!==expected;
       }));
-      assert.deepEqual(missing,[],book);
-    }
-    for(const mode of ['names','read']){
-      await click('#moreMenu');
-      await page.selectOption('#contextVisibility',mode);
-      await page.waitForSelector('#branchArea',{state:'hidden'});
-      assert.equal(await page.locator('#overviewcontent>*,#branchRoots>*,#branchmenu>*').count(),0);
+      assert.deepEqual(missing,[],mode);
     }
   }
   assert.deepEqual(errors,[]);

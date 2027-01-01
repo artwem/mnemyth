@@ -48,9 +48,8 @@ async function check(browser,width,colorScheme,font){
   assert.deepEqual(all.bookmarks,before.bookmarks);
   await page.reload();
   await ready();
-  await menu.selectBook(page,'m');
   await menu(page,'library');
-  assert.equal(await page.locator('#bookList [data-progress]').count(),1);
+  assert.equal(await page.locator('#bookList [data-progress]').count(),4);
   await trigger('m').click();
   await total(184);
   await failOnce(page,'put');
@@ -71,16 +70,18 @@ async function check(browser,width,colorScheme,font){
   await click('Снять все отметки');
   await total(0);
   await click('Готово');
-  for(const mode of ['read','names']){
-    await page.click('#moreMenu');
-    await page.selectOption('#contextVisibility',mode);
+  for(const mode of ['read','all']){
+    await menu(page,'settings','protection');
+    await menu.protection(page,mode);
+    await page.click('#closeOptions');
     await trigger('m').click();
     const title=dialog.locator('.chapter-checklist span').nth(2);
-    assert.equal(await title.innerText(),'Глава 3');
-    assert.equal(await dialog.locator('option').nth(2).innerText(),'Глава 3');
+    const name=await title.innerText();
+    assert.notEqual(name,'Глава 3');
+    assert.equal(await dialog.locator('option').nth(2).innerText(),'3 · '+name);
     await dialog.locator('input').nth(2).check();
     await total(1);
-    assert.equal(await title.innerText()==='Глава 3',mode==='names');
+    assert.equal(await title.innerText(),name);
     await click('Готово');
   }
   assert.deepEqual(errors,[]);

@@ -106,21 +106,15 @@ body:has(.person-sheet[open]){overflow:hidden}
 #auditToggle[aria-checked=true] span{background:var(--acc)}
 #auditToggle[aria-checked=true] span::before{transform:translateX(12px)}
 @media(prefers-reduced-motion:no-preference){:root:not([data-motion=off]) #auditToggle span::before{transition:transform .15s ease-out}}
-#book{font-weight:600;min-height:40px;color:var(--acc)}
-#book:has(option:not([value=""]):checked){background:var(--acc);color:var(--bg);border-color:var(--acc)}
-#book option{color:var(--ink);background:var(--card)}
-body[data-view=study] .auditbar>:not(#book){display:none}
+body[data-view=study] .auditbar>*{display:none}
 #v-study>select{margin-top:8px;min-height:40px;width:100%}
-body:has(#book option:not([value=""]):checked) .source-stats{display:none}
 @media(max-width:600px){
   #auditToggle{margin-left:auto}
-  #book{min-width:0;max-width:44%;font-size:14px;padding:5px}
   .quiz-tabs{margin-top:8px}
   .quiz-body h2{font-size:20px;margin:6px 0 12px}
   .quiz-choices{gap:5px}
   .quiz-choices button{padding:7px 10px}
   .quiz-body{padding:11px}
-  body[data-view=study] .auditbar #book{max-width:none;width:100%}
 }
 .reader-nav .control{padding:5px 1px;min-height:42px}
 #focusReading{font-size:21px}
@@ -382,7 +376,6 @@ dialog.book-search{width:min(640px,96vw);max-width:96vw;padding:0 16px 14px;max-
 .directory-heading{display:grid;min-height:44px}
 .directory-heading h2,#recent{grid-area:1/1}
 .directory-heading h2{margin:0;line-height:44px;font-size:min(1.8rem,8vw)}
-#directoryPolicy select{width:100%;min-height:44px}
 #filterKinds button{flex-basis:6.5rem;overflow-wrap:anywhere}
 .directory-controls{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .directory-controls select{flex:1;min-width:0;padding-inline:5px;font-size:.84rem}
@@ -497,10 +490,7 @@ body:has(#options[open],#chapterProgress[open],.enlarged[open]){overflow:hidden}
 #globalResults .search-hit[data-answer]{background:var(--soft);border:0;border-left:3px solid var(--acc);padding:12px;border-radius:6px}
 #globalResults .source-books{margin:0;font-size:.84rem}
 #globalCount{font-size:.875rem}
-.search-options{display:grid;grid-template-columns: minmax(0, .85fr) minmax(0,1.15fr);gap:8px}
 .search-options select{min-width:0;width:100%;min-height:44px;font:14px system-ui;padding-inline:5px}
-#searchPolicy{font-size:.9rem;margin:10px 0}
-#searchPolicy:empty{display:none}
 #backToSearch,#backToAtlas,#studyReturn{width:100%;margin-bottom:6px;min-height:44px}
 
 #v-study .recall-answer{background:var(--soft);border-radius:12px;padding:14px;font:600 1.25rem/1.35 Georgia,serif;overflow-wrap:anywhere}
@@ -987,8 +977,6 @@ body:has(.olive-full){overflow:hidden}
 
 body[data-view=home] #findAtlas,body:not([data-view=study]) #openStats{display:none}
 #openStats{min-height:44px;margin:0 0 .5rem}
-#bookContext{width:100%;min-height:44px;background:none;color:var(--gold);font:500 .9rem system-ui;
-  text-align:left;padding:.4rem 0;border:none;border-top:1px solid var(--rim);cursor:pointer}
 body[data-view=library]:has(#reader:not([hidden]))>.primary-nav,
 body[data-view=study]:has(.round-progress)>.primary-nav,
 body:has(dialog.enlarged[open])>.primary-nav{display:none}

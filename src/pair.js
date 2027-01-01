@@ -1,7 +1,7 @@
 'use strict';
 
 function openPair(a,b){
-  if(directory.restricted()||!D[a]||(b&&!D[b]))return;
+  if(!D[a]||(b&&!D[b]))return;
   // A search overlay can start above an existing comparison.
   switchSection('kin');
   $('kinLookup').restore([{query:'',id:a},{query:'',id:b||''}]);
@@ -9,7 +9,6 @@ function openPair(a,b){
 }
 
 function pairSearch(query){
-  if(directory.restricted())return;
   const words=norm(query).replace(/^как связаны\s+/,'').replace(/\?$/,'')
     .replace(/[,;+&]|\sи\s/g,' ').split(/\s+/).filter(Boolean);
   if(words.length<2||words.length>10)return;

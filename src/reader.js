@@ -87,7 +87,7 @@ function installReader({el,button,resume,remove,bookProgress}){
       info.append(el('small',k==='k'?'Николай Кун':'Стивен Фрай'),
         el('b',k==='k'?'Легенды и мифы древней Греции':B[k]),el('div',status,'mnem-status'));
       if(books[k]&&!books[k].exact)info.append(el('div','Можно открыть текст. Переходы к источникам и поиск по прочитанному отключены.','mnem-status'));
-      if(p)info.append(el('div',(!directory.restricted()&&p.chapter||'Место чтения')+' · абз. '+p.p,'saved-place'));
+      if(p)info.append(el('div',(p.chapter||'Место чтения')+' · абз. '+p.p,'saved-place'));
       row.append(info);
       if(books[k]){
         if(p&&last===k)row.classList.add('last-book');
