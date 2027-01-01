@@ -118,7 +118,7 @@ function treeState(){
     branch,legend:root.querySelector('.legend-toggle')?.getAttribute('aria-expanded'),
     query:root.querySelector('.tree-nav input')?.value,
     loaded:[...root.querySelectorAll('[data-overview][data-loaded]')].map(d=>d.dataset.overview),
-    scale:frame?.firstElementChild.style.zoom,left:frame?.scrollLeft,
+    left:frame?.scrollLeft,
     paths:[...root.querySelectorAll('[data-expand]:has(+ .nested > *)')].map(b=>[
       b.closest('[data-overview]')?.dataset.overview,b.dataset.path,b.getAttribute('aria-expanded')==='true'
     ]),

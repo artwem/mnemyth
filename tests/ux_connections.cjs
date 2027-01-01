@@ -81,18 +81,13 @@ async function check(browser,id,other,edition){
   await page.goBack();
   await family.and(page.locator(':focus')).waitFor();
   if(edition==='missing'){
-    for(const [book,title] of Object.entries({k:'Кун',m:'Мифы',h:'Герои',t:'Троя'})){
-      await menu.selectBook(page,book);
-      await family.click();
-      assert.equal(await link.count(),1);
-      assert((await link.innerText()).startsWith(title));
-      await card.locator('.manual-compare summary').click();
-      await choose.selectOption(other);
-      assert.equal(await roles.locator('button').count(),2);
-      for(const label of await pair.locator('.source-link').allTextContents())assert(label.startsWith(title));
-      await page.goBack();
-      await family.and(page.locator(':focus')).waitFor();
-    }
+    await family.click();
+    assert.deepEqual((await link.allTextContents()).map(s=>s.split(' ·')[0]).sort(),['Герои','Кун','Мифы','Троя']);
+    await card.locator('.manual-compare summary').click();
+    await choose.selectOption(other);
+    assert.equal(await roles.locator('button').count(),8);
+    await page.goBack();
+    await family.and(page.locator(':focus')).waitFor();
   }
   assert.deepEqual(errors,[]);
   await page.close();
@@ -109,8 +104,9 @@ async function check(browser,id,other,edition){
     }
     await page.click('#compareQuery');
     const answer=await page.innerText('#kinLookup .pair-answer');
-    assert.match(answer,/влюблённый друг/);
-    assert.match(answer,/Фаэтон — возлюбленный/);
+    assert.match(answer,/Кикн — друг, влюблённый в Фаэтона/);
+    assert.match(answer,/примечании 123 к «Трое».*любовником Фаэтона/);
+    assert.doesNotMatch(answer,/— друзья|Фаэтон — возлюбленный/);
     assert.doesNotMatch(answer,/троянский воин/);
     await page.close();
     for(const edition of process.argv.includes('--books')?['missing','other','exact']:['missing']){

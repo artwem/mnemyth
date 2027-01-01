@@ -63,6 +63,8 @@ assert.deepEqual(answers('m','воспитательница Эрехтея'),['
 assert.deepEqual(answers('k','воспитательница Эрехтея'),[]);
 assert.deepEqual(answers('k','воспитанник Афины'),['erichthoniusA']);
 assert.deepEqual(answers('m','друг Фаетона'),['cycnusP']);
+assert.deepEqual(answers('m','друг Кикна'),['phaethon']);
+assert.deepEqual(answers('m','любовник Фаэтона'),['cycnusP']);
 assert.deepEqual(answers('m','возлюбленный Кикна'),['phaethon']);
 assert.deepEqual(answers('t','возлюбленный Кикна'),[]);
 assert.deepEqual(answers('m','отец Фаэтона'),['apollo']);

@@ -234,16 +234,9 @@ async function check(browser,width,colorScheme){
   assert(await frame.evaluate(f=>f.scrollHeight===f.clientHeight));
   await nav.evaluate(n=>n.scrollIntoView({block:'start'}));
   const bounds=await frame.boundingBox();
-  const x=bounds.x+bounds.width/2,y=bounds.y+110;
   const session=await page.context().newCDPSession(page);
-  const touch=(type,d)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:d?[{x:x-d,y},{x:x+d,y}]:[]});
-  await touch('touchStart',40);
-  await touch('touchMove',60);
-  await touch('touchEnd',0);
-  await page.waitForSelector('#personaltree .zoom-controls button:has-text("150%")');
-  await frame.press('0');
   await frame.press('+');
-  assert.equal(await page.locator('#personaltree').getByLabel('Исходный масштаб').innerText(),'115%');
+  assert.equal(await frame.evaluate(f=>f.firstElementChild.style.zoom),'');
   await frame.evaluate(f=>f.scrollIntoView({block:'start'}));
   const [,start]=await offset();
   await page.mouse.move(x,300);
@@ -371,7 +364,8 @@ async function check(browser,width,colorScheme){
   const tree=page.locator('#personaltree');
   await tree.locator('[data-expand=telamon]').click();
   await tree.locator('[data-expand=aeacus]').first().click();
-  await tree.getByLabel('Увеличить древо').click();
+  assert.equal(await page.locator('#personaltree .zoom-controls, #personaltree [aria-label="Увеличить древо"]').count(),0);
+  await page.locator('#personaltree .zoom-window').press('+');
   await tree.locator('[data-person=aeacus]').first().click();
   await click('#centerTree');
   await tree.locator('.focus[data-person=aeacus]').waitFor();
@@ -379,7 +373,7 @@ async function check(browser,width,colorScheme){
   await tree.locator('.focus[data-person=ajax]').waitFor();
   assert.equal(await tree.locator('[aria-expanded=true][data-expand]').count(),2);
   assert(await tree.locator('[data-person=zeus]').first().isVisible());
-  assert.equal(await tree.getByLabel('Исходный масштаб').innerText(),'115%');
+  assert.equal(await page.locator('#personaltree .zoom-window').evaluate(f=>f.firstElementChild.style.zoom),'');
   await fit();
   await click('#personaltree [data-tab=parts]');
   assert.equal(await page.inputValue('#branchmenu'),'aeacus');

@@ -82,7 +82,7 @@ function renderDiagram(){
     ${more?`<details class="fold"><summary>Дополнительные связи и альтернативы</summary><div class="foldbody">${more}</div></details>`:''}
     <div class="directory"><button data-tab="parts">Род · ${esc(G[o.group])}</button></div>`;
   filterFamily(root);
-  window.attachZoom(root.querySelector('.familydiagram'));
+  window.attachDiagram(root.querySelector('.familydiagram'));
 }
 function families(g){let m=new Map(),none=[];for(let o of bygroup[g]){if(!o.parents.length){none.push(o.id);continue}let key=[...o.parents].sort().join(',');if(!m.has(key))m.set(key,{parents:o.parents,ids:[]});m.get(key).ids.push(o.id)}return {list:[...m.values()],none}}
 const unit=f=>`<article class="familyunit"><h3 class="unitheading">${esc(names(f.parents))}</h3><div class="generationlabel">${f.parents.length===1?'Известный родитель / источник происхождения':'Родители'}</div><div class="parentsjoin">${joinNodes(f.parents)}</div><div class="vertical"></div><div class="generationlabel">Дети в этой ветви · ${f.ids.length}</div><div class="childrenline">${roleNames(f.ids)}</div></article>`;
@@ -154,7 +154,7 @@ $('collapseAll').onclick=()=>{
 function installTreeControls(el,button){
   const nameOrder=new Intl.Collator('ru',{numeric:true});
   let legendOpen=false;
-  function addTreeLegend(controls,frame){
+  function addTreeLegend(frame){
     const panel=el('div',null,'tree-legend');
     panel.id='legend-'+frame.closest('[id]').id;
     for(const [key,label] of Object.entries(K)){
@@ -165,19 +165,18 @@ function installTreeControls(el,button){
       legendOpen=!legendOpen;
       for(const panel of document.querySelectorAll('.tree-legend')){
         panel.hidden=!legendOpen;
-        panel.previousElementSibling.querySelector('.legend-toggle').setAttribute('aria-expanded',String(legendOpen));
+        panel.previousElementSibling.setAttribute('aria-expanded',String(legendOpen));
       }
     },'legend-toggle');
     toggle.setAttribute('aria-expanded',String(legendOpen));
     toggle.setAttribute('aria-controls',panel.id);
     panel.hidden=!legendOpen;
-    controls.prepend(toggle);
-    frame.before(panel);
+    frame.before(toggle,panel);
   }
 
-  function attachZoom(content){
-    const frame=el('div',null,'zoom-window'),controls=el('div',null,'zoom-controls');
-    content.before(controls,frame);
+  function attachDiagram(content){
+    const frame=el('div',null,'zoom-window');
+    content.before(frame);
     frame.append(content);
     frame.tabIndex=0;
     frame.setAttribute('role','region');
@@ -204,7 +203,7 @@ function installTreeControls(el,button){
     const viewport=el('div',null,'tree-viewport');
     frame.before(viewport);
     viewport.append(nav,frame);
-    let scale=1,gesture,drag,scheduled=0,targets=[];
+    let drag,scheduled=0,targets=[];
     function pageHeight(){
       return Math.max(100,innerHeight-document.querySelector('.primary-nav').offsetHeight-52);
     }
@@ -287,67 +286,19 @@ function installTreeControls(el,button){
     function invalidate(){
       if(!scheduled)scheduled=requestAnimationFrame(refreshNavigation)
     }
-    frame.onkeydown=e=>{
-      if(e.target!==frame)return;
-      if(e.key==='+'||e.key==='=')zoom(scale+.15);
-      else if(e.key==='-')zoom(scale-.15);
-      else if(e.key==='0')zoom(1);
-      else return;
-      e.preventDefault();
-    };
-    function anchor(x,y){
-      return {x:(frame.scrollLeft+x)/scale,y:(y-frame.getBoundingClientRect().top)/scale};
-    }
-    function zoom(value,x=frame.clientWidth/2,y=Math.max(frame.getBoundingClientRect().top,innerHeight/2),point=anchor(x,y)){
-      scale=Math.max(.55,Math.min(2.5,value));
-      content.style.width=frame.clientWidth+'px';
-      content.style.zoom=scale;
-      reset.textContent=Math.round(100*scale)+'%';
-      frame.scrollLeft=point.x*scale-x;
-      if(point.y>0)window.scrollBy(0,frame.getBoundingClientRect().top+point.y*scale-y);
-      invalidate();
-    }
-    const reset=button('100%',()=>zoom(1));
-    controls.append(button('−',()=>zoom(scale-.15)),reset,button('+',()=>zoom(scale+.15)));
-    ['Уменьшить древо','Исходный масштаб','Увеличить древо'].forEach((name,i)=>controls.children[i].setAttribute('aria-label',name));
-    addTreeLegend(controls,viewport);
-    frame.restoreZoom=(value,query)=>{
+    addTreeLegend(viewport);
+    frame.restoreNavigation=query=>{
       field.value=query||'';
       targets=[];
-      zoom(value,0,frame.getBoundingClientRect().top);
       refreshNavigation();
     };
     const observer=new ResizeObserver(()=>{
       if(!frame.isConnected){observer.disconnect();return}
-      if(frame.clientWidth&&content.style.width!==frame.clientWidth+'px')zoom(scale);
       invalidate();
     });
     observer.observe(frame);
     observer.observe(content);
     new MutationObserver(invalidate).observe(content,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','open']});
-    frame.onwheel=e=>{
-      if(!e.ctrlKey)return;
-      e.preventDefault();
-      const r=frame.getBoundingClientRect();
-      zoom(scale*Math.exp(-e.deltaY*.003),e.clientX-r.left,e.clientY);
-    };
-    function pinch([a,b]){
-      const r=frame.getBoundingClientRect();
-      return {x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2,
-        distance:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
-    }
-    frame.addEventListener('touchstart',e=>{
-      if(e.touches.length!==2)return;
-      const {x,y,distance}=pinch(e.touches);
-      gesture={distance,scale,point:anchor(x,y)};
-    },{passive:true});
-    frame.addEventListener('touchmove',e=>{
-      if(e.touches.length!==2||!gesture?.distance)return;
-      if(e.cancelable)e.preventDefault();
-      const {x,y,distance}=pinch(e.touches);
-      zoom(gesture.scale*distance/gesture.distance,x,y,gesture.point);
-    },{passive:false});
-    for(const type of ['touchend','touchcancel'])frame.addEventListener(type,()=>{gesture=null});
     frame.onpointerdown=e=>{
       if(e.pointerType==='mouse'&&e.button===0)drag={x:e.clientX,y:e.clientY,left:frame.scrollLeft,top:window.scrollY};
     };
@@ -361,14 +312,13 @@ function installTreeControls(el,button){
       window.scrollTo(0,drag.top-dy);
     };
     frame.onpointercancel=frame.onpointerup=()=>{drag=null};
-    if(frame.clientWidth)zoom(1);
   }
-  window.attachZoom=attachZoom;
+  window.attachDiagram=attachDiagram;
   window.restoreDiagram=(root,state)=>{
     const frame=root.querySelector('.zoom-window');
     if(!frame)return;
-    frame.restoreZoom(Number(state.scale)||1,state.query);
+    frame.restoreNavigation(state.query);
     frame.scrollLeft=state.left||0;
   };
-  attachZoom($('overviewcontent'));
+  attachDiagram($('overviewcontent'));
 }

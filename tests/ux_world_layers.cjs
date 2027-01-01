@@ -35,6 +35,11 @@ async function check(browser,width,colorScheme,font){
     return [x,y,width,height];
   }));
   const initial=await coordinates();
+  const baseZoom=(await snapshot()).z;
+  await root.locator('.olive-actions button').nth(2).click();
+  assert((await snapshot()).z>baseZoom);
+  await root.locator('.olive-actions button').first().click();
+  assert(Math.abs((await snapshot()).z-baseZoom)<0.001);
   assert.deepEqual((await snapshot()).layers,[true,true,true,true,false]);
   const input=root.locator('input[type=search]');
   if(width===375&&colorScheme==='light'&&font===16){
@@ -78,7 +83,9 @@ async function check(browser,width,colorScheme,font){
     assert.match(await hits.first().innerText(),/^Фаэтон ·/);
     await input.press('Enter');
     assert.equal((await snapshot()).id,'phaethon');
-    assert(await root.locator('.olive-family button').filter({hasText:'Кикн'}).count()>0);
+    const cycnus=root.locator('.olive-family button').filter({hasText:'Кикн'});
+    assert.equal(await cycnus.count(),1);
+    assert.match(await cycnus.innerText(),/влюблённый друг/);
   }
   for(const [query,title] of [['Гадес','Аид'],['Цербер','Кербер'],['Ахиллес','Ахилл'],['Лаерт','Лаэрт'],['Юпитер','Зевс']]){
     await input.fill(query);

@@ -222,8 +222,8 @@ function pairResult(a,b,index,{el,button,eventButton,openRef,differences},saved=
   for(const {left,right,ref} of pairEvidence(a,b,bookScope)){
     if(!known.has([ref.b,a,left].join(':'))){
       const role=term=>term.replace(' близнец','-близнец');
-      add(left==='друг'&&right==='друг'?name(a)+' и '+name(b)+' — друзья.':
-        name(a)+' — '+role(left)+', '+name(b)+' — '+role(right)+'.',ref.b);
+      add(pairNote(a,b)||(left==='друг'&&right==='друг'?name(a)+' и '+name(b)+' — друзья.':
+        name(a)+' — '+role(left)+', '+name(b)+' — '+role(right)+'.'),ref.b);
       known.add([ref.b,a,left].join(':'));
       known.add([ref.b,b,right].join(':'));
     }

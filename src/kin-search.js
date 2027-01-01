@@ -49,7 +49,6 @@ window.kinSearch=(()=>{
     ['воспитательница','воспитанник','athena','erechtheus','m-id175-73'],
     ['воспитательница','воспитанник','athena','erichthoniusA','k-id41-122@124'],
     ['друг','друг','mentor','odysseus','k-id116-12'],
-    ['друг','друг','cycnusP','phaethon','m-id96-115'],
     ['влюблённый друг','возлюбленный','cycnusP','phaethon','m-id96-115'],
     ['муж','жена','peleus','thetis','k-id77-10@13 h-id49-108 t-id78-43'],
     ['муж','жена','odysseus','penelope','k-id130-40 t-id79-70'],
@@ -62,6 +61,9 @@ window.kinSearch=(()=>{
     ['брат','брат','peleus','telamon','k-id77-8 h-id117-72 t-id79-23'],
     ['брат','брат','ares','hephaestus','h-id103-8 t-id78-3']
   ];
+  window.pairNote=(a,b)=>a==='cycnusP'&&b==='phaethon'||a==='phaethon'&&b==='cycnusP'
+    ?'В «Мифе» Кикн — друг, влюблённый в Фаэтона. В примечании 123 к «Трое» Фрай называет его любовником Фаэтона.'
+    :'';
   window.pairEvidence=(a,b,book)=>{
     const result=[];
     for(const [left,right,x,y,refs] of pairs){
@@ -146,6 +148,11 @@ window.kinSearch=(()=>{
       if(target===father||target===mother)add(target,child,kinship.term(child,'сын','дочь'),refs);
     }
     for(const [left,right,a,b,refs] of pairs){
+      if(left==='влюблённый друг'){
+        add(a,b,'друг',refs);
+        add(b,a,'друг',refs);
+        add(b,a,'возлюбленный',refs);
+      }
       add(b,a,left,refs);
       add(a,b,right,refs);
     }

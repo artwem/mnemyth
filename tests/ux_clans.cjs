@@ -42,14 +42,15 @@ async function check(browser,width,colorScheme,font){
   await search.fill('');
   const branches='#overviewcontent [data-expand][aria-expanded=true]';
   assert.equal(await page.locator(branches).count(),4);
-  await click('#branchArea [aria-label="Увеличить древо"]');
+  assert.equal(await page.locator('#branchArea .zoom-controls, #branchArea [aria-label="Увеличить древо"]').count(),0);
+  await page.locator('#branchArea .zoom-window').press('+');
   await click('#ov-aeacus .lineage .nested [data-person=achilles]');
   const y=await page.evaluate(()=>scrollY);
   await click('#centerTree');
   await click('#goBack');
   await page.waitForSelector('#ov-aeacus .lineage .nested [data-person=achilles]');
   assert.equal(await page.evaluate(()=>scrollY),y);
-  assert.equal(await page.innerText('#branchArea [aria-label="Исходный масштаб"]'),'115%');
+  assert.equal(await page.locator('#branchArea .zoom-window').evaluate(f=>f.firstElementChild.style.zoom),'');
   assert.equal(await page.locator(branches).count(),4);
   assert(await page.isVisible('#ov-olympus .nested .nested [data-person=telamon]'));
   assert(await clan.locator('.clan-families[open]').isVisible());

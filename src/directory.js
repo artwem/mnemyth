@@ -390,11 +390,13 @@ function createDirectory({learning,el,button,openRef,previewPerson}){
       }
     }
   }
-  function important(box,links,withSources){
+  function important(box,subject,links,withSources){
     if(!links.length)return;
     box.append(el('h3','Главные связи'));
     for(const {id,label,refs} of links){
       box.insertAdjacentHTML('beforeend',personRow(D[id],label));
+      const note=pairNote(subject,id);
+      if(note)box.append(el('p',note,'note'));
       if(withSources){
         const evidence=el('div',null,'profile-evidence');
         evidence.append(...refs.map(r=>citation(r)));
@@ -427,7 +429,7 @@ function createDirectory({learning,el,button,openRef,previewPerson}){
         if(profileTab==='compare')box.append(manual(o));
         if(profileTab==='family'){
           box.append(button('Как связан с…',()=>openPair(o.id)),manual(o));
-          important(box,picks,true);
+          important(box,o.id,picks,true);
           box.append(el('h3','Родство по справочнику'));
           box.insertAdjacentHTML('beforeend',familyList(o));
         }
@@ -467,7 +469,7 @@ function createDirectory({learning,el,button,openRef,previewPerson}){
         }
         box.append(links);
       }
-      if(picks.length)important(box,picks,false);
+      if(picks.length)important(box,o.id,picks,false);
       else box.insertAdjacentHTML('beforeend',nearestFamily(o));
       showVariants(box,variants);
       if(events.length){

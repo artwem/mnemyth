@@ -34,7 +34,8 @@ async function check(browser,width,colorScheme,font){
   await field.press('Enter');
   assert(await tree.locator('.nested .personnode:focus').isVisible());
   await press('.legend-toggle');
-  await press('[aria-label="Увеличить древо"]');
+  assert.equal(await page.locator('#personaltree .zoom-controls, #personaltree [aria-label="Увеличить древо"]').count(),0);
+  await page.locator('#personaltree .zoom-window').press('+');
   await field.fill('Ахилл');
   await tree.getByText('Великое древо · Ахилл',{exact:true}).click();
   const map=page.locator('#v-great');
@@ -58,7 +59,7 @@ async function check(browser,width,colorScheme,font){
   await page.goBack();
   await tree.locator('.focus[data-person=zeus]').waitFor();
   assert.equal(await field.inputValue(),'Ахилл');
-  assert.equal(await tree.getByLabel('Исходный масштаб').innerText(),'115%');
+  assert.equal(await page.locator('#personaltree .zoom-window').evaluate(f=>f.firstElementChild.style.zoom),'');
   assert(await tree.locator('.tree-legend').isVisible());
   assert(await tree.locator('[data-expand=cronus][aria-expanded=true]').isVisible());
   await center('Афина');
