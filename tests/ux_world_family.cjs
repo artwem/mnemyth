@@ -36,6 +36,23 @@ async function check(browser,width,colorScheme,font){
   await press('.legend-toggle');
   await press('[aria-label="Увеличить древо"]');
   await field.fill('Ахилл');
+  await tree.getByText('Великое древо · Ахилл',{exact:true}).click();
+  const map=page.locator('#v-great');
+  assert(await map.locator('.olive-port:focus').isVisible());
+  async function checkFit(person){
+    const {id,fitting}=await map.evaluate(root=>root.snapshot());
+    assert.equal(id,person);
+    assert.equal(fitting,true);
+    assert(await map.locator('.olive-family button').count()>0);
+  }
+  await checkFit('achilles');
+  await map.getByLabel('Приблизить',{exact:true}).click();
+  await map.locator('input[type=search]').fill('Зевс');
+  await map.locator('input[type=search]').press('Enter');
+  await checkFit('zeus');
+  await page.goBack();
+  await field.waitFor();
+  assert.equal(await field.inputValue(),'Ахилл');
   await field.press('Enter');
   await tree.locator('.focus[data-person=achilles]').waitFor();
   await page.goBack();

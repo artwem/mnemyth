@@ -412,7 +412,7 @@ function writeScreen(state,push){
   const url=location.pathname+location.search+(state.tab==='personal'?'#'+encodeURIComponent(state.selected):'');
   history[push?'pushState':'replaceState'](state,'',url);
 }
-function switchSection(t,story){
+function switchSection(t,story,olive){
   if(t==='personal')return go(selected,'tree');
   if(tab==='library')window.savePlace?.();
   const fromTree=tab==='personal'&&personalDiagram();
@@ -421,8 +421,9 @@ function switchSection(t,story){
   if(story)window.storyNavigation.select(story);
   if(fromTree&&t==='parts')branch=D[selected].group;
   if(t==='library'&&$('reader'))$('reader').hidden=true;
-  show(t);
+  show(t,olive);
   window.scrollTo(0,t==='cards'&&push?cardsY:0);
+  if(olive&&tab==='great')$('v-great').querySelector('.olive-port').focus({preventScroll:true});
   saveScreen(push);
 }
 function previousScreen(){

@@ -225,17 +225,26 @@ function installTreeControls(el,button){
       results.replaceChildren();
       const query=norm(field.value);
       if(!query)return;
+      const offered=new Set();
+      function offerGreatTree(p){
+        if(offered.has(p.id)||directory.restricted())return;
+        offered.add(p.id);
+        results.append(button('Великое древо · '+p.name,()=>switchSection('great',null,{id:p.id,fitting:true})));
+      }
+      let locations=0;
       for(const option of [...jump.options].slice(1)){
         if(!norm(option.text).includes(query))continue;
         const item=targets[option.value];
         results.append(button('На схеме · '+option.text,()=>locate(item)));
-        if(results.childElementCount===6)break;
+        offerGreatTree(D[item.dataset.person]);
+        if(++locations===6)break;
       }
       if(family){
         const matches=L.filter(p=>norm(p.name).includes(query))
           .sort((a,b)=>norm(a.name).indexOf(query)-norm(b.name).indexOf(query)||sort(a,b));
         for(const p of matches.slice(0,8)){
           if(p.id!==selected)results.append(button('В центр · '+p.name,()=>go(p.id,'tree')));
+          offerGreatTree(p);
         }
       }
       if(!results.childElementCount)results.textContent='Имя не найдено';

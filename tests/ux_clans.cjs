@@ -29,6 +29,17 @@ async function check(browser,width,colorScheme,font){
   await fit();
   await click('#ov-aeacus [data-path=telamon]');
   await click('#ov-aeacus [data-path=peleus]');
+  const search=page.locator('#branchArea .tree-nav input');
+  await search.fill('Ахилл');
+  await page.getByText('Великое древо · Ахилл',{exact:true}).press('Enter');
+  assert(await page.locator('#v-great').evaluate(root=>{
+    const state=root.snapshot();
+    return state.id==='achilles'&&state.fitting;
+  }));
+  await page.goBack();
+  await search.waitFor();
+  assert.equal(await search.inputValue(),'Ахилл');
+  await search.fill('');
   const branches='#overviewcontent [data-expand][aria-expanded=true]';
   assert.equal(await page.locator(branches).count(),4);
   await click('#branchArea [aria-label="Увеличить древо"]');

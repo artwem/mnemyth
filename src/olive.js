@@ -431,14 +431,17 @@ function renderOlive(saved,el,button){
     const n=nodes.get(id);
     if(move)state.via=via;
     layout=null;
-    if(move||!n)state.fitting=state.compact=false;
+    if(move||!n){
+      state.compact=false;
+      state.fitting=!!n&&move==='fit';
+    }
     if(!n&&state.id){state.x=state.y=.5;state.z=1}
     state.id=n?id:null;
     links=[];linked.clear();roles.clear();detail.replaceChildren();detail.hidden=!n;
     if(n){
       q('.olive-hint')?.remove();
       const o=n.o;
-      if(move){state.center=true;state.z=Math.max(2.4,state.z)}
+      if(move&&!state.fitting){state.center=true;state.z=Math.max(2.4,state.z)}
       const head=el('div',null,'olive-head');
       head.innerHTML=portrait(o)+'<div><b>'+esc(o.name)+'</b><small>'+esc(o.role)+'</small></div>';
       head.append(button('×',()=>select(null)));
@@ -513,7 +516,7 @@ function renderOlive(saved,el,button){
   };
   const input=q('.olive-search input'),hits=q('.olive-hits');
   function find(id){
-    input.value='';hits.hidden=true;select(id);
+    input.value='';hits.hidden=true;select(id,'fit');
     port.focus({preventScroll:true});
   }
   input.oninput=()=>{
@@ -615,7 +618,7 @@ function renderOlive(saved,el,button){
   if(state.full)fullscreen(true);
   select(state.id,false);
   detail.scrollTop=saved?.scroll||0;
-  if(!oliveHintShown){
+  if(!oliveHintShown&&!state.id){
     q('.olive-actions').append(el('span','Портрет откроет связи','olive-hint'));
     oliveHintShown=true;
   }
