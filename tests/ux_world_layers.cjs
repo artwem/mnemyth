@@ -31,6 +31,23 @@ async function check(browser,width,colorScheme,font){
   assert(await page.isVisible('.olive-hint'));
   assert.deepEqual((await snapshot()).layers,[true,true,true,true,false]);
   const input=root.locator('input[type=search]');
+  if(width===375&&colorScheme==='light'&&font===16){
+    const missing=await page.evaluate(()=>{
+      const missing=[];
+      for(const book of ['','m','k','h','t']){
+        const people=peopleForBook(book),search=oliveNameSearch(people);
+        for(const p of people){
+          const names=[p.name,...p.nameForms.map(f=>f.name),...p.alias.split(/\s+/).filter(t=>/^[а-яё]{3,}$/i.test(t))];
+          for(const name of new Set(names)){
+            if(!search(name).slice(0,7).includes(p))missing.push([book,p.id,name]);
+          }
+        }
+        if(book&&book!=='m'&&search('Фаетон').length)missing.push([book,'phaethon']);
+      }
+      return missing;
+    });
+    assert.deepEqual(missing,[]);
+  }
   await input.focus();
   await page.keyboard.press('Tab');
   const full='.olive-search [aria-label="На весь экран"]';
@@ -49,6 +66,20 @@ async function check(browser,width,colorScheme,font){
   await page.goBack();
   await focused(full);
   assert(await page.isVisible('.primary-nav'));
+  const hits=root.locator('.olive-hits button');
+  for(const name of ['Фаетон','Фаэтон',' ФАЕТОНА ','Фаэтоном']){
+    await input.fill(name);
+    assert.match(await hits.first().innerText(),/^Фаэтон ·/);
+    await input.press('Enter');
+    assert.equal((await snapshot()).id,'phaethon');
+    assert(await root.locator('.olive-family button').filter({hasText:'Кикн'}).count()>0);
+  }
+  for(const [query,title] of [['Гадес','Аид'],['Цербер','Кербер'],['Ахиллес','Ахилл'],['Лаерт','Лаэрт'],['Юпитер','Зевс']]){
+    await input.fill(query);
+    assert.equal((await hits.first().innerText()).split(' · ')[0],title);
+  }
+  await input.fill('Аянт');
+  assert.equal(await hits.count(),2);
   await input.fill('Зевс');
   await input.press('Enter');
   await page.click('.olive-summary button:first-child');

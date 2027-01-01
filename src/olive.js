@@ -199,6 +199,35 @@ function olivePositions(people){
   return nodes;
 }
 
+// Build once per tree, using only the cards available in this book.
+function oliveNameSearch(people){
+  const key=value=>norm(value).replace(/([а-я])э/g,'$1е');
+  const rows=people.map(person=>{
+    const name=key(person.name);
+    const variants=key([person.roman,person.alias,...person.nameForms.map(f=>f.name)].join(' '));
+    return {person,name,variants,words:new Set(variants.split(/[\s,()]+/))};
+  });
+  const forms=new Map();
+  for(const [form,ids] of Object.entries(DATA.readerForms)){
+    const text=key(form);
+    if(!forms.has(text))forms.set(text,new Set());
+    for(const id of ids)forms.get(text).add(id);
+  }
+  return query=>{
+    const text=key(query);
+    if(!text)return [];
+    const exact=forms.get(text);
+    const hits=[];
+    for(const {person,name,variants,words} of rows){
+      // An inflection of the person's own name beats a mention in another title.
+      const rank=name===text?0:name.startsWith(text)?1:
+        words.has(text)||exact?.has(person.id)?2:name.includes(text)?3:variants.includes(text)?4:5;
+      if(rank<5)hits.push({person,rank});
+    }
+    return hits.sort((a,b)=>a.rank-b.rank||sort(a.person,b.person)).map(hit=>hit.person);
+  };
+}
+
 let oliveHintShown=false;
 function renderOlive(saved,el,button){
   const root=$('v-great');
@@ -515,6 +544,7 @@ function renderOlive(saved,el,button){
     select(state.id,false);
   };
   const input=q('.olive-search input'),hits=q('.olive-hits');
+  const searchNames=oliveNameSearch(L);
   function find(id){
     input.value='';hits.hidden=true;select(id,'fit');
     port.focus({preventScroll:true});
@@ -524,8 +554,7 @@ function renderOlive(saved,el,button){
     const text=norm(input.value);
     hits.hidden=!text;
     if(!text)return;
-    const found=L.filter(o=>norm(o.name+' '+(o.roman||'')).includes(text))
-      .sort((a,b)=>Number(norm(b.name).startsWith(text))-Number(norm(a.name).startsWith(text))||sort(a,b));
+    const found=searchNames(text);
     for(const o of found.slice(0,7))hits.append(button(o.name+' · '+K[o.k],()=>find(o.id)));
     if(!found.length)hits.textContent='Имя не найдено';
   };
