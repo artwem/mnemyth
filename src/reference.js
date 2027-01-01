@@ -8,6 +8,8 @@ const referenceNames = (() => {
     .join('|')+')(?![А-Яа-яЁё])','giu');
 
   function lookup(word,book) {
+    // The local Kun edition prints the shipbuilder's name with Latin A and p.
+    if (word==='Apг'&&book==='k')return ['argosShip'];
     if (!/^[А-ЯЁ]/.test(word)) return [];
     const ids=DATA.readerForms[word.toLowerCase().replace(/ё/g,'е')] || [];
     if(book==='t'&&ids.includes('iolaus'))return ['protesilaus'];
@@ -23,6 +25,32 @@ const referenceNames = (() => {
   };
   function passageIds(word,{book,file,p}){
     const ids=lookup(word,book);
+    if(ids.includes('aeolusWife')&&!(book==='k'&&file==='OPS/ch1-30.xhtml'&&p===32))return [];
+    if(ids.includes('merops')&&book==='k'&&file==='OPS/ch1-17.xhtml'&&p===40)return ['merops'];
+    if(ids.includes('euryalusT'))return book==='k'&&file==='OPS/ch1-36.xhtml'?['euryalusT']:
+      book==='k'&&file==='OPS/ch1-29.xhtml'?['euryalusP']:ids.filter(id=>!['euryalusT','euryalusP'].includes(id));
+    if(ids.includes('promachusT'))return book==='k'&&file==='OPS/ch1-36.xhtml'?['promachusT']:['promachus'];
+    if(ids.includes('polydorusH'))return book==='k'&&file==='OPS/ch1-36.xhtml'?['polydorusH']:ids.filter(id=>id!=='polydorusH');
+    if(ids.includes('idmonDyer'))return [book==='h'?'idmon':'idmonDyer'];
+    if(ids.includes('dioneT'))return [book==='k'?'dione':'dioneT'];
+    if(ids.includes('arestorShip'))return [book==='k'?'arestorShip':'arestorIo'];
+    if(ids.includes('chariclo'))return ['chariclo'];
+    if(ids.includes('hesioneO'))return [book==='m'||(book==='k'&&file==='OPS/ch1-11.xhtml')?'hesioneO':'hesione'];
+    if(ids.includes('meropeP'))return [book==='t'||(book==='h'&&
+      (file==='OPS/ch1-35.xhtml'||file==='OPS/ch1-37.xhtml'&&[29,93].includes(p)))?'meropeP':'meropeO'];
+    if(ids.includes('teucerK')&&book==='t')return [file==='OPS/ch1-21.xhtml'&&p===31?'teucerK':'teucer'];
+    if(ids.includes('eurydiceT'))return [(book==='k'&&file==='OPS/ch1-36.xhtml')||
+      (book==='h'&&file==='OPS/ch1-37.xhtml'&&p===55)?'eurydiceT':'eurydice'];
+    if(ids.includes('hippodamiaP'))return [(book==='h'&&(file==='OPS/ch1-31.xhtml'||
+      (file==='OPS/ch1-37.xhtml'&&p===79)))||(book==='k'&&file==='OPS/ch1-15.xhtml')?'hippodamiaP':'hippodamia'];
+    if(ids.includes('periclymenusT'))return [file==='OPS/ch1-36.xhtml'?'periclymenusT':'periclymenus'];
+    if(ids.includes('alcyoneC'))return [book==='h'?'alcyoneC':'alcyone'];
+    if(ids.includes('clymeneN')){
+      if(book==='t'&&file==='OPS/ch1-22.xhtml'&&p===71)return ['clymeneN'];
+      return ids.filter(id=>id!=='clymeneN');
+    }
+    if(ids.includes('lamus')&&ids.includes('agelaus'))return book==='h'?['lamus']:
+      book==='k'&&file==='OPS/ch1-32.xhtml'?[]:['agelaus'];
     if(book==='h'&&ids.includes('libya')&&
       (file==='OPS/ch1-8.xhtml'||file==='OPS/ch1-13.xhtml'))return [];
     if(book==='t'){

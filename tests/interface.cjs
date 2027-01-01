@@ -51,7 +51,7 @@ async function check(browser,width){
   await openMenu(page,'quickTheme');
   await palette('olympus');
   await cards();
-  assert.equal(await page.locator('#out .tile').count(),739);
+  assert.equal(await page.locator('#out .tile').count(),require('../data/people.json').length);
   await page.evaluate(()=>window.scrollTo(0,1100));
   const y=await page.evaluate(()=>scrollY);
   assert((await page.locator('#q').boundingBox()).y>=0);

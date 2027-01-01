@@ -21,8 +21,14 @@ const names = vm.runInContext('referenceNames',context);
 const passage=(book,chapter,p,text)=>[...names.matches(text,undefined,{book,file:'OPS/ch'+chapter+'.xhtml',p})]
   .flatMap(hit=>[...hit.ids]);
 assert.deepEqual(passage('m','1-23',11,'Ариадна'),[]);
-assert.deepEqual(passage('m','1-23',1,'Идмон'),[]);
-assert.deepEqual(passage('h','1-13',210,'Кеик и Алкиона'),['ceyx']);
+assert.deepEqual(passage('m','1-23',1,'Идмон'),['idmonDyer']);
+assert.deepEqual(passage('h','1-13',210,'Кеик и Алкиона'),['ceyx','alcyoneC']);
+assert.deepEqual(passage('h','1-21',157,'Идмон'),['idmon']);
+assert.deepEqual(passage('k','1-36',66,'Эвридика'),['eurydiceT']);
+assert.deepEqual(passage('k','1-15',72,'Эвридика'),['eurydice']);
+assert.deepEqual(passage('k','1-13',41,'Периклимен'),['periclymenus']);
+assert.deepEqual(passage('k','1-36',24,'Периклимен'),['periclymenusT']);
+assert.deepEqual(passage('t','1-22',71,'Климены'),['clymeneN']);
 assert.deepEqual(passage('h','1-13',2,'к западу от Ливии'),[]);
 assert.deepEqual(passage('h','1-37',45,'внук Ливии'),['libya']);
 assert.deepEqual(passage('t','1-13',169,'Феба'),['apollo']);
@@ -142,6 +148,40 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   context.bookScope=book;
   const people=context.L=context.peopleForBook(book);
   const D=context.D=Object.fromEntries(people.map(person=>[person.id,person]));
+  const visited=new Set(), active=new Set();
+  function checkAncestors(id){
+    if(visited.has(id))return;
+    assert(!active.has(id),book+' ancestry cycle at '+id);
+    active.add(id);
+    D[id].parents.forEach(checkAncestors);
+    active.delete(id);
+    visited.add(id);
+  }
+  for(const person of people){
+    checkAncestors(person.id);
+    if(!book)assert(['parents','kids','alt','altKids','partners','related'].some(key=>person[key].length),person.id);
+    for(const key of ['parents','kids','partners','altKids']){
+      assert.equal(new Set(person[key]).size,person[key].length,person.id+' '+key);
+      assert(!person[key].includes(person.id),person.id+' '+key);
+    }
+  }
+  assert.equal(!!D.eos?.partners.includes('ares'),!book||book==='m');
+  if(book==='m'){
+    assert(D.midas.parents.includes('gordias'));
+    assert(D.memphis.parents.includes('nilus'));
+    assert(D.adonis.parents.includes('theias'));
+  }
+  if(book==='h')assert(D.meropeP.partners.includes('sisyphus'));
+  if(book==='t'){
+    assert(D.sisyphus.parents.includes('meropeP'));
+    assert(D.adonis.parents.includes('cinyras'));
+    assert(D.diomedes.parents.includes('deipyle'));
+  }
+  if(book==='k'){
+    assert(D.polynices.partners.includes('deipyle'));
+    assert(D.tydeus.partners.includes('argia'));
+    assert(!D.diomedes.parents.includes('deipyle'));
+  }
   const misplaced={
     m:['ariadne','oenone','idmon','clite','omphale'],
     h:['hypermnestra','peneus','pelopia','eurypylus','alcyone'],
@@ -175,7 +215,9 @@ for(const book of ['', 'm', 'h', 't', 'k']){
     for(const id of person.parents)assert.ok(D[id].kids.includes(person.id));
     for(const id of person.kids)assert.ok(D[id].parents.includes(person.id));
     for(const id of person.partners)assert.ok(D[id].partners.includes(person.id));
-    for(const [id] of person.related)assert.ok(D[id]);
+    const related=person.related.map(([id])=>id);
+    assert.equal(new Set(related).size,related.length,person.id+' related');
+    for(const id of related)assert(id!==person.id&&D[id].related.some(([target])=>target===person.id),person.id+' '+id);
     for(const a of person.alt)for(const id of a.parents)assert.ok(D[id].altKids.includes(person.id));
     for(const id of person.altKids)assert.ok(D[id].alt.some(a=>a.parents.includes(person.id)));
   }
@@ -248,7 +290,7 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   const pool=context.quizPool();
   const legacy=context.legacyBank();
   assert.deepEqual(new Set(legacy.map(q=>q.level)),new Set([1,2,3]));
-  if(!book)assert.equal(pool.length,272);
+  if(!book)assert.equal(pool.length,273);
   for(const q of legacy){
     assert.equal(q.hints?.length,2,q.key);
     assert.ok(q.hints.every(h=>h.trim()&&!h.includes('undefined')),q.key);

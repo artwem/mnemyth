@@ -52,7 +52,8 @@ const kinship=(()=>{
     daphne galateaP coronis hygieia panacea epione thalassa harmoniaN salamisN glauce polymela eriope
     callirhoeT theophane chryseis cressida tecmesa antigoneP polydoraP admeta laonome molione auge astyocha
     arete historis creusaC meliaIo myceneIo chariclo clymeneA themisto arisbe nausicaa eriphyle procris procne
-    philomela periboeaT`.split(/\s+/));
+    philomela periboeaT eurydiceT hippodamiaP clymeneN mestra alcyoneC myrrha cenchreis herse
+    eidothea metaneira telmessian aeolusWife arachne hesioneO clite dione symaethis lavriona briseis`.split(/\s+/));
   const male=new Set(`tartarus erebus eros1 uranus pontus hypnos thanatos nereus oceanus coeus crius hyperion iapetus cronus
     helios atlas prometheus epimetheus menoetius hades poseidon zeus apollo hermes dionysus ares hephaestus
     triton phobos deimos eros2 aether charon moros morpheus geras brontes steropes arges briareus cottus gyes
@@ -77,11 +78,17 @@ const kinship=(()=>{
     autolycus odysseus icarius telemachus calchas sinon epeius protesilaus iphiclusP palamedes nauplius
     narcissus cephissus pygmalion asclepius machaon podalirius cephalus cychreus hymenaeus idmon chryses
     laocoon eurysaces phoenixA polyphemus polyphemusLap alcinous antaeus orion telephus amphiaraus alcmaeon
-    triptolemus`.split(/\s+/));
+    triptolemus idmonDyer periclymenusT strophius theias oeax keosKing lamus migdalion midas gordias
+    nilus phobetor phantasus pylades adonis cinyras proteus cyparissus erysichthon ceyx celeus dictys polydectes
+    phineusEgypt perdix cecropsI aeolusWind merops althaemenes amphilochus aegialeus promachusT
+    hippomedon polydorusH menestheus euryalusT euryalusP laodamasT laodamasP simoeis arestorShip argosShip
+    cyzicus polybus lyrnessusKing`.split(/\s+/));
   const term=(id,m,f,neutral)=>male.has(id)?m:female.has(id)?f:neutral;
   function siblings(o){
     if(o.k==='g')return [];
     const found=new Map();
+    // A named brother need not have either parent recorded.
+    for(const [id,label] of o.related)if(label==='брат'||label==='сестра')found.set(id,[]);
     // Both links to the common parent must exist in the same edition.
     for(const book of bookScope?[bookScope]:Object.keys(B)){
       const people=graph(book),person=people.get(o.id);
@@ -99,7 +106,7 @@ const kinship=(()=>{
     }
     return [...found].map(([id,common])=>{
       const role=term(id,'брат','сестра','брат или сестра');
-      const via=common.length>1?'':term(common[0],' по отцу',' по матери','');
+      const via=common.length===1?term(common[0],' по отцу',' по матери',''):'';
       return {id,label:role+via,rank:(D[id].role===o.role?4:0)+common.length};
     }).sort((a,b)=>b.rank-a.rank);
   }
@@ -110,7 +117,7 @@ const kinship=(()=>{
       const child=up?a:b,depth=up+down;
       const older=depth===1?term(parent,'отец','мать','родитель'):
         depth===2?term(parent,'дедушка','бабушка','предок'):'предок';
-      const younger=depth===1?term(child,'сын','дочь','ребёнок'):
+      const younger=depth===1?(D[child].k==='g'?'дети':term(child,'сын','дочь','ребёнок')):
         depth===2?term(child,'внук','внучка','потомок'):'потомок';
       return name(parent)+' — '+older+', '+name(child)+' — '+younger+'.';
     }

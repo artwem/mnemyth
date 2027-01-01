@@ -41,7 +41,7 @@ async function check(browser,width,colorScheme){
     assert.deepEqual((await ids()).sort(),expected.sort());
     await click('#allKinds');
   };
-  assert.equal(await counts(),739);
+  assert.equal(await counts(),people.length);
   assert.deepEqual(await page.locator('#directoryViews button').allInnerTexts(),['Галерея','Список']);
   assert.deepEqual(await page.locator('#leg button').allInnerTexts(),
     ['Все','Боги','Герои','Смертные','Существа','Группы']);
@@ -71,7 +71,7 @@ async function check(browser,width,colorScheme){
     await focusVisible(view('list'));
     await page.keyboard.press('Enter');
     await page.waitForSelector('.entries-list .tile .entry-role');
-    assert.equal(await page.locator('.entries-list .tile [data-art]').count(),739);
+    assert.equal(await page.locator('.entries-list .tile [data-art]').count(),people.length);
     await fit();
     await page.keyboard.press('Shift+Tab');
     await focusVisible(view('gallery'));
@@ -80,7 +80,7 @@ async function check(browser,width,colorScheme){
   }
   await openMenu.selectBook(page,'k');
   const selectedCount=await counts();
-  assert(selectedCount>0&&selectedCount<739);
+  assert(selectedCount>0&&selectedCount<people.length);
   await filterCategory('gods');
   await openMenu.selectBook(page,'');
   await tab('study');
@@ -287,7 +287,7 @@ async function check(browser,width,colorScheme){
   await page.waitForFunction(()=>window.mnemTab);
   assert.deepEqual((await profile(page)).learning.done,data.learning.done);
   await tab('cards');
-  assert(await counts()>0&&await counts()<739);
+  assert(await counts()>0&&await counts()<people.length);
   const first=(await ids())[0];
   const kind=people.find(p=>p.id===first).k;
   await filterCategory('pton'.includes(kind)?'gods':kind);

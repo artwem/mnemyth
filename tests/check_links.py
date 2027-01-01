@@ -104,13 +104,17 @@ def verify_book(book, file):
                 assert r['path'][-1] == r['c'], rid
                 paragraphs[rid] = ''.join(rows[p - 1].itertext()).casefold()
         if book == 'k':
+            phrases = [(word, ids) for word, ids in data['readerForms'].items() if ' ' in word]
             for person in people.values():
                 for ref in person['refs']:
                     if ref['b'] != book:
                         continue
-                    words = re.findall(r'\b[а-яё]+\b', paragraphs[ref['rid']])
-                    assert any(person['id'] in data['readerForms'].get(w.replace('ё', 'е'), [])
-                               for w in words), (person['id'], ref['rid'])
+                    words = re.findall(r'\b[а-яёa-z]+\b', paragraphs[ref['rid']])
+                    text = paragraphs[ref['rid']].replace('ё', 'е')
+                    assert (any(person['id'] in data['readerForms'].get(w.replace('ё', 'е'), [])
+                                for w in words) or
+                            any(person['id'] in ids and re.search(r'\b'+re.escape(word)+r'\b', text)
+                                for word, ids in phrases)), (person['id'], ref['rid'])
         for r in data['index']:
             if r['b'] == book:
                 assert r['name'].casefold() in paragraphs[r['rid']], r['rid']

@@ -157,7 +157,7 @@ async function checkNamesakes(p){
  await openMenu.selectBook(p,'');
  for(const [rid,word,title] of [
    ['m-id136-11',/^Ариадна$/i,null],
-   ['h-id32-210',/^Алкиона$/i,null],
+   ['h-id32-210',/^Алкиона$/i,'Алкиона (жена Кеика)'],
    ['h-id117-45',/^Ливии$/i,'Ливия'],
    ['t-id79-57',/^Иолай$/i,'Протесилай'],
    ['t-id30-33',/^Аргос$/i,'Аргус (пёс)'],

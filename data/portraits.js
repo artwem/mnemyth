@@ -1,5 +1,9 @@
 // WebP filename stem, row boundaries in pixels, IDs in reading order, optional column boundaries by zero-based row.
 const portraitSheets = [
+  ['family-4', [0,362,724,1086], 'lyrnessusKing lyrnessusSons bucephalus lavriona'],
+  ['family-3', [0,360,726,1086], 'merops althaemenes amphilochus aegialeus euryalusP promachusT hippomedon polydorusH menestheus euryalusT laodamasT laodamasP'],
+  ['family-1', [0,360,726,1086], 'idmonDyer eurydiceT hippodamiaP clymeneN periclymenusT strophius mestra alcyoneC myrrha theias cenchreis oeax'],
+  ['family-2', [0,360,726,1086], 'herse eidothea metaneira celeusDaughters cocalusDaughters antimachusSons keosKing telmessian aeolusWife aeolusChildren lamus migdalion'],
   ['olympians', [0,353,708,1086], 'athena zeus hera poseidon demeter apollo artemis hermes ares aphrodite hephaestus dionysus'],
   ['primordial', [0,356,710,1086], 'chaos gaia tartarus erebus nyx eros1 uranus pontus aether hemera thalassa hades'],
   ['titans', [0,348,711,1086], 'cronus rhea prometheus atlas hestia persephone helios oceanus medusa pegasus cerberus minotaur'],

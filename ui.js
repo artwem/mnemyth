@@ -668,7 +668,8 @@ document.addEventListener('keydown',e=>{
 
 $('closeOptions').onclick=()=>$('options').close();
 function familyList(o){
-  const siblings=unique(o.parents.flatMap(id=>D[id].kids)).filter(id=>id!==o.id&&D[id].k!=='g');
+  const siblings=kinship.siblings(o).map(s=>s.id);
+  const related=o.related.filter(([,role])=>role!=='брат'&&role!=='сестра');
   const co=unique(o.kids.flatMap(id=>D[id].parents)).filter(id=>id!==o.id);
   const rows=[];
   function group(label,ids,body,expanded=false){
@@ -686,7 +687,7 @@ function familyList(o){
   group('Дети в других версиях',o.altKids,alternateChildren(o),true);
   group('Братья и сёстры, включая неполнородных',siblings);
   group('Другие родители общих детей',co);
-  group('Другие связи',o.related,o.related.map(([id,label])=>
+  group('Другие связи',related,related.map(([id,label])=>
     `<div>${chip(id)} <span class="muted">${esc(label)}</span></div>`).join(''));
   return rows.length?rows.join(''):'<p class="muted">В выбранных книгах родственные связи не указаны.</p>';
 }

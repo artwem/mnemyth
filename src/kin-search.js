@@ -4,8 +4,62 @@
 // tree. These passages support specific relationships in both directions.
 window.kinSearch=(()=>{
   // An explicit paragraph after @ belongs to the same section as the rid.
+  // Child, father, mother, sources. A missing side has no claim here.
   const parents=[
-    // Child, father, mother, sources. A missing side has no claim here.
+    ['briseis','lyrnessusKing',null,'t-id80-8'],
+    ['narcissus','cephissus','liriope','m-id157-4'],
+    ['narcissus','cephissus','lavriona','k-id15-20'],
+    ['clite','merops',null,'k-id61-40'],
+    ['althaemenes','catreus',null,'t-id28-173'],
+    ['amphilochus','amphiaraus',null,'k-id143-14'],
+    ['aegialeus','adrastus',null,'k-id145-68'],
+    ['parthenopaeus','hippomenes','atalanta','h-id118-13'],
+    ['parthenopaeus',null,'atalanta','k-id143-13'],
+    ['promachusT','parthenopaeus',null,'k-id145-68'],
+    ['polydorusH','hippomedon',null,'k-id145-68'],
+    ['euryalusT','menestheus',null,'k-id145-68'],
+    ['laodamasT','eteocles',null,'k-id145-73'],
+    ['laodamasP','alcinous',null,'k-id121-10'],
+    ['acis',null,'symaethis','k-id51-104'],
+    ['argosShip','arestorShip',null,'k-id59-26'],
+    ['hedone','eros2','psyche','m-id86-271'],
+    ['emathion','tithonus','eos','m-id149-126'],
+    ['pelops','tantalus','dioneT','m-id120-15 h-id117-74'],
+    ['niobe','tantalus','dioneT','m-id120-15'],
+    ['teucerK','scamander',null,'t-id78-31'],
+    ['callirhoeT','scamander',null,'t-id78-31'],
+    ['midas','gordias',null,'m-id175-82'],
+    ['memphis','nilus',null,'m-id96-116'],
+    ['phobetor','erebus','nyx','m-id8-75'],
+    ['phantasus','erebus','nyx','m-id8-75'],
+    ['arachne','idmonDyer',null,'m-id135-1 k-id13-56'],
+    ['pylades','strophius',null,'k-id136-17'],
+    ['mestra','erysichthon',null,'m-id114-131'],
+    ['palamedes','nauplius','clymeneN','t-id79-71'],
+    ['oeax','nauplius','clymeneN','t-id79-71'],
+    ['clymeneN','catreus',null,'t-id79-71'],
+    ['catreus','minosII',null,'t-id79-15'],
+    ['periclymenusT','poseidon',null,'k-id143-24'],
+    ['periclymenus','neleus',null,'k-id39-41'],
+    ['cephalus','hermes','herse','k-id42-131'],
+    ['herse','cecropsI',null,'k-id42-131'],
+    ['eidothea','proteus',null,'k-id113-26'],
+    ['cyparissus','keosKing',null,'k-id48-67'],
+    ['demophonEleusis','celeus','metaneira','k-id17-17'],
+    ['myrrha','theias','cenchreis','m-id154-169'],
+    ['myrrha','cinyras',null,'t-id79-61'],
+    ['adonis','theias','myrrha','m-id154-174'],
+    ['adonis','cinyras','myrrha','t-id79-61'],
+    ['migdalion','cinyras',null,'t-id79-61'],
+    ['lamus','heracles','omphale','h-id30-182'],
+    ['procris','erechtheus','praxithea','m-id143-36'],
+    ['glaucusS','sisyphus','meropeP','h-id117-29'],
+    ['chiron',null,'philyra','k-id57-12'],
+    ['nilus',null,'tethys','h-id107-27'],
+    ['deipyle','adrastus',null,'k-id143-5'],
+    ['argia','adrastus',null,'k-id143-5'],
+    ['diomedes','tydeus','deipyle','t-id79-53'],
+    ['eurymede','nisus',null,'h-id118-55'],
     ['erechtheus','hephaestus','gaia','m-id90-32'],
     ['erichthoniusA','hephaestus',null,'k-id41-122@121'],
     ['erichthoniusA',null,'gaia','k-id41-122@124'],
@@ -46,6 +100,33 @@ window.kinSearch=(()=>{
   ];
   // Type comes from the passage, never from partners alone.
   const pairs=[
+    ['возлюбленный','возлюбленная','cephissus','liriope','m-id157-4'],
+    ['муж','жена','tantalus','dioneT','m-id120-15'],
+    ['муж','жена','polybus','meropeO','h-id118-39 k-id140-9'],
+    ['муж','жена','cyzicus','clite','h-id118-33 k-id61-40'],
+    ['муж','жена','scamander','idaea','t-id78-31'],
+    ['брат','брат','scamander','simoeis','k-id103-31'],
+    ['возлюбленный','возлюбленная','ares','eos','m-id146-95'],
+    ['возлюбленный','возлюбленная','poseidon','mestra','m-id114-132'],
+    ['муж','жена','theias','cenchreis','m-id154-169'],
+    ['муж','жена','gordias','telmessian','m-id175-79'],
+    ['муж','жена','creonT','eurydiceT','h-id117-55 k-id144-66'],
+    ['муж','жена','pirithous','hippodamiaP','h-id96-13 k-id46-54'],
+    ['муж','жена','ceyx','alcyoneC','h-id32-210'],
+    ['муж','жена','celeus','metaneira','k-id17-16'],
+    ['муж','жена','aeolusWind','aeolusWife','k-id122-32'],
+    ['муж','жена','sisyphus','meropeP','h-id117-93'],
+    ['муж','жена','chiron','chariclo','k-id57-12'],
+    ['муж','жена','prometheus','hesioneO','k-id26-17'],
+    ['муж','жена','polynices','deipyle','k-id143-5'],
+    ['муж','жена','tydeus','argia','k-id143-5'],
+    ['отчим','пасынок','dictys','perseus','h-id117-33'],
+    ['дядя','племянник','daedalus','perdix','h-id90-257'],
+    ['воспитатель','воспитанник','strophius','orestes','k-id136-17'],
+    ['брат','брат','dictys','polydectes','h-id117-33 k-id30-64'],
+    ['брат','брат','phineusEgypt','cepheus','h-id117-110'],
+    ['брат','брат','phineusEgypt','aegyptus','h-id117-110'],
+    ['брат','брат','cepheus','aegyptus','h-id117-110'],
     ['воспитательница','воспитанник','athena','erechtheus','m-id175-73'],
     ['воспитательница','воспитанник','athena','erichthoniusA','k-id41-122@124'],
     ['друг','друг','mentor','odysseus','k-id116-12'],
@@ -86,6 +167,10 @@ window.kinSearch=(()=>{
     return 'пара';
   };
   const aliases=new Map(Object.entries({
+    'фиванского креонта':'creonT','креонта фиванского':'creonT',
+    'периклимена из пилоса':'periclymenus','периклимена защитника фив':'periclymenusT',
+    'меропы плеяды':'meropeP','меропы коринфской':'meropeO',
+    'перибеи матери аякса':'periboeaT','аргоса корабельщика':'argosShip',
     'феникса наставника ахилла':'phoenixA','аякса великого':'ajax','аякса теламонида':'ajax',
     'афины':'athena','троя':'tros','ахиллеса':'achilles'
   }));
@@ -94,10 +179,14 @@ window.kinSearch=(()=>{
   }));
   // Only for the names in the evidence table, after unambiguous resolution.
   function genitive(person){
+    const special={eos:'Эос',nyx:'Никты',keosKing:'царя Кеоса',lyrnessusKing:'царя Лирнесса',aeolusWife:'жены Эола',
+      telmessian:'провидицы из Тельмеса',cecropsI:'Кекропа I',minosII:'Миноса II',
+      glaucusS:'Главка Коринфского',creonT:'Креонта Фиванского',tithonus:'Тифона (Титона)'};
+    if(special[person.id])return special[person.id];
     if(person.id==='ajax')return 'Аякса Великого';
     if(person.id==='phoenixA')return 'Феникса (наставника Ахилла)';
     const name=person.name.split(' (')[0];
-    if(name.endsWith('о'))return name;
+    if(/[оы]$/.test(name))return name;
     if(name.endsWith('й'))return name.slice(0,-1)+'я';
     if(name.endsWith('я')||/[гкх]а$/.test(name))return name.slice(0,-1)+'и';
     if(name.endsWith('а'))return name.slice(0,-1)+'ы';
@@ -159,6 +248,10 @@ window.kinSearch=(()=>{
     if(target==='cercyon'&&(!book||book==='h')){
       for(const option of kinship.graph('h').get(target).alt)
         for(const parent of option.parents)add(target,parent,'отец','h-id117-50',true);
+    }
+    if(target==='aphrodite'){
+      add(target,'dione','мать','k-id91-15',true);
+      add(target,'zeus','отец','k-id91-15@18',true);
     }
     return [...hits.values()].sort((a,b)=>b.refs.length-a.refs.length);
   };

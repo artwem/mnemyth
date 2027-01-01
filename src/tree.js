@@ -68,10 +68,11 @@ function pedigree(o){
 }
 function renderDiagram(){
   const o=D[selected];
+  const related=o.related.filter(([,role])=>role!=='брат'&&role!=='сестра');
   const more=[
     ...o.alt.map(a=>box('Альтернативные родители',chips(a.parents,'tree')+' <span class="muted">'+esc(a.note)+'</span>')),
     o.altKids.length?box('Дети в альтернативных версиях',alternateChildren(o,'tree')):'',
-    o.related.length?box('Другие связи',o.related.map(([id,label])=>
+    related.length?box('Другие связи',related.map(([id,label])=>
       `<div>${chip(id,'tree')} <span class="muted">${esc(label)}</span></div>`).join('')):''
   ].join('');
   const choices=[['family','Семья'],['parents','Предки'],['kids','Потомки']];

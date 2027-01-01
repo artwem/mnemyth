@@ -246,6 +246,7 @@ function renderOlive(saved,el,button){
     for(const id of o.partners)add(id,1,partnerRole(o.id,id,bookScope));
     for(const {id,label} of kinship.siblings(o))add(id,3,label);
     for(const [id,label] of o.related){
+      if(label==='брат'||label==='сестра')continue;
       const reverse=label.startsWith('связанный персонаж: ');
       add(id,2,reverse?inverse[o.id]?.[id]||'другая связь':label);
     }
