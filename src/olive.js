@@ -172,7 +172,9 @@ function olivePositions(people){
   const fixed={chaos:[15,27],gaia:[8,25],uranus:[22,25],cronus:[4,18],rhea:[26,18],
     zeus:[15,15],poseidon:[4,11],hera:[25,10],athena:[11,6],apollo:[19,5],heracles:[15,2]};
   const slots=[],nodes=new Map(),levels=new Map();
-  for(let y=1;y<=29;y++)for(let x=1;x<=29;x++)slots.push([x,y]);
+  const side=Math.max(29,Math.ceil(Math.sqrt(people.length)));
+  const step=30/(side+1);
+  for(let y=1;y<=side;y++)for(let x=1;x<=side;x++)slots.push([x*step,y*step]);
   function level(o,path=[]){
     if(levels.has(o.id))return levels.get(o.id);
     if(path.includes(o.id)||path.length>14)return 0;

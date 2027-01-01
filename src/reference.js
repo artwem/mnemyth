@@ -12,6 +12,7 @@ const referenceNames = (() => {
     if (word==='Apг'&&book==='k')return ['argosShip'];
     if (!/^[А-ЯЁ]/.test(word)) return [];
     const ids=DATA.readerForms[word.toLowerCase().replace(/ё/g,'е')] || [];
+    if(word==='Аргос'&&book==='t')return ['argosDog'];
     if(book==='t'&&ids.includes('iolaus'))return ['protesilaus'];
     if(book==='k'&&ids.includes('aeolusWind'))return ['aeolusWind'];
     if(book==='m'&&ids.includes('aeolus'))return ['aeolus'];
@@ -25,6 +26,26 @@ const referenceNames = (() => {
   };
   function passageIds(word,{book,file,p}){
     const ids=lookup(word,book);
+    const at=(b,ch,...rows)=>book===b&&file==='OPS/ch1-'+ch+'.xhtml'&&(!rows.length||rows.includes(p));
+    if(word==='Египт'&&ids.includes('aegyptus')&&book==='k'&&!at('k',11,74))return [];
+    if(ids.includes('menoeceusSon')&&book==='k')return at('k',36,25)?['menoeceusSon']:['menoeceus'];
+    if(ids.includes('creusaC')&&book==='k'&&at('k',18))return ['creusaC'];
+    if(ids.includes('cycnusP')&&book==='t'&&file==='OPS/ch2-123.xhtml')return ['cycnusP'];
+    if(ids.includes('meropsP')&&book==='t'&&file==='OPS/ch2-40.xhtml')return ['meropsP'];
+    if(ids.includes('nepheleN'))return at('m',18,2)?['nepheleN']:ids.filter(i=>i!=='nepheleN');
+    if(ids.includes('podarcesP'))return at('t',22,57)?['podarcesP']:ids.filter(i=>i!=='podarcesP');
+    if(ids.includes('iphisE'))return at('k',36,36)?['iphisE']:['iphitus'];
+    if(ids.includes('tantalusY'))return at('k',15,120)?ids:['tantalus'];
+    if(ids.includes('pleisthenesT')&&at('k',15,120))return ids;
+    if(ids.includes('cleopatraB')||ids.includes('cleopatraM')){
+      if(at('k',17,54)||book==='k'&&file==='OPS/ch2.xhtml'&&p===184)return ['cleopatraB'];
+      if(at('k',15,65)||at('h',37,64)||book==='h'&&file==='OPS/ch2-235.xhtml')return ['cleopatraM'];
+      return ['cleopatraT'];
+    }
+    if(ids.includes('lynceusA'))return at('k',15)||at('k',17)||at('k',18)?['lynceusA']:['lynceusD'];
+    if(ids.includes('polymelaE'))return at('t',10,86)||book==='t'&&file==='OPS/ch2-102.xhtml'?['polymelaE']:['polymela'];
+    if(ids.includes('arionHorse'))return at('m',9,29)?['arionHorse']:['arionSinger'];
+    if(ids.includes('argusA')&&word==='Аргос'&&book==='k')return at('k',17,64)?['argusA']:[];
     if(ids.includes('aeolusWife')&&!(book==='k'&&file==='OPS/ch1-30.xhtml'&&p===32))return [];
     if(ids.includes('merops')&&book==='k'&&file==='OPS/ch1-17.xhtml'&&p===40)return ['merops'];
     if(ids.includes('euryalusT'))return book==='k'&&file==='OPS/ch1-36.xhtml'?['euryalusT']:

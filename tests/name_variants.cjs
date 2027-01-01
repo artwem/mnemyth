@@ -107,7 +107,7 @@ async function check(browser){
         return [ref,D.phaethon.refs[refindex].rid];
       });
     },book);
-    assert.equal(refs.length,book==='k'?0:3);
+    assert.equal(refs.length,book==='k'?0:4);
     for(const [rid,target] of refs)assert(rid.startsWith('m-')&&rid===target);
   }
   if(process.argv.includes('--books')){

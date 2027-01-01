@@ -99,9 +99,23 @@ def verify_book(book, file):
                 assert 0 < p <= len(rows) and ''.join(rows[p - 1].itertext()).strip(), (person, name, p)
             for rid, r in refs:
                 a, p = r['anchor'], r['p']
-                assert 0 < p <= len(rows) and p - starts[a] == r['sectionP'] > 0, rid
-                assert [' '.join(x.split()) for x in paths[name + '#' + a]] == [' '.join(x.split()) for x in r['path']], rid
+                assert 0 < p <= len(rows) and ''.join(rows[p - 1].itertext()).strip(), rid
                 assert r['path'][-1] == r['c'], rid
+                if book == 'k' and name == 'ch1-14.xhtml' and not a:
+                    # The continuation of Heracles precedes the first TOC entry in this file.
+                    assert 0 < p <= min(starts.values()) and r['sectionP'] == p, rid
+                    paragraphs[rid] = ''.join(rows[p - 1].itertext()).casefold()
+                    continue
+                assert 0 < p <= len(rows) and p - starts[a] == r['sectionP'] > 0, rid
+                if name == 'ch2.xhtml' and book == 'k':
+                    assert r['path'] == ['Примечание ' + str(p)] and r['sectionP'] == 1, rid
+                    assert root.find('.//*[@id="'+a+'"]//{*}p').text == str(p), rid
+                elif name.startswith('ch2-'):
+                    number = name[4:-6]
+                    assert rows and r['path'] == ['Примечание ' + number], rid
+                    assert root.find('.//*[@id="'+a+'"]') is not None, rid
+                else:
+                    assert [' '.join(x.split()) for x in paths[name + '#' + a]] == [' '.join(x.split()) for x in r['path']], rid
                 paragraphs[rid] = ''.join(rows[p - 1].itertext()).casefold()
         if book == 'k':
             phrases = [(word, ids) for word, ids in data['readerForms'].items() if ' ' in word]

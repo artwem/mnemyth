@@ -35,7 +35,7 @@ const kinship=(()=>{
   }
   // A person's name is not a reliable way to choose a Russian kinship term.
   // Leave groups and unclassified entries neutral.
-  const female=new Set(`gaia nyx nemesis tethys phoebe theia rhea themis mnemosyne aphrodite metis styx clymene selene eos leto
+  const female=new Set(`chimera sphinx gaia nyx nemesis tethys phoebe theia rhea themis mnemosyne aphrodite metis styx clymene selene eos leto
     asteria amphitrite hestia demeter hera maia semele athena artemis persephone hebe eileithyia harmonia
     hemera eris apate philotes clotho lachesis atropos alecto tisiphone megaera ceto eurybia doris thetis
     galatea symaethis pleione alcyone celeano electraP meropeP sterope taygete perseis circe pasiphae hecate
@@ -54,7 +54,7 @@ const kinship=(()=>{
     arete historis creusaC meliaIo myceneIo chariclo clymeneA themisto arisbe nausicaa eriphyle procris procne
     philomela periboeaT eurydiceT hippodamiaP clymeneN mestra alcyoneC myrrha cenchreis herse
     eidothea metaneira telmessian aeolusWife arachne hesioneO clite dione symaethis lavriona briseis`.split(/\s+/));
-  const male=new Set(`tartarus erebus eros1 uranus pontus hypnos thanatos nereus oceanus coeus crius hyperion iapetus cronus
+  const male=new Set(`busiris asacus endymion silenus cercyon tartarus erebus eros1 uranus pontus hypnos thanatos nereus oceanus coeus crius hyperion iapetus cronus
     helios atlas prometheus epimetheus menoetius hades poseidon zeus apollo hermes dionysus ares hephaestus
     triton phobos deimos eros2 aether charon moros morpheus geras brontes steropes arges briareus cottus gyes
     thaumas phorcys acis faunus aeetes persesSun phaethon astraeus pallasT persesT kratos zelus boreas
@@ -83,6 +83,10 @@ const kinship=(()=>{
     phineusEgypt perdix cecropsI aeolusWind merops althaemenes amphilochus aegialeus promachusT
     hippomedon polydorusH menestheus euryalusT euryalusP laodamasT laodamasP simoeis arestorShip argosShip
     cyzicus polybus lyrnessusKing`.split(/\s+/));
+  for(const person of DATA.people){
+    if(person.gender==='m')male.add(person.id);
+    if(person.gender==='f')female.add(person.id);
+  }
   const term=(id,m,f,neutral)=>male.has(id)?m:female.has(id)?f:neutral;
   function siblings(o){
     if(o.k==='g')return [];

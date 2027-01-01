@@ -1,5 +1,14 @@
 // WebP filename stem, row boundaries in pixels, IDs in reading order, optional column boundaries by zero-based row.
 const portraitSheets = [
+  ['family-5', [0,362,724,1086], 'eurygeneia nycteis menoeceusSon manto pandareus aedon thalus bias melampus amythaon antiphates phegeus'],
+  ['family-6', [0,362,724,1086], 'arsinoe clytiusA callirhoeA acarnan amphoterus iphisE evadne lysianassa alope hippothoon cleopatraB cleopatraM'],
+  ['family-7', [0,362,724,1086], 'aphareus idas lynceusA marpessa macaria glenus ctesippusH onites tlepolemus thoasL thoasJ euneus'],
+  ['family-8', [0,362,724,1086], 'podarcesP parthenopeL peisistratus megapenthesS iphthime ctesius aletes pleisthenesT tantalusY anaxibia aegialia laodiceT'],
+  ['family-9', [0,362,724,1086], 'amphithea granicos alexiroe hesperia meropsP coon iphidamas demoleon eudorus polymelaE oneirus pleisthenesA'],
+  ['family-10', [0,362,724,1086], 'ilione nepheleN thasus illyrius ceroessa pallasTriton dryope thoosa arionHorse onea arionSinger akeso'],
+  ['family-11', [0,362,724,1086], 'iaso oizys momus ischys aristidesP damarisP calanthe zona sato charion itys'],
+  ['family-12', [0,362,724,1086], 'leucippusO broteas actorM cytissorus melasP phrontisP aglaurus pandrosus chthonia eumolpusT immaradus ismenius'],
+  ['family-13', [0,362,724,1086], 'aethlius deioneus'],
   ['family-4', [0,362,724,1086], 'lyrnessusKing lyrnessusSons bucephalus lavriona'],
   ['family-3', [0,360,726,1086], 'merops althaemenes amphilochus aegialeus euryalusP promachusT hippomedon polydorusH menestheus euryalusT laodamasT laodamasP'],
   ['family-1', [0,360,726,1086], 'idmonDyer eurydiceT hippodamiaP clymeneN periclymenusT strophius mestra alcyoneC myrrha theias cenchreis oeax'],

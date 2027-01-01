@@ -689,5 +689,16 @@ function familyList(o){
   group('Другие родители общих детей',co);
   group('Другие связи',related,related.map(([id,label])=>
     `<div>${chip(id)} <span class="muted">${esc(label)}</span></div>`).join(''));
+  if(!bookScope){
+    const unplaced=[];
+    for(const [field,title] of [['parents','Родители'],['kids','Дети'],['partners','Пары']]){
+      const ids=o[field].filter(id=>!Object.keys(B).some(book=>kinship.graph(book).get(o.id)?.[field].includes(id)));
+      if(ids.length)unplaced.push('<div class="familyrow">'+title+' · '+chips(ids)+'</div>');
+    }
+    if(unplaced.length)rows.push(box('Только в общей схеме',
+      '<p class="muted">Для этих связей в справочнике нет привязки к отдельной книге Фрая или Куна.</p>'+unplaced.join('')));
+  }
+  if(o.familyNotes?.length)rows.push(box('По книгам',o.familyNotes.map(n=>
+    '<p><b>'+esc([...n.books].filter(b=>!bookScope||bookScope===b).map(b=>B[b]).join(' · '))+'</b> '+esc(n.text)+'</p>').join('')));
   return rows.length?rows.join(''):'<p class="muted">В выбранных книгах родственные связи не указаны.</p>';
 }

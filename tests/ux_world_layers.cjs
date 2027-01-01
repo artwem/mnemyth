@@ -53,7 +53,7 @@ async function check(browser,width,colorScheme,font){
             if(!search(name).slice(0,7).includes(p))missing.push([book,p.id,name]);
           }
         }
-        if(book&&book!=='m'&&search('Фаетон').length)missing.push([book,'phaethon']);
+        if(search('Фаетон').some(o=>o.id==='phaethon')!==['','m','t'].includes(book))missing.push([book,'phaethon']);
       }
       return missing;
     });

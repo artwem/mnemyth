@@ -205,6 +205,18 @@ function pairResult(a,b,index,{el,button,eventButton,openRef,differences},saved=
     direct.get(text).add(book);
     remember(ref);
   }
+  // Compare alternative parents directly without introducing them into ancestry paths.
+  for(const book of bookScope?[bookScope]:Object.keys(B)){
+    const graph=kinship.graph(book);
+    for(const [child,parent] of [[a,b],[b,a]]){
+      const o=graph.get(child);
+      if(!o||o.parents.includes(parent)||!o.alt.some(v=>v.parents.includes(parent)))continue;
+      const role=kinship.term(parent,'отец','мать','родитель');
+      add('Другая версия · '+name(parent)+' — '+role+', '+name(child)+' — '+
+        kinship.term(child,'сын','дочь','ребёнок')+'.',book);
+      known.add([book,parent,role].join(':'));
+    }
+  }
   // Only fold identical statements after resolving the role in each book.
   for(const route of data.blood){
     if(route.up>1||route.down>1)continue;

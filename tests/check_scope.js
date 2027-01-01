@@ -61,7 +61,7 @@ for(const [graph,child] of [[myth,'erechtheus'],[kun,'erichthoniusA']]){
   assert(graph.get(child).related.some(([id,label])=>id==='athena'&&label==='воспитательница'));
   assert(graph.get('athena').related.some(([id])=>id===child));
 }
-assert.deepEqual([...kun.get('erechtheus').parents],['pandionA']);
+assert.deepEqual([...kun.get('erechtheus').parents],[]);
 assert(!kun.get('athena').related.some(([id])=>id==='erechtheus'));
 assert(!kun.get('erechtheus').related.length);
 assert.deepEqual(answers('m','родители Эрехтея'),['hephaestus','gaia']);
@@ -79,6 +79,19 @@ assert.deepEqual(answers('t','мать Сизифа'),['meropeP']);
 assert(troy.get('poseidon').kids.includes('nauplius'));
 assert(!kun.get('poseidon').kids.includes('nauplius'));
 assert(kun.get('odysseus').related.some(([id])=>id==='mentor'));
+assert.deepEqual(answers('t','возлюбленный Кикна друга Фаэтона'),['phaethon']);
+assert.deepEqual(answers('m','отец Акида'),['pan']);
+assert.deepEqual(answers('m','мать Дафны'),['gaia']);
+assert.deepEqual(answers('k','мать Эсака'),['alexiroe']);
+assert.deepEqual(answers('t','мать Эсака'),['arisbe']);
+assert.deepEqual(answers('m','жена Пенфея'),['agave']);
+assert.deepEqual(answers('h','мать Пенфея'),['agave']);
+assert.deepEqual(answers('k','жена Пилада'),['electraA']);
+assert.deepEqual(passage('t','1-22',57,'Подарка'),['podarcesP']);
+assert.deepEqual(passage('k','1-17',54,'Клеопатре'),['cleopatraB']);
+assert.deepEqual(passage('k','1-15',65,'Клеопатры'),['cleopatraM']);
+for(const [,rid] of read('src/kin-search.js').matchAll(/\b([mhkt]-(?:id\d+|note\d+|ch1-\d+)-\d+)/g))
+  assert(DATA.sourceLocations[rid],rid);
 const route=(book,a,b)=>kinship.path(kinship.graph(book),a,b);
 for(const book of ['t','h','k']){
   const cousins=route(book,'ajax','achilles');
@@ -181,6 +194,46 @@ for(const book of ['', 'm', 'h', 't', 'k']){
     assert(D.polynices.partners.includes('deipyle'));
     assert(D.tydeus.partners.includes('argia'));
     assert(!D.diomedes.parents.includes('deipyle'));
+  }
+  if(!book){
+    assert(!D.protesilaus.parents.includes('iphiclusP'));
+    assert(D.protesilaus.related.some(([id,label])=>id==='iphiclusP'&&label==='брат'));
+    for(const o of people){
+      for(const field of ['partnerBooks','relatedBooks']){
+        for(const [id,editions] of Object.entries(o[field]||{})){
+          assert(o.id<id&&D[id]&&/^[mhtk]*$/.test(editions),o.id+' '+id);
+          const ends=field==='partnerBooks'?o.partners:o.related.map(row=>row[0]);
+          assert(ends.includes(id),o.id+' '+id);
+        }
+      }
+      for(const [b,parents] of Object.entries(o.parentsByBook||{})){
+        assert(o.refs.some(r=>r.b===b)&&parents.every(id=>D[id].refs.some(r=>r.b===b)),o.id);
+      }
+    }
+  }
+  if(book==='k'){
+    for(const child of ['orthrus','cerberus','hydra','chimera','nemean','crommyonian','sphinx'])
+      assert.deepEqual(new Set(D[child].parents),new Set(['typhon','echidna']));
+    assert.deepEqual([...D.busiris.parents],['poseidon','lysianassa']);
+    assert(!D.theseus.parents.includes('aegeus'));
+    assert(D.aegeus.partners.includes('aethra'));
+    assert(!D.cassandra.parents.includes('hecuba'));
+    assert.deepEqual([...D.creusaA.parents],['erechtheus']);
+  }
+  if(book==='m'){
+    assert(!D.pentheus.parents.includes('agave')&&D.pentheus.partners.includes('agave'));
+    assert.deepEqual(new Set(D.hydra.parents),new Set(['tartarus','gaia']));
+    assert(D.phaethon.alt.some(a=>a.parents.includes('helios')));
+  }
+  if(book==='h'){
+    assert(D.pentheus.parents.includes('agave')&&!D.pentheus.partners.includes('agave'));
+    for(const child of ['antigone','ismene','eteocles','polynices'])assert(D.eurygeneia.altKids.includes(child));
+    assert(D.sphinx.alt.some(a=>a.parents.includes('chimera')));
+  }
+  if(book==='t'){
+    assert(D.helen.alt.some(a=>a.parents.includes('nemesis')));
+    assert(D.corythus.alt.some(a=>a.parents.includes('helen')));
+    assert(D.minotaur.parents.includes('cretanBull'));
   }
   const misplaced={
     m:['ariadne','oenone','idmon','clite','omphale'],
@@ -290,7 +343,7 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   const pool=context.quizPool();
   const legacy=context.legacyBank();
   assert.deepEqual(new Set(legacy.map(q=>q.level)),new Set([1,2,3]));
-  if(!book)assert.equal(pool.length,273);
+  if(!book)assert.equal(pool.length,276);
   for(const q of legacy){
     assert.equal(q.hints?.length,2,q.key);
     assert.ok(q.hints.every(h=>h.trim()&&!h.includes('undefined')),q.key);
