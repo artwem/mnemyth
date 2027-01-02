@@ -25,8 +25,61 @@ for(const [kun,fry,subject] of ctx.result.parallels){
   }
 }
 assert.equal(new Set(facts.map(f=>f.title)).size,facts.length,'Повтор заголовка факта');
-assert.equal(questions.length,2723);
+assert.equal(questions.length,2726);
 const prompts=new Map(questions.map(q=>[q.key,q]));
+// У заменённых вопросов своя история, даже если факт остался прежним.
+for(const source of ['m1a','m7b','m13c','m14a','m19b','m19c','m35b','m35c','m40d','m41c','m43e','m44e',
+  'm47a','m48a','m49d','m50c','m52c','m53d','m55b','m59c','m60b','m61a','m69g','m71g',
+  'm74a','m79d','m80a','m81a','m85d','m89f','m90a','m92a','m95b','m96d','m99d','m100d','m102c','m104a','m105d',
+  'm107c','m107d','m108a','m109b','m110c','m111d','m116h','m118f','m122c','m124c','m125a','m127a','m130a','m132a',
+  'm143d','m147a','m148e','m150a','m154f','m156c','m158d','m159a','m160d','m163a','m164g',
+  'm169f','m172b','m174d','m174g','m178c','m179a','m179b','m179e','m180l',
+  'h6b','h6j','h15b','h21c','h23b','h27f','h29c',
+  'h35c','h36c','h41b','h44d','h48a','h52b','h58a','h60b','h63e',
+  's4','s9','d1','b1','h68f','h71d','h72a','h74c','h85c','h89a','h90a','h94b','h95a',
+  't1a','t11a','t11b','t16c','t28a','t29a','t29e','t32f','t43c',
+  't49b','t55c','t71a','t73e','t80a',
+  'k6b','k12b','k13b','k20b','k25d','k32d','k32f','k34a','k35c',
+  'k39p','k41b','k45a','k46d','k49b','k60b','k65a','k66b','k67b','k70b','k72c','k86a',
+  'k93a','k96b','k99d','k106c','k110a','k112c','k113b',
+  'k124b','k125d','k132a','k132b','k135a','k143a','k143h','k145b','k146b']){
+  assert(!prompts.has('q-'+source));
+  assert.equal(prompts.get('q-'+source+'-v2').source,source);
+}
+for(const key of ['mx9','mx24','mx63','mx67','reverse:m43d','mx79','mx88','mx97','mx122','mx202','mx127','mx145','mx258','mx277','mx194'])assert(!prompts.has(key));
+for(const key of ['mx9-v2','mx24-v2','mx63-v2','mx67-v2','reverse:m31e','mx83','mx79-v2','mx88-v2','mx97-v2','mx122-v2','mx202-v2','mx127-v2','mx145-v2','mx258-v2','mx277-v2','mx194-v2']){
+  const q=prompts.get(key);
+  assert(ctx.availableStory(q,'m',q.chapters,true),key);
+  for(const chapter of q.chapters){
+    assert(!ctx.availableStory(q,'m',q.chapters.filter(c=>c!==chapter),true),key);
+  }
+}
+assert(!prompts.has('xK6m'));
+assert.deepEqual([...prompts.get('xK6m-v2').chapters],['k:ch1-19.xhtml:id84','k:ch1-19.xhtml:id85']);
+assert(!prompts.has('kx41b'));
+assert.deepEqual([...prompts.get('kx41b-v2').chapters],['k:ch1-11.xhtml:id29','k:ch1-12.xhtml:id30']);
+assert(!prompts.has('hx3'));
+assert(!prompts.has('hx4'));
+for(const key of ['hx42c','xH1e','xH1n','x25']){
+  assert(!prompts.has(key));
+  const q=prompts.get(key+'-v2');
+  assert(ctx.availableStory(q,'h',q.chapters,true));
+  for(const chapter of q.chapters) assert(!ctx.availableStory(q,'h',q.chapters.filter(c=>c!==chapter),true));
+}
+for(const key of ['q-k22b','q-k22b-v2','xK3f'])assert(!prompts.has(key));
+assert.equal(prompts.get('q-k22b-v3').source,'k22b');
+assert.equal(questions.filter(q=>q.book==='all').length,52);
+for(const [key,sources] of Object.entries({
+  'xK3f-v2':['k90d','k93a'],mxCharis:['m45b'],xMK1:['m69d','k25a'],xMK2:['old:m:persephone','k17d']
+})){
+  const q=prompts.get(key);
+  const expected=sources.map(id=>facts.find(f=>f.key===id).ref);
+  assert.deepEqual([...q.refs],expected);
+  assert.equal(q.book,new Set(expected.map(r=>r.b)).size===1?expected[0].b:'all');
+  assert(ctx.availableStory(q,'',q.chapters,true));
+  for(const chapter of q.chapters)assert(!ctx.availableStory(q,'',q.chapters.filter(c=>c!==chapter),true));
+  if(q.book==='all')for(const book of ['m','k'])assert(!ctx.availableStory(q,book,q.chapters,false));
+}
 const authored=vm.runInContext('storyHints',ctx);
 for(const [key,entry] of Object.entries(authored)){
   assert.ok(prompts.has(key),key);
@@ -91,16 +144,16 @@ for(const [key,ids] of Object.entries({ 'old:m:hera':[37], 'old:m:ares':[39], mx
 }
 for(const [key,ids] of Object.entries({
   'old:m:leto':[46], 'old:m:artemis':[47], 'old:m:apollo':[50],
-  mx74:[42,43,44], mx76:[42,45], mx78:[46,47], mx79:[47,48],
+  mx74:[42,43,44], mx76:[42,45], mx78:[46,47], 'mx79-v2':[47,48],
   mx81:[44,48,49], mx82:[46,50], mx84:[46,50]
 })){
   assert.deepEqual([...questions.find(q=>q.key===key).chapters],ids.map(id=>'m:ch1-'+(id<45?9:10)+'.xhtml:id'+id));
 }
-assert.deepEqual([...questions.find(q=>q.key==='mx83').chapters],['m:ch1-5.xhtml:id14','m:ch1-10.xhtml:id50']);
+assert.deepEqual([...questions.find(q=>q.key==='mx83').chapters],['m:ch1-5.xhtml:id14','m:ch1-6.xhtml:id19','m:ch1-10.xhtml:id50']);
 for(const [key,ids] of Object.entries({
   'old:m:maia':[51], 'old:m:hermes':[54], 'old:m:prometheus':[64],
-  mx87:[34,51], mx90:[52,53], mx91:[53,54], mx92:[52,54], mx93:[51,54],
-  mx94:[51,55], mx97:[56,58], mx98:[58,59,60,61], mx99:[60,61],
+  mx87:[34,51], 'mx88-v2':[51,47], mx90:[52,53], mx91:[53,54], mx92:[52,54], mx93:[51,54],
+  mx94:[51,55], 'mx97-v2':[56,51,55], mx98:[58,59,60,61], mx99:[60,61],
   mx100:[58,61], mx102:[58,62], mx103:[61,62], mx104:[63,64],
   mx105:[52,64], mx106:[26,58,63,64]
 })){
@@ -112,7 +165,7 @@ for(const [key,ids] of Object.entries({
   'old:m:pyrrha':[69], 'old:m:demeter':[72], 'old:m:persephone':[73],
   mx107:[59,61,66], mx109:[66,68], mx110:[67,68], mx112:[54,69],
   mx114:[68,69], mx115:[61,69], mx119:[66,71], mx120:[72,73],
-  mx122:[70,73], mx123:[70,73], mx127:[76,78]
+  'mx122-v2':[70,73], mx123:[70,73], 'mx127-v2':[77]
 })){
   const file=id=>id===54?10:id<=64?12:id<=71?13:id<=74?14:15;
   assert.deepEqual([...questions.find(q=>q.key===key).chapters],ids.map(id=>'m:ch1-'+file(id)+'.xhtml:id'+id),key);
@@ -121,7 +174,7 @@ for(const [key,ids] of Object.entries({
   'old:m:psyche':[83], 'old:m:eros2':[83], 'old:m:io':[89], 'old:m:argusPan':[89],
   mx129:[78,79], mx130:[79,80], mx131:[80,81], mx132:[81,82],
   mx134:[81,82,83], mx136:[78,83], mx138:[84,85], mx139:[85,86],
-  mx140:[73,86], mx144:[71,89], mx146:[43,90], mx148:[83,90]
+  mx140:[73,86], mx144:[71,89], 'mx145-v2':[89], mx146:[43,90], mx148:[83,90]
 })){
   const file=id=>id===43?9:id===71?13:id===73?14:id<=86?15:16;
   assert.deepEqual([...questions.find(q=>q.key===key).chapters],ids.map(id=>'m:ch1-'+file(id)+'.xhtml:id'+id),key);
@@ -141,7 +194,7 @@ for(const [key,ids] of Object.entries({
   'old:m:pentheus':[110], 'old:m:actaeon':[113], 'old:m:asclepius':[116],
   mx166:[99,104,105], mx168:[102,105], mx169:[103,104,105], mx170:[107,108],
   mx171:[93,109], mx172:[108,110], mx173:[109,110], mx174:[89,110],
-  mx175:[110,111], mx176:[56,111], mx177:[107,108,113], mx181:[109,110,116],
+  mx175:[109,110,111], mx176:[56,111], mx177:[107,108,113], mx181:[109,110,116],
   mx182:[113,116], mx185:[21,116]
 })){
   const file=id=>id===21?8:id===56?10:id===89?16:id===93?17:id<=105?18:19;
@@ -153,14 +206,14 @@ for(const [key,ids] of Object.entries({
   'old:m:ixion':[118], 'old:m:tantalus':[120], 'old:m:thanatos':[125], 'old:m:sisyphus':[128],
   mx187:[118,119], mx188:[118,119], mx189:[69,120], mx192:[118,122],
   mx195:[122,123,124], mx196:[107,124], mx197:[124,125], mx198:[116,126],
-  mx200:[124,125,126], mx201:[125,126], mx202:[70,127], mx204:[126,127,128], mx205:[120,128]
+  mx200:[124,125,126], mx201:[125,126], 'mx202-v2':[70,127], mx204:[126,127,128], mx205:[120,128]
 })){
   const file=id=>id<=70?13:id<=116?19:id<=120?20:21;
   assert.deepEqual([...questions.find(q=>q.key===key).chapters],ids.map(id=>'m:ch1-'+file(id)+'.xhtml:id'+id),key);
 }
 for(const [key,ids] of Object.entries({
   'old:m:niobe':[130], 'old:m:marsyas':[131], 'old:m:arachne':[136],
-  mx207:[130,131], mx208:[131,132], mx209:[132,133], mx210:[132,133],
+  'mx194-v2':[120,130], mx207:[130,131], mx208:[131,132], mx209:[132,133], mx210:[132,133],
   mx211:[129,133,137], mx212:[135,136], mx215:[98,136], mx217:[131,136,137],
   mx219:[139,140], mx221:[120,141], mx222:[140,142]
 })){
@@ -180,7 +233,7 @@ for(const [key,ids] of Object.entries({
   'old:m:tiresias':[156], 'old:m:echo':[159], 'old:m:narcissus':[161],
   mx242:[113,156], mx244:[156,157], mx246:[158,159], mx247:[158,159],
   mx248:[158,160], mx250:[160,161], mx251:[159,161], mx252:[160,161,162],
-  mx253:[156,162], mx254:[152,162], mx257:[164,166], mx258:[166,167],
+  mx253:[156,162], mx254:[152,162], mx257:[164,166], 'mx258-v2':[166,167],
   mx259:[167,168], mx261:[164,168]
 })){
   const file=id=>id===113?19:id===152?24:id<165?25:26;
@@ -190,7 +243,7 @@ for(const [key,ids] of Object.entries({
   'old:m:pygmalion':[169], 'old:m:leander':[170], 'old:m:hero':[170], 'old:m:midas':[177],
   mx262:[166,167,169], mx265:[169,170], mx267:[170,172], mx268:[171,172],
   mx269:[171,172], mx270:[171,173], mx271:[172,173], mx272:[171,172],
-  mx276:[174,177], mx277:[175,177], mx278:[177,178], mx279:[169,178],
+  mx276:[174,177], 'mx277-v2':[175,177], mx278:[177,178], mx279:[169,178],
   mx280:[178,179], mx281:[131,179], mx282:[168,179]
 })){
   const file=id=>id===131?22:id<169?26:id<171?27:id<174?28:id<176?29:30;
@@ -213,7 +266,9 @@ for(const [book,ids] of Object.entries({
   for(const id of ids.split(' ')){
     const key='old:'+book+':'+id;
     assert.ok(facts.some(f=>f.key===key&&f.people.includes(id)),key);
-    assert.ok(questions.some(q=>q.key===key&&q.source===key&&q.book===book),key);
+    const promptKey=key==='old:k:syrinx'?key+'-v2':key;
+    if(promptKey!==key)assert(!prompts.has(key));
+    assert.ok(questions.some(q=>q.key===promptKey&&q.source===key&&q.book===book),key);
   }
 }
 for(const [key,expected] of Object.entries({
@@ -242,7 +297,7 @@ for(const [key,expected] of Object.entries({
   htk42a:['k:ch1-12.xhtml:id34', 'h:ch1-13.xhtml:id33', 't:ch1-6.xhtml:id19'],
   ht1:['h:ch1-8.xhtml:id10','t:ch1-4.xhtml:id9'],
   ht2:['h:ch1-8.xhtml:id10','t:ch1-3.xhtml:id7'],
-  ht3:['h:ch1-8.xhtml:id11','t:ch1-4.xhtml:id11'],
+  'ht3-v2':['h:ch1-8.xhtml:id11','t:ch1-4.xhtml:id11'],
   tk1:['t:ch1-3.xhtml:id6','k:ch1-5.xhtml:id6'],
   hk1:['h:ch1-8.xhtml:id11','k:ch1-6.xhtml:id14']
 })){
@@ -345,7 +400,9 @@ const migrated = [
 for(const key of migrated){
   const [,book,id]=key.split(':');
   assert.ok(facts.some(f=>f.key===key&&f.people.includes(id)&&f.book===book),key);
-  assert.ok(questions.some(q=>q.key===key&&q.source===key&&q.book===book),key);
+  const promptKey=key==='old:t:sinon'?key+'-v2':key;
+  if(promptKey!==key)assert(!prompts.has(key));
+  assert.ok(questions.some(q=>q.key===promptKey&&q.source===key&&q.book===book),key);
 }
 const namesakes=questions.find(q=>q.key==='mx30');
 assert.deepEqual([...namesakes.chapters],['m:ch1-8.xhtml:id23','m:ch1-8.xhtml:id24']);
@@ -363,9 +420,11 @@ for(const [list,field] of [[facts,'fact'],[questions,'question']]){
     assert.ok(x[field]&&x.ref&&x.chapters.length&&x.topic,x.key);
     assert.ok(!ctx.availableStory(x,'',[],true));
     assert.ok(ctx.availableStory(x,x.book,x.chapters,true));
+    for(const chapter of x.chapters){
+      assert(!ctx.availableStory(x,'',x.chapters.filter(c=>c!==chapter),true),x.key);
+    }
     if(x.book==='all'){
-      assert.ok(!ctx.availableStory(x,'h',x.chapters,false));
-      assert.ok(!ctx.availableStory(x,'',x.chapters.slice(1),true));
+      for(const book of ['m','h','t','k'])assert(!ctx.availableStory(x,book,x.chapters,false),x.key);
       assert.ok(ctx.availableStory(x,'',x.chapters,true));
     }
     if(x.choices){

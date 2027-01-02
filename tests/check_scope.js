@@ -153,6 +153,10 @@ for(const v of tree.versions){
   assert.equal(answer,v.answer);
   const q=treeBank.find(q=>q.book===v.book);
   assert.equal(q.chapters[0],key);
+  assert(!context.availableStory(q,v.book,[],true));
+  assert(context.availableStory(q,v.book,[key],true));
+  assert.equal(new Set(q.choices).size,4);
+  assert(!q.choices.includes(v.book==='h'?'Главка':'Перибея'));
   assert.equal(q.choices[0],kinship.graph(v.book).get(answer).name.split(' (')[0]);
 }
 assert.notEqual(missingParent('h',[],false),missingParent('t',[],false));
@@ -371,10 +375,54 @@ for(const book of ['', 'm', 'h', 't', 'k']){
   const legacy=context.legacyBank();
   assert.deepEqual(new Set(legacy.map(q=>q.level)),new Set([1,2,3]));
   if(!book){
-    assert.equal(pool.length,275);
+    assert.equal(pool.length,257);
     assert(!pool.some(q=>q.category==='family'&&q.id==='callirhoeT'));
   }
+  const counts={'':[202,55],m:[31,45],h:[134,38],t:[95,41],k:[13,50]};
+  assert.deepEqual(['family','roman'].map(c=>legacy.filter(q=>q.category===c).length),counts[book]);
+  assert.equal(new Set(legacy.map(q=>q.question)).size,legacy.length);
+  const family=id=>legacy.find(q=>q.id===id&&q.category==='family');
+  assert(!family('ajax'));
+  if(book==='m'){
+    assert.equal(family('sirens').answer,'Мельпомена и Терпсихора');
+    assert.equal(family('hydra').answer,'Тартар и Гея');
+    assert.equal(family('cerberus').answer,'Тифон и Ехидна');
+  }
+  if(!book||book==='h'){
+    assert.equal(family('sirens').answer,'Ахелой и Мельпомена');
+    assert.equal(family('hydra').answer,'Тифон и Ехидна');
+    assert(!context.referenceCandidates(family('hydra'),pool,DATA.people.find(o=>o.id==='hydra')).has('Гея и Тартар'));
+  }
+  if(!book||book==='t'){
+    assert.equal(family('patroclus').answer,'Менетий и Полимела');
+    assert.equal(family('patroclus').key,'family:patroclus:Менетий (отец Патрокла) и Полимела (мать Патрокла)');
+  }
+  const bank=new Map(legacy.map(q=>[q.key,q]));
+  const labels=new Map(pool.filter(q=>q.category==='family').map(q=>[q.answer,D[q.id].parents]));
+  const allDone=DATA.people.flatMap(o=>o.refs.map(r=>context.chapterKey(r.b,r.f,r.anchor)));
   for(const q of legacy){
+    assert(!context.availableStory(q,book,allDone,true));
+    assert(!/undefined/.test(q.question+q.why),q.key);
+    if(q.category==='family'){
+      const card=DATA.people.find(o=>o.id===q.id);
+      const versions=[card.parents,...card.alt.map(a=>a.parents),...Object.values(card.parentsByBook||{})];
+      const choices=q.choices.map(value=>value.split(' и ').sort().join('|'));
+      assert.equal(new Set(choices).size,4,q.key);
+      const raw=D[q.id].parents.map(id=>D[id].name).join(' и ');
+      const saved={key:q.key,order:[raw],picked:[raw]};
+      const restored=context.familyRoundLabels(saved,bank);
+      assert.equal(restored.order[0],q.answer);
+      assert.equal(restored.picked[0],q.answer);
+      assert.equal(saved.order[0],raw);
+      const candidates=context.referenceCandidates(q,pool,card);
+      assert(q.choices.slice(1).every(v=>candidates.has(v)));
+      for(const value of candidates.keys()){
+        const pair=labels.get(value);
+        assert(!pair.includes(q.id));
+        assert(!versions.some(ids=>ids.length===2&&ids.every(id=>pair.includes(id))),q.key);
+      }
+      assert(!q.choices.some(v=>/\((мать|отец|жена) /.test(v)),q.key);
+    }
     assert.equal(q.hints?.length,2,q.key);
     assert.ok(q.hints.every(h=>h.trim()&&!h.includes('undefined')),q.key);
     assert.equal(Boolean(q.mask),q.category==='roman',q.key);

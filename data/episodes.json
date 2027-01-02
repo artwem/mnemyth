@@ -116,7 +116,7 @@
     ],
     "questions": [
       {
-        "key": "q-k110a",
+        "key": "q-k110a-v2",
         "sources": [
           "k110a"
         ]
@@ -429,7 +429,7 @@
     ],
     "questions": [
       {"key":"q-k124a","sources":["k124a"]},
-      {"key":"q-k124b","sources":["k124b"]},
+      {"key":"q-k124b-v2","sources":["k124b"]},
       {"key":"q-k124c","sources":["k124c"]}
     ]
   },
@@ -482,7 +482,7 @@
       }
     ],
     "questions": [
-      {"key":"q-k125d","sources":["k125d"]}
+      {"key":"q-k125d-v2","sources":["k125d"]}
     ]
   },
   {
@@ -689,8 +689,8 @@
       }
     ],
     "questions": [
-      {"key":"q-k132a","sources":["k132a"]},
-      {"key":"q-k132b","sources":["k132b"]},
+      {"key":"q-k132a-v2","sources":["k132a"]},
+      {"key":"q-k132b-v2","sources":["k132b"]},
       {"key":"q-k132c","sources":["k132c"]}
     ]
   },
@@ -728,7 +728,7 @@
       }
     ],
     "questions": [
-      {"key":"q-k135a","sources":["k135a"]},
+      {"key":"q-k135a-v2","sources":["k135a"]},
       {"key":"q-k135b","sources":["k135b"]},
       {"key":"q-k135c","sources":["k135c"]},
       {"key":"q-k135d","sources":["k135d"]},
@@ -919,7 +919,7 @@
       {"key":"q-k140c","sources":["k140c"]},
       {"key":"q-k140d","sources":["k140d"]},
       {"key":"q-h71g","sources":["h71g"]},
-      {"key":"q-h72a","sources":["h72a"]},
+      {"key":"q-h72a-v2","sources":["h72a"]},
       {"key":"q-h72b","sources":["h72b"]}
     ]
   },
@@ -977,7 +977,7 @@
       {"key":"q-k141a","sources":["k141a"]},
       {"key":"q-k141b","sources":["k141b"]},
       {"key":"q-h74b","sources":["h74b"]},
-      {"key":"q-h74c","sources":["h74c"]}
+      {"key":"q-h74c-v2","sources":["h74c"]}
     ]
   },
   {
@@ -1065,7 +1065,7 @@
       }
     ],
     "questions": [
-      {"key":"q-k143a","sources":["k143a"]}
+      {"key":"q-k143a-v2","sources":["k143a"]}
     ]
   },
   {
@@ -1154,7 +1154,7 @@
       }
     ],
     "questions": [
-      {"key":"q-k143h","sources":["k143h"]}
+      {"key":"q-k143h-v2","sources":["k143h"]}
     ]
   },
   {
@@ -1210,7 +1210,7 @@
     "questions": [
       {"key":"q-k145a","sources":["k145a"]},
       {"key":"old:k:alcmaeon","sources":["old:k:alcmaeon"]},
-      {"key":"q-k145b","sources":["k145b"]}
+      {"key":"q-k145b-v2","sources":["k145b"]}
     ]
   },
   {
@@ -1245,7 +1245,7 @@
       }
     ],
     "questions": [
-      {"key":"q-k146b","sources":["k146b"]},
+      {"key":"q-k146b-v2","sources":["k146b"]},
       {"key":"q-k146c","sources":["k146c"]}
     ]
   },
@@ -1299,7 +1299,7 @@
     ],
     "questions": [
       {"key":"q-k6a","sources":["k6a"]},
-      {"key":"q-k6b","sources":["k6b"]},
+      {"key":"q-k6b-v2","sources":["k6b"]},
       {"key":"q-m15a","sources":["m15a"]},
       {"key":"q-m15b","sources":["m15b"]}
     ],
@@ -1519,7 +1519,7 @@
     "difference": "У Куна Аргус засыпает от речей Гермеса. В «Мифах» Фрая Гермес поёт и играет на флейте.",
     "questions": [
       {"key":"q-k10a","sources":["k10a"]},
-      {"key":"q-m89f","sources":["m89f"]}
+      {"key":"q-m89f-v2","sources":["m89f"]}
     ]
   },
   {
@@ -1657,7 +1657,7 @@
     ],
     "questions": [
       {"key":"q-k11f","sources":["k11f"]},
-      {"key":"q-m132a","sources":["m132a"]},
+      {"key":"q-m132a-v2","sources":["m132a"]},
       {"key":"q-m132b","sources":["m132b"]},
       {"key":"q-m132c","sources":["m132c"]},
       {"key":"q-m132d","sources":["m132d"]},
@@ -1716,7 +1716,7 @@
       }
     ],
     "questions": [
-      {"key":"q-k12b","sources":["k12b"]},
+      {"key":"q-k12b-v2","sources":["k12b"]},
       {"key":"q-k12a","sources":["k12a"]},
       {"key":"q-m113b","sources":["m113b"]},
       {"key":"q-m113c","sources":["m113c"]},
@@ -1777,7 +1777,7 @@
     "questions": [
       {"key":"q-k13d","sources":["k13d"]},
       {"key":"q-k13a","sources":["k13a"]},
-      {"key":"q-k13b","sources":["k13b"]},
+      {"key":"q-k13b-v2","sources":["k13b"]},
       {"key":"q-m136b","sources":["m136b"]},
       {"key":"q-m136c","sources":["m136c"]},
       {"key":"q-m136d","sources":["m136d"]},
@@ -2112,7 +2112,8 @@
     "difference": "Кун говорит об одном зерне и объясняет символику брака. В «Мифах» Фрая число зёрен определяет срок разлуки с матерью.",
     "questions": [
       {"key":"q-k17d","sources":["k17d"]},
-      {"key":"old:m:persephone","sources":["old:m:persephone"]}
+      {"key":"old:m:persephone","sources":["old:m:persephone"]},
+      {"key":"xMK2","sources":["old:m:persephone","k17d"]}
     ]
   },
   {
@@ -2346,7 +2347,7 @@
       }
     ],
     "questions": [
-      {"key":"q-k20b","sources":["k20b"]}
+      {"key":"q-k20b-v2","sources":["k20b"]}
     ]
   },
   {
@@ -2363,7 +2364,7 @@
       }
     ],
     "questions": [
-      {"key":"old:k:syrinx","sources":["old:k:syrinx"]}
+      {"key":"old:k:syrinx-v2","sources":["old:k:syrinx"]}
     ]
   },
   {
@@ -2389,9 +2390,9 @@
     ],
     "questions": [
       {"key":"q-k22a","sources":["k22a"]},
-      {"key":"q-k22b","sources":["k22b"]},
-      {"key":"q-m179a","sources":["m179a"]},
-      {"key":"q-m179b","sources":["m179b"]},
+      {"key":"q-k22b-v3","sources":["k22b"]},
+      {"key":"q-m179a-v2","sources":["m179a"]},
+      {"key":"q-m179b-v2","sources":["m179b"]},
       {"key":"q-m179c","sources":["m179c"]},
       {"key":"q-m179d","sources":["m179d"]}
     ],
@@ -2442,7 +2443,8 @@
     "difference": "У Куна жертва Ликаона — заложник. У Фрая в «Мифах» это сын царя, а мотив испытания бога назван лишь возможным.",
     "questions": [
       {"key":"q-k25a","sources":["k25a"]},
-      {"key":"q-m69d","sources":["m69d"]}
+      {"key":"q-m69d","sources":["m69d"]},
+      {"key":"xMK1","sources":["m69d","k25a"]}
     ]
   },
   {
@@ -2469,10 +2471,10 @@
     "questions": [
       {"key":"q-k25b","sources":["k25b"]},
       {"key":"q-k25c","sources":["k25c"]},
-      {"key":"q-k25d","sources":["k25d"]},
+      {"key":"q-k25d-v2","sources":["k25d"]},
       {"key":"kx40b","sources":["k25b","k25c","k25d"]},
       {"key":"q-m69f","sources":["m69f"]},
-      {"key":"q-m69g","sources":["m69g"]},
+      {"key":"q-m69g-v2","sources":["m69g"]},
       {"key":"old:m:pyrrha","sources":["old:m:pyrrha"]},
       {"key":"q-m69i","sources":["m69i"]}
     ],
@@ -2732,7 +2734,7 @@
     ],
     "questions": [
       {"key":"old:h:dictys","sources":["old:h:dictys"]},
-      {"key":"q-h6b","sources":["h6b"]}
+      {"key":"q-h6b-v2","sources":["h6b"]}
     ]
   },
   {
@@ -2829,7 +2831,7 @@
       }
     ],
     "questions": [
-      {"key":"q-h6j","sources":["h6j"]}
+      {"key":"q-h6j-v2","sources":["h6j"]}
     ]
   },
   {
@@ -3245,9 +3247,9 @@
     "questions": [
       {"key":"q-k32b","sources":["k32b"]},
       {"key":"q-k32c","sources":["k32c"]},
-      {"key":"q-k32d","sources":["k32d"]},
+      {"key":"q-k32d-v2","sources":["k32d"]},
       {"key":"old:h:stheneboea","sources":["old:h:stheneboea"]},
-      {"key":"q-h36c","sources":["h36c"]},
+      {"key":"q-h36c-v2","sources":["h36c"]},
       {"key":"q-h36d","sources":["h36d"]}
     ]
   },
@@ -3274,7 +3276,7 @@
     "difference": "У Куна за Пегасом отправляются после поручения Иобата. У Фрая герой уже прибыл на нём в Ликию.",
     "questions": [
       {"key":"q-k32e","sources":["k32e"]},
-      {"key":"q-k32f","sources":["k32f"]},
+      {"key":"q-k32f-v2","sources":["k32f"]},
       {"key":"q-h37a","sources":["h37a"]}
     ]
   },
@@ -3475,7 +3477,7 @@
       }
     ],
     "questions": [
-      {"key":"q-k34a","sources":["k34a"]},
+      {"key":"q-k34a-v2","sources":["k34a"]},
       {"key":"q-k34b","sources":["k34b"]},
       {"key":"q-k34c","sources":["k34c"]}
     ]
@@ -3547,7 +3549,7 @@
     "questions": [
       {"key":"q-k35a","sources":["k35a"]},
       {"key":"q-k35b","sources":["k35b"]},
-      {"key":"q-k35c","sources":["k35c"]},
+      {"key":"q-k35c-v2","sources":["k35c"]},
       {"key":"q-m98b","sources":["m98b"]},
       {"key":"q-m98c","sources":["m98c"]},
       {"key":"old:m:europa","sources":["old:m:europa"]},
@@ -3610,7 +3612,7 @@
     "difference": "У Куна родители Гармонии — Арес и Афродита. В сцене на Самофракии Фрай называет её дочерью Зевса и Электры.",
     "questions": [
       {"key":"q-k36d","sources":["k36d"]},
-      {"key":"q-m99d","sources":["m99d"]}
+      {"key":"q-m99d-v2","sources":["m99d"]}
     ]
   },
   {
@@ -3638,7 +3640,7 @@
       {"key":"q-k36e","sources":["k36e"]},
       {"key":"q-m105b","sources":["m105b"]},
       {"key":"q-m105c","sources":["m105c"]},
-      {"key":"q-m105d","sources":["m105d"]}
+      {"key":"q-m105d-v2","sources":["m105d"]}
     ],
     "difference": "У Куна Гармония обращается к богам. Фрай уточняет, что просьбу исполняет Афина, хотя Гармония взывала к другим."
   },
@@ -3779,7 +3781,7 @@
     "questions": [
       {"key":"q-k39c","sources":["k39c"]},
       {"key":"q-h15a","sources":["h15a"]},
-      {"key":"q-h15b","sources":["h15b"]}
+      {"key":"q-h15b-v2","sources":["h15b"]}
     ]
   },
   {
@@ -3882,7 +3884,7 @@
     "questions": [
       {"key":"q-k39h","sources":["k39h"]},
       {"key":"old:h:stymphalian","sources":["old:h:stymphalian"]},
-      {"key":"q-h23b","sources":["h23b"]}
+      {"key":"q-h23b-v2","sources":["h23b"]}
     ]
   },
   {
@@ -3940,7 +3942,7 @@
       {"key":"q-k39k","sources":["k39k"]},
       {"key":"q-h21a","sources":["h21a"]},
       {"key":"q-h21b","sources":["h21b"]},
-      {"key":"q-h21c","sources":["h21c"]},
+      {"key":"q-h21c-v2","sources":["h21c"]},
       {"key":"old:h:eurystheus","sources":["old:h:eurystheus"]}
     ]
   },
@@ -4044,7 +4046,7 @@
     ],
     "questions": [
       {"key":"q-k39o","sources":["k39o"]},
-      {"key":"q-k39p","sources":["k39p"]}
+      {"key":"q-k39p-v2","sources":["k39p"]}
     ]
   },
   {
@@ -4282,7 +4284,7 @@
     "questions": [
       {"key":"q-k39zf","sources":["k39zf"]},
       {"key":"old:t:priam","sources":["old:t:priam"]},
-      {"key":"xZ07","sources":["k39zf","old:t:priam"]},
+      {"key":"xZ07-v2","sources":["k39zf","old:t:priam","t10b"]},
       {"key":"q-t10b","sources":["t10b"]}
     ]
   },
@@ -4416,7 +4418,7 @@
       }
     ],
     "questions": [
-      {"key":"q-k41b","sources":["k41b"]}
+      {"key":"q-k41b-v2","sources":["k41b"]}
     ]
   },
   {
@@ -4563,9 +4565,9 @@
     ],
     "difference": "У Куна племянника зовут Тал, а Дедала приговаривают к смерти. У Фрая это Пердик, и мастер изгнан.",
     "questions": [
-      {"key":"q-k45a","sources":["k45a"]},
+      {"key":"q-k45a-v2","sources":["k45a"]},
       {"key":"q-h90c","sources":["h90c"]},
-      {"key":"q-h90a","sources":["h90a"]},
+      {"key":"q-h90a-v2","sources":["h90a"]},
       {"key":"q-h90b","sources":["h90b"]}
     ]
   },
@@ -4594,7 +4596,7 @@
       {"key":"q-k45b","sources":["k45b"]},
       {"key":"q-k45c","sources":["k45c"]},
       {"key":"q-h95b","sources":["h95b"]},
-      {"key":"q-h95a","sources":["h95a"]},
+      {"key":"q-h95a-v2","sources":["h95a"]},
       {"key":"old:h:daedalus","sources":["old:h:daedalus"]},
       {"key":"old:h:icarus","sources":["old:h:icarus"]}
     ]
@@ -4652,7 +4654,7 @@
       {"key":"q-k46a","sources":["k46a"]},
       {"key":"q-k46b","sources":["k46b"]},
       {"key":"q-k46c","sources":["k46c"]},
-      {"key":"q-k46d","sources":["k46d"]},
+      {"key":"q-k46d-v2","sources":["k46d"]},
       {"key":"xK1k","sources":["k46a","k46b","k46c","k46d"]},
       {"key":"q-h78e","sources":["h78e"]},
       {"key":"q-h80a","sources":["h80a"]},
@@ -4991,7 +4993,7 @@
     "difference": "У Куна Эагр — речной бог. У Фрая Эагр — царь Фракии, а другая версия называет отцом Аполлона.",
     "questions": [
       {"key":"old:k:oeagrus","sources":["old:k:oeagrus"]},
-      {"key":"q-h41b","sources":["h41b"]},
+      {"key":"q-h41b-v2","sources":["h41b"]},
       {"key":"q-h41a","sources":["h41a"]},
       {"key":"q-h41c","sources":["h41c"]}
     ]
@@ -5018,7 +5020,7 @@
     ],
     "difference": "У Куна Харон замирает под звуки кифары. У Фрая Орфей посвящает песню труду самого перевозчика.",
     "questions": [
-      {"key":"q-k49b","sources":["k49b"]},
+      {"key":"q-k49b-v2","sources":["k49b"]},
       {"key":"q-h43c","sources":["h43c"]}
     ]
   },
@@ -5363,7 +5365,7 @@
     "difference": "У Куна о приёме аргонавтов говорит Полуксо. Фрай рассказывает, как Гипсипила тайно спасла отца.",
     "questions": [
       {"key":"q-k60a","sources":["k60a"]},
-      {"key":"q-k60b","sources":["k60b"]},
+      {"key":"q-k60b-v2","sources":["k60b"]},
       {"key":"q-h50b","sources":["h50b"]},
       {"key":"q-h50c","sources":["h50c"]},
       {"key":"q-h50d","sources":["h50d"]}
@@ -5498,7 +5500,7 @@
     ],
     "difference": "У Куна птицу выпускает Эвфем, у Фрая Орфей.",
     "questions": [
-      {"key":"q-k65a","sources":["k65a"]},
+      {"key":"q-k65a-v2","sources":["k65a"]},
       {"key":"q-k65b","sources":["k65b"]},
       {"key":"q-h54a","sources":["h54a"]},
       {"key":"q-h54b","sources":["h54b"]},
@@ -5529,7 +5531,7 @@
     "difference": "Кун описывает защиту из щитов. У Фрая Филоктет предлагает заглушить птиц криком и лязгом оружия.",
     "questions": [
       {"key":"q-k66a","sources":["k66a"]},
-      {"key":"q-k66b","sources":["k66b"]},
+      {"key":"q-k66b-v2","sources":["k66b"]},
       {"key":"q-h55c","sources":["h55c"]},
       {"key":"q-h55d","sources":["h55d"]},
       {"key":"q-h55e","sources":["h55e"]}
@@ -5567,7 +5569,7 @@
     ],
     "questions": [
       {"key":"q-k67a","sources":["k67a"]},
-      {"key":"q-k67b","sources":["k67b"]}
+      {"key":"q-k67b-v2","sources":["k67b"]}
     ]
   },
   {
@@ -5625,7 +5627,7 @@
       {"key":"q-k69a","sources":["k69a"]},
       {"key":"q-k69b","sources":["k69b"]},
       {"key":"q-k69c","sources":["k69c"]},
-      {"key":"q-h58a","sources":["h58a"]},
+      {"key":"q-h58a-v2","sources":["h58a"]},
       {"key":"old:h:medea","sources":["old:h:medea"]}
     ]
   },
@@ -5644,7 +5646,7 @@
     ],
     "questions": [
       {"key":"q-k70a","sources":["k70a"]},
-      {"key":"q-k70b","sources":["k70b"]}
+      {"key":"q-k70b-v2","sources":["k70b"]}
     ]
   },
   {
@@ -5745,7 +5747,7 @@
       }
     ],
     "questions": [
-      {"key":"q-k72c","sources":["k72c"]}
+      {"key":"q-k72c-v2","sources":["k72c"]}
     ]
   },
   {
@@ -6103,7 +6105,7 @@
       {"key":"q-t32c","sources":["t32c"]},
       {"key":"q-t32d","sources":["t32d"]},
       {"key":"q-t32e","sources":["t32e"]},
-      {"key":"q-t32f","sources":["t32f"]},
+      {"key":"q-t32f-v2","sources":["t32f"]},
       {"key":"tx42f","sources":["t32d","t32e","t32f"]}
     ]
   },
@@ -6129,7 +6131,7 @@
     ],
     "difference": "У Фрая Одиссей пугает Атридов возможной заразой. Кун подчёркивает, что лучнику оставили его оружие.",
     "questions": [
-      {"key":"q-k86a","sources":["k86a"]},
+      {"key":"q-k86a-v2","sources":["k86a"]},
       {"key":"q-t34b","sources":["t34b"]},
       {"key":"q-t34c","sources":["t34c"]},
       {"key":"old:t:philoctetes","sources":["old:t:philoctetes"]},
@@ -6344,7 +6346,7 @@
       {"key":"q-k91b","sources":["k91b"]},
       {"key":"q-k91c","sources":["k91c"]},
       {"key":"xK3d","sources":["k91a","k91b","k91c"]},
-      {"key":"q-t49b","sources":["t49b"]},
+      {"key":"q-t49b-v2","sources":["t49b"]},
       {"key":"q-t49c","sources":["t49c"]},
       {"key":"q-t49d","sources":["t49d"]}
     ]
@@ -6436,7 +6438,7 @@
     ],
     "difference": "У Куна пояс пурпурный. Фрай уточняет, что меч Гектора серебряный.",
     "questions": [
-      {"key":"q-k93a","sources":["k93a"]},
+      {"key":"q-k93a-v2","sources":["k93a"]},
       {"key":"q-k93b","sources":["k93b"]},
       {"key":"q-t50d","sources":["t50d"]},
       {"key":"q-t50e","sources":["t50e"]}
@@ -6559,7 +6561,7 @@
     "difference": "Кун описывает погоню и судьбу оружия Долона. У Фрая Одиссей высмеивает обещанную награду.",
     "questions": [
       {"key":"q-k96a","sources":["k96a"]},
-      {"key":"q-k96b","sources":["k96b"]},
+      {"key":"q-k96b-v2","sources":["k96b"]},
       {"key":"old:t:dolon","sources":["old:t:dolon"]},
       {"key":"q-t53a","sources":["t53a"]}
     ]
@@ -6765,7 +6767,7 @@
     ],
     "difference": "Порядок ударов совпадает. Фрай подчёркивает, как вид лица Патрокла ободрил троянцев.",
     "questions": [
-      {"key":"q-k99d","sources":["k99d"]},
+      {"key":"q-k99d-v2","sources":["k99d"]},
       {"key":"q-t55a","sources":["t55a"]},
       {"key":"old:t:euphorbus","sources":["old:t:euphorbus"]}
     ]
@@ -7109,7 +7111,7 @@
     "questions": [
       {"key":"q-t58d","sources":["t58d"]},
       {"key":"q-k106b","sources":["k106b"]},
-      {"key":"q-k106c","sources":["k106c"]},
+      {"key":"q-k106c-v2","sources":["k106c"]},
       {"key":"q-t58c","sources":["t58c"]}
     ]
   },
@@ -7486,7 +7488,7 @@
     ],
     "difference": "У Куна Синон говорит об искуплении кражи палладия. У Фрая он объясняет ещё и размеры дара.",
     "questions": [
-      {"key":"q-k112c","sources":["k112c"]},
+      {"key":"q-k112c-v2","sources":["k112c"]},
       {"key":"q-t70c","sources":["t70c"]},
       {"key":"q-t70d","sources":["t70d"]}
     ]
@@ -7649,7 +7651,7 @@
       }
     ],
     "questions": [
-      {"key":"q-k113b","sources":["k113b"]}
+      {"key":"q-k113b-v2","sources":["k113b"]}
     ]
   },
   {
@@ -8159,7 +8161,7 @@
     ],
     "questions": [
       {"key":"old:m:gaia","sources":["old:m:gaia"]},
-      {"key":"q-m7b","sources":["m7b"]},
+      {"key":"q-m7b-v2","sources":["m7b"]},
       {"key":"mx5","sources":["old:m:gaia"]}
     ]
   },
@@ -8338,7 +8340,7 @@
     ],
     "questions": [
       {"key":"q-m13b","sources":["m13b"]},
-      {"key":"q-m13c","sources":["m13c"]},
+      {"key":"q-m13c-v2","sources":["m13c"]},
       {"key":"list:m13c","sources":["m13c"]}
     ]
   },
@@ -8356,7 +8358,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m14a","sources":["m14a"]},
+      {"key":"q-m14a-v2","sources":["m14a"]},
       {"key":"old:m:rhea","sources":["old:m:rhea"]},
       {"key":"mx14","sources":["old:m:rhea"]}
     ]
@@ -8456,8 +8458,8 @@
     ],
     "questions": [
       {"key":"q-m19a","sources":["m19a"]},
-      {"key":"q-m19b","sources":["m19b"]},
-      {"key":"q-m19c","sources":["m19c"]}
+      {"key":"q-m19b-v2","sources":["m19b"]},
+      {"key":"q-m19c-v2","sources":["m19c"]}
     ]
   },
   {
@@ -9116,7 +9118,8 @@
     ],
     "questions": [
       {"key":"q-m31d","sources":["m31d"]},
-      {"key":"q-m31e","sources":["m31e"]}
+      {"key":"q-m31e","sources":["m31e"]},
+      {"key":"reverse:m31e","sources":["m31e"]}
     ]
   },
   {
@@ -9293,7 +9296,7 @@
     ],
     "questions": [
       {"key":"q-m35a","sources":["m35a"]},
-      {"key":"q-m35b","sources":["m35b"]}
+      {"key":"q-m35b-v2","sources":["m35b"]}
     ]
   },
   {
@@ -9310,7 +9313,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m35c","sources":["m35c"]}
+      {"key":"q-m35c-v2","sources":["m35c"]}
     ]
   },
   {
@@ -9452,7 +9455,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m40d","sources":["m40d"]},
+      {"key":"q-m40d-v2","sources":["m40d"]},
       {"key":"q-m40e","sources":["m40e"]}
     ]
   },
@@ -9524,7 +9527,7 @@
     ],
     "questions": [
       {"key":"q-m41b","sources":["m41b"]},
-      {"key":"q-m41c","sources":["m41c"]},
+      {"key":"q-m41c-v2","sources":["m41c"]},
       {"key":"q-m41d","sources":["m41d"]}
     ]
   },
@@ -9578,8 +9581,7 @@
     ],
     "questions": [
       {"key":"q-m43c","sources":["m43c"]},
-      {"key":"q-m43d","sources":["m43d"]},
-      {"key":"reverse:m43d","sources":["m43d"]}
+      {"key":"q-m43d","sources":["m43d"]}
     ]
   },
   {
@@ -9596,7 +9598,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m43e","sources":["m43e"]},
+      {"key":"q-m43e-v2","sources":["m43e"]},
       {"key":"old:m:athena","sources":["old:m:athena"]},
       {"key":"q-m43f","sources":["m43f"]}
     ]
@@ -9667,7 +9669,7 @@
     ],
     "questions": [
       {"key":"q-m44d","sources":["m44d"]},
-      {"key":"q-m44e","sources":["m44e"]}
+      {"key":"q-m44e-v2","sources":["m44e"]}
     ]
   },
   {
@@ -9685,7 +9687,8 @@
     ],
     "questions": [
       {"key":"q-m45a","sources":["m45a"]},
-      {"key":"q-m45b","sources":["m45b"]}
+      {"key":"q-m45b","sources":["m45b"]},
+      {"key":"mxCharis","sources":["m45b"]}
     ]
   },
   {
@@ -9721,7 +9724,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m47a","sources":["m47a"]},
+      {"key":"q-m47a-v2","sources":["m47a"]},
       {"key":"old:m:artemis","sources":["old:m:artemis"]},
       {"key":"q-m47b","sources":["m47b"]}
     ]
@@ -9740,7 +9743,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m48a","sources":["m48a"]},
+      {"key":"q-m48a-v2","sources":["m48a"]},
       {"key":"q-m48b","sources":["m48b"]},
       {"key":"q-m48c","sources":["m48c"]},
       {"key":"q-m48d","sources":["m48d"]},
@@ -9764,7 +9767,7 @@
       {"key":"q-m49a","sources":["m49a"]},
       {"key":"q-m49b","sources":["m49b"]},
       {"key":"q-m49c","sources":["m49c"]},
-      {"key":"q-m49d","sources":["m49d"]}
+      {"key":"q-m49d-v2","sources":["m49d"]}
     ]
   },
   {
@@ -9801,7 +9804,7 @@
     ],
     "questions": [
       {"key":"q-m50b","sources":["m50b"]},
-      {"key":"q-m50c","sources":["m50c"]}
+      {"key":"q-m50c-v2","sources":["m50c"]}
     ]
   },
   {
@@ -9890,9 +9893,8 @@
       }
     ],
     "questions": [
-      {"key":"q-m52c","sources":["m52c"]},
-      {"key":"q-m52d","sources":["m52d"]},
-      {"key":"mx88","sources":["m52c"]}
+      {"key":"q-m52c-v2","sources":["m52c"]},
+      {"key":"q-m52d","sources":["m52d"]}
     ]
   },
   {
@@ -9912,7 +9914,7 @@
       {"key":"q-m53a","sources":["m53a"]},
       {"key":"q-m53b","sources":["m53b"]},
       {"key":"q-m53c","sources":["m53c"]},
-      {"key":"q-m53d","sources":["m53d"]}
+      {"key":"q-m53d-v2","sources":["m53d"]}
     ]
   },
   {
@@ -9965,7 +9967,7 @@
     ],
     "questions": [
       {"key":"q-m55a","sources":["m55a"]},
-      {"key":"q-m55b","sources":["m55b"]}
+      {"key":"q-m55b-v2","sources":["m55b"]}
     ]
   },
   {
@@ -10058,7 +10060,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m59c","sources":["m59c"]},
+      {"key":"q-m59c-v2","sources":["m59c"]},
       {"key":"q-m59d","sources":["m59d"]}
     ]
   },
@@ -10078,7 +10080,7 @@
     ],
     "questions": [
       {"key":"q-m60a","sources":["m60a"]},
-      {"key":"q-m60b","sources":["m60b"]}
+      {"key":"q-m60b-v2","sources":["m60b"]}
     ]
   },
   {
@@ -10112,7 +10114,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m61a","sources":["m61a"]},
+      {"key":"q-m61a-v2","sources":["m61a"]},
       {"key":"q-m61b","sources":["m61b"]},
       {"key":"q-m61c","sources":["m61c"]}
     ]
@@ -10563,7 +10565,7 @@
     "questions": [
       {"key":"q-m71e","sources":["m71e"]},
       {"key":"q-m71f","sources":["m71f"]},
-      {"key":"q-m71g","sources":["m71g"]},
+      {"key":"q-m71g-v2","sources":["m71g"]},
       {"key":"reverse:m71g","sources":["m71g"]}
     ]
   },
@@ -10617,7 +10619,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m74a","sources":["m74a"]}
+      {"key":"q-m74a-v2","sources":["m74a"]}
     ]
   },
   {
@@ -10801,7 +10803,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m79d","sources":["m79d"]}
+      {"key":"q-m79d-v2","sources":["m79d"]}
     ]
   },
   {
@@ -10818,7 +10820,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m80a","sources":["m80a"]},
+      {"key":"q-m80a-v2","sources":["m80a"]},
       {"key":"q-m80b","sources":["m80b"]},
       {"key":"q-m80c","sources":["m80c"]}
     ]
@@ -10837,7 +10839,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m81a","sources":["m81a"]},
+      {"key":"q-m81a-v2","sources":["m81a"]},
       {"key":"q-m81b","sources":["m81b"]}
     ]
   },
@@ -11008,7 +11010,7 @@
     ],
     "questions": [
       {"key":"q-m85c","sources":["m85c"]},
-      {"key":"q-m85d","sources":["m85d"]}
+      {"key":"q-m85d-v2","sources":["m85d"]}
     ]
   },
   {
@@ -11152,7 +11154,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m90a","sources":["m90a"]}
+      {"key":"q-m90a-v2","sources":["m90a"]}
     ]
   },
   {
@@ -11205,7 +11207,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m92a","sources":["m92a"]},
+      {"key":"q-m92a-v2","sources":["m92a"]},
       {"key":"q-m92b","sources":["m92b"]},
       {"key":"q-m92c","sources":["m92c"]}
     ]
@@ -11302,7 +11304,7 @@
     ],
     "questions": [
       {"key":"q-m95a","sources":["m95a"]},
-      {"key":"q-m95b","sources":["m95b"]}
+      {"key":"q-m95b-v2","sources":["m95b"]}
     ]
   },
   {
@@ -11374,7 +11376,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m96d","sources":["m96d"]},
+      {"key":"q-m96d-v2","sources":["m96d"]},
       {"key":"q-m96e","sources":["m96e"]}
     ]
   },
@@ -11447,7 +11449,7 @@
     ],
     "questions": [
       {"key":"q-m100c","sources":["m100c"]},
-      {"key":"q-m100d","sources":["m100d"]}
+      {"key":"q-m100d-v2","sources":["m100d"]}
     ]
   },
   {
@@ -11502,7 +11504,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m102c","sources":["m102c"]},
+      {"key":"q-m102c-v2","sources":["m102c"]},
       {"key":"q-m102d","sources":["m102d"]},
       {"key":"q-m102e","sources":["m102e"]}
     ]
@@ -11540,7 +11542,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m104a","sources":["m104a"]}
+      {"key":"q-m104a-v2","sources":["m104a"]}
     ]
   },
   {
@@ -11629,8 +11631,8 @@
     "questions": [
       {"key":"q-m107a","sources":["m107a"]},
       {"key":"q-m107b","sources":["m107b"]},
-      {"key":"q-m107c","sources":["m107c"]},
-      {"key":"q-m107d","sources":["m107d"]}
+      {"key":"q-m107c-v2","sources":["m107c"]},
+      {"key":"q-m107d-v2","sources":["m107d"]}
     ]
   },
   {
@@ -11641,13 +11643,13 @@
       {
         "id": "beroe-doubt-m",
         "book": "m",
-        "people": ["hera","semele","agave","autonoe","ino","zeus"],
+        "people": ["argusPan","hera","semele","agave","autonoe","ino","zeus"],
         "facts": ["m108a","m108b","m108c","m108d","m108e"],
         "summary": "Гера под именем Берои убеждает Семелу, что даже смертный может обернуться орлом. Насмешки сестёр делают сомнения особенно мучительными. Семела не видит, как собеседницу увозят павлины."
       }
     ],
     "questions": [
-      {"key":"q-m108a","sources":["m108a"]},
+      {"key":"q-m108a-v2","sources":["m108a"]},
       {"key":"q-m108b","sources":["m108b"]},
       {"key":"q-m108c","sources":["m108c"]},
       {"key":"q-m108d","sources":["m108d"]},
@@ -11670,7 +11672,7 @@
     ],
     "questions": [
       {"key":"q-m109a","sources":["m109a"]},
-      {"key":"q-m109b","sources":["m109b"]},
+      {"key":"q-m109b-v2","sources":["m109b"]},
       {"key":"old:m:semele","sources":["old:m:semele"]}
     ]
   },
@@ -11706,7 +11708,7 @@
     ],
     "questions": [
       {"key":"q-m110b","sources":["m110b"]},
-      {"key":"q-m110c","sources":["m110c"]}
+      {"key":"q-m110c-v2","sources":["m110c"]}
     ]
   },
   {
@@ -11810,7 +11812,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m111d","sources":["m111d"]}
+      {"key":"q-m111d-v2","sources":["m111d"]}
     ]
   },
   {
@@ -11904,7 +11906,7 @@
     ],
     "questions": [
       {"key":"q-m116g","sources":["m116g"]},
-      {"key":"q-m116h","sources":["m116h"]},
+      {"key":"q-m116h-v2","sources":["m116h"]},
       {"key":"q-m116i","sources":["m116i"]}
     ]
   },
@@ -11996,7 +11998,7 @@
     ],
     "questions": [
       {"key":"q-m118e","sources":["m118e"]},
-      {"key":"q-m118f","sources":["m118f"]}
+      {"key":"q-m118f-v2","sources":["m118f"]}
     ]
   },
   {
@@ -12136,7 +12138,7 @@
     "questions": [
       {"key":"q-m122a","sources":["m122a"]},
       {"key":"q-m122b","sources":["m122b"]},
-      {"key":"q-m122c","sources":["m122c"]}
+      {"key":"q-m122c-v2","sources":["m122c"]}
     ]
   },
   {
@@ -12227,7 +12229,7 @@
     "questions": [
       {"key":"q-m124a","sources":["m124a"]},
       {"key":"q-m124b","sources":["m124b"]},
-      {"key":"q-m124c","sources":["m124c"]},
+      {"key":"q-m124c-v2","sources":["m124c"]},
       {"key":"q-m124d","sources":["m124d"]}
     ]
   },
@@ -12263,7 +12265,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m125a","sources":["m125a"]},
+      {"key":"q-m125a-v2","sources":["m125a"]},
       {"key":"q-m125b","sources":["m125b"]},
       {"key":"q-m125c","sources":["m125c"]}
     ]
@@ -12356,7 +12358,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m127a","sources":["m127a"]},
+      {"key":"q-m127a-v2","sources":["m127a"]},
       {"key":"q-m127b","sources":["m127b"]}
     ]
   },
@@ -12439,13 +12441,13 @@
       {
         "id": "amphion-wedding-m",
         "book": "m",
-        "people": ["amphion","niobe"],
+        "people": ["amphion","niobe","tantalus","pelops"],
         "facts": ["m130a","m130b"],
         "summary": "Амфион прибавляет к лире три струны в честь свадьбы. Его жена Ниоба любит перечислять славных предков обоих супругов, хотя детям запрещает хвастаться."
       }
     ],
     "questions": [
-      {"key":"q-m130a","sources":["m130a"]},
+      {"key":"q-m130a-v2","sources":["m130a"]},
       {"key":"q-m130b","sources":["m130b"]}
     ]
   },
@@ -12752,7 +12754,7 @@
     "questions": [
       {"key":"q-m143b","sources":["m143b"]},
       {"key":"q-m143c","sources":["m143c"]},
-      {"key":"q-m143d","sources":["m143d"]},
+      {"key":"q-m143d-v2","sources":["m143d"]},
       {"key":"q-m143e","sources":["m143e"]}
     ]
   },
@@ -12862,7 +12864,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m147a","sources":["m147a"]},
+      {"key":"q-m147a-v2","sources":["m147a"]},
       {"key":"q-m147b","sources":["m147b"]}
     ]
   },
@@ -12884,7 +12886,7 @@
       {"key":"q-m148b","sources":["m148b"]},
       {"key":"q-m148c","sources":["m148c"]},
       {"key":"q-m148d","sources":["m148d"]},
-      {"key":"q-m148e","sources":["m148e"]}
+      {"key":"q-m148e-v2","sources":["m148e"]}
     ]
   },
   {
@@ -12921,7 +12923,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m150a","sources":["m150a"]},
+      {"key":"q-m150a-v2","sources":["m150a"]},
       {"key":"q-m150b","sources":["m150b"]},
       {"key":"q-m150c","sources":["m150c"]}
     ]
@@ -13031,7 +13033,7 @@
     ],
     "questions": [
       {"key":"q-m154e","sources":["m154e"]},
-      {"key":"q-m154f","sources":["m154f"]},
+      {"key":"q-m154f-v2","sources":["m154f"]},
       {"key":"q-m154g","sources":["m154g"]}
     ]
   },
@@ -13085,7 +13087,7 @@
     ],
     "questions": [
       {"key":"q-m156b","sources":["m156b"]},
-      {"key":"q-m156c","sources":["m156c"]}
+      {"key":"q-m156c-v2","sources":["m156c"]}
     ]
   },
   {
@@ -13146,7 +13148,7 @@
       {"key":"q-m158a","sources":["m158a"]},
       {"key":"q-m158b","sources":["m158b"]},
       {"key":"q-m158c","sources":["m158c"]},
-      {"key":"q-m158d","sources":["m158d"]},
+      {"key":"q-m158d-v2","sources":["m158d"]},
       {"key":"q-m158e","sources":["m158e"]}
     ]
   },
@@ -13164,7 +13166,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m159a","sources":["m159a"]},
+      {"key":"q-m159a-v2","sources":["m159a"]},
       {"key":"q-m159b","sources":["m159b"]},
       {"key":"old:m:echo","sources":["old:m:echo"]},
       {"key":"q-m159c","sources":["m159c"]}
@@ -13203,7 +13205,7 @@
     "questions": [
       {"key":"q-m160b","sources":["m160b"]},
       {"key":"q-m160c","sources":["m160c"]},
-      {"key":"q-m160d","sources":["m160d"]}
+      {"key":"q-m160d-v2","sources":["m160d"]}
     ]
   },
   {
@@ -13311,7 +13313,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m163a","sources":["m163a"]}
+      {"key":"q-m163a-v2","sources":["m163a"]}
     ]
   },
   {
@@ -13384,7 +13386,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m164g","sources":["m164g"]},
+      {"key":"q-m164g-v2","sources":["m164g"]},
       {"key":"q-m164h","sources":["m164h"]}
     ]
   },
@@ -13566,7 +13568,7 @@
     "questions": [
       {"key":"old:m:pygmalion","sources":["old:m:pygmalion"]},
       {"key":"q-m169e","sources":["m169e"]},
-      {"key":"q-m169f","sources":["m169f"]}
+      {"key":"q-m169f-v2","sources":["m169f"]}
     ]
   },
   {
@@ -13696,7 +13698,7 @@
     ],
     "questions": [
       {"key":"q-m172a","sources":["m172a"]},
-      {"key":"q-m172b","sources":["m172b"]},
+      {"key":"q-m172b-v2","sources":["m172b"]},
       {"key":"q-m172c","sources":["m172c"]}
     ]
   },
@@ -13807,7 +13809,7 @@
     ],
     "questions": [
       {"key":"q-m174c","sources":["m174c"]},
-      {"key":"q-m174d","sources":["m174d"]},
+      {"key":"q-m174d-v2","sources":["m174d"]},
       {"key":"q-m174e","sources":["m174e"]}
     ]
   },
@@ -13826,7 +13828,7 @@
     ],
     "questions": [
       {"key":"q-m174f","sources":["m174f"]},
-      {"key":"q-m174g","sources":["m174g"]}
+      {"key":"q-m174g-v2","sources":["m174g"]}
     ]
   },
   {
@@ -13921,7 +13923,7 @@
     "questions": [
       {"key":"q-m178a","sources":["m178a"]},
       {"key":"q-m178b","sources":["m178b"]},
-      {"key":"q-m178c","sources":["m178c"]}
+      {"key":"q-m178c-v2","sources":["m178c"]}
     ]
   },
   {
@@ -13938,7 +13940,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m179e","sources":["m179e"]},
+      {"key":"q-m179e-v2","sources":["m179e"]},
       {"key":"q-m179f","sources":["m179f"]}
     ]
   },
@@ -14037,7 +14039,7 @@
       {"key":"q-m180j","sources":["m180j"]},
       {"key":"q-m180k","sources":["m180k"]},
       {"key":"mx284","sources":["m180h","m180i"]},
-      {"key":"mx287","sources":["m180g","m180j"]}
+      {"key":"mx287","sources":["m180g","m180h","m180j"]}
     ]
   },
   {
@@ -14054,7 +14056,7 @@
       }
     ],
     "questions": [
-      {"key":"q-m180l","sources":["m180l"]}
+      {"key":"q-m180l-v2","sources":["m180l"]}
     ]
   },
   {
@@ -14501,7 +14503,7 @@
       }
     ],
     "questions": [
-      {"key":"q-h27f","sources":["h27f"]},
+      {"key":"q-h27f-v2","sources":["h27f"]},
       {"key":"q-h27g","sources":["h27g"]},
       {"key":"q-h27h","sources":["h27h"]}
     ]
@@ -14558,7 +14560,7 @@
     "questions": [
       {"key":"q-h29a","sources":["h29a"]},
       {"key":"q-h29b","sources":["h29b"]},
-      {"key":"q-h29c","sources":["h29c"]}
+      {"key":"q-h29c-v2","sources":["h29c"]}
     ]
   },
   {
@@ -14720,7 +14722,7 @@
       }
     ],
     "questions": [
-      {"key":"q-h35c","sources":["h35c"]},
+      {"key":"q-h35c-v2","sources":["h35c"]},
       {"key":"q-h35r","sources":["h35r"]},
       {"key":"q-h35d","sources":["h35d"]}
     ]
@@ -14958,7 +14960,7 @@
       }
     ],
     "questions": [
-      {"key":"q-h44d","sources":["h44d"]}
+      {"key":"q-h44d-v2","sources":["h44d"]}
     ]
   },
   {
@@ -15011,7 +15013,7 @@
       }
     ],
     "questions": [
-      {"key":"q-h48a","sources":["h48a"]}
+      {"key":"q-h48a-v2","sources":["h48a"]}
     ]
   },
   {
@@ -15083,7 +15085,7 @@
     ],
     "questions": [
       {"key":"q-h52a","sources":["h52a"]},
-      {"key":"q-h52b","sources":["h52b"]}
+      {"key":"q-h52b-v2","sources":["h52b"]}
     ]
   },
   {
@@ -15173,7 +15175,7 @@
     ],
     "questions": [
       {"key":"q-h60a","sources":["h60a"]},
-      {"key":"q-h60b","sources":["h60b"]}
+      {"key":"q-h60b-v2","sources":["h60b"]}
     ]
   },
   {
@@ -15280,7 +15282,7 @@
       }
     ],
     "questions": [
-      {"key":"q-h63e","sources":["h63e"]}
+      {"key":"q-h63e-v2","sources":["h63e"]}
     ]
   },
   {
@@ -15409,7 +15411,7 @@
       }
     ],
     "questions": [
-      {"key":"q-h68f","sources":["h68f"]},
+      {"key":"q-h68f-v2","sources":["h68f"]},
       {"key":"q-h68g","sources":["h68g"]}
     ]
   },
@@ -15481,7 +15483,7 @@
       }
     ],
     "questions": [
-      {"key":"q-h71d","sources":["h71d"]},
+      {"key":"q-h71d-v2","sources":["h71d"]},
       {"key":"q-h71e","sources":["h71e"]},
       {"key":"q-h71f","sources":["h71f"]},
       {"key":"xH2f","sources":["h71d","h71f"]}
@@ -15674,7 +15676,7 @@
       {"key":"old:h:procrustes","sources":["old:h:procrustes"]},
       {"key":"q-h85a","sources":["h85a"]},
       {"key":"q-h85b","sources":["h85b"]},
-      {"key":"q-h85c","sources":["h85c"]}
+      {"key":"q-h85c-v2","sources":["h85c"]}
     ]
   },
   {
@@ -15710,7 +15712,7 @@
       }
     ],
     "questions": [
-      {"key":"q-h89a","sources":["h89a"]}
+      {"key":"q-h89a-v2","sources":["h89a"]}
     ]
   },
   {
@@ -15768,7 +15770,7 @@
       {"key":"q-s1","sources":["s1"]},
       {"key":"q-s2","sources":["s2"]},
       {"key":"q-s3","sources":["s3"]},
-      {"key":"x25","sources":["s2"]}
+      {"key":"x25-v2","sources":["s2"]}
     ]
   },
   {
@@ -15785,12 +15787,12 @@
       }
     ],
     "questions": [
-      {"key":"q-s4","sources":["s4"]},
+      {"key":"q-s4-v2","sources":["s4"]},
       {"key":"q-s5","sources":["s5"]},
       {"key":"q-s6","sources":["s6"]},
       {"key":"q-s7","sources":["s7"]},
       {"key":"q-s8","sources":["s8"]},
-      {"key":"q-s9","sources":["s9"]},
+      {"key":"q-s9-v2","sources":["s9"]},
       {"key":"x18","sources":["s5","s7"]}
     ]
   },
@@ -15808,7 +15810,7 @@
       }
     ],
     "questions": [
-      {"key":"q-d1","sources":["d1"]},
+      {"key":"q-d1-v2","sources":["d1"]},
       {"key":"q-d2","sources":["d2"]},
       {"key":"q-d3","sources":["d3"]},
       {"key":"q-d4","sources":["d4"]},
@@ -15829,7 +15831,7 @@
       }
     ],
     "questions": [
-      {"key":"q-b1","sources":["b1"]},
+      {"key":"q-b1-v2","sources":["b1"]},
       {"key":"q-b2","sources":["b2"]},
       {"key":"q-b3","sources":["b3"]},
       {"key":"q-b4","sources":["b4"]}
@@ -15891,7 +15893,7 @@
       }
     ],
     "questions": [
-      {"key":"q-h94b","sources":["h94b"]},
+      {"key":"q-h94b-v2","sources":["h94b"]},
       {"key":"q-h94c","sources":["h94c"]}
     ]
   },
@@ -16381,9 +16383,9 @@
       }
     ],
     "questions": [
-      {"key":"q-t11a","sources":["t11a"]},
+      {"key":"q-t11a-v2","sources":["t11a"]},
       {"key":"q-t11c","sources":["t11c"]},
-      {"key":"q-t11b","sources":["t11b"]}
+      {"key":"q-t11b-v2","sources":["t11b"]}
     ]
   },
   {
@@ -16494,7 +16496,7 @@
     "questions": [
       {"key":"old:t:agelaus","sources":["old:t:agelaus"]},
       {"key":"q-t16b","sources":["t16b"]},
-      {"key":"q-t16c","sources":["t16c"]}
+      {"key":"q-t16c-v2","sources":["t16c"]}
     ]
   },
   {
@@ -16811,7 +16813,7 @@
       }
     ],
     "questions": [
-      {"key":"q-t28a","sources":["t28a"]},
+      {"key":"q-t28a-v2","sources":["t28a"]},
       {"key":"q-t28b","sources":["t28b"]}
     ]
   },
@@ -16868,7 +16870,7 @@
       }
     ],
     "questions": [
-      {"key":"q-t29a","sources":["t29a"]},
+      {"key":"q-t29a-v2","sources":["t29a"]},
       {"key":"q-t29b","sources":["t29b"]},
       {"key":"q-t29c","sources":["t29c"]}
     ]
@@ -16888,7 +16890,7 @@
     ],
     "questions": [
       {"key":"q-t29d","sources":["t29d"]},
-      {"key":"q-t29e","sources":["t29e"]},
+      {"key":"q-t29e-v2","sources":["t29e"]},
       {"key":"q-t29f","sources":["t29f"]},
       {"key":"tx42a","sources":["t29d","t29e","t29f"]}
     ]
@@ -17187,7 +17189,7 @@
     "questions": [
       {"key":"q-t43a","sources":["t43a"]},
       {"key":"q-t43b","sources":["t43b"]},
-      {"key":"q-t43c","sources":["t43c"]},
+      {"key":"q-t43c-v2","sources":["t43c"]},
       {"key":"q-t43d","sources":["t43d"]},
       {"key":"xT1e","sources":["t43a","t43b","t43c","t43d"]}
     ]
@@ -17442,7 +17444,7 @@
     "questions": [
       {"key":"old:t:glaucusT","sources":["old:t:glaucusT"]},
       {"key":"q-t55b","sources":["t55b"]},
-      {"key":"q-t55c","sources":["t55c"]},
+      {"key":"q-t55c-v2","sources":["t55c"]},
       {"key":"old:t:antiochus","sources":["old:t:antiochus"]}
     ]
   },
@@ -17694,7 +17696,7 @@
       }
     ],
     "questions": [
-      {"key":"old:t:sinon","sources":["old:t:sinon"]}
+      {"key":"old:t:sinon-v2","sources":["old:t:sinon"]}
     ]
   },
   {
@@ -17746,7 +17748,7 @@
       }
     ],
     "questions": [
-      {"key":"q-t71a","sources":["t71a"]},
+      {"key":"q-t71a-v2","sources":["t71a"]},
       {"key":"q-t71b","sources":["t71b"]},
       {"key":"q-t71c","sources":["t71c"]}
     ]
@@ -17805,7 +17807,7 @@
       {"key":"old:t:creusaT","sources":["old:t:creusaT"]},
       {"key":"old:t:ascanius","sources":["old:t:ascanius"]},
       {"key":"q-t73d","sources":["t73d"]},
-      {"key":"q-t73e","sources":["t73e"]}
+      {"key":"q-t73e-v2","sources":["t73e"]}
     ]
   },
   {
@@ -17980,7 +17982,7 @@
       }
     ],
     "questions": [
-      {"key":"q-t80a","sources":["t80a"]},
+      {"key":"q-t80a-v2","sources":["t80a"]},
       {"key":"q-t80b","sources":["t80b"]}
     ]
   }

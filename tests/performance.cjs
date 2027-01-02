@@ -61,7 +61,7 @@ async function measure(browser){
     const rows=[];
     for(let i=0;i<9;i++){
       const row=await measure(browser);
-      if(!process.argv.includes('--atlas')) assert.equal(row.questions,2997);
+      if(!process.argv.includes('--atlas')) assert.equal(row.questions,2985);
       rows.push(row);
     }
     console.log('Chromium',browser.version(),'median ms, n =',rows.length);

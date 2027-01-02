@@ -265,7 +265,7 @@ async function check(browser,width,colorScheme){
         const state=data.learning;
         state.reviews['q-o3']=recordReview(null,false,false,at);
         state.reviews['q-o1']={...recordReview(null,true,false,at),stage:5};
-        state.reviews['q-k110a']=recordReview(null,false,false,at);
+        state.reviews['q-k110a-v2']=recordReview(null,false,false,at);
       });
       store.close();
     });

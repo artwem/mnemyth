@@ -37,7 +37,7 @@ async function check(browser,width,colorScheme){
   assert.match(await study.innerText(),/За этот период ответов нет/);
   assert.doesNotMatch(await study.innerText(),/Охват/);
   await details();
-  assert.match(await summary.innerText(),/0% · 0 из 2997/);
+  assert.match(await summary.innerText(),/0% · 0 из 2985/);
   assert.match(await summary.innerText(),/Точность первой попытки\s+—/);
   assert.doesNotMatch(await study.innerText(),/NaN|Infinity|undefined/);
   await fit();
@@ -131,7 +131,7 @@ async function check(browser,width,colorScheme){
   await page.selectOption('#v-study select[aria-label="Тематика"]','');
   await press('Статистика');
   await details();
-  assert.match(await summary.innerText(),/<1% · 4 из 2997/);
+  assert.match(await summary.innerText(),/<1% · 4 из 2985/);
   await press('Назад');
   await page.selectOption('#v-study select[aria-label="Тематика"]','Римские имена');
   await page.selectOption('#v-study select[aria-label="Режим"]','Только новые');

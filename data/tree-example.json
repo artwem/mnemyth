@@ -2,9 +2,9 @@
   "key": "tree:ajax:mother",
   "child": "ajax",
   "knownParent": "telamon",
-  "distractors": ["thetis", "leda", "helen"],
+  "distractors": ["thetis", "leda", "hesione"],
   "missing": "mother",
-  "question": "Кто вместе с Теламоном назван родителем Аякса Великого?",
+  "question": "Кого в указателе Фрай называет матерью Аякса Великого?",
   "versions": [
     {"book": "h", "rid": "h-id117-99", "answer": "periboeaT"},
     {"book": "t", "rid": "t-id79-49", "answer": "glauce"}

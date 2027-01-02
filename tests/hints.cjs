@@ -46,7 +46,7 @@ async function check(browser){
   await study.getByLabel('Формат').selectOption('');
   await study.getByLabel('Длина раунда').selectOption('Infinity');
   await page.click('#freeMode');
-  await press('Начать · 2997');
+  await press('Начать · 2985');
   // Один свободный раунд без записи оставшихся ответов в хранилище.
   const count=await page.evaluate(()=>{
     const box=document.querySelector('#v-study');
@@ -59,7 +59,7 @@ async function check(browser){
     };
     const seen=new Set();
     let n=0,illustrations=0;
-    while(n<2997){
+    while(n<2985){
       const title=box.querySelector('h2').textContent;
       if(box.querySelector('.review-art'))throw Error('Иллюстрация до ответа · '+title);
       const q=byText.get(title);
@@ -89,15 +89,15 @@ async function check(browser){
       }
       if(q&&!box.querySelector('button[aria-label^="В избранное ·"]'))throw Error(q.key);
       n++;
-      click(n===2997?'Итоги':'Дальше →');
+      click(n===2985?'Итоги':'Дальше →');
     }
     return {questions:seen.size,illustrations};
   });
-  assert.equal(count.questions,2723);
+  assert.equal(count.questions,2726);
   assert(count.illustrations>0);
   assert.equal(Object.keys((await profile(page)).learning.reviews).length,4);
   assert.deepEqual(errors,[]);
-  console.log('All 2997 questions, lists, assistance and review links OK');
+  console.log('All 2985 questions, lists, assistance and review links OK');
 }
 (async()=>{
   const browser=await chromium.launch();

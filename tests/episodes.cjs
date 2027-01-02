@@ -119,7 +119,7 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert(!model.select('k',[argos,graeaeChapter],true).fact.has('h8c'));
   const skippedIsland=model.select('h',[rain,grove],true);
   assert(!skippedIsland.transitions.get('danae-box-h').some(t=>t.to.version.id==='dodona-siblings-h'));
-  for(const [key,required] of Object.entries({hx1:grove,hx7:rain,hx4:chest,hx2:grove,hx3:grove,hx8:grove,hx6:graeaeChapter})){
+  for(const [key,required] of Object.entries({hx1:grove,hx7:rain,'hx4-v2':chest,hx2:grove,'hx3-v2':grove,hx8:grove,hx6:graeaeChapter})){
     const task=tasks.get(key);
     assert(task.chapters.includes(required));
     assert(availableStory(task,'h',task.chapters,true),key);
@@ -137,7 +137,7 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert(continued.transitions.get('cerberus-terms-k').some(e=>e.to.version.id==='antaeus-earth-k'));
   assert.equal(continued.byId.get('atlas-burden').versions[0].relations[0].ref.p,19);
   assert.equal(continued.byId.get('atlas-burden').versions[0].items[0].ref.p,17);
-  for(const key of ['xZ01','xZ02','xZ03','xZ04','xZ05','xZ06','xZ07','xZ15']){
+  for(const key of ['xZ01','xZ02','xZ03','xZ04','xZ05','xZ06','xZ07-v2','xZ15']){
     const {chapters}=tasks.get(key);
     assert.equal(chapters.length,2,key);
     assert.equal(model.select('',chapters,true).question.get(key).length,1,key);
@@ -241,7 +241,7 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   // В предисловии Фрай поясняет выбор имён вне сюжета.
   assert.deepEqual(heroes.filter(f=>!all.fact.has(f.key)).map(f=>f.key),['h1a']);
   const arrow=model.select('h',[chapterOf('h58a')],true).byId.get('medea-ointment').versions[0];
-  assert.equal(arrow.items[0].ref.p,69);
+  assert.equal(arrow.items[0].ref.p,72);
   assert.equal(arrow.relations[0].ref.p,74);
   const missingHunt=model.select('h',[chapterOf('h67c'),chapterOf('h69a')],true);
   assert(!missingHunt.byId.has('meleager-end'));
@@ -256,7 +256,7 @@ module.exports = function checkEpisodes({facts,questions}, people, availableStor
   assert(knossos.question.has('x26'));
   assert(!knossos.question.has('x27'));
   assert(model.select('',[thread,chapterOf('k46i')],true).byId.get('labyrinth-thread').difference);
-  for(const key of ['hx39k','hx40d','hx41f','hx42a','xH1d','xH1e','xH1q','xH2g','xH5g','xH5h']){
+  for(const key of ['hx39k','hx40d','hx41f','hx42a','xH1d','xH1e-v2','xH1q','xH2g','xH5g','xH5h']){
     const task=tasks.get(key);
     assert(availableStory(task,'h',task.chapters,true),key);
     for(const skipped of task.chapters)

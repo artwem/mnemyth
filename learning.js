@@ -155,18 +155,39 @@ function nameMask(answer){
   return answer.split(' (')[0].replace(/^(?:От|К|С|Со|На|В|Во|Для|Про|Из|У|За|О|Об|Под|По|Через|Над) /,'')
     .split(' ').map(word=>word[0]+' _'.repeat(word.length-1)).join('  ·  ');
 }
+function referenceCandidates(x,pool,card){
+  const family=x.category==='family',person=D[x.id];
+  const pairs=[card.parents,...card.alt.map(a=>a.parents),...Object.values(card.parentsByBook||{})];
+  const peers=romanPeers(x.id);
+  const candidates=new Map();
+  for(const y of pool){
+    if(y.category!==x.category||y.answer===x.answer||x.exclude?.includes(y.answer))continue;
+    const other=D[y.id];
+    let score=0;
+    if(family){
+      // Сверяем участников, а не порядок имён или доступность версии в фильтре.
+      if(other.parents.includes(x.id)||pairs.some(pair=>pair.length===2&&pair.every(id=>other.parents.includes(id))))continue;
+      if(other.parents.some(id=>person.parents.includes(id)))score+=4;
+      if(other.group===person.group)score+=2;
+    }else{
+      if(peers.includes(y.id))score+=4;
+      if(romanFeminine.has(x.id)===romanFeminine.has(y.id))score+=2;
+    }
+    if(other.k===person.k)score++;
+    candidates.set(y.answer,Math.max(score,candidates.get(y.answer)||0));
+  }
+  return candidates;
+}
 function legacyBank(){
   const pool=quizPool();
+  const cards=new Map(DATA.people.map(o=>[o.id,o]));
   return pool.map(x=>{
-    const others=pool.filter(y=>y.category===x.category&&x.book===y.book&&x.answer!==y.answer&&
-      !(x.category==='family'&&D[y.id].parents.includes(x.id))&&!x.exclude?.includes(y.answer));
-    const near=others.filter(y=>D[y.id].k===D[x.id].k);
-    const relatives=x.category==='family'?others.filter(y=>D[y.id].parents.some(id=>D[x.id].parents.includes(id))):[];
-    const wrong=[...new Set([...mix(relatives),...mix(near),...mix(others)].map(y=>y.answer))].slice(0,3);
-    const key=x.category+':'+x.id+':'+x.answer;
+    const candidates=referenceCandidates(x,pool,cards.get(x.id));
+    const wrong=mix([...candidates]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([answer])=>answer);
+    const key=x.key||x.category+':'+x.id+':'+x.answer;
     const family=x.category==='family';
     const hints=family
-      ?D[x.id].parents.map((id,i)=>(i?'Второй':'Один из родителей')+' — '+parentHints[id]+'.')
+      ?D[x.id].parents.map((id,i)=>(i?'Другой родитель':'Один из родителей')+' — '+parentHints[id]+'.')
       :(bookScope==='k'&&kunRomanHints[x.id])||romanHints[x.id];
     return {...x,key,hints,mask:family?null:nameMask(x.answer),people:[x.id],episode:x.id,episodes:[x.id,x.category+':'+x.answer],topic:({family:'Родство',roman:'Римские имена'})[x.category],
       choices:[x.answer,...wrong],why:x.fact};
@@ -273,12 +294,13 @@ function backupChanges(data){
     const pool=quizPool(people,r.scope,ids=>ids.map(id=>byId.get(id)).join(' и '));
     const bank=new Map([...catalog.questions,...kinship.questions()]
       .filter(q=>!r.scope||!q.book||r.scope===q.book).map(q=>[q.key,q]));
-    for(const q of pool)bank.set(q.category+':'+q.id+':'+q.answer,q);
+    for(const q of pool)bank.set(q.key||q.category+':'+q.id+':'+q.answer,q);
     check(keys.every(k=>bank.has(k)));
     const question=bank.get(r.key);
     const choices=question.choices||pool.filter(q=>q.category===question.category).map(q=>q.answer);
-    check(r.order.includes(question.choices?.[0]??question.answer)&&r.order.every(v=>choices.includes(v))&&
-      r.picked.every(v=>r.order.includes(v))&&new Set(r.order).size===r.order.length&&
+    const {order,picked}=familyRoundLabels(r,bank);
+    check(order.includes(question.choices?.[0]??question.answer)&&order.every(v=>choices.includes(v))&&
+      picked.every(v=>order.includes(v))&&new Set(order).size===order.length&&
       (!question.choices||r.order.length===choices.length));
     for(const a of r.answers)check(learning?.reviews[a.key]?.history.length);
     if(r.result!==null)check(learning.reviews[r.key].history.some(([at,ok])=>at===r.at&&ok===r.result));
@@ -295,7 +317,7 @@ function backupChanges(data){
         focus={...focus,value:new Set(focus.value)};
       }else check(text(focus.value));
     }
-    result.practice={...r,selection:r.selection&&new Set(r.selection),settings:{...settings,focus,
+    result.practice={...r,order,picked,selection:r.selection&&new Set(r.selection),settings:{...settings,focus,
       limit:settings.limit==='all'?Infinity:settings.limit,excluded:new Set(settings.excluded)}};
   }
   return result;

@@ -51,7 +51,7 @@ async function check(browser,partial){
       const k=(!scope||scope==='k')&&(mode==='all'||mode==='read'&&partial);
       const t=(!scope||scope==='t')&&mode==='all';
       const expected=[];
-      if(k)expected.push('q-k110a');
+      if(k)expected.push('q-k110a-v2');
       if(k&&mode==='all')expected.push('xK4k'); // Requires the preceding chapter too.
       if(t)expected.push('old:t:odysseus:armor','q-t61a','q-t61b');
       if(k&&t)expected.push('xZ14');

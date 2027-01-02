@@ -155,9 +155,9 @@ async function session(browser){
   await content.selectOption('');
   await study.locator('.advanced summary').click();
   await study.locator('#exclude-list').check();
-  await count(2993);
+  await count(2981);
   await press('Сбросить фильтры');
-  await count(2997);
+  await count(2985);
   await start.click();
   const first=new Set();
   for(let i=1;i<=5;i++){

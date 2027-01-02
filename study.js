@@ -562,7 +562,7 @@ function createStudy({el,button,load,storedRound,updateProfile,openRef,preview})
     const questions=new Map(bank.map(q=>[q.key,q]));
     const keys=[saved.key,...saved.queue,...saved.answers.map(a=>a.key)];
     if(!keys.every(key=>questions.has(key)&&questionAllowed(questions.get(key))))return;
-    const {key,retry,queue,wrong,mistakes,...fields}=structuredClone(saved);
+    const {key,retry,queue,wrong,mistakes,...fields}=structuredClone(familyRoundLabels(saved,questions));
     if(retry)for(const answer of fields.answers)answer.help=true;
     const get=key=>retry?{...questions.get(key),retry:true}:questions.get(key);
     return {...fields,reinforcement:retry,q:get(key),queue:queue.map(get),

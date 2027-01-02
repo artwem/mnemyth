@@ -245,11 +245,12 @@ const kinship=(()=>{
       return {key:key+':'+book,kind:'tree',book,ref,
         mask:nameMask(choices[0]),
         hints:book==='h'?['Вспомни семью саламинского царя.','У Тевкра другая мать. Различи двух женщин в доме Теламона.']:
-          ['Вспомни, где Теламон нашёл приют после изгнания.','Как звали дочь царя Кихрея?'],
+          ['Вспомни статью о саламинском царевиче.','Её имя отличается одной буквой от имени Главк, которое тоже встречается в статье.'],
         chapters:[chapterKey(book,ref.f,ref.anchor)],people:[child,knownParent,answer],
         episode:key,level:2,topic:'Восстановить древо',question:'«'+B[book]+'». '+question,
         child:name(child),known:name(knownParent),choices,
-        why:'«'+B[book]+'» · '+name(child)+'. Родители — '+name(knownParent)+' и '+name(answer)+'.'};
+        why:'«'+B[book]+'» · '+name(knownParent)+' и '+name(answer)+' → '+name(child)+'. '+
+          (book==='h'?'У Теламона два сына от разных жён. Гесиона родила Тевкра.':'Именно эту пару Фрай называет в статье об Аяксе. Тевкр — его брат по отцу.')};
     });
   }
   return {path,graph,connections,explain,generations,questions,term,siblings};
